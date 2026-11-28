@@ -367,6 +367,18 @@
     return slot;
   }
 
+  // Where the evidence came from: main answers vs reviewed supporting/weakening signals in the same answers, the
+  // capability layer those signals measure, and criteria seen only as a signal (they need a follow-up question).
+  function evidenceSources(t) {
+    if (!t.evidence) return '';
+    const only = t.secondary_only || [];
+    return h('div', { class: 'mx-src' },
+      say(fmt(T.evidenceSources, { p: t.evidence.primary, s: t.evidence.secondary, w: t.evidence.secondary_weakening })),
+      t.capability && t.capability.coverage ? say(fmt(T.capabilityLine, { c: pct(t.capability.coverage), f: pct(t.capability.confidence) })) : '',
+      only.length ? [h('h4', {}, T.secondaryOnlyH), say(T.secondaryOnlyNote),
+        h('ul', { class: 'mx-find' }, only.map((f) => h('li', {}, h('span', { lang: 'en' }, f.statement), h('span', { class: 'note' }, ` · ${f.observed}%`))))] : '');
+  }
+
   function renderV2(id, d) { return renderV2Parts(id, d).flat(2).filter((x) => x !== ''); }
   function renderV2Parts(id, d) {
     const v = d.v2, c = v.copy || {};
@@ -387,6 +399,7 @@
         h('div', {}, h('dt', {}, T.coverageM), h('dd', {}, pct(v.technical.headline.coverage))),
         h('div', {}, h('dt', {}, T.confidenceM), h('dd', {}, pct(v.technical.headline.confidence)))),
       say(T.measuresExplain),
+      evidenceSources(v.technical),
       h('div', { class: 'mx-table' }, h('table', {}, h('caption', {}, T.domainsH),
         h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, T.domainCol), h('th', { scope: 'col' }, T.observedCol), h('th', { scope: 'col' }, T.coverageCol), h('th', { scope: 'col' }, T.confidenceCol))),
         h('tbody', {}, v.technical.domains.map((x) => h('tr', { class: x.sampled ? '' : 'off' }, h('th', { scope: 'row' }, domainName(x)),

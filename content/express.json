@@ -124,7 +124,11 @@
     "evidence": "Evidence",
     "noTheme": "No theme qualifies yet: a theme needs at least one strong, non-conflicting observation.",
     "fewerThemes": "{n} of 3 themes qualify; only supported themes are shown.",
-    "contentEnNote": "Questions and reports are shown in English for now."
+    "contentEnNote": "Questions and reports are shown in English for now.",
+    "evidenceSources": "Evidence used: {p} main-answer observations and {s} supporting signals from the same answers ({w} of them weakening). Supporting signals count at reduced weight and never count as an independent second scenario.",
+    "capabilityLine": "Cross-cutting capabilities (measured through supporting signals): coverage {c}, evidence confidence {f}.",
+    "secondaryOnlyH": "Seen only as a supporting signal",
+    "secondaryOnlyNote": "These criteria showed up only as a side signal of another question. They add to coverage but are not reported as findings until a question that targets them confirms them."
   },
   "uk": {
     "pageTitle": "Managerial DNA (Express) – закритий пілот",
@@ -252,6 +256,10 @@
     "evidence": "Докази",
     "noTheme": "Жодна тема поки не проходить: потрібне хоча б одне сильне спостереження без суперечностей.",
     "fewerThemes": "Проходять {n} з 3 тем; показано лише підтверджені.",
-    "contentEnNote": "Поки що питання та звіт показуємо англійською. Українська версія повернеться після доопрацювання розрахунків."
+    "contentEnNote": "Поки що питання та звіт показуємо англійською. Українська версія повернеться після доопрацювання розрахунків.",
+    "evidenceSources": "Використані докази: {p} спостережень за основною відповіддю і {s} додаткових сигналів із тих самих відповідей (з них {w} послаблюють). Додаткові сигнали мають меншу вагу і ніколи не рахуються як незалежний другий сценарій.",
+    "capabilityLine": "Наскрізні здібності (виміряні через додаткові сигнали): охоплення {c}, достатність доказів {f}.",
+    "secondaryOnlyH": "Видно лише як додатковий сигнал",
+    "secondaryOnlyNote": "Ці критерії з’явилися лише як побічний сигнал іншого запитання. Вони додають охоплення, але не показуються як висновки, доки їх не підтвердить запитання саме про них."
   }
 }
