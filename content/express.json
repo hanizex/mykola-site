@@ -123,7 +123,8 @@
     "wordingTpl": "Wording from the standard template.",
     "evidence": "Evidence",
     "noTheme": "No theme qualifies yet: a theme needs at least one strong, non-conflicting observation.",
-    "fewerThemes": "{n} of 3 themes qualify; only supported themes are shown."
+    "fewerThemes": "{n} of 3 themes qualify; only supported themes are shown.",
+    "contentEnNote": "Questions and reports are shown in English for now."
   },
   "uk": {
     "pageTitle": "Managerial DNA (Express) – закритий пілот",
@@ -250,6 +251,7 @@
     "wordingTpl": "Формулювання за стандартним шаблоном.",
     "evidence": "Докази",
     "noTheme": "Жодна тема поки не проходить: потрібне хоча б одне сильне спостереження без суперечностей.",
-    "fewerThemes": "Проходять {n} з 3 тем; показано лише підтверджені."
+    "fewerThemes": "Проходять {n} з 3 тем; показано лише підтверджені.",
+    "contentEnNote": "Поки що питання та звіт показуємо англійською. Українська версія повернеться після доопрацювання розрахунків."
   }
 }

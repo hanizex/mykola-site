@@ -24,6 +24,11 @@
   }
   const show = (...nodes) => { root.replaceChildren(...nodes); };
   const say = (msg, cls = 'note') => h('p', { class: cls, role: cls.includes('err') ? 'alert' : null }, msg);
+  // Content text from the server: this page's language when the server sent it, otherwise English.
+  // While Ukrainian content is switched off (Worker setting), the Ukrainian page shows English questions and reports.
+  const tx = (o) => (o ? (o[L] ?? o.en ?? '') : '');
+  const enNote = (contentLocale) => (contentLocale && contentLocale !== L && T.contentEnNote ? say(T.contentEnNote) : '');
+  const langOf = (contentLocale) => (contentLocale && contentLocale !== L ? contentLocale : null);
 
   async function api(method, path, body) {
     let r;
@@ -147,12 +152,13 @@
     if (s.status !== 200) return show(say(T.error, 'note mx-err'));
     A = { id, revision: s.data.revision, status: s.data.status };
     if (s.data.status === 'finished') { location.hash = '#r=' + id; return; }
+    let current = s.data.current;
     if (s.data.locale !== L) {   // the attempt was last used in the other language: follow this page
       const l = await api('POST', `/attempts/${id}/locale`, { locale: L });
-      if (l.status === 200) A.revision = l.data.revision;
+      if (l.status === 200) { A.revision = l.data.revision; current = l.data.current; } else current = null;
     }
     if (s.data.status === 'paused') return pausedView(s.data.progress);
-    if (s.data.current && s.data.locale === L) return question(s.data.current, s.data.progress);
+    if (current) return question(current, s.data.progress);
     return nextQuestion(s.data.progress);
   }
 
@@ -183,7 +189,7 @@
     const rank = q.format === 'ranking';
     let order = q.options.map((o) => o.id);
     const hint = rank ? fmt(T.rankHint, { n: sel.min }) : multi ? (sel.min === sel.max ? fmt(T.chooseN, { n: sel.min }) : fmt(T.chooseRange, { min: sel.min, max: sel.max })) : T.chooseOne;
-    const legend = h('legend', { id: 'mx-stem', tabindex: '-1' }, q.stem);
+    const legend = h('legend', { id: 'mx-stem', tabindex: '-1', lang: langOf(q.content_locale) }, q.stem);
     let choices;
     if (rank) {
       const list = h('ol', { class: 'mx-rank', 'aria-describedby': 'mx-hint' });
@@ -230,7 +236,8 @@
       nextQuestion(r.data.progress);
     };
     const form = h('form', { class: 'mx-q', onsubmit: (ev) => { ev.preventDefault(); send(false); } },
-      h('fieldset', {}, legend, h('p', { class: 'note', id: 'mx-hint' }, hint), choices),
+      enNote(q.content_locale),
+      h('fieldset', {}, legend, h('p', { class: 'note', id: 'mx-hint' }, hint), h('div', { lang: langOf(q.content_locale) }, choices)),
       h('p', { class: 'mx-unsure' }, h('label', { for: 'mx-unsure' }, unsure, ' ', T.notSure), h('span', { class: 'note' }, ' ' + T.notSureHint)),
       msg,
       h('p', { class: 'mx-buttons' },
@@ -297,6 +304,7 @@
     const cert = certBlock(id);
     show(
       h('h2', { id: 'mx-rep', tabindex: '-1' }, T.reportTitle),
+      enNote(d.content_locale),
       d.partial ? say(T.partialNote) : '',
       h('dl', { class: 'mx-head' },
         h('div', {}, h('dt', {}, T.observed), h('dd', {}, pct(d.headline.observed))),
@@ -337,9 +345,9 @@
       const c = r.data;
       const date = new Date(c.date).toLocaleDateString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'long' });
       box.replaceChildren(h('h3', { id: 'mx-cert-h' }, T.certH), h('article', { class: 'mx-cert' },
-        h('p', { class: 'mx-cert-t' }, T.certTitle), h('p', { class: 'mx-cert-n' }, c.name[L]), h('p', { class: 'note' }, `${T.dateLabel}: ${date}`),
-        h('ul', {}, c.claims.map((x) => h('li', {}, x[L]))),
-        h('p', { class: 'note' }, T.certNotice), h('p', { class: 'note' }, h('a', { href: c.entry[L] }, T.certEntry))));
+        h('p', { class: 'mx-cert-t' }, T.certTitle), h('p', { class: 'mx-cert-n' }, tx(c.name)), h('p', { class: 'note' }, `${T.dateLabel}: ${date}`),
+        h('ul', {}, c.claims.map((x) => h('li', {}, tx(x)))),
+        h('p', { class: 'note' }, T.certNotice), h('p', { class: 'note' }, h('a', { href: (c.entry && c.entry[L]) || location.pathname }, T.certEntry))));
     } }, T.certBtn);
     box.append(h('h3', { id: 'mx-cert-h' }, T.certH), h('p', {}, h('label', { for: 'mx-consent' }, consent, ' ', T.certConsent)), h('p', {}, btn));
     return box;
@@ -366,12 +374,12 @@
     const byId = Object.fromEntries(v.technical.domains.map((x) => [x.id, x]));
     const strengths = v.strengths.length ? h('ol', { class: 'mx-strengths' }, v.strengths.map((s, i) => {
       const txt = (c.strengths || [])[i];
-      return h('li', {}, h('p', {}, txt ? txt[L] : s.statement), h('p', { class: 'note' }, `${domainName(byId[s.domain])} · ${scen(s.scenarios)} · ${T.evidence}: ${s.evidence_ids.join(', ')}`));
+      return h('li', {}, h('p', {}, txt ? tx(txt) : s.statement), h('p', { class: 'note' }, `${domainName(byId[s.domain])} · ${scen(s.scenarios)} · ${T.evidence}: ${s.evidence_ids.join(', ')}`));
     })) : say(T.noStrengths);
-    const dev = v.development ? h('div', { class: 'mx-dev' }, h('p', {}, c.development ? c.development[L] : v.development.statement),
+    const dev = v.development ? h('div', { class: 'mx-dev' }, h('p', {}, c.development ? tx(c.development) : v.development.statement),
       v.development.recheck ? h('p', { class: 'note' }, T.recheckNote) : '', h('p', { class: 'note' }, `${domainName(byId[v.development.domain])} · ${T.evidence}: ${v.development.evidence_ids.join(', ')}`)) : '';
     const tm = v.time || {};
-    const themes = h('ul', { class: 'mx-find' }, v.themes.map((t) => h('li', {}, `${t[L]} · ${t.eligible ? T.eligibleTheme : T.notEligibleTheme}`,
+    const themes = h('ul', { class: 'mx-find' }, v.themes.map((t) => h('li', {}, `${tx(t)} · ${t.eligible ? T.eligibleTheme : T.notEligibleTheme}`,
       t.eligible ? h('span', { class: 'note' }, ` · ${scen(t.scenarios)} · ${T.evidence}: ${t.evidence_ids.join(', ')}`) : '')));
     const tech = h('details', { class: 'mx-tech' }, h('summary', {}, T.techH),
       h('dl', { class: 'mx-head' },
@@ -387,6 +395,7 @@
         h('span', { class: 'note' }, ` · ${domainName(byId[f.domain])} · ${f.observed}% · ${scen(f.scenarios)}${f.recheck ? ' · ' + T.recheckNote : ''}`))))] : '');
     return [
       h('h2', { tabindex: '-1' }, v.preview ? T.showV2.replace(/^Show |^Показати /, '') : T.reportTitle),
+      v.preview ? '' : enNote(d.content_locale),
       v.preview ? say(T.previewNote) : '',
       h('p', { class: 'mx-breadth' }, fmt(T.breadth, { n: v.breadth.domains_sampled, t: v.breadth.domains_total, q: v.breadth.answered })),
       h('h3', {}, T.strengthsV2H), strengths,
@@ -416,7 +425,7 @@
       const dl = h('button', { class: 'btn', type: 'button', onclick: () => downloadPng(svg, `managerial-dna-${c.date.slice(0, 10)}.png`) }, T.download);
       box.replaceChildren(h('h3', {}, T.certV2H), c.themes.length < 3 ? say(fmt(T.fewerThemes, { n: c.themes.length })) : '',
         h('div', { class: 'mx-card' }, svg), h('p', {}, dl),
-        h('ul', { class: 'mx-find' }, c.themes.map((t) => h('li', { class: 'note' }, `${t[L]} · ${T.evidence}: ${t.evidence_ids.join(', ')}`))),
+        h('ul', { class: 'mx-find' }, c.themes.map((t) => h('li', { class: 'note' }, `${tx(t)} · ${T.evidence}: ${t.evidence_ids.join(', ')}`))),
         say(c.copy_source === 'gemini' ? T.wordingAi : T.wordingTpl));
     } }, T.certBtn);
     box.append(h('h3', {}, T.certV2H), h('p', {}, h('label', { for: 'mx-consent2' }, consent, ' ', T.certConsent)), h('p', {}, btn));
@@ -428,7 +437,7 @@
   function s(tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; }
   function wrap(text, max) { const out = []; let cur = ''; for (const w of String(text).split(/\s+/)) { if ((cur + ' ' + w).trim().length > max && cur) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); } if (cur) out.push(cur); return out; }
   function cardSvg(c) {
-    const svg = s('svg', { viewBox: '0 0 1200 630', width: '1200', height: '630', role: 'img', 'aria-label': `${T.certTitle}: ${c.name[L]}` });
+    const svg = s('svg', { viewBox: '0 0 1200 630', width: '1200', height: '630', role: 'img', 'aria-label': `${T.certTitle}: ${tx(c.name)}` });
     const g = s('linearGradient', { id: 'mxg', x1: '0', y1: '0', x2: '1', y2: '1' });
     g.append(s('stop', { offset: '0', 'stop-color': '#0b1020' }), s('stop', { offset: '1', 'stop-color': '#16213d' }));
     const defs = s('defs', {}); defs.append(g); svg.append(defs);
@@ -436,14 +445,14 @@
     svg.append(s('rect', { width: '1200', height: '630', fill: 'url(#mxg)' }), s('rect', { x: '24', y: '24', width: '1152', height: '582', rx: '28', fill: 'none', stroke: '#5b9bf8', 'stroke-opacity': '.55', 'stroke-width': '2' }));
     svg.append(s('text', { x: '72', y: '108', fill: '#5b9bf8', 'font-family': font, 'font-size': '30', 'font-weight': '800', 'letter-spacing': '1' }, 'MANAGERIAL DNA'));
     svg.append(s('text', { x: '72', y: '146', fill: '#94a3b8', 'font-family': font, 'font-size': '22' }, T.certSub));
-    svg.append(s('text', { x: '72', y: '220', fill: '#ffffff', 'font-family': font, 'font-size': '52', 'font-weight': '800' }, c.name[L]));
+    svg.append(s('text', { x: '72', y: '220', fill: '#ffffff', 'font-family': font, 'font-size': '52', 'font-weight': '800' }, tx(c.name)));
     const n = c.themes.length, w = (1056 - (n - 1) * 24) / Math.max(n, 1);
     c.themes.forEach((t, i) => {
       const x = 72 + i * (w + 24);
       svg.append(s('rect', { x, y: '262', width: w, height: '236', rx: '18', fill: '#ffffff', 'fill-opacity': '.06', stroke: '#f59e0b', 'stroke-opacity': '.6' }));
-      const title = wrap(t[L], n === 1 ? 50 : n === 2 ? 30 : 20).slice(0, 3);
+      const title = wrap(tx(t), n === 1 ? 50 : n === 2 ? 30 : 20).slice(0, 3);
       title.forEach((line, j) => svg.append(s('text', { x: x + 24, y: 304 + j * 32, fill: '#ffffff', 'font-family': font, 'font-size': '26', 'font-weight': '800' }, line)));
-      const copy = t.copy ? t.copy[L] : '';
+      const copy = t.copy ? tx(t.copy) : '';
       const top = 304 + title.length * 32 + 12;
       wrap(copy, n === 1 ? 84 : n === 2 ? 46 : 31).slice(0, Math.floor((486 - top) / 24) + 1).forEach((line, j) => svg.append(s('text', { x: x + 24, y: top + j * 24, fill: '#cbd5e1', 'font-family': font, 'font-size': '18' }, line)));
     });
