@@ -22,7 +22,7 @@
     for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
     return e;
   }
-  const show = (...nodes) => { root.replaceChildren(...nodes); debugPanel(null); };
+  const show = (...nodes) => { root.replaceChildren(...nodes); dbgToken++; debugPanel(null); };   // drops any debug data still loading
   const say = (msg, cls = 'note') => h('p', { class: cls, role: cls.includes('err') ? 'alert' : null }, msg);
   // Content text from the server: this page's language when the server sent it, otherwise English.
   // While Ukrainian content is switched off (Worker setting), the Ukrainian page shows English questions and reports.
@@ -165,8 +165,7 @@
       if (l.status === 200) { A.revision = l.data.revision; current = l.data.current; } else current = null;
     }
     if (s.data.status === 'paused') return pausedView(s.data.progress);
-    // after a language switch, /next returns the same open item together with the debug data
-    if (current && s.data.locale === L) return question(current, s.data.progress, s.data.debug);
+    if (current && s.data.locale === L) return question(current, s.data.progress);
     return nextQuestion(s.data.progress);
   }
 
@@ -175,9 +174,9 @@
     if (n.status === 409) { root.prepend(say(T.stale)); return attempt(A.id); }
     if (n.status !== 200) return show(say(T.error, 'note mx-err'));
     A.revision = n.data.revision;
-    if (n.data.done) { planReached(n.data.progress || prog); return debugPanel(n.data.debug); }
+    if (n.data.done) { planReached(n.data.progress || prog); return debugLoad(); }
     const p = prog || (await api('GET', `/attempts/${A.id}`)).data.progress;
-    question(n.data.current, p, n.data.debug);
+    question(n.data.current, p);
   }
 
   function progressBox(p, seq) {
@@ -258,7 +257,7 @@
         h('button', { class: 'linkbtn', type: 'button', onclick: pause }, T.pause), ' · ',
         h('button', { class: 'linkbtn', type: 'button', onclick: (ev) => confirmBox(ev.target.parentNode, T.finishConfirm, T.finishYes, finish) }, T.finishEarly)));
     show(progressBox(prog, q.seq), form);
-    debugPanel(dbg);
+    debugLoad();
     if (rank) debugSelect(order.slice(0, sel.min));
     legend.focus({ preventScroll: false });
     sendEvents([{ type: 'display', display_id: q.display_id }].concat(document.visibilityState === 'visible' ? [{ type: 'visibility', visible: true }] : []));
@@ -503,7 +502,7 @@
   // (CSS .mx-dbg in style.css hides it below 1280px). Left of the question: what the selected answer would change (live)
   // and the impact of the last answer; right: the next question and the one after it.
   // To remove: delete this block, the `debugPanel(...)` / `debugSelect(...)` calls and the `.mx-dbg` CSS block.
-  let dbgWhatIf = null, dbgNowBox = null;
+  let dbgWhatIf = null, dbgNowBox = null, dbgToken = 0, dbgCache = {}, dbgSelected = null;
   const dbgSign = (v) => (v === null || v === undefined ? '–' : (v > 0 ? '+' : '') + v);
   const dbgBA = (x, unit = '%') => `${x.before ?? '–'} → ${x.after ?? '–'}${unit} (${dbgSign(x.delta)})`;
   const dbgRow = (k, v, cls) => h('div', { class: cls || null }, h('dt', {}, k), h('dd', {}, v));
@@ -553,8 +552,30 @@
     if (!dbgWhatIf) return dbgNowBox.replaceChildren(head, h('p', {}, 'No preview for this question.'));
     if (!ids.length) return dbgNowBox.replaceChildren(head, h('p', {}, 'Pick an answer to see what it changes. Skip or “Not sure” alone change no score.'));
     const key = dbgWhatIf.format === 'multiple_choice' ? [...ids].sort().join('+') : ids.join(dbgWhatIf.sep);
-    const x = dbgWhatIf.answers[key];
-    dbgNowBox.replaceChildren(head, h('p', {}, `Selection: ${key}`), ...(x ? dbgEffect(x) : [h('p', {}, 'Not a complete answer yet.')]));
+    if (!dbgWhatIf.keys.includes(key)) return dbgNowBox.replaceChildren(head, h('p', {}, `Selection: ${key}`), h('p', {}, 'Not a complete answer yet.'));
+    const draw = (x) => dbgNowBox && dbgNowBox.replaceChildren(head, h('p', {}, `Selection: ${key}`), ...(x ? dbgEffect(x) : [h('p', {}, 'Debug data for this answer is unavailable.')]));
+    // the impact of one answer is its own small request (cached per question), so heavy questions never block the quiz
+    if (Object.hasOwn(dbgCache, key)) return draw(dbgCache[key]);
+    dbgNowBox.replaceChildren(head, h('p', {}, `Selection: ${key}`), h('p', {}, 'Calculating…'));
+    const tok = dbgToken, box = dbgNowBox;
+    api('GET', `/attempts/${A.id}/debug?key=${encodeURIComponent(key)}`).then((r) => {
+      const x = r.status === 200 && !r.data.error ? r.data.what_if : null;
+      if (r.status === 200 && !r.data.error) dbgCache[key] = x;
+      if (tok === dbgToken && box === dbgNowBox && dbgSelected === key) draw(x);
+    });
+    dbgSelected = key;
+  }
+  // Loads the panel through its own owner-only requests (Worker: GET /attempts/{id}/debug) after the question is shown.
+  // A part that fails (for example the Worker CPU budget) only leaves its box empty; the quiz is never affected.
+  async function debugLoad() {
+    const tok = ++dbgToken, id = A && A.id;
+    dbgCache = {}; dbgSelected = null;
+    if (!id) return;
+    const [nx, ls] = await Promise.all([api('GET', `/attempts/${id}/debug?part=next`), api('GET', `/attempts/${id}/debug?part=last`)]);
+    if (tok !== dbgToken || (nx.status === 404 && ls.status === 404)) return;   // a newer view, or the debug flag is off
+    const ok = (r) => r.status === 200 && !r.data.error;
+    debugPanel({ last: ok(ls) ? ls.data.last : undefined, current: ok(nx) ? nx.data.current : null, what_if: ok(nx) ? nx.data.what_if_keys : null,
+      next: ok(nx) ? nx.data.next : undefined, after_next: ok(nx) ? nx.data.after_next : null, failed: !ok(nx) || !ok(ls) });
   }
   function debugPanel(d) {
     document.querySelectorAll('.mx-dbg').forEach((x) => x.remove());
@@ -562,7 +583,8 @@
     if (!d) return;
     const last = h('section', { class: 'mx-dbg-box', 'aria-label': 'Debug: last answer impact' }, h('p', { class: 'mx-dbg-h' }, 'DEBUG · last answer impact'));
     const l = d.last;
-    if (!l) last.append(h('p', {}, 'No answer yet.'));
+    if (l === undefined) last.append(h('p', {}, 'Debug data unavailable for this step.'));
+    else if (!l) last.append(h('p', {}, 'No answer yet.'));
     else {
       last.append(h('p', {}, `Q${l.seq} · ${l.item_id} · ${l.format}`),
         h('dl', {}, dbgRow('Outcome', l.outcome + (l.uncertain ? ' (not sure)' : '')), l.choice ? dbgRow('Choice', l.choice) : ''), ...dbgEffect(l));
@@ -581,7 +603,8 @@
     if (c) right.append(h('p', { class: 'note' }, `Now: ${c.item_id} · ${c.domain} · ${c.purpose || 'v1'} · ${c.target_unit}${c.match !== null ? ' · match ' + c.match : ''}`));
     const preview = (label, n) => {
       const box = h('div', { class: 'mx-dbg-t' }, h('p', {}, h('b', {}, label)));
-      if (!n) box.append(h('p', {}, 'No open question.'));
+      if (n === undefined) box.append(h('p', {}, 'Debug data unavailable for this step.'));
+      else if (!n) box.append(h('p', {}, 'No open question.'));
       else if (n.status !== 'selected') box.append(h('p', {}, `None: ${n.status}`));
       else box.append(
         h('p', {}, `${n.item_id} · ${n.format} · L${n.difficulty}`),
