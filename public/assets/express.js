@@ -228,19 +228,24 @@
     if (!rank) choices.addEventListener('change', () => debugSelect([...choices.querySelectorAll('input:checked')].map((x) => x.value)));   // owner debug panel
     const unsure = h('input', { type: 'checkbox', id: 'mx-unsure', name: 'unsure' });
     const msg = h('p', { class: 'mx-err', role: 'alert', hidden: true });
+    // optional written answer (releases that accept it; never on ranking): explain the choice or answer in your own words
+    const own = q.written ? h('textarea', { id: 'mx-own', name: 'own', rows: 3, maxlength: 2000, lang: 'en', 'aria-describedby': 'mx-own-hint' }) : null;
+    const ownBox = own ? h('div', { class: 'mx-own' }, h('label', { for: 'mx-own' }, T.writtenLabel), own, h('p', { class: 'note', id: 'mx-own-hint' }, T.writtenHint)) : '';
     const send = async (skip) => {
       let selected = [];
+      const text = !skip && own ? own.value.trim() : '';
       if (!skip) {
         selected = rank ? order.slice(0, sel.min) : [...choices.querySelectorAll('input:checked')].map((x) => x.value);
-        const ok = selected.length === 0 ? unsure.checked : selected.length >= sel.min && selected.length <= sel.max;
+        const ok = selected.length === 0 ? unsure.checked || !!text : selected.length >= sel.min && selected.length <= sel.max;
         if (!ok) { msg.textContent = T.needSelection; msg.hidden = false; return; }
       }
       form.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-      const body = { display_id: q.display_id, revision: A.revision, idem_key: key(), selected_ids: skip ? [] : selected, uncertain: !skip && unsure.checked, skip };
+      if (text) { msg.textContent = T.writtenScoring; msg.hidden = false; }
+      const body = { display_id: q.display_id, revision: A.revision, idem_key: key(), selected_ids: skip ? [] : selected, uncertain: !skip && unsure.checked, skip, ...(text ? { own_text: text } : {}) };
       let r = await api('POST', `/attempts/${A.id}/answer`, body);
       if (r.status === 0) r = await api('POST', `/attempts/${A.id}/answer`, body);   // one retry with the same key is a safe replay
       if (r.status === 409) { stopBeat(); return attempt(A.id); }
-      if (r.status !== 200) { msg.textContent = T.error; msg.hidden = false; form.querySelectorAll('button').forEach((b) => { b.disabled = false; }); return; }
+      if (r.status !== 200) { msg.textContent = r.data && r.data.detail === 'english_only' ? T.writtenEnglish : T.error; msg.hidden = false; form.querySelectorAll('button').forEach((b) => { b.disabled = false; }); return; }
       A.revision = r.data.revision;
       stopBeat(); cur = null;
       nextQuestion(r.data.progress);
@@ -248,6 +253,7 @@
     const form = h('form', { class: 'mx-q', onsubmit: (ev) => { ev.preventDefault(); send(false); } },
       enNote(q.content_locale),
       h('fieldset', {}, legend, h('p', { class: 'note', id: 'mx-hint' }, hint), h('div', { lang: langOf(q.content_locale) }, choices)),
+      ownBox,
       h('p', { class: 'mx-unsure' }, h('label', { for: 'mx-unsure' }, unsure, ' ', T.notSure), h('span', { class: 'note' }, ' ' + T.notSureHint)),
       msg,
       h('p', { class: 'mx-buttons' },

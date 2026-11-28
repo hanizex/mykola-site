@@ -130,7 +130,11 @@
     "secondaryOnlyH": "Seen only as a supporting signal",
     "secondaryOnlyNote": "These criteria showed up only as a side signal of another question. They add to coverage but are not reported as findings until a question that targets them confirms them.",
     "startPlan": "Longer round: {n} questions (about {m} min)",
-    "planTag": "{n}-question round"
+    "planTag": "{n}-question round",
+    "writtenLabel": "Explain or write your own answer (optional)",
+    "writtenHint": "In English. It is scored against the same criteria as the options; to score it, the text is sent to Google Gemini.",
+    "writtenScoring": "Scoring your written answer…",
+    "writtenEnglish": "Please write your answer in English for now."
   },
   "uk": {
     "pageTitle": "Managerial DNA (Express) – закритий пілот",
@@ -264,6 +268,10 @@
     "secondaryOnlyH": "Видно лише як додатковий сигнал",
     "secondaryOnlyNote": "Ці критерії з’явилися лише як побічний сигнал іншого запитання. Вони додають охоплення, але не показуються як висновки, доки їх не підтвердить запитання саме про них.",
     "startPlan": "Довший раунд: {n} запитань (приблизно {m} хв)",
-    "planTag": "раунд на {n} запитань"
+    "planTag": "раунд на {n} запитань",
+    "writtenLabel": "Поясніть або напишіть власну відповідь (необов’язково)",
+    "writtenHint": "Англійською. Її оцінюють за тими самими критеріями, що й варіанти; для оцінки текст надсилається в Google Gemini.",
+    "writtenScoring": "Оцінюємо вашу письмову відповідь…",
+    "writtenEnglish": "Поки що пишіть відповідь англійською, будь ласка."
   }
 }

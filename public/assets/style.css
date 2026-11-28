@@ -1107,6 +1107,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .mx-rank li.out { opacity: .7; }
 .mx-rbtns { display: flex; gap: 4px; flex: none; }
 .mx-rbtns button { font-size: 1.15rem; min-width: 2.4rem; min-height: 2.4rem; border: 1px solid var(--line); border-radius: 8px; }
+.mx-own { margin: 14px 0 4px; } .mx-own label { display: block; font-weight: 600; margin-bottom: 6px; } .mx-own textarea { min-height: 4.5rem; } .mx-own .note { margin: 4px 0 0; }
 .mx-unsure label { font-weight: 600; } .mx-unsure input { width: 1.05rem; height: 1.05rem; vertical-align: -2px; }
 .mx-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 .mx-side { margin-top: 18px; color: var(--muted); }
