@@ -212,7 +212,7 @@
       };
       draw();
       const drawn = draw;
-      draw = () => { drawn(); debugSelect(order.slice(0, sel.min)); };   // TEMPORARY debug panel
+      draw = () => { drawn(); debugSelect(order.slice(0, sel.min)); };   // owner debug panel
       choices = list;
     } else {
       choices = h('div', { class: 'mx-opts' }, q.options.map((o, i) => {
@@ -225,7 +225,7 @@
         return h('label', { class: 'mx-opt', for: id }, input, h('span', {}, o.label));
       }));
     }
-    if (!rank) choices.addEventListener('change', () => debugSelect([...choices.querySelectorAll('input:checked')].map((x) => x.value)));   // TEMPORARY debug panel
+    if (!rank) choices.addEventListener('change', () => debugSelect([...choices.querySelectorAll('input:checked')].map((x) => x.value)));   // owner debug panel
     const unsure = h('input', { type: 'checkbox', id: 'mx-unsure', name: 'unsure' });
     const msg = h('p', { class: 'mx-err', role: 'alert', hidden: true });
     const send = async (skip) => {
@@ -497,9 +497,9 @@
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
   }
 
-  // ---------------------------------------------------------------- TEMPORARY debug panel (testing only; remove later)
-  // Shown only when the owner-session API sends `debug` (Worker flag EXPRESS_DEBUG) and only on wide desktop screens
-  // (CSS .mx-dbg in style.css hides it below 1280px). Left of the question: what the selected answer would change (live)
+  // ---------------------------------------------------------------- owner debug panel (testing aid)
+  // Loaded through GET /attempts/{id}/debug (owner session only); the Worker flag EXPRESS_DEBUG switches it, and with the
+  // flag off that request answers 404 and no panel appears. Wide desktop screens only (CSS .mx-dbg hides it below 1280px). Left of the question: what the selected answer would change (live)
   // and the impact of the last answer; right: the next question and the one after it.
   // To remove: delete this block, the `debugPanel(...)` / `debugSelect(...)` calls and the `.mx-dbg` CSS block.
   let dbgWhatIf = null, dbgNowBox = null, dbgToken = 0, dbgCache = {}, dbgSelected = null;

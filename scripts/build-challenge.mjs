@@ -174,10 +174,14 @@ function expressPage(k) {
 `;
 }
 
+// `--express` writes only the two Express pages (npm run build:express): safe for Express-only changes, because the hub
+// pages are finished later in the full build (finalize-uk, finalize-html) and must not be rewritten on their own.
+const expressOnly = process.argv.includes('--express');
 for (const k of ['en', 'uk']) {
   const d = join(ROOT, 'public', k === 'uk' ? 'uk' : '', 'challenge');
   mkdirSync(join(d, 'express'), { recursive: true });
-  writeFileSync(join(d, 'index.html'), page(k));
+  if (!expressOnly) writeFileSync(join(d, 'index.html'), page(k));
   writeFileSync(join(d, 'express', 'index.html'), expressPage(k));
 }
-console.log('challenge: hub + Managerial DNA (Express) pilot pages, en + uk written');
+console.log(expressOnly ? `challenge: Managerial DNA (Express) pages only, en + uk written (assets v=${ASSET_V})`
+  : 'challenge: hub + Managerial DNA (Express) pilot pages, en + uk written');

@@ -1131,7 +1131,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .mx-card svg { display: block; width: 100%; height: auto; max-width: 720px; border-radius: 14px; }
 .mx-v2-slot { margin-top: 26px; padding-top: 10px; border-top: 1px solid var(--line); }
 
-/* ---- TEMPORARY Express debug panel (owner testing only; remove with debugPanel() in express.js). Desktop only.
+/* ---- Express owner debug panel (testing aid; Worker flag EXPRESS_DEBUG, see debugPanel() in express.js). Desktop only.
    Left of the question: live "what will change" box (closest) and the last answer's impact; right: next questions. */
 .mx-dbg { display: none; }
 @media (min-width: 1280px) {
