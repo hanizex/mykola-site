@@ -113,15 +113,22 @@
       const when = new Date(a.created_at).toLocaleString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
       const del = h('button', { class: 'linkbtn', type: 'button', onclick: () => confirmBox(row, T.confirmDelete, T.confirmYes, async () => { await api('DELETE', `/attempts/${a.id}`); route(); }) }, T.delete);
       const open = a.status === 'finished' ? h('a', { class: 'btn ghost', href: '#r=' + a.id }, T.viewReport) : h('a', { class: 'btn', href: '#a=' + a.id }, T.resume);
-      const row = h('li', {}, h('span', {}, `${when} · ${status[a.status] || a.status} · ${fmt(T.shownN, { n: a.shown })}`), h('span', { class: 'mx-actions' }, open, del));
+      const size = (me.plans || []).find((p) => p.version === a.plan && !p.default);
+      const row = h('li', {}, h('span', {}, `${when} · ${status[a.status] || a.status} · ${fmt(T.shownN, { n: a.shown })}${size ? ' · ' + fmt(T.planTag || '{n}', { n: size.items }) : ''}`), h('span', { class: 'mx-actions' }, open, del));
       return row;
     })) : say(T.noAttempts);
-    const start = h('button', { class: 'btn', type: 'button', onclick: async () => {
-      start.disabled = true;
-      const r = await api('POST', '/attempts', { locale: L });
-      if (r.status !== 200) { start.disabled = false; return root.prepend(say(T.error, 'note mx-err')); }
-      recoveryPanel(r.data);
-    } }, T.start);
+    // One button per plan the server offers: the default (24 questions) first, then the longer 30-question round.
+    const plans = me.plans && me.plans.length ? me.plans : [{ version: null, items: me.plan.items, minutes: me.plan.minutes, default: true }];
+    const startBtn = (p) => {
+      const b = h('button', { class: p.default ? 'btn' : 'btn ghost', type: 'button', onclick: async () => {
+        b.disabled = true;
+        const r = await api('POST', '/attempts', p.version ? { locale: L, plan: p.version } : { locale: L });
+        if (r.status !== 200) { b.disabled = false; return root.prepend(say(T.error, 'note mx-err')); }
+        recoveryPanel(r.data);
+      } }, p.default ? T.start : fmt(T.startPlan || '{n} questions', { n: p.items, m: p.minutes }));
+      return b;
+    };
+    const start = plans.flatMap((p, i) => (i ? [' ', startBtn(p)] : [startBtn(p)]));
     const out = h('button', { class: 'linkbtn', type: 'button', onclick: async () => { await api('POST', '/logout'); route(); } }, T.signOut);
     show(say(fmt(T.dashIntro, { n: me.plan.items, m: me.plan.minutes })), h('p', {}, start), h('h2', {}, T.attemptsH), list, h('p', {}, out));
   }

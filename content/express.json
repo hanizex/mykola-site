@@ -128,7 +128,9 @@
     "evidenceSources": "Evidence used: {p} main-answer observations and {s} supporting signals from the same answers ({w} of them weakening). Supporting signals count at reduced weight and never count as an independent second scenario.",
     "capabilityLine": "Cross-cutting capabilities (measured through supporting signals): coverage {c}, evidence confidence {f}.",
     "secondaryOnlyH": "Seen only as a supporting signal",
-    "secondaryOnlyNote": "These criteria showed up only as a side signal of another question. They add to coverage but are not reported as findings until a question that targets them confirms them."
+    "secondaryOnlyNote": "These criteria showed up only as a side signal of another question. They add to coverage but are not reported as findings until a question that targets them confirms them.",
+    "startPlan": "Longer round: {n} questions (about {m} min)",
+    "planTag": "{n}-question round"
   },
   "uk": {
     "pageTitle": "Managerial DNA (Express) – закритий пілот",
@@ -260,6 +262,8 @@
     "evidenceSources": "Використані докази: {p} спостережень за основною відповіддю і {s} додаткових сигналів із тих самих відповідей (з них {w} послаблюють). Додаткові сигнали мають меншу вагу і ніколи не рахуються як незалежний другий сценарій.",
     "capabilityLine": "Наскрізні здібності (виміряні через додаткові сигнали): охоплення {c}, достатність доказів {f}.",
     "secondaryOnlyH": "Видно лише як додатковий сигнал",
-    "secondaryOnlyNote": "Ці критерії з’явилися лише як побічний сигнал іншого запитання. Вони додають охоплення, але не показуються як висновки, доки їх не підтвердить запитання саме про них."
+    "secondaryOnlyNote": "Ці критерії з’явилися лише як побічний сигнал іншого запитання. Вони додають охоплення, але не показуються як висновки, доки їх не підтвердить запитання саме про них.",
+    "startPlan": "Довший раунд: {n} запитань (приблизно {m} хв)",
+    "planTag": "раунд на {n} запитань"
   }
 }
