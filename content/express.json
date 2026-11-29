@@ -1,7 +1,7 @@
 {
   "en": {
-    "pageTitle": "Managerial DNA (Express) – private pilot",
-    "pageDesc": "Managerial DNA (Express): an evidence-based view across 18 management domains. Private pilot.",
+    "pageTitle": "Managerial DNA (Express) – open pilot",
+    "pageDesc": "Managerial DNA (Express): an evidence-based view across 18 management domains. Open pilot: start without signing up.",
     "loading": "Loading…",
     "noscript": "This tool needs JavaScript.",
     "unavailable": "Managerial DNA is not available right now. The quiz on the Challenge AI page still works.",
@@ -117,7 +117,7 @@
     "notEligibleTheme": "does not qualify yet",
     "certV2H": "Shareable certificate (private preview)",
     "certContext": "Based on {q} answered questions across {d} of {t} management domains",
-    "certSub": "Test certificate · private pilot",
+    "certSub": "Test certificate · pilot",
     "download": "Download card (PNG)",
     "wordingAi": "Wording drafted by AI from your evidence and checked against it.",
     "wordingTpl": "Wording from the standard template.",
@@ -146,8 +146,8 @@
     "certNameNeeded": "Enter the name to show on the certificate (2 to 80 letters)."
   },
   "uk": {
-    "pageTitle": "Managerial DNA (Express) – закритий пілот",
-    "pageDesc": "Managerial DNA (Express): доказовий погляд на 18 доменів менеджменту. Закритий пілот.",
+    "pageTitle": "Managerial DNA (Express) – відкритий пілот",
+    "pageDesc": "Managerial DNA (Express): доказовий погляд на 18 доменів менеджменту. Відкритий пілот: почніть без реєстрації.",
     "loading": "Завантаження…",
     "noscript": "Для цього інструмента потрібен JavaScript.",
     "unavailable": "Managerial DNA зараз недоступний. Тест на сторінці Challenge AI працює.",
@@ -264,7 +264,7 @@
     "notEligibleTheme": "поки не проходить",
     "certV2H": "Сертифікат для поширення (приватний перегляд)",
     "certContext": "На основі {q} відповідей у {d} з {t} доменів менеджменту",
-    "certSub": "Тестовий сертифікат · закритий пілот",
+    "certSub": "Тестовий сертифікат · пілот",
     "download": "Завантажити картку (PNG)",
     "wordingAi": "Формулювання підготував AI на основі ваших доказів і перевірено за ними.",
     "wordingTpl": "Формулювання за стандартним шаблоном.",
