@@ -22,7 +22,7 @@
     "resume": "Continue",
     "viewReport": "Open report",
     "delete": "Delete",
-    "confirmDelete": "Delete this attempt with all answers and its report? This cannot be undone.",
+    "confirmDelete": "Delete this attempt with all answers, its report and any certificate made from it? This cannot be undone.",
     "confirmYes": "Yes, delete",
     "cancel": "Cancel",
     "attemptsH": "Your attempts",
@@ -132,9 +132,18 @@
     "startPlan": "Longer round: {n} questions (about {m} min)",
     "planTag": "{n}-question round",
     "writtenLabel": "Explain or write your own answer (optional)",
-    "writtenHint": "In English. It is scored against the same criteria as the options; to score it, the text is sent to Google Gemini.",
+    "writtenHint": "In English. It is scored against the same criteria as the options; to score it, the text is sent to Google Gemini. Don't include real names of people, clients or companies.",
     "writtenScoring": "Scoring your written answer…",
-    "writtenEnglish": "Please write your answer in English for now."
+    "writtenEnglish": "Please write your answer in English for now.",
+    "accessOpenTitle": "Start without signing up",
+    "accessOpenText": "Answer about 24 short questions and get a private report. Your attempts are kept in a private account in this browser, and only you can open or delete them.",
+    "startOpen": "Start",
+    "ownerToggle": "I have an access code",
+    "privacyLink": "How your answers are stored and deleted",
+    "signOutVisitor": "Sign out? This browser will forget your attempts. You can return to an attempt only with its recovery code.",
+    "confirmSignOut": "Yes, sign out",
+    "certName": "Name to show on the certificate",
+    "certNameNeeded": "Enter the name to show on the certificate (2 to 80 letters)."
   },
   "uk": {
     "pageTitle": "Managerial DNA (Express) – закритий пілот",
@@ -159,7 +168,7 @@
     "resume": "Продовжити",
     "viewReport": "Відкрити звіт",
     "delete": "Видалити",
-    "confirmDelete": "Видалити цю спробу з усіма відповідями і звітом? Скасувати це неможливо.",
+    "confirmDelete": "Видалити цю спробу з усіма відповідями, звітом і сертифікатом, якщо він був? Скасувати це неможливо.",
     "confirmYes": "Так, видалити",
     "cancel": "Скасувати",
     "attemptsH": "Ваші спроби",
@@ -270,8 +279,17 @@
     "startPlan": "Довший раунд: {n} запитань (приблизно {m} хв)",
     "planTag": "раунд на {n} запитань",
     "writtenLabel": "Поясніть або напишіть власну відповідь (необов’язково)",
-    "writtenHint": "Англійською. Її оцінюють за тими самими критеріями, що й варіанти; для оцінки текст надсилається в Google Gemini.",
+    "writtenHint": "Англійською. Її оцінюють за тими самими критеріями, що й варіанти; для оцінки текст надсилається в Google Gemini. Не вказуйте справжніх імен людей, клієнтів чи компаній.",
     "writtenScoring": "Оцінюємо вашу письмову відповідь…",
-    "writtenEnglish": "Поки що пишіть відповідь англійською, будь ласка."
+    "writtenEnglish": "Поки що пишіть відповідь англійською, будь ласка.",
+    "accessOpenTitle": "Почніть без реєстрації",
+    "accessOpenText": "Дайте відповідь приблизно на 24 короткі запитання й отримайте приватний звіт. Ваші спроби зберігаються в приватному обліковому записі в цьому браузері, і лише ви можете їх відкрити чи видалити.",
+    "startOpen": "Почати",
+    "ownerToggle": "У мене є код доступу",
+    "privacyLink": "Як зберігаються й видаляються ваші відповіді",
+    "signOutVisitor": "Вийти? Цей браузер забуде ваші спроби. Повернутися до спроби можна буде лише з її кодом відновлення.",
+    "confirmSignOut": "Так, вийти",
+    "certName": "Ім'я на сертифікаті",
+    "certNameNeeded": "Введіть ім'я для сертифіката (від 2 до 80 літер)."
   }
 }

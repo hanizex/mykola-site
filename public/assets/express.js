@@ -1,4 +1,5 @@
-/* Managerial DNA (Express): owner-only pilot UI. Talks to /api/challenge/express/* (private Worker; session cookie).
+/* Managerial DNA (Express) pilot UI. Talks to /api/challenge/express/* (private Worker; session cookie). The owner signs in
+   with the access code; when the Worker is open (EXPRESS_OPEN), anyone else starts in a private anonymous account of their own.
    No answer keys, rubrics or scoring here. DOM is built from text nodes only (no innerHTML).
    Views (location.hash): none = sign-in or attempt list, #a=<id> = an attempt, #r=<id> = its report. */
 (() => {
@@ -66,12 +67,15 @@
   });
 
   // ---------------------------------------------------------------- router
+  let OPEN = false, IS_OWNER = false;   // from /me: visitors may start without the code; the owner's name is on certificates
+  const privacyLink = () => (cfg.privacy ? h('p', { class: 'note' }, h('a', { href: cfg.privacy }, T.privacyLink)) : '');
   async function route() {
     stopBeat(); cur = null;
     const m = location.hash.match(/^#([ar])=([0-9a-f]{32})$/);
     show(say(T.loading));
     const me = await api('GET', '/me');
     if (me.status === 503 || me.status === 0 || me.status >= 500) return unavailable();
+    OPEN = !!me.data.open; IS_OWNER = !!me.data.owner;
     if (!me.data.authenticated) return access();
     if (m && m[1] === 'a') return attempt(m[2]);
     if (m && m[1] === 'r') return report(m[2]);
@@ -83,27 +87,52 @@
     show(say(T.unavailable), h('p', {}, h('a', { href: cfg.hub }, T.toHub)));
   }
 
-  // ---------------------------------------------------------------- access (owner password) and recovery
-  function access(errorMsg) {
+  // ---------------------------------------------------------------- access (open start, owner password) and recovery
+  // errorFrom: 'code' or 'recovery' reopens that folded form under the error message
+  function access(errorMsg, errorFrom) {
+    if (OPEN) return openAccess(errorMsg, errorFrom);
+    codeAccess(errorMsg, errorFrom);
+  }
+  // Open mode: one button starts a private anonymous account; the owner's code and recovery stay below.
+  function openAccess(errorMsg, errorFrom) {
+    const go = h('button', { class: 'btn', type: 'button', onclick: async () => {
+      go.disabled = true;
+      const r = await api('POST', '/visitor', {});
+      if (r.status === 200) return route();
+      access(r.status === 429 ? T.tooMany : T.error);
+    } }, T.startOpen);
+    const code = codeForm(errorFrom === 'code' ? errorMsg : null);
+    const owner = h('details', { class: 'mx-rec', open: errorFrom === 'code' }, h('summary', {}, T.ownerToggle), code.form);
+    show(h('h2', {}, T.accessOpenTitle), say(T.accessOpenText), errorMsg ? h('p', { class: 'mx-err', id: 'mx-err', role: 'alert' }, errorMsg) : '',
+      h('p', {}, go), privacyLink(), owner, recoveryForm(errorFrom === 'recovery'), h('p', {}, h('a', { href: cfg.hub }, T.toHub)));
+    (errorFrom === 'code' ? code.input : go).focus();
+  }
+  function codeAccess(errorMsg, errorFrom) {
+    const code = codeForm(errorMsg);
+    show(h('h2', {}, T.accessTitle), say(T.accessText), errorMsg ? h('p', { class: 'mx-err', id: 'mx-err', role: 'alert' }, errorMsg) : '', code.form, recoveryForm(errorFrom === 'recovery'),
+      privacyLink(), h('p', {}, h('a', { href: cfg.hub }, T.toHub)));
+    code.input.focus();
+  }
+  function codeForm(errorMsg) {
     const input = h('input', { type: 'password', id: 'mx-code', name: 'code', autocomplete: 'current-password', required: true, 'aria-describedby': errorMsg ? 'mx-err' : null });
     const form = h('form', { class: 'mx-form', onsubmit: async (ev) => {
       ev.preventDefault();
       const r = await api('POST', '/login', { password: input.value });
       if (r.status === 200) return route();
-      access(r.status === 429 ? T.tooMany : T.wrongCode);
+      access(r.status === 429 ? T.tooMany : T.wrongCode, 'code');
     } },
       h('label', { for: 'mx-code' }, T.codeLabel), input, h('button', { class: 'btn', type: 'submit' }, T.signIn));
+    return { form, input };
+  }
+  function recoveryForm(open) {
     const recInput = h('input', { type: 'text', id: 'mx-rec', name: 'recovery', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none', inputmode: 'latin' });
-    const rec = h('details', { class: 'mx-rec' }, h('summary', {}, T.recoveryToggle),
+    return h('details', { class: 'mx-rec', open: !!open }, h('summary', {}, T.recoveryToggle),
       h('form', { class: 'mx-form', onsubmit: async (ev) => {
         ev.preventDefault();
         const r = await api('POST', '/recover', { secret: recInput.value });
         if (r.status === 200) { location.hash = '#a=' + r.data.attempt_id; return; }
-        access(r.status === 429 ? T.tooMany : T.recoveryWrong);
+        access(r.status === 429 ? T.tooMany : T.recoveryWrong, 'recovery');
       } }, h('label', { for: 'mx-rec' }, T.recoveryLabel), recInput, h('button', { class: 'btn ghost', type: 'submit' }, T.recoverBtn)));
-    show(h('h2', {}, T.accessTitle), say(T.accessText), errorMsg ? h('p', { class: 'mx-err', id: 'mx-err', role: 'alert' }, errorMsg) : '', form, rec,
-      h('p', {}, h('a', { href: cfg.hub }, T.toHub)));
-    input.focus();
   }
 
   // ---------------------------------------------------------------- attempt list
@@ -129,8 +158,11 @@
       return b;
     };
     const start = plans.flatMap((p, i) => (i ? [' ', startBtn(p)] : [startBtn(p)]));
-    const out = h('button', { class: 'linkbtn', type: 'button', onclick: async () => { await api('POST', '/logout'); route(); } }, T.signOut);
-    show(say(fmt(T.dashIntro, { n: me.plan.items, m: me.plan.minutes })), h('p', {}, start), h('h2', {}, T.attemptsH), list, h('p', {}, out));
+    // A visitor's account lives only in this browser's cookie, so signing out is confirmed first.
+    const signOut = async () => { await api('POST', '/logout'); route(); };
+    const out = h('button', { class: 'linkbtn', type: 'button', onclick: () => (me.owner ? signOut() : confirmBox(outP, T.signOutVisitor, T.confirmSignOut, signOut)) }, T.signOut);
+    const outP = h('p', {}, out);
+    show(say(fmt(T.dashIntro, { n: me.plan.items, m: me.plan.minutes })), h('p', {}, start), h('h2', {}, T.attemptsH), list, outP, privacyLink());
   }
 
   function confirmBox(anchor, text, yes, action) {
@@ -351,14 +383,24 @@
     document.getElementById('mx-rep').focus();
   }
 
+  // A visitor types the name to show on a certificate (the owner's comes from the server); sent with the consent.
+  function nameField(id) {
+    if (IS_OWNER) return { node: '', value: () => undefined };
+    const input = h('input', { type: 'text', id, name: 'name', autocomplete: 'name', maxlength: '80', required: true });
+    return { node: h('p', {}, h('label', { for: id }, T.certName), ' ', input), value: () => input.value, input };
+  }
+  const certError = (box, r) => box.append(say(r.status === 400 && r.data.error === 'name_required' ? T.certNameNeeded : T.error, 'note mx-err'));
+
   function certBlock(id) {
     const box = h('section', { class: 'mx-cert-block', 'aria-labelledby': 'mx-cert-h' });
     const consent = h('input', { type: 'checkbox', id: 'mx-consent' });
+    const name = nameField('mx-cert-name');
     const btn = h('button', { class: 'btn ghost', type: 'button', onclick: async () => {
+      if (name.input && !name.value().trim()) { name.input.focus(); return; }
       if (!consent.checked) { consent.focus(); return; }
       btn.disabled = true;
-      const r = await api('POST', `/attempts/${id}/certificate`, { consent: true });
-      if (r.status !== 200) { btn.disabled = false; return box.append(say(T.error, 'note mx-err')); }
+      const r = await api('POST', `/attempts/${id}/certificate`, { consent: true, name: name.value() });
+      if (r.status !== 200) { btn.disabled = false; return certError(box, r); }
       if (r.data.status !== 'ready') return box.replaceChildren(h('h3', { id: 'mx-cert-h' }, T.certH), say(T.certNone));
       const c = r.data;
       const date = new Date(c.date).toLocaleDateString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'long' });
@@ -367,7 +409,7 @@
         h('ul', {}, c.claims.map((x) => h('li', {}, tx(x)))),
         h('p', { class: 'note' }, T.certNotice), h('p', { class: 'note' }, h('a', { href: (c.entry && c.entry[L]) || location.pathname }, T.certEntry))));
     } }, T.certBtn);
-    box.append(h('h3', { id: 'mx-cert-h' }, T.certH), h('p', {}, h('label', { for: 'mx-consent' }, consent, ' ', T.certConsent)), h('p', {}, btn));
+    box.append(h('h3', { id: 'mx-cert-h' }, T.certH), name.node, h('p', {}, h('label', { for: 'mx-consent' }, consent, ' ', T.certConsent)), h('p', {}, btn));
     return box;
   }
 
@@ -445,11 +487,13 @@
   function certV2Block(id, preview) {
     const box = h('section', { class: 'mx-cert-block' });
     const consent = h('input', { type: 'checkbox', id: 'mx-consent2' });
+    const name = nameField('mx-cert-name2');
     const btn = h('button', { class: 'btn ghost', type: 'button', onclick: async () => {
+      if (name.input && !name.value().trim()) { name.input.focus(); return; }
       if (!consent.checked) { consent.focus(); return; }
       btn.disabled = true;
-      const r = await api('POST', `/attempts/${id}/certificate${preview ? '?v=2' : ''}`, { consent: true });
-      if (r.status !== 200) { btn.disabled = false; return box.append(say(T.error, 'note mx-err')); }
+      const r = await api('POST', `/attempts/${id}/certificate${preview ? '?v=2' : ''}`, { consent: true, name: name.value() });
+      if (r.status !== 200) { btn.disabled = false; return certError(box, r); }
       if (r.data.status !== 'ready') return box.replaceChildren(h('h3', {}, T.certV2H), say(T.noTheme));
       const c = r.data;
       const svg = cardSvg(c);
@@ -459,7 +503,7 @@
         h('ul', { class: 'mx-find' }, c.themes.map((t) => h('li', { class: 'note' }, `${tx(t)} · ${T.evidence}: ${t.evidence_ids.join(', ')}`))),
         say(c.copy_source === 'gemini' ? T.wordingAi : T.wordingTpl));
     } }, T.certBtn);
-    box.append(h('h3', {}, T.certV2H), h('p', {}, h('label', { for: 'mx-consent2' }, consent, ' ', T.certConsent)), h('p', {}, btn));
+    box.append(h('h3', {}, T.certV2H), name.node, h('p', {}, h('label', { for: 'mx-consent2' }, consent, ' ', T.certConsent)), h('p', {}, btn));
     return box;
   }
 
@@ -576,7 +620,7 @@
   async function debugLoad() {
     const tok = ++dbgToken, id = A && A.id;
     dbgCache = {}; dbgSelected = null;
-    if (!id) return;
+    if (!id || !IS_OWNER) return;   // owner session only (the Worker refuses anyone else)
     const [nx, ls] = await Promise.all([api('GET', `/attempts/${id}/debug?part=next`), api('GET', `/attempts/${id}/debug?part=last`)]);
     if (tok !== dbgToken || (nx.status === 404 && ls.status === 404)) return;   // a newer view, or the debug flag is off
     const ok = (r) => r.status === 200 && !r.data.error;

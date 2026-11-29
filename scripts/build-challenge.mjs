@@ -138,7 +138,7 @@ const ASSET_V = createHash('sha256').update(readFileSync(join(ROOT, 'public', 'a
 function expressPage(k) {
   const u = UI[k];
   const t = X[k];
-  const cfg = { lang: k, api: '/api/challenge/express', other: k === 'uk' ? '/challenge/express/' : '/uk/challenge/express/', hub: `${u.pre}/challenge/`, t, domainsUk: DOMAINS_UK };
+  const cfg = { lang: k, api: '/api/challenge/express', other: k === 'uk' ? '/challenge/express/' : '/uk/challenge/express/', hub: `${u.pre}/challenge/`, privacy: `${u.privacyPath}#express`, t, domainsUk: DOMAINS_UK };
   return `<!doctype html>
 <html lang="${k}">
 <head>
