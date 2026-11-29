@@ -72,6 +72,9 @@
   async function route() {
     stopBeat(); cur = null;
     const m = location.hash.match(/^#([ar])=([0-9a-f]{32})$/);
+    // The intro (hero and the list of assessments) shows only on the start screen, not inside an attempt or a report.
+    for (const el of document.querySelectorAll('.mx-intro')) el.hidden = !!m;
+    title.textContent = m ? T.expressTitle : T.heroTitle;
     show(say(T.loading));
     const me = await api('GET', '/me');
     if (me.status === 503 || me.status === 0 || me.status >= 500) return unavailable();
@@ -484,6 +487,8 @@
     ];
   }
 
+  // Final result card (M2): the Worker decides the card type (strong, peak or zero) and sends titles in every tone;
+  // the person picks a tone here and the choice is saved (POST /tone). The card is not called a certificate.
   function certV2Block(id, preview) {
     const box = h('section', { class: 'mx-cert-block' });
     const consent = h('input', { type: 'checkbox', id: 'mx-consent2' });
@@ -494,14 +499,20 @@
       btn.disabled = true;
       const r = await api('POST', `/attempts/${id}/certificate${preview ? '?v=2' : ''}`, { consent: true, name: name.value() });
       if (r.status !== 200) { btn.disabled = false; return certError(box, r); }
-      if (r.data.status !== 'ready') return box.replaceChildren(h('h3', {}, T.certV2H), say(T.noTheme));
       const c = r.data;
-      const svg = cardSvg(c);
+      if (c.status !== 'ready') return box.replaceChildren(h('h3', {}, T.certV2H),
+        say(c.status === 'not_enough_answers' ? fmt(T.notEnough, { n: c.needed, q: c.context.questions }) : T.error));
+      let svg = cardSvg(c, c.tone);
+      const card = h('div', { class: 'mx-card' }, svg);
+      const tones = h('fieldset', { class: 'mx-tones' }, h('legend', {}, T.toneLegend), c.tones.map((t) => h('label', {},
+        h('input', { type: 'radio', name: 'mx-tone', value: t.id, checked: t.id === c.tone, onchange: () => {
+          c.tone = t.id; svg = cardSvg(c, t.id); card.replaceChildren(svg);
+          api('POST', `/attempts/${id}/tone`, { tone: t.id });
+        } }), ' ', T['tone_' + t.id] || t.label)));
       const dl = h('button', { class: 'btn', type: 'button', onclick: () => downloadPng(svg, `managerial-dna-${c.date.slice(0, 10)}.png`) }, T.download);
-      box.replaceChildren(h('h3', {}, T.certV2H), c.themes.length < 3 ? say(fmt(T.fewerThemes, { n: c.themes.length })) : '',
-        h('div', { class: 'mx-card' }, svg), h('p', {}, dl),
-        h('ul', { class: 'mx-find' }, c.themes.map((t) => h('li', { class: 'note' }, `${tx(t)} · ${T.evidence}: ${t.evidence_ids.join(', ')}`))),
-        say(c.copy_source === 'gemini' ? T.wordingAi : T.wordingTpl));
+      const ev = (c.domains || []).filter((d) => d.evidence_ids.length);
+      box.replaceChildren(h('h3', {}, T.certV2H), tones, card, h('p', {}, dl),
+        ev.length ? h('ul', { class: 'mx-find' }, ev.map((d) => h('li', { class: 'note' }, `${domainName(d)} · ${T.evidence}: ${d.evidence_ids.join(', ')}`))) : '');
     } }, T.certBtn);
     box.append(h('h3', {}, T.certV2H), name.node, h('p', {}, h('label', { for: 'mx-consent2' }, consent, ' ', T.certConsent)), h('p', {}, btn));
     return box;
@@ -511,7 +522,8 @@
   const NS = 'http://www.w3.org/2000/svg';
   function s(tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; }
   function wrap(text, max) { const out = []; let cur = ''; for (const w of String(text).split(/\s+/)) { if ((cur + ' ' + w).trim().length > max && cur) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); } if (cur) out.push(cur); return out; }
-  function cardSvg(c) {
+  const LEVEL = { confirmed: 'levelConfirmed', observed: 'levelObserved', peak: 'levelPeak' };
+  function cardSvg(c, tone) {
     const svg = s('svg', { viewBox: '0 0 1200 630', width: '1200', height: '630', role: 'img', 'aria-label': `${T.certTitle}: ${tx(c.name)}` });
     const g = s('linearGradient', { id: 'mxg', x1: '0', y1: '0', x2: '1', y2: '1' });
     g.append(s('stop', { offset: '0', 'stop-color': '#0b1020' }), s('stop', { offset: '1', 'stop-color': '#16213d' }));
@@ -521,15 +533,20 @@
     svg.append(s('text', { x: '72', y: '108', fill: '#5b9bf8', 'font-family': font, 'font-size': '30', 'font-weight': '800', 'letter-spacing': '1' }, 'MANAGERIAL DNA'));
     svg.append(s('text', { x: '72', y: '146', fill: '#94a3b8', 'font-family': font, 'font-size': '22' }, T.certSub));
     svg.append(s('text', { x: '72', y: '220', fill: '#ffffff', 'font-family': font, 'font-size': '52', 'font-weight': '800' }, tx(c.name)));
-    const n = c.themes.length, w = (1056 - (n - 1) * 24) / Math.max(n, 1);
-    c.themes.forEach((t, i) => {
+    // one box per domain (up to 3), or one box for the zero card: title in the chosen tone, level, then domain or note
+    const items = c.kind === 'zero' ? [{ title: c.titles[tone].title, level: T.levelZero, sub: c.titles[tone].note }]
+      : c.domains.map((d) => ({ title: d.titles[tone], level: T[LEVEL[d.level]], sub: domainName(d) }));
+    const n = items.length, w = (1056 - (n - 1) * 24) / Math.max(n, 1);
+    const big = n === 1, size = big ? 42 : n === 2 ? 30 : 26, lh = size + 8;
+    items.forEach((it, i) => {
       const x = 72 + i * (w + 24);
       svg.append(s('rect', { x, y: '262', width: w, height: '236', rx: '18', fill: '#ffffff', 'fill-opacity': '.06', stroke: '#f59e0b', 'stroke-opacity': '.6' }));
-      const title = wrap(tx(t), n === 1 ? 50 : n === 2 ? 30 : 20).slice(0, 3);
-      title.forEach((line, j) => svg.append(s('text', { x: x + 24, y: 304 + j * 32, fill: '#ffffff', 'font-family': font, 'font-size': '26', 'font-weight': '800' }, line)));
-      const copy = t.copy ? tx(t.copy) : '';
-      const top = 304 + title.length * 32 + 12;
-      wrap(copy, n === 1 ? 84 : n === 2 ? 46 : 31).slice(0, Math.floor((486 - top) / 24) + 1).forEach((line, j) => svg.append(s('text', { x: x + 24, y: top + j * 24, fill: '#cbd5e1', 'font-family': font, 'font-size': '18' }, line)));
+      const lines = wrap(it.title, big ? 40 : n === 2 ? 26 : 18).slice(0, 3);
+      lines.forEach((line, j) => svg.append(s('text', { x: x + 24, y: 262 + 24 + size + j * lh, fill: '#ffffff', 'font-family': font, 'font-size': size, 'font-weight': '800' }, line)));
+      const top = 262 + 24 + size + (lines.length - 1) * lh + 40;
+      svg.append(s('text', { x: x + 24, y: top, fill: '#f59e0b', 'font-family': font, 'font-size': '19', 'font-weight': '700' }, it.level));
+      wrap(it.sub, big ? 84 : n === 2 ? 44 : 30).slice(0, Math.max(1, Math.floor((486 - top - 28) / 24) + 1))
+        .forEach((line, j) => svg.append(s('text', { x: x + 24, y: top + 30 + j * 24, fill: '#cbd5e1', 'font-family': font, 'font-size': '18' }, line)));
     });
     const date = new Date(c.date).toLocaleDateString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'long' });
     svg.append(s('text', { x: '72', y: '552', fill: '#e2e8f0', 'font-family': font, 'font-size': '21' }, fmt(T.certContext, { q: c.context.questions, d: c.context.domains_sampled, t: c.context.domains_total })));

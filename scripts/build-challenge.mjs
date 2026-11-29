@@ -27,7 +27,7 @@ const UI = {
     title: 'Challenge AI: management tools by Mykola Kalakutskyi',
     desc: 'Challenge AI tools: Managerial DNA (Express), an evidence-based view across 18 management domains (open pilot), and a free 6-question quiz on whether AI can solve your work problem.',
     hubLead: 'Tools that check management thinking against evidence, not opinions.',
-    pilot: 'Open pilot', dnaTitle: 'Managerial DNA (Express)', dnaText: 'A quick, evidence-based view across all 18 management domains: up to 24 questions and about 15 minutes. You get three separate measures (observed competency, coverage, evidence confidence), what was not measured, and a private report.', dnaCta: 'Open Managerial DNA', dnaNote: 'This is a pilot. You can start without signing up.',
+    pilot: 'Open pilot', dnaTitle: 'Managerial DNA (Express)', dnaText: 'Everyone manages something. Answer real-life decision scenarios across 18 management domains, see your strongest instincts and get a final result to share. You also get a private report with three separate measures and a list of what was not measured. Free, at your own pace.', dnaCta: 'Check my Managerial DNA', dnaNote: 'This is a pilot. You can start without signing up.',
     quizH: 'Can AI solve your problem?',
     progress: 'Question {n} of {t}', back: 'Back', why: 'Why this verdict', steps: 'Next steps', promptTitle: 'Prompt for your chatbot', promptHint: 'Copy it into the AI tool you use. Add one or two lines about your situation.',
     copy: 'Copy prompt', copied: 'Copied', shareCopy: 'Copy result text', again: 'Take the quiz again', intro: 'Book a free intro call', tried: 'Tried it and still stuck?', triedLink: 'Book a free intro call',
@@ -42,7 +42,7 @@ const UI = {
     title: 'Challenge AI: інструменти для менеджерів від Миколи Калакуцького',
     desc: 'Інструменти Challenge AI: Managerial DNA (Express), доказовий погляд на всі 18 доменів менеджменту (відкритий пілот), і безкоштовний тест із 6 запитань: чи вирішить ШІ вашу робочу проблему.',
     hubLead: 'Інструменти, які перевіряють управлінське мислення доказами, а не думками.',
-    pilot: 'Відкритий пілот', dnaTitle: 'Managerial DNA (Express)', dnaText: 'Швидкий доказовий погляд на всі 18 доменів менеджменту: до 24 запитань і близько 15 хвилин. Ви отримуєте три окремі показники (спостережена компетенція, покриття, достатність доказів), список того, що не виміряно, і приватний звіт.', dnaCta: 'Відкрити Managerial DNA', dnaNote: 'Це пілотна версія. Можна почати без реєстрації.',
+    pilot: 'Відкритий пілот', dnaTitle: 'Managerial DNA (Express)', dnaText: 'Кожен чимось керує. Відповідайте на життєві сценарії рішень у 18 доменах менеджменту, побачте свої найсильніші інстинкти й отримайте фінальний результат, яким можна поділитися. Також ви отримуєте приватний звіт із трьома окремими показниками й переліком того, що не виміряно. Безкоштовно, у вашому темпі.', dnaCta: 'Перевірити мою Managerial DNA', dnaNote: 'Це пілотна версія. Можна почати без реєстрації.',
     quizH: 'Чи вирішить ШІ вашу проблему?',
     progress: 'Запитання {n} з {t}', back: 'Назад', why: 'Чому такий висновок', steps: 'Наступні кроки', promptTitle: 'Промпт для вашого чатбота', promptHint: 'Скопіюйте його в ШІ-інструмент, яким користуєтеся. Додайте один-два рядки про свою ситуацію.',
     copy: 'Копіювати промпт', copied: 'Скопійовано', shareCopy: 'Копіювати текст результату', again: 'Пройти тест ще раз', intro: 'Записатися на безкоштовне знайомство', tried: 'Спробували, а проблема лишилась?', triedLink: 'Запишіться на безкоштовне знайомство',
@@ -161,9 +161,18 @@ function expressPage(k) {
   <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.pre}/challenge/">Challenge AI</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}<a href="${cfg.other}" hreflang="${u.otherHl}" lang="${u.otherHl}" title="${u.otherTitle}" id="mx-lang">${u.otherLabel}</a></nav></div></header>
   <main class="wrap mx">
     <p class="note"><a href="${u.pre}/challenge/">Challenge AI</a> · <span class="tool-tag">${esc(u.pilot)}</span></p>
-    <h1 id="mx-title" tabindex="-1">Managerial DNA (Express)</h1>
+    <h1 id="mx-title" tabindex="-1">${esc(t.heroTitle)}</h1>
+    <p class="lead mx-intro">${esc(t.heroLead)}</p>
     <div id="mx" aria-live="polite"><p class="note">${esc(t.loading)}</p></div>
     <noscript><p class="note">${esc(t.noscript)}</p></noscript>
+    <div class="mx-intro">
+      <ul class="mx-pills">${t.heroPills.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      <p class="note">${esc(t.heroAnyone)}</p>
+    </div>
+    <section class="mx-intro mx-teaser" aria-labelledby="mx-teaser-h">
+      <h2 id="mx-teaser-h">${esc(t.teaserH)}</h2>
+      <ul>${t.teaser.map(([n, tag, x]) => `<li><p class="tool-tag">${esc(tag)}</p><h3>${esc(n)}</h3><p class="note">${esc(x)}</p></li>`).join('')}</ul>
+    </section>
   </main>
   <footer class="site"><div class="wrap">© <span id="y">2026</span> ${esc(u.name)} · <a href="${u.pre}/challenge/">Challenge AI</a> · <a href="${u.privacyPath}">${u.privacy}</a> · <a href="${u.termsPath}">${u.terms}</a></div></footer>
   <script type="application/json" id="mx-cfg">${JSON.stringify(cfg).replace(/</g, '\\u003c')}</script>

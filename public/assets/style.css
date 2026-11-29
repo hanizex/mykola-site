@@ -1130,6 +1130,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .mx-dev { padding: 12px 16px; border-left: 3px solid var(--amber, #f59e0b); background: var(--surface); border-radius: 0 12px 12px 0; }
 .mx-tech { margin: 22px 0; } .mx-tech summary { cursor: pointer; font-weight: 700; color: var(--accent); }
 .mx-card svg { display: block; width: 100%; height: auto; max-width: 720px; border-radius: 14px; }
+.mx-pills { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 24px 0 12px; }
+.mx-pills li { padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .9rem; font-weight: 600; }
+.mx-teaser { margin-top: 40px; }
+.mx-teaser ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; list-style: none; padding: 0; margin: 0; }
+.mx-teaser li { padding: 16px; border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 14px; }
+.mx-teaser h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.mx-tones { border: 0; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+.mx-tones legend { float: left; margin-right: 12px; font-weight: 700; }
 .mx-v2-slot { margin-top: 26px; padding-top: 10px; border-top: 1px solid var(--line); }
 
 /* ---- Express owner debug panel (testing aid; Worker flag EXPRESS_DEBUG, see debugPanel() in express.js). Desktop only.
