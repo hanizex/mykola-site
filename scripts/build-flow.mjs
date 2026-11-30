@@ -294,7 +294,8 @@ ${t.sections.map((s) => `
 }); };
 
 const requestPage = (c) => { const r = REQ[c.lang]; return shell(c, {
-  title: r.title, noindex: true,
+  title: r.title, desc: r.lead, canonical: `${c.pre}/request/`,
+  alts: [{ l: 'en', h: '/request/' }, { l: 'uk', h: '/uk/request/' }, { l: 'x-default', h: '/request/' }],
   body: `    <h1 style="font-size:2rem">${esc(r.h1)}</h1>
     <p class="lead">${esc(r.lead)}</p>
     <form id="rq" class="panel" autocomplete="on" novalidate>

@@ -91,7 +91,7 @@ function page(k) {
   <link rel="stylesheet" href="/assets/style.css">
   <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
-<body class="r-page">
+<body>
   <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.cvPath}">${u.cv}</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}<a href="${u.other}" hreflang="${u.otherHl}" lang="${u.otherHl}" title="${u.otherTitle}">${u.otherLabel}</a></nav></div></header>
   <main class="wrap">
     <h1>Challenge AI</h1>
@@ -146,8 +146,10 @@ function expressPage(k) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(t.pageTitle)}</title>
   <meta name="description" content="${esc(t.pageDesc)}">
-  <meta name="robots" content="noindex, nofollow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="${SITE}${u.pre}/challenge/express/">
   <link rel="alternate" hreflang="en" href="${SITE}/challenge/express/">
+  <link rel="alternate" hreflang="x-default" href="${SITE}/challenge/express/">
   <link rel="alternate" hreflang="uk" href="${SITE}/uk/challenge/express/">
   <meta property="og:title" content="${esc(t.pageTitle)}">
   <meta property="og:description" content="${esc(t.pageDesc)}">
@@ -206,7 +208,7 @@ function resultTemplate() {
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V}">
 </head>
-<body>
+<body class="r-page">
   <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="/challenge/">Challenge AI</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}</nav></div></header>
   <main class="wrap">
 {{MAIN}}
@@ -255,8 +257,10 @@ function consultPage(k) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(c.title)}</title>
   <meta name="description" content="${esc(c.desc)}">
-  <meta name="robots" content="noindex, nofollow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="${SITE}${u.pre}/consult/management-dna/">
   <link rel="alternate" hreflang="en" href="${SITE}/consult/management-dna/">
+  <link rel="alternate" hreflang="x-default" href="${SITE}/consult/management-dna/">
   <link rel="alternate" hreflang="uk" href="${SITE}/uk/consult/management-dna/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V}">

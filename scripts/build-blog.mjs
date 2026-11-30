@@ -320,6 +320,11 @@ function sitemap() {
       rows.push(x(`${SITE}${t}`, '', al), x(`${SITE}/uk${t}`, '', al));
     }
   }
+  for (const t of ['/challenge/express/', '/consult/management-dna/', '/request/']) {   // opened to search 30 Nov 2026 (owner)
+    if (!existsSync(join(PUBLIC, t.slice(1), 'index.html')) || !existsSync(join(PUBLIC, 'uk', t.slice(1), 'index.html'))) continue;
+    const al = [{ l: 'en', h: `${SITE}${t}` }, { l: 'uk', h: `${SITE}/uk${t}` }, { l: 'x-default', h: `${SITE}${t}` }];
+    rows.push(x(`${SITE}${t}`, '', al), x(`${SITE}/uk${t}`, '', al));
+  }
   const enIdx = published('en'), ukIdx = published('uk');
   const idxAlts = enIdx.length && ukIdx.length ? [{ l: 'en', h: `${SITE}/blog/` }, { l: 'uk', h: `${SITE}/uk/blog/` }, { l: 'x-default', h: `${SITE}/blog/` }] : [];
   const lastLive = (l) => (l.find(live) || l[l.length - 1]).updated;
