@@ -214,7 +214,11 @@
       ]
     ],
     "pngWide": "Download PNG (1200×630)",
-    "pngSquare": "Download PNG (1080×1080)"
+    "pngSquare": "Download PNG (1080×1080)",
+    "consultH": "Want to turn {domain} into a strength?",
+    "consultHNone": "Want to turn this report into a plan?",
+    "consultText": "Book a free 20-minute intro call with me, Mykola. We look at your result together and agree on one practical next step. You decide what to share from your report.",
+    "consultBtn": "Book a free intro call"
   },
   "uk": {
     "pageTitle": "Managerial DNA (Express) – відкритий пілот",
@@ -432,6 +436,10 @@
       ]
     ],
     "pngWide": "Завантажити PNG (1200×630)",
-    "pngSquare": "Завантажити PNG (1080×1080)"
+    "pngSquare": "Завантажити PNG (1080×1080)",
+    "consultH": "Хочете перетворити «{domain}» на сильну сторону?",
+    "consultHNone": "Хочете перетворити цей звіт на план?",
+    "consultText": "Запишіться на безкоштовну 20-хвилинну розмову зі мною, Миколою. Разом подивимося на ваш результат і домовимося про один практичний наступний крок. Що показувати зі звіту, вирішуєте ви.",
+    "consultBtn": "Записатися на безкоштовну розмову"
   }
 }

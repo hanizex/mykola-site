@@ -138,7 +138,7 @@ const ASSET_V = createHash('sha256').update(readFileSync(join(ROOT, 'public', 'a
 function expressPage(k) {
   const u = UI[k];
   const t = X[k];
-  const cfg = { lang: k, api: '/api/challenge/express', other: k === 'uk' ? '/challenge/express/' : '/uk/challenge/express/', hub: `${u.pre}/challenge/`, privacy: `${u.privacyPath}#express`, t, domainsUk: DOMAINS_UK };
+  const cfg = { lang: k, api: '/api/challenge/express', home: u.home, consultPage: `${u.pre}/consult/management-dna/`, other: k === 'uk' ? '/challenge/express/' : '/uk/challenge/express/', hub: `${u.pre}/challenge/`, privacy: `${u.privacyPath}#express`, t, domainsUk: DOMAINS_UK };
   return `<!doctype html>
 <html lang="${k}">
 <head>
@@ -218,6 +218,67 @@ function resultTemplate() {
 `;
 }
 
+// M6 variant B: a page for people who finished a Managerial DNA assessment (linked only from the private report).
+// Offers the free intro call, like variant A (the home page's consultation section). Not indexed.
+const CONSULT = {
+  en: {
+    title: 'Managerial DNA: turn your result into a plan',
+    desc: 'You have your Managerial DNA result. Book a free 20-minute intro call with Mykola Kalakutskyi and turn one finding into a practical next step.',
+    h1: 'You have seen your Managerial DNA. Now turn it into a plan.',
+    lead: 'A report shows where you stand. It does not tell you what to do on Monday. That is what the call is for.',
+    coverH: 'What we cover in 20 minutes',
+    cover: ['Your strongest instinct, and how to use it on purpose.', 'The one thing to try from your report, on a real case from your work.', 'A practical next step you can start this week.'],
+    privacy: 'The call is free and online. Your report stays private: I see only what you choose to show me.',
+    cta: 'Book a free intro call',
+    more: 'Need a full hour on a concrete problem?', moreLink: 'See the one-hour consultation',
+    back: 'Back to Managerial DNA',
+  },
+  uk: {
+    title: 'Managerial DNA: перетворіть результат на план',
+    desc: 'У вас є результат Managerial DNA. Запишіться на безкоштовну 20-хвилинну розмову з Миколою Калакуцьким і перетворіть один висновок на практичний наступний крок.',
+    h1: 'Ви побачили свою Managerial DNA. Тепер перетворімо її на план.',
+    lead: 'Звіт показує, де ви зараз. Він не каже, що робити в понеділок. Для цього й потрібна розмова.',
+    coverH: 'Що встигнемо за 20 хвилин',
+    cover: ['Ваш найсильніший інстинкт і як застосовувати його свідомо.', 'Одне, що варто спробувати зі звіту, на реальному кейсі з вашої роботи.', 'Практичний наступний крок, який можна почати цього тижня.'],
+    privacy: 'Розмова безкоштовна й онлайн. Ваш звіт лишається приватним: я бачу лише те, що ви самі покажете.',
+    cta: 'Записатися на безкоштовну розмову',
+    more: 'Потрібна ціла година на конкретну проблему?', moreLink: 'Дивіться годинну консультацію',
+    back: 'Назад до Managerial DNA',
+  },
+};
+function consultPage(k) {
+  const u = UI[k], c = CONSULT[k];
+  return `<!doctype html>
+<html lang="${k}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(c.title)}</title>
+  <meta name="description" content="${esc(c.desc)}">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="alternate" hreflang="en" href="${SITE}/consult/management-dna/">
+  <link rel="alternate" hreflang="uk" href="${SITE}/uk/consult/management-dna/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V}">
+</head>
+<body>
+  <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.pre}/challenge/">Challenge AI</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}<a href="${k === 'uk' ? '/consult/management-dna/' : '/uk/consult/management-dna/'}" hreflang="${u.otherHl}" lang="${u.otherHl}" title="${u.otherTitle}">${u.otherLabel}</a></nav></div></header>
+  <main class="wrap">
+    <h1 style="font-size:2rem">${esc(c.h1)}</h1>
+    <p class="lead">${esc(c.lead)}</p>
+    <div class="panel"><h2 class="sub" style="font-size:1.1rem">${esc(c.coverH)}</h2><ul class="tick">${c.cover.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    <p style="margin-top:22px"><a class="btn" href="${introLink('mdna-report-b-' + k)}" target="_blank" rel="noopener noreferrer" data-ev="intro_click">${esc(c.cta)}</a></p>
+    <p class="note">${esc(c.privacy)}</p>
+    <p class="note">${esc(c.more)} <a href="${u.home}#consult">${esc(c.moreLink)}</a></p>
+    <p class="note"><a href="${u.pre}/challenge/express/">${esc(c.back)}</a></p>
+  </main>
+  <footer class="site"><div class="wrap">© <span id="y">2026</span> ${esc(u.name)} · <a href="${u.pre}/challenge/">Challenge AI</a> · <a href="${u.privacyPath}">${u.privacy}</a> · <a href="${u.termsPath}">${u.terms}</a></div></footer>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>
+`;
+}
+
 // `--express` writes only the two Express pages (npm run build:express): safe for Express-only changes, because the hub
 // pages are finished later in the full build (finalize-uk, finalize-html) and must not be rewritten on their own.
 const expressOnly = process.argv.includes('--express');
@@ -228,5 +289,10 @@ for (const k of ['en', 'uk']) {
   writeFileSync(join(d, 'express', 'index.html'), expressPage(k));
 }
 writeFileSync(join(ROOT, 'public', 'challenge', 'express', 'result-template.html'), resultTemplate());
+for (const k of ['en', 'uk']) {   // M6 variant B page
+  const d = join(ROOT, 'public', k === 'uk' ? 'uk' : '', 'consult', 'management-dna');
+  mkdirSync(d, { recursive: true });
+  writeFileSync(join(d, 'index.html'), consultPage(k));
+}
 console.log(expressOnly ? `challenge: Managerial DNA (Express) pages only, en + uk written (assets v=${ASSET_V})`
   : 'challenge: hub + Managerial DNA (Express) pilot pages, en + uk written');

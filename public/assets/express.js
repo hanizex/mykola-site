@@ -386,6 +386,7 @@
         + (d.uncertainty_rate !== null ? ' ' + fmt(T.uncertaintyRate, { r: d.uncertainty_rate }) : '')),
       h('h3', {}, T.strengthsH), findList(d.strengths),
       h('h3', {}, T.improveH), findList(d.improve),
+      consultBlock(id, d, d.improve[0] ? domainName(byId[d.improve[0].domain]) : null),
       d.conflicts.length ? [h('h3', {}, T.conflictsH), findList(d.conflicts)] : '',
       L === 'uk' ? say(T.statementsEn) : '',
       table,
@@ -411,6 +412,20 @@
     return h('section', { class: 'mx-cert-block', 'aria-labelledby': 'mx-diff-h' }, h('h3', { id: 'mx-diff-h' }, T.difficultyH),
       moved.length ? h('ul', { class: 'mx-find' }, moved.map((x) => h('li', {}, `${domainName(x)}: 3 → ${r.levels[x.id]}`))) : say(T.difficultyNone),
       say(fmt(T.difficultyChanges, { n: r.changes.length })));
+  }
+
+  // M6: the consultation button in the private report (all modes), right after what to improve. The variant is fixed per
+  // attempt by the server: 'a' opens the consultation section of the home page, 'b' the page for assessment finishers.
+  // Both offer the free intro call. The click is counted (anonymous, with the variant) before the new tab opens.
+  function consultBlock(id, d, domain) {
+    if (!d.consult) return '';
+    const v = d.consult.variant === 'b' ? 'b' : 'a';
+    const href = v === 'b' ? `${cfg.consultPage}?src=mdna_report&v=b` : `${cfg.home}?src=mdna_report&v=a#consult`;
+    const go = h('a', { class: 'btn', href, target: '_blank', rel: 'noopener', 'data-variant': v, onclick: () => {
+      try { fetch(`${API}/attempts/${id}/consult`, { method: 'POST', credentials: 'same-origin', keepalive: true }); } catch (e) { /* the link still opens */ }
+    } }, T.consultBtn);
+    return h('section', { class: 'mx-consult', 'aria-labelledby': 'mx-consult-h' },
+      h('h3', { id: 'mx-consult-h' }, domain ? fmt(T.consultH, { domain }) : T.consultHNone), say(T.consultText, 'mx-consult-text'), h('p', {}, go));
   }
 
   // A visitor types the name to show on a certificate (the owner's comes from the server); sent with the consent.
@@ -503,6 +518,7 @@
       h('p', { class: 'mx-breadth' }, fmt(T.breadth, { n: v.breadth.domains_sampled, t: v.breadth.domains_total, q: v.breadth.answered })),
       h('h3', {}, T.strengthsV2H), strengths,
       dev ? [h('h3', {}, T.devH), dev] : '',
+      v.preview ? '' : consultBlock(id, d, v.development ? domainName(byId[v.development.domain]) : null),
       h('h3', {}, T.themesH), themes,
       certV2Block(id, v.preview),
       h('h3', {}, T.timingH),

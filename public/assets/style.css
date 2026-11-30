@@ -1148,6 +1148,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .r-items { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 12px; }
 .r-items li { padding: 12px 16px; border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 14px; }
 .r-cta { margin-top: 32px; }
+.mx-consult { margin: 22px 0; padding: 16px 18px; border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 14px; background: var(--surface); }
+.mx-consult h3 { margin-top: 0; }
 .mx-v2-slot { margin-top: 26px; padding-top: 10px; border-top: 1px solid var(--line); }
 
 /* ---- Express owner debug panel (testing aid; Worker flag EXPRESS_DEBUG, see debugPanel() in express.js). Desktop only.
