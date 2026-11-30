@@ -612,7 +612,7 @@
   const FONT = 'Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
   const SHORT_URL = 'mykola.pages.dev/challenge/express';
   // card labels: the short card form (cardLevel*, Anty M5.2) or the report label without '· Express' (the header says Express)
-  const short = (key) => T['card' + key[0].toUpperCase() + key.slice(1)] || String(T[key]).replace(/\s*·\s*Express$/, '');
+  const short = (key) => T['card' + key[0].toUpperCase() + key.slice(1)] || String(T[key]).replace(/\s*·\s*(Express|Експрес)$/, '');
   // M5.3: on the Ukrainian page the card is Ukrainian (titles_uk from the Worker; English when a title is missing)
   const ukT = (uk, en) => (L === 'uk' && uk) || en;
   const cardItems = (c, tone) => (c.kind === 'zero'
@@ -637,7 +637,7 @@
     g.append(s('stop', { offset: '0', 'stop-color': '#0b1020' }), s('stop', { offset: '1', 'stop-color': '#16213d' }));
     const defs = s('defs', {}); defs.append(g); svg.append(defs);
     svg.append(s('rect', { width: W, height: H, fill: 'url(#mxg)' }), s('rect', { x: '24', y: '24', width: W - 48, height: H - 48, rx: '28', fill: 'none', stroke: '#5b9bf8', 'stroke-opacity': '.55', 'stroke-width': '2' }));
-    svg.append(s('text', { x: '72', y: square ? '124' : '108', fill: '#5b9bf8', 'font-family': FONT, 'font-size': square ? '34' : '30', 'font-weight': '800', 'letter-spacing': '1' }, 'MANAGERIAL DNA'));
+    svg.append(s('text', { x: '72', y: square ? '124' : '108', fill: '#5b9bf8', 'font-family': FONT, 'font-size': square ? '34' : '30', 'font-weight': '800', 'letter-spacing': '1' }, T.cardBrand || 'MANAGERIAL DNA'));   // UK: УПРАВЛІНСЬКА ДНК
     svg.append(s('text', { x: '72', y: square ? '166' : '146', fill: '#94a3b8', 'font-family': FONT, 'font-size': square ? '24' : '22' }, T.certSub));
     let nameSize = square ? 56 : 52;   // a long name gets smaller, never cut off (M5.2)
     while (nameSize > 30 && textW(name, nameSize, 800) > W - 144) nameSize -= 2;

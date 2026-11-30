@@ -22,7 +22,7 @@ for (const k of ['en', 'uk']) for (const q of Q.questions) for (const o of q.opt
 
 const UI = {
   en: {
-    lang: 'en', pre: '', home: '/', other: '/uk/challenge/', otherLabel: 'UA', otherHl: 'uk', otherTitle: 'Читати українською', name: 'Mykola Kalakutskyi',
+    lang: 'en', hub: 'Challenge AI', pre: '', home: '/', other: '/uk/challenge/', otherLabel: 'UA', otherHl: 'uk', otherTitle: 'Читати українською', name: 'Mykola Kalakutskyi',
     cv: 'CV', cvPath: '/cv/', blog: 'Blog', blogPath: '/blog/', privacy: 'Privacy', privacyPath: '/privacy/', terms: 'Terms', termsPath: '/terms/', footOther: 'Українською',
     title: 'Challenge AI: management tools by Mykola Kalakutskyi',
     desc: 'Challenge AI tools: Managerial DNA (Express), an evidence-based view across 18 management domains (open pilot), and a free 6-question quiz on whether AI can solve your work problem.',
@@ -37,19 +37,19 @@ const UI = {
     prefill: 'My Challenge AI result: {verdict}.\nWhat pointed that way: {signals}.\nWhat I need help with: ', reqPath: '/request/',
   },
   uk: {
-    lang: 'uk', pre: '/uk', home: '/uk/', other: '/challenge/', otherLabel: 'EN', otherHl: 'en', otherTitle: 'Read in English', name: 'Микола Калакуцький',
+    lang: 'uk', hub: 'Виклик ШІ', pre: '/uk', home: '/uk/', other: '/challenge/', otherLabel: 'EN', otherHl: 'en', otherTitle: 'Read in English', name: 'Микола Калакуцький',
     cv: 'Резюме', cvPath: '/uk/cv/', blog: 'Блог', blogPath: '/uk/blog/', privacy: 'Конфіденційність', privacyPath: '/uk/privacy/', terms: 'Умови', termsPath: '/uk/terms/', footOther: 'English',
-    title: 'Challenge AI: інструменти для менеджерів від Миколи Калакуцького',
-    desc: 'Інструменти Challenge AI: Managerial DNA (Express), доказовий погляд на всі 18 доменів менеджменту (відкритий пілот), і безкоштовний тест із 6 запитань: чи вирішить ШІ вашу робочу проблему.',
+    title: 'Виклик ШІ: інструменти для менеджерів від Миколи Калакуцького',
+    desc: 'Інструменти «Виклик ШІ»: Управлінська ДНК (Експрес), доказовий погляд на всі 18 доменів менеджменту (відкритий пілот), і безкоштовний тест із 6 запитань: чи вирішить ШІ вашу робочу проблему.',
     hubLead: 'Інструменти, які перевіряють управлінське мислення доказами, а не думками.',
-    pilot: 'Відкритий пілот', dnaTitle: 'Managerial DNA (Express)', dnaText: 'Кожен чимось керує. Відповідайте на життєві сценарії рішень у 18 доменах менеджменту, побачте свої найсильніші інстинкти й отримайте фінальний результат, яким можна поділитися. Також ви отримуєте приватний звіт із трьома окремими показниками й переліком того, що не виміряно. Безкоштовно, у вашому темпі.', dnaCta: 'Перевірити мою Managerial DNA', dnaNote: 'Це пілотна версія. Можна почати без реєстрації.',
+    pilot: 'Відкритий пілот', dnaTitle: 'Управлінська ДНК (Експрес)', dnaText: 'Кожен чимось керує. Відповідайте на життєві сценарії рішень у 18 доменах менеджменту, побачте свої найсильніші інстинкти й отримайте фінальний результат, яким можна поділитися. Також ви отримуєте приватний звіт із трьома окремими показниками й переліком того, що не виміряно. Безкоштовно, у вашому темпі.', dnaCta: 'Перевірити мою Управлінську ДНК', dnaNote: 'Це пілотна версія. Можна почати без реєстрації.',
     quizH: 'Чи вирішить ШІ вашу проблему?',
     progress: 'Запитання {n} з {t}', back: 'Назад', why: 'Чому такий висновок', steps: 'Наступні кроки', promptTitle: 'Промпт для вашого чатбота', promptHint: 'Скопіюйте його в ШІ-інструмент, яким користуєтеся. Додайте один-два рядки про свою ситуацію.',
     copy: 'Копіювати промпт', copied: 'Скопійовано', shareCopy: 'Копіювати текст результату', again: 'Пройти тест ще раз', intro: 'Записатися на безкоштовне знайомство', tried: 'Спробували, а проблема лишилась?', triedLink: 'Запишіться на безкоштовне знайомство',
     noscript: 'Для тесту потрібен JavaScript. Ви все одно можете записатися на безкоштовне знайомство або почитати блог.', tryAi: 'Хочете спершу спробувати ШІ? Відкрити промпт',
     send: 'Надіслати результат Миколі', sendHint: 'Відкриє форму запиту з вашим результатом. Нічого не надсилається, доки ви самі не натиснете «Надіслати» у формі.',
     follow: 'Ще не час для розмови? Короткі нотатки про менеджмент я публікую в Telegram-каналі.', followLink: 'Outstanding PM у Telegram',
-    prefill: 'Мій результат у Challenge AI: {verdict}.\nНа що це вказує: {signals}.\nЗ чим мені потрібна допомога: ', reqPath: '/uk/request/',
+    prefill: 'Мій результат у «Виклику ШІ»: {verdict}.\nНа що це вказує: {signals}.\nЗ чим мені потрібна допомога: ', reqPath: '/uk/request/',
   },
 };
 
@@ -65,7 +65,7 @@ function page(k) {
     overrides: Q.overrides.map((o) => ({ if: o.if, minBand: o.minBand })),
     aiPrompt: Q.aiPrompt[k], share: Q.share[k],
   };
-  const ld = { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Challenge AI quiz', url: cfg.url, description: u.desc, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', inLanguage: k, isAccessibleForFree: true,
+  const ld = { '@context': 'https://schema.org', '@type': 'WebApplication', name: k === "uk" ? "Тест «Виклик ШІ»" : "Challenge AI quiz", url: cfg.url, description: u.desc, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', inLanguage: k, isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, author: { '@type': 'Person', name: u.name, url: `${SITE}${u.home}` } };
   const intro = Q.intro[k];
   return `<!doctype html>
@@ -94,7 +94,7 @@ function page(k) {
 <body>
   <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.cvPath}">${u.cv}</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}<a href="${u.other}" hreflang="${u.otherHl}" lang="${u.otherHl}" title="${u.otherTitle}">${u.otherLabel}</a></nav></div></header>
   <main class="wrap">
-    <h1>Challenge AI</h1>
+    <h1>${u.hub}</h1>
     <p class="lead">${esc(u.hubLead)}</p>
     <section class="tool-card" aria-labelledby="dna-h">
       <p class="tool-tag">${esc(u.pilot)}</p>
@@ -158,9 +158,9 @@ function expressPage(k) {
   <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V}">
 </head>
 <body>
-  <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.pre}/challenge/">Challenge AI</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}<a href="${cfg.other}" hreflang="${u.otherHl}" lang="${u.otherHl}" title="${u.otherTitle}" id="mx-lang">${u.otherLabel}</a></nav></div></header>
+  <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.pre}/challenge/">${u.hub}</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}<a href="${cfg.other}" hreflang="${u.otherHl}" lang="${u.otherHl}" title="${u.otherTitle}" id="mx-lang">${u.otherLabel}</a></nav></div></header>
   <main class="wrap mx">
-    <p class="note"><a href="${u.pre}/challenge/">Challenge AI</a> · <span class="tool-tag">${esc(u.pilot)}</span></p>
+    <p class="note"><a href="${u.pre}/challenge/">${u.hub}</a> · <span class="tool-tag">${esc(u.pilot)}</span></p>
     <h1 id="mx-title" tabindex="-1">${esc(t.heroTitle)}</h1>
     <p class="lead mx-intro">${esc(t.heroLead)}</p>
     <div id="mx" aria-live="polite"><p class="note">${esc(t.loading)}</p></div>
@@ -174,7 +174,7 @@ function expressPage(k) {
       <ul>${t.teaser.map(([n, tag, x]) => `<li><p class="tool-tag">${esc(tag)}</p><h3>${esc(n)}</h3><p class="note">${esc(x)}</p></li>`).join('')}</ul>
     </section>
   </main>
-  <footer class="site"><div class="wrap">© <span id="y">2026</span> ${esc(u.name)} · <a href="${u.pre}/challenge/">Challenge AI</a> · <a href="${u.privacyPath}">${u.privacy}</a> · <a href="${u.termsPath}">${u.terms}</a></div></footer>
+  <footer class="site"><div class="wrap">© <span id="y">2026</span> ${esc(u.name)} · <a href="${u.pre}/challenge/">${u.hub}</a> · <a href="${u.privacyPath}">${u.privacy}</a> · <a href="${u.termsPath}">${u.terms}</a></div></footer>
   <script type="application/json" id="mx-cfg">${JSON.stringify(cfg).replace(/</g, '\\u003c')}</script>
   <script src="/assets/site.js" defer></script>
   <script src="/assets/express.js?v=${ASSET_V}" defer></script>
@@ -208,11 +208,11 @@ function resultTemplate(k = 'en') {   // M5.3: one template per language (/r/<co
   <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V}">
 </head>
 <body class="r-page">
-  <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.pre}/challenge/">Challenge AI</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}{{SWITCH}}</nav></div></header>
+  <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.pre}/challenge/">${u.hub}</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}{{SWITCH}}</nav></div></header>
   <main class="wrap">
 {{MAIN}}
   </main>
-  <footer class="site"><div class="wrap">© <span id="y">2026</span> ${esc(u.name)} · <a href="${u.pre}/challenge/">Challenge AI</a> · <a href="${u.privacyPath}#express">${u.privacy}</a> · <a href="${u.termsPath}">${u.terms}</a></div></footer>
+  <footer class="site"><div class="wrap">© <span id="y">2026</span> ${esc(u.name)} · <a href="${u.pre}/challenge/">${u.hub}</a> · <a href="${u.privacyPath}#express">${u.privacy}</a> · <a href="${u.termsPath}">${u.terms}</a></div></footer>
   <script src="/assets/site.js" defer></script>
 </body>
 </html>
@@ -235,16 +235,16 @@ const CONSULT = {
     back: 'Back to Managerial DNA',
   },
   uk: {
-    title: 'Managerial DNA: перетворіть результат на план',
-    desc: 'У вас є результат Managerial DNA. Запишіться на безкоштовну 20-хвилинну розмову з Миколою Калакуцьким і перетворіть один висновок на практичний наступний крок.',
-    h1: 'Ви побачили свою Managerial DNA. Тепер перетворімо її на план.',
+    title: 'Управлінська ДНК: перетворіть результат на план',
+    desc: 'У вас є результат Управлінської ДНК. Запишіться на безкоштовну 20-хвилинну розмову з Миколою Калакуцьким і перетворіть один висновок на практичний наступний крок.',
+    h1: 'Ви побачили свою Управлінську ДНК. Тепер перетворімо її на план.',
     lead: 'Звіт показує, де ви зараз. Він не каже, що робити в понеділок. Для цього й потрібна розмова.',
     coverH: 'Що встигнемо за 20 хвилин',
     cover: ['Ваш найсильніший інстинкт і як застосовувати його свідомо.', 'Одне, що варто спробувати зі звіту, на реальному кейсі з вашої роботи.', 'Практичний наступний крок, який можна почати цього тижня.'],
     privacy: 'Розмова безкоштовна й онлайн. Ваш звіт лишається приватним: я бачу лише те, що ви самі покажете.',
     cta: 'Записатися на безкоштовну розмову',
     more: 'Потрібна ціла година на конкретну проблему?', moreLink: 'Дивіться годинну консультацію',
-    back: 'Назад до Managerial DNA',
+    back: 'Назад до Управлінської ДНК',
   },
 };
 function consultPage(k) {
@@ -265,7 +265,7 @@ function consultPage(k) {
   <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V}">
 </head>
 <body>
-  <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.pre}/challenge/">Challenge AI</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}<a href="${k === 'uk' ? '/consult/management-dna/' : '/uk/consult/management-dna/'}" hreflang="${u.otherHl}" lang="${u.otherHl}" title="${u.otherTitle}">${u.otherLabel}</a></nav></div></header>
+  <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.pre}/challenge/">${u.hub}</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}<a href="${k === 'uk' ? '/consult/management-dna/' : '/uk/consult/management-dna/'}" hreflang="${u.otherHl}" lang="${u.otherHl}" title="${u.otherTitle}">${u.otherLabel}</a></nav></div></header>
   <main class="wrap">
     <h1 style="font-size:2rem">${esc(c.h1)}</h1>
     <p class="lead">${esc(c.lead)}</p>
@@ -275,7 +275,7 @@ function consultPage(k) {
     <p class="note">${esc(c.more)} <a href="${u.home}#consult">${esc(c.moreLink)}</a></p>
     <p class="note"><a href="${u.pre}/challenge/express/">${esc(c.back)}</a></p>
   </main>
-  <footer class="site"><div class="wrap">© <span id="y">2026</span> ${esc(u.name)} · <a href="${u.pre}/challenge/">Challenge AI</a> · <a href="${u.privacyPath}">${u.privacy}</a> · <a href="${u.termsPath}">${u.terms}</a></div></footer>
+  <footer class="site"><div class="wrap">© <span id="y">2026</span> ${esc(u.name)} · <a href="${u.pre}/challenge/">${u.hub}</a> · <a href="${u.privacyPath}">${u.privacy}</a> · <a href="${u.termsPath}">${u.terms}</a></div></footer>
   <script src="/assets/site.js" defer></script>
 </body>
 </html>

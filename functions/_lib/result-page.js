@@ -67,7 +67,7 @@ ${P.bullets.map((b) => `          <li>${esc(b)}</li>`).join('\n')}
   let fill, other = '';
   if (!d) {
     fill = { TITLE: P.goneTitle, DESC: P.goneDesc, URL: url.origin + url.pathname, OG_IMAGE: `${url.origin}/assets/og/challenge.png`,
-      MAIN: `    <p class="note"><a href="${pre}/challenge/">Challenge AI</a> · Managerial DNA</p>\n    <h1 class="r-h1">${esc(P.goneH)}</h1>\n    <p class="lead">${esc(P.goneLead)}</p>\n${start(P.ctaGeneric)}\n${explore}` };
+      MAIN: `    <p class="note"><a href="${pre}/challenge/">${esc(P.hub)}</a> · ${esc(P.brand)}</p>\n    <h1 class="r-h1">${esc(P.goneH)}</h1>\n    <p class="lead">${esc(P.goneLead)}</p>\n${start(P.ctaGeneric)}\n${explore}` };
   } else {
     const uk = lang === 'uk';
     const items = d.items.map((i) => ({
@@ -90,7 +90,7 @@ ${items.map((i) => `          <li><strong>${esc(i.title)}</strong><br><span clas
       </div>`;
     const self = `${pre}/r/${d.code}`;
     other = uk ? `/r/${d.code}?lang=en` : `/uk/r/${d.code}`;
-    fill = { TITLE: `${d.display_name}: ${first.title} | Managerial DNA`, DESC: P.desc,
+    fill = { TITLE: `${d.display_name}: ${first.title} | ${P.brand}`, DESC: P.desc,
       URL: url.origin + self, OG_IMAGE: d.images && d.images.wide ? `${url.origin}/r/${d.code}/wide.jpg` : `${url.origin}/assets/og/challenge.png`,
       MAIN: `    <h1 class="r-h1">${esc(P.heading(d.display_name))}</h1>
     <div class="r-grid">
@@ -98,7 +98,7 @@ ${left}
 ${start(P.cta(shortName(d.display_name)))}
     </div>
     <div class="r-foot">
-      <p class="note">${esc(P.foot)} <a href="${pre}/challenge/">Challenge AI</a></p>
+      <p class="note">${esc(P.foot)} <a href="${pre}/challenge/">${esc(P.hub)}</a></p>
 ${explore}
     </div>` };
   }

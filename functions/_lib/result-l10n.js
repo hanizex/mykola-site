@@ -7,7 +7,7 @@ export const DOMAINS_UK = { SM: 'Стратегічний менеджмент',
 
 export const LEVELS = {
   en: { confirmed: 'Confirmed Strength · Express', observed: 'Observed Signal · Express', peak: 'Personal Peak · Express', zero: 'Rare result · Express' },
-  uk: { confirmed: 'Підтверджена сильна сторона · Express', observed: 'Помічений сигнал · Express', peak: 'Особистий пік · Express', zero: 'Рідкісний результат · Express' },
+  uk: { confirmed: 'Підтверджена сильна сторона · Експрес', observed: 'Помічений сигнал · Експрес', peak: 'Особистий пік · Експрес', zero: 'Рідкісний результат · Експрес' },
 };
 
 // Ukrainian cannot put a name into "compare with <name>" without declining it, so the Ukrainian heading has no name.
@@ -25,21 +25,21 @@ export const PAGE = {
     context: (q, d, t, date) => `${q} answered questions across ${d} of ${t} management domains, ${date}`,
     goneTitle: 'Result not available | Managerial DNA', goneDesc: 'This final result is not public, or its owner turned the link off.',
     goneH: 'This result is not available', goneLead: 'It is not public, or its owner turned the link off.',
-    switchLabel: 'Українською', dateLocale: 'en-GB',
+    switchLabel: 'Українською', dateLocale: 'en-GB', brand: 'Managerial DNA', hub: 'Challenge AI',
   },
   uk: {
-    heading: (n) => `Managerial DNA: ${n}`,
-    cta: () => 'А яка Managerial DNA у вас? Порівняйте свій результат',
-    ctaGeneric: 'Перевірте свою Managerial DNA',
+    heading: (n) => `Управлінська ДНК: ${n}`,
+    cta: () => 'А яка Управлінська ДНК у вас? Порівняйте свій результат',
+    ctaGeneric: 'Перевірте свою Управлінську ДНК',
     bullets: ['Реальні управлінські сценарії у 18 доменах', 'Безкоштовно, швидко, можна ставити на паузу будь-коли', 'Без реєстрації на старті'],
-    button: 'Перевірити мою Managerial DNA (безкоштовно)',
-    explore: 'Express, Standard і 18 перевірок за доменами',
+    button: 'Перевірити мою Управлінську ДНК (безкоштовно)',
+    explore: 'Експрес, Стандарт і 18 перевірок за доменами',
     foot: 'Сценарна самооцінка, якою поділився учасник.',
-    desc: 'Фінальний результат Managerial DNA (Express). Перевірте свій безкоштовно та у власному темпі.',
-    alt: (n, s, c) => `Фінальний результат Managerial DNA: ${n}: ${s}. ${c}.`,
+    desc: 'Фінальний результат Управлінської ДНК (Експрес). Перевірте свій безкоштовно та у власному темпі.',
+    alt: (n, s, c) => `Фінальний результат Управлінської ДНК: ${n}: ${s}. ${c}.`,
     context: (q, d, t, date) => `На основі ${q} відповідей у ${d} з ${t} доменів менеджменту, ${date}`,
-    goneTitle: 'Результат недоступний | Managerial DNA', goneDesc: 'Цей фінальний результат не публічний, або власник вимкнув посилання.',
+    goneTitle: 'Результат недоступний | Управлінська ДНК', goneDesc: 'Цей фінальний результат не публічний, або власник вимкнув посилання.',
     goneH: 'Цей результат недоступний', goneLead: 'Він не публічний, або власник вимкнув посилання.',
-    switchLabel: 'English', dateLocale: 'uk-UA',
+    switchLabel: 'English', dateLocale: 'uk-UA', brand: 'Управлінська ДНК', hub: 'Виклик ШІ',
   },
 };
