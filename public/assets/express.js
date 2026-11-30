@@ -42,6 +42,16 @@
     return { status: r.status, data: data || {} };
   }
 
+  // Came from a shared final result (/r/<code> -> ?src=...): only the source is sent with the first new attempt, never the
+  // code of the result, so the two people are not linked. Kept in this tab until then.
+  let SRC = null;
+  try {
+    const v = new URLSearchParams(location.search).get('src');
+    if (/^(result_cta|qr|png|link|social)$/.test(v || '')) sessionStorage.setItem('mx-src', v);
+    SRC = sessionStorage.getItem('mx-src');
+  } catch (e) { /* storage blocked: no source */ }
+  const takeSrc = () => { const v = SRC; SRC = null; try { sessionStorage.removeItem('mx-src'); } catch (e) { /* empty */ } return v; };
+
   // ---------------------------------------------------------------- timing events (estimates; the server stamps time)
   let cur = null;          // { attempt, display_id }
   let beat = null;
@@ -101,8 +111,12 @@
     const go = h('button', { class: 'btn', type: 'button', onclick: async () => {
       go.disabled = true;
       const r = await api('POST', '/visitor', {});
-      if (r.status === 200) return route();
-      access(r.status === 429 ? T.tooMany : T.error);
+      if (r.status !== 200) return access(r.status === 429 ? T.tooMany : T.error);
+      if (!SRC) return route();
+      // from a shared result: start the default round at once (the recovery code is still shown once)
+      const s = await api('POST', '/attempts', { locale: L, src: takeSrc() });
+      if (s.status === 200) return recoveryPanel(s.data);
+      route();
     } }, T.startOpen);
     const code = codeForm(errorFrom === 'code' ? errorMsg : null);
     const owner = h('details', { class: 'mx-rec', open: errorFrom === 'code' }, h('summary', {}, T.ownerToggle), code.form);
@@ -154,7 +168,8 @@
     const startBtn = (p) => {
       const b = h('button', { class: p.default ? 'btn' : 'btn ghost', type: 'button', onclick: async () => {
         b.disabled = true;
-        const r = await api('POST', '/attempts', p.version ? { locale: L, plan: p.version } : { locale: L });
+        const src = SRC ? { src: takeSrc() } : {};
+        const r = await api('POST', '/attempts', p.version ? { locale: L, plan: p.version, ...src } : { locale: L, ...src });
         if (r.status !== 200) { b.disabled = false; return root.prepend(say(T.error, 'note mx-err')); }
         recoveryPanel(r.data);
       } }, p.default ? T.start : fmt((p.mode === 'standard' ? T.startStandard : T.startPlan) || '{n} questions', { n: p.items, m: p.minutes }));
@@ -516,64 +531,176 @@
         say(c.status === 'not_enough_answers' ? fmt(T.notEnough, { n: c.needed, q: c.context.questions }) : T.error));
       let svg = cardSvg(c, c.tone);
       const card = h('div', { class: 'mx-card' }, svg);
+      const share = preview ? null : shareBlock(id, c);   // public link and share tools: plan V2 attempts only
       const tones = h('fieldset', { class: 'mx-tones' }, h('legend', {}, T.toneLegend), c.tones.map((t) => h('label', {},
-        h('input', { type: 'radio', name: 'mx-tone', value: t.id, checked: t.id === c.tone, onchange: () => {
+        h('input', { type: 'radio', name: 'mx-tone', value: t.id, checked: t.id === c.tone, onchange: async () => {
           c.tone = t.id; svg = cardSvg(c, t.id); card.replaceChildren(svg);
-          api('POST', `/attempts/${id}/tone`, { tone: t.id });
+          await api('POST', `/attempts/${id}/tone`, { tone: t.id });
+          if (share) share.refresh();
         } }), ' ', T['tone_' + t.id] || t.label)));
-      const dl = h('button', { class: 'btn', type: 'button', onclick: () => downloadPng(svg, `managerial-dna-${c.date.slice(0, 10)}.png`) }, T.download);
+      const dl = share ? share.el : h('p', {}, h('button', { class: 'btn', type: 'button', onclick: () => pngOf(cardSvg(c, c.tone), 1200, 630).then((b) => saveBlob(b, `managerial-dna-${c.date.slice(0, 10)}.png`)) }, T.download));
       const ev = (c.domains || []).filter((d) => d.evidence_ids.length);
-      box.replaceChildren(h('h3', {}, T.certV2H), tones, card, h('p', {}, dl),
+      box.replaceChildren(h('h3', {}, T.certV2H), tones, card, dl,
         ev.length ? h('ul', { class: 'mx-find' }, ev.map((d) => h('li', { class: 'note' }, `${domainName(d)} · ${T.evidence}: ${d.evidence_ids.join(', ')}`))) : '');
     } }, T.certBtn);
     box.append(h('h3', {}, T.certV2H), name.node, h('p', {}, h('label', { for: 'mx-consent2' }, consent, ' ', T.certConsent)), h('p', {}, btn));
     return box;
   }
 
-  // 1200x630 card, drawn as SVG (shown inline) and exported to PNG through a canvas.
+  // Final result card, drawn as SVG (shown inline) and exported to PNG through a canvas. Layouts: 'wide' 1200x630
+  // (LinkedIn, X, Slack, link previews) and 'square' 1080x1080 (Telegram, mobile). With a public link the card also
+  // carries a QR code of that link and the short address; opts.name replaces the name (initials on a public card).
   const NS = 'http://www.w3.org/2000/svg';
   function s(tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; }
   function wrap(text, max) { const out = []; let cur = ''; for (const w of String(text).split(/\s+/)) { if ((cur + ' ' + w).trim().length > max && cur) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); } if (cur) out.push(cur); return out; }
   const LEVEL = { confirmed: 'levelConfirmed', observed: 'levelObserved', peak: 'levelPeak' };
-  function cardSvg(c, tone) {
-    const svg = s('svg', { viewBox: '0 0 1200 630', width: '1200', height: '630', role: 'img', 'aria-label': `${T.certTitle}: ${tx(c.name)}` });
+  const FONT = 'Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+  const SHORT_URL = 'mykola.pages.dev/challenge/express';
+  const cardItems = (c, tone) => (c.kind === 'zero' ? [{ title: c.titles[tone].title, level: T.levelZero, sub: c.titles[tone].note }]
+    : c.domains.map((d) => ({ title: d.titles[tone], level: T[LEVEL[d.level]], sub: domainName(d) })));
+  function qrNode(text, x, y, size) {   // white tile with the QR code (quiet zone of 4 modules)
+    const q = window.qrcode(0, 'M'); q.addData(text); q.make();
+    const n = q.getModuleCount(), cell = size / (n + 8), g = s('g', {});
+    g.append(s('rect', { x, y, width: size, height: size, rx: 8, fill: '#ffffff' }));
+    for (let r = 0; r < n; r++) for (let c0 = 0; c0 < n; c0++) {
+      if (!q.isDark(r, c0)) continue;
+      let c1 = c0; while (c1 + 1 < n && q.isDark(r, c1 + 1)) c1++;
+      g.append(s('rect', { x: x + (c0 + 4) * cell, y: y + (r + 4) * cell, width: (c1 - c0 + 1) * cell + 0.3, height: cell + 0.3, fill: '#0b1020' }));
+      c0 = c1;
+    }
+    return g;
+  }
+  function cardSvg(c, tone, opts = {}) {
+    const square = opts.layout === 'square', W = square ? 1080 : 1200, H = square ? 1080 : 630, name = opts.name || tx(c.name);
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, width: String(W), height: String(H), role: 'img', 'aria-label': `${T.certTitle}: ${name}` });
     const g = s('linearGradient', { id: 'mxg', x1: '0', y1: '0', x2: '1', y2: '1' });
     g.append(s('stop', { offset: '0', 'stop-color': '#0b1020' }), s('stop', { offset: '1', 'stop-color': '#16213d' }));
     const defs = s('defs', {}); defs.append(g); svg.append(defs);
-    const font = 'Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
-    svg.append(s('rect', { width: '1200', height: '630', fill: 'url(#mxg)' }), s('rect', { x: '24', y: '24', width: '1152', height: '582', rx: '28', fill: 'none', stroke: '#5b9bf8', 'stroke-opacity': '.55', 'stroke-width': '2' }));
-    svg.append(s('text', { x: '72', y: '108', fill: '#5b9bf8', 'font-family': font, 'font-size': '30', 'font-weight': '800', 'letter-spacing': '1' }, 'MANAGERIAL DNA'));
-    svg.append(s('text', { x: '72', y: '146', fill: '#94a3b8', 'font-family': font, 'font-size': '22' }, T.certSub));
-    svg.append(s('text', { x: '72', y: '220', fill: '#ffffff', 'font-family': font, 'font-size': '52', 'font-weight': '800' }, tx(c.name)));
+    svg.append(s('rect', { width: W, height: H, fill: 'url(#mxg)' }), s('rect', { x: '24', y: '24', width: W - 48, height: H - 48, rx: '28', fill: 'none', stroke: '#5b9bf8', 'stroke-opacity': '.55', 'stroke-width': '2' }));
+    svg.append(s('text', { x: '72', y: square ? '124' : '108', fill: '#5b9bf8', 'font-family': FONT, 'font-size': square ? '34' : '30', 'font-weight': '800', 'letter-spacing': '1' }, 'MANAGERIAL DNA'));
+    svg.append(s('text', { x: '72', y: square ? '166' : '146', fill: '#94a3b8', 'font-family': FONT, 'font-size': square ? '24' : '22' }, T.certSub));
+    svg.append(s('text', { x: '72', y: square ? '252' : '220', fill: '#ffffff', 'font-family': FONT, 'font-size': square ? '56' : '52', 'font-weight': '800' }, name));
     // one box per domain (up to 3), or one box for the zero card: title in the chosen tone, level, then domain or note
-    const items = c.kind === 'zero' ? [{ title: c.titles[tone].title, level: T.levelZero, sub: c.titles[tone].note }]
-      : c.domains.map((d) => ({ title: d.titles[tone], level: T[LEVEL[d.level]], sub: domainName(d) }));
-    const n = items.length, w = (1056 - (n - 1) * 24) / Math.max(n, 1);
-    const big = n === 1, size = big ? 42 : n === 2 ? 30 : 26, lh = size + 8;
-    items.forEach((it, i) => {
-      const x = 72 + i * (w + 24);
-      svg.append(s('rect', { x, y: '262', width: w, height: '236', rx: '18', fill: '#ffffff', 'fill-opacity': '.06', stroke: '#f59e0b', 'stroke-opacity': '.6' }));
-      const lines = wrap(it.title, big ? 40 : n === 2 ? 26 : 18).slice(0, 3);
-      lines.forEach((line, j) => svg.append(s('text', { x: x + 24, y: 262 + 24 + size + j * lh, fill: '#ffffff', 'font-family': font, 'font-size': size, 'font-weight': '800' }, line)));
-      const top = 262 + 24 + size + (lines.length - 1) * lh + 40;
-      svg.append(s('text', { x: x + 24, y: top, fill: '#f59e0b', 'font-family': font, 'font-size': '19', 'font-weight': '700' }, it.level));
-      wrap(it.sub, big ? 84 : n === 2 ? 44 : 30).slice(0, Math.max(1, Math.floor((486 - top - 28) / 24) + 1))
-        .forEach((line, j) => svg.append(s('text', { x: x + 24, y: top + 30 + j * 24, fill: '#cbd5e1', 'font-family': font, 'font-size': '18' }, line)));
-    });
+    const items = cardItems(c, tone), n = items.length;
+    const box = (x, y, w, hgt, it, size, chars, subChars) => {
+      svg.append(s('rect', { x, y, width: w, height: hgt, rx: '18', fill: '#ffffff', 'fill-opacity': '.06', stroke: '#f59e0b', 'stroke-opacity': '.6' }));
+      const lh = size + 8, lines = wrap(it.title, chars).slice(0, 3);
+      lines.forEach((line, j) => svg.append(s('text', { x: x + 24, y: y + 24 + size + j * lh, fill: '#ffffff', 'font-family': FONT, 'font-size': size, 'font-weight': '800' }, line)));
+      const top = y + 24 + size + (lines.length - 1) * lh + 40;
+      svg.append(s('text', { x: x + 24, y: top, fill: '#f59e0b', 'font-family': FONT, 'font-size': '19', 'font-weight': '700' }, it.level));
+      wrap(it.sub, subChars).slice(0, Math.max(1, Math.floor((y + hgt - 12 - top - 28) / 24) + 1))
+        .forEach((line, j) => svg.append(s('text', { x: x + 24, y: top + 30 + j * 24, fill: '#cbd5e1', 'font-family': FONT, 'font-size': '18' }, line)));
+    };
+    if (square) {   // boxes stacked
+      const gap = 20, hgt = Math.min(240, (560 - (n - 1) * gap) / Math.max(n, 1)), top = 296 + (560 - n * hgt - (n - 1) * gap) / 2;
+      items.forEach((it, i) => box(72, top + i * (hgt + gap), 936, hgt, it, n === 1 ? 44 : n === 2 ? 36 : 30, n === 1 ? 34 : 44, 80));
+    } else {        // boxes side by side
+      const w = (1056 - (n - 1) * 24) / Math.max(n, 1), big = n === 1;
+      items.forEach((it, i) => box(72 + i * (w + 24), 262, w, opts.qr ? 216 : 236, it, big ? 42 : n === 2 ? 30 : 26, big ? 40 : n === 2 ? 26 : 18, big ? 84 : n === 2 ? 44 : 30));
+    }
     const date = new Date(c.date).toLocaleDateString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'long' });
-    svg.append(s('text', { x: '72', y: '552', fill: '#e2e8f0', 'font-family': font, 'font-size': '21' }, fmt(T.certContext, { q: c.context.questions, d: c.context.domains_sampled, t: c.context.domains_total })));
-    svg.append(s('text', { x: '72', y: '584', fill: '#94a3b8', 'font-family': font, 'font-size': '18' }, `${date} · mykola.pages.dev/challenge · ${T.certNotice.split('.')[0]}.`));
+    const y1 = square ? 920 : 552, y2 = square ? 958 : 584;
+    svg.append(s('text', { x: '72', y: y1, fill: '#e2e8f0', 'font-family': FONT, 'font-size': '21' }, fmt(T.certContext, { q: c.context.questions, d: c.context.domains_sampled, t: c.context.domains_total })));
+    svg.append(s('text', { x: '72', y: y2, fill: '#94a3b8', 'font-family': FONT, 'font-size': '18' }, opts.qr ? `${date} · ${SHORT_URL}` : `${date} · mykola.pages.dev/challenge · ${T.certNotice.split('.')[0]}.`));
+    if (opts.qr) svg.append(square ? qrNode(opts.qr, 868, 868, 164) : qrNode(opts.qr, 1044, 490, 108));
     return svg;
   }
-  function downloadPng(svg, name) {
-    const xml = new XMLSerializer().serializeToString(svg);
-    const img = new Image();
-    img.onload = () => {
-      const cv = document.createElement('canvas'); cv.width = 1200; cv.height = 630;
-      cv.getContext('2d').drawImage(img, 0, 0);
-      cv.toBlob((blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }, 'image/png');
+  // type: 'image/png' (downloads) or 'image/jpeg' (the stored images of a public page: about a tenth of the size)
+  function pngOf(svg, w, hgt, type = 'image/png') {
+    return new Promise((ok, fail) => {
+      const img = new Image();
+      img.onload = () => { const cv = document.createElement('canvas'); cv.width = w; cv.height = hgt; cv.getContext('2d').drawImage(img, 0, 0, w, hgt); cv.toBlob((b) => (b ? ok(b) : fail(new Error('image'))), type, 0.9); };
+      img.onerror = fail;
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    });
+  }
+  function saveBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+  let qrLoading = null;   // the QR library is loaded only when a person uses a public link
+  const loadQr = () => (window.qrcode ? Promise.resolve() : (qrLoading ||= new Promise((ok, fail) => {
+    const el = document.createElement('script'); el.src = '/assets/vendor/qrcode-1.4.4.js'; el.onload = ok; el.onerror = () => { qrLoading = null; fail(new Error('qr')); }; document.head.append(el);
+  })));
+  const initialsOf = (name) => String(name || '').trim().split(/\s+/).filter(Boolean).map((w) => w[0].toUpperCase() + '.').join(' ');
+
+  // ---------------------------------------------------------------- share tools and the public link (M3, M4)
+  // Off by default. The person turns the public page on (initials unless they choose the full name), can change the name
+  // style or the title style (the page and its images follow), and can turn it off (the server deletes it).
+  function shareBlock(id, c) {
+    const el = h('section', { class: 'mx-share', 'aria-labelledby': 'mx-share-h' });
+    let pub = null, busy = false;
+    const pageUrl = (src) => `${location.origin}${pub.path}${src ? '?src=' + src : ''}`;
+    const counted = (channel) => api('POST', `/attempts/${id}/share`, { channel });
+    const first = () => cardItems(c, c.tone)[0];
+    const fill = (text) => fmt(text, { title: first().title, domain: first().sub, q: c.context.questions, url: pageUrl('social') });
+    const msg = h('p', { class: 'note', role: 'status' });
+    const wait = (on) => { busy = on; el.querySelectorAll('button, input').forEach((b) => { b.disabled = on; }); msg.textContent = on ? T.publicWorking : ''; };
+    async function upload() {   // both cards with the QR code, for the page and the link previews
+      await loadQr();
+      const opts = { name: pub.snapshot.display_name, qr: pageUrl('qr') };
+      for (const [size, w, hgt, layout] of [['wide', 1200, 630, 'wide'], ['square', 1080, 1080, 'square']]) {
+        const blob = await pngOf(cardSvg(c, c.tone, { ...opts, layout }), w, hgt, 'image/jpeg');
+        await fetch(`${API}/attempts/${id}/image?size=${size}`, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'image/jpeg' }, body: blob });
+      }
+    }
+    async function publish(showName) {
+      wait(true);
+      const r = await api('POST', `/attempts/${id}/public`, { show_name: showName });
+      if (r.status === 200 && r.data.public) { pub = r.data.public; try { await upload(); } catch (e) { /* the page still works without images */ } }
+      wait(false);
+      if (r.status !== 200) msg.textContent = T.error;
+      draw();
+    }
+    const download = async (layout) => {
+      if (pub) await loadQr().catch(() => null);
+      const opts = pub && window.qrcode ? { name: pub.snapshot.display_name, qr: pageUrl('png') } : {};
+      const [w, hgt] = layout === 'square' ? [1080, 1080] : [1200, 630];
+      saveBlob(await pngOf(cardSvg(c, c.tone, { ...opts, layout }), w, hgt), `managerial-dna-${c.date.slice(0, 10)}-${layout}.png`);
+      counted(layout === 'square' ? 'png_square' : 'png_wide');
     };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+    const downloads = h('p', {}, h('button', { class: 'btn', type: 'button', onclick: () => download('wide') }, T.pngWide), ' ',
+      h('button', { class: 'btn ghost', type: 'button', onclick: () => download('square') }, T.pngSquare));
+    function linkedIn() {
+      const panel = h('div', { class: 'mx-li' }, say(T.liTip));
+      for (const [label, text] of T.liTemplates) {
+        const area = h('textarea', { rows: 4, 'aria-label': label });
+        area.value = fill(text);
+        const copy = h('button', { class: 'btn ghost', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(area.value); copy.textContent = T.copied; } catch (e) { area.select(); } counted('li_post'); } }, T.liCopy);
+        panel.append(h('h5', {}, label), area, h('p', {}, copy));
+      }
+      panel.append(h('p', {}, h('a', { class: 'btn', href: 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(pageUrl('social')), target: '_blank', rel: 'noopener', onclick: () => counted('li_open') }, T.liOpen)));
+      return panel;
+    }
+    function draw() {
+      const name = tx(c.name);
+      const full = h('input', { type: 'checkbox', id: 'mx-fullname', checked: !!(pub && pub.show_name) });
+      const fullLabel = h('p', {}, h('label', { for: 'mx-fullname' }, full, ' ', fmt(T.showFullName, { i: initialsOf(name) })));
+      if (!pub) {
+        el.replaceChildren(h('h4', { id: 'mx-share-h' }, T.shareH), downloads, say(T.shareNote), fullLabel,
+          h('p', {}, h('button', { class: 'btn ghost', type: 'button', onclick: () => publish(full.checked) }, T.publicCreate)), msg);
+        return;
+      }
+      full.addEventListener('change', () => publish(full.checked));
+      const copy = h('button', { class: 'btn ghost', type: 'button', onclick: async () => {
+        try { await navigator.clipboard.writeText(fmt(T.copyBlurb, { title: first().title, url: pageUrl('link') })); copy.textContent = T.copied; } catch (e) { /* no clipboard */ }
+        counted('copy');
+      } }, T.copyLink);
+      const liSlot = h('div', {});
+      const li = h('button', { class: 'btn ghost', type: 'button', 'aria-expanded': 'false', onclick: () => {
+        const open = li.getAttribute('aria-expanded') === 'true';
+        li.setAttribute('aria-expanded', String(!open)); liSlot.replaceChildren(open ? '' : linkedIn());
+      } }, T.liPost);
+      const off = h('button', { class: 'linkbtn', type: 'button', onclick: async () => {
+        wait(true); const r = await api('DELETE', `/attempts/${id}/public`); wait(false);
+        if (r.status === 200) { pub = null; draw(); } else msg.textContent = T.error;
+      } }, T.publicOff);
+      el.replaceChildren(h('h4', { id: 'mx-share-h' }, T.shareH),
+        h('p', {}, T.publicOn, ' ', h('a', { href: pageUrl(), target: '_blank', rel: 'noopener', onclick: () => counted('open_page') }, T.viewOnline)),
+        h('p', { class: 'mx-share-url' }, h('code', {}, pageUrl())),
+        h('p', {}, copy, ' ', li), liSlot, downloads, say(T.shareNote), fullLabel, h('p', {}, off), msg);
+    }
+    api('GET', `/attempts/${id}/public`).then((r) => { pub = r.status === 200 ? r.data.public : null; draw(); });
+    draw();
+    // after a title style change: the public page and its images follow
+    return { el, refresh: () => (pub && !busy ? publish(pub.show_name) : null) };
   }
 
   // ---------------------------------------------------------------- owner debug panel (testing aid)

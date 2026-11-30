@@ -183,6 +183,41 @@ function expressPage(k) {
 `;
 }
 
+// Public final result page (/r/<code>, M3-M5): this template is filled by functions/r/[[path]].js from the Worker's public
+// snapshot. English only (the Express tool is English-only). Not indexed; the placeholders are {{...}}.
+function resultTemplate() {
+  const u = UI.en;
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESC}}">
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{DESC}}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{URL}}">
+  <meta property="og:image" content="{{OG_IMAGE}}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V}">
+</head>
+<body>
+  <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="/challenge/">Challenge AI</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}</nav></div></header>
+  <main class="wrap mx">
+{{MAIN}}
+  </main>
+  <footer class="site"><div class="wrap">© <span id="y">2026</span> ${esc(u.name)} · <a href="/challenge/">Challenge AI</a> · <a href="${u.privacyPath}#express">${u.privacy}</a> · <a href="${u.termsPath}">${u.terms}</a></div></footer>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>
+`;
+}
+
 // `--express` writes only the two Express pages (npm run build:express): safe for Express-only changes, because the hub
 // pages are finished later in the full build (finalize-uk, finalize-html) and must not be rewritten on their own.
 const expressOnly = process.argv.includes('--express');
@@ -192,5 +227,6 @@ for (const k of ['en', 'uk']) {
   if (!expressOnly) writeFileSync(join(d, 'index.html'), page(k));
   writeFileSync(join(d, 'express', 'index.html'), expressPage(k));
 }
+writeFileSync(join(ROOT, 'public', 'challenge', 'express', 'result-template.html'), resultTemplate());
 console.log(expressOnly ? `challenge: Managerial DNA (Express) pages only, en + uk written (assets v=${ASSET_V})`
   : 'challenge: hub + Managerial DNA (Express) pilot pages, en + uk written');

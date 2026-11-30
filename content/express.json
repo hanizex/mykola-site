@@ -184,7 +184,37 @@
     "standardNote": "Private Standard test (owner only): no final result card. Difficulty changes per domain from your answers.",
     "difficultyH": "Difficulty by domain",
     "difficultyNone": "Every domain stayed at level 3.",
-    "difficultyChanges": "Level changes: {n}."
+    "difficultyChanges": "Level changes: {n}.",
+    "shareH": "Share your final result",
+    "shareNote": "A public link shows your name or initials, your titles, levels and domains, and the date. It never shows your answers or your report. Search engines do not index it. You can turn it off at any time.",
+    "showFullName": "Show my full name on the public page (otherwise initials: {i})",
+    "publicCreate": "Create a public link",
+    "publicWorking": "Preparing your public link…",
+    "publicOn": "Your public page is on.",
+    "viewOnline": "View this result online",
+    "publicOff": "Turn off the public link",
+    "copyLink": "Copy link and text",
+    "copyBlurb": "I checked my Managerial DNA and got \"{title}\". Curious what yours looks like? {url}",
+    "liPost": "Share on LinkedIn",
+    "liTip": "Tip: attach your PNG card to the post and put the link in the first comment.",
+    "liCopy": "Copy text",
+    "liOpen": "Open LinkedIn",
+    "liTemplates": [
+      [
+        "Short",
+        "I checked my Managerial DNA: {title}. Real decision scenarios, no job title needed. Curious what yours looks like? {url}"
+      ],
+      [
+        "Reflective",
+        "I answered {q} real management decisions in the Managerial DNA Express check. My strongest signal: {title} ({domain}). It made me think about how I decide under pressure. You can try it free: {url}"
+      ],
+      [
+        "Peer challenge",
+        "Managerial DNA check done: {title}. Who wants to try it and compare? Free, real scenarios, pause any time: {url}"
+      ]
+    ],
+    "pngWide": "Download PNG (1200×630)",
+    "pngSquare": "Download PNG (1080×1080)"
   },
   "uk": {
     "pageTitle": "Managerial DNA (Express) – відкритий пілот",
@@ -372,6 +402,36 @@
     "standardNote": "Приватний тест Standard (лише для власника): без картки фінального результату. Складність змінюється для кожного домену за вашими відповідями.",
     "difficultyH": "Складність за доменами",
     "difficultyNone": "Усі домени лишилися на рівні 3.",
-    "difficultyChanges": "Змін рівня: {n}."
+    "difficultyChanges": "Змін рівня: {n}.",
+    "shareH": "Поділитися фінальним результатом",
+    "shareNote": "Публічне посилання показує ваше ім’я або ініціали, ваші титули, рівні й домени та дату. Воно ніколи не показує ваші відповіді чи звіт. Пошукові системи його не індексують. Ви можете вимкнути його будь-коли.",
+    "showFullName": "Показувати моє повне ім’я на публічній сторінці (інакше ініціали: {i})",
+    "publicCreate": "Створити публічне посилання",
+    "publicWorking": "Готуємо публічне посилання…",
+    "publicOn": "Ваша публічна сторінка увімкнена.",
+    "viewOnline": "Переглянути результат онлайн",
+    "publicOff": "Вимкнути публічне посилання",
+    "copyLink": "Копіювати посилання й текст",
+    "copyBlurb": "Мій результат Managerial DNA: «{title}». Цікаво, який у вас? {url}",
+    "liPost": "Поділитися в LinkedIn",
+    "liTip": "Порада: додайте до допису PNG-картку, а посилання дайте в першому коментарі.",
+    "liCopy": "Копіювати текст",
+    "liOpen": "Відкрити LinkedIn",
+    "liTemplates": [
+      [
+        "Коротко",
+        "Мій результат Managerial DNA: {title}. Реальні управлінські рішення, посада не потрібна. Цікаво, який у вас? {url}"
+      ],
+      [
+        "Роздум",
+        "У Managerial DNA Express було {q} реальних управлінських рішень. Мій найсильніший сигнал: {title} ({domain}). Є над чим подумати: як я ухвалюю рішення під тиском. Спробуйте безкоштовно: {url}"
+      ],
+      [
+        "Виклик колегам",
+        "Managerial DNA: мій результат {title}. Хто спробує й порівняє? Безкоштовно, реальні сценарії, можна зробити паузу: {url}"
+      ]
+    ],
+    "pngWide": "Завантажити PNG (1200×630)",
+    "pngSquare": "Завантажити PNG (1080×1080)"
   }
 }

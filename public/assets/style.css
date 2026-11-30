@@ -1138,6 +1138,16 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .mx-teaser h3 { margin: 0 0 6px; font-size: 1.05rem; }
 .mx-tones { border: 0; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
 .mx-tones legend { float: left; margin-right: 12px; font-weight: 700; }
+.mx-share { margin-top: 20px; padding-top: 4px; border-top: 1px solid var(--line, rgba(255,255,255,.12)); }
+.mx-share h4 { margin: 16px 0 8px; font-size: 1.05rem; }
+.mx-share-url code { overflow-wrap: anywhere; }
+.mx-li { margin: 8px 0 16px; padding: 12px 16px; border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 14px; }
+.mx-li h5 { margin: 12px 0 6px; font-size: .95rem; }
+.mx-li textarea { width: 100%; box-sizing: border-box; font: inherit; }
+.r-card { display: block; width: 100%; height: auto; max-width: 720px; border-radius: 14px; }
+.r-items { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 12px; }
+.r-items li { padding: 12px 16px; border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 14px; }
+.r-cta { margin-top: 32px; }
 .mx-v2-slot { margin-top: 26px; padding-top: 10px; border-top: 1px solid var(--line); }
 
 /* ---- Express owner debug panel (testing aid; Worker flag EXPRESS_DEBUG, see debugPanel() in express.js). Desktop only.
