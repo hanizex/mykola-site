@@ -16,6 +16,8 @@
 
   // --- analytics ---
   if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+  // Only the production site counts: preview and deployment URLs (QA, tests) share the same database and analytics site.
+  if (location.hostname !== 'mykola.pages.dev') return;
 
   const q = new URLSearchParams(location.search);
 
