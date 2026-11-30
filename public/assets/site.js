@@ -32,9 +32,12 @@
   // Reached only when Do Not Track and Global Privacy Control are off and this browser is not the owner's.
   // The token is a public site identifier, not a secret.
   try {
+    // The beacon reads its token from the data-cf-beacon attribute of its own (classic) script tag; with a module script or
+    // a ?token= query it loads but never reports (no data from 21 to 30 Nov 2026).
     const cfa = document.createElement('script');
-    cfa.type = 'module';
-    cfa.src = 'https://static.cloudflareinsights.com/beacon.min.js?token=058108edcba44790b91dce74928af8a5';
+    cfa.defer = true;
+    cfa.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    cfa.setAttribute('data-cf-beacon', '{"token":"058108edcba44790b91dce74928af8a5"}');
     document.head.appendChild(cfa);
   } catch (e) { /* analytics must never break the page */ }
 
