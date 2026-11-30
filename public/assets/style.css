@@ -1206,3 +1206,4 @@ details.mx-own[open] > summary { margin-bottom: 8px; }
 .mx-in .mx-q { max-width: none; }
 .mx-in .mx-opt { padding: 9px 14px; }
 .mx-side .mx-unsure { display: inline; margin: 0; }
+.mx.mx-in:has(.mx-q) { max-width: 55rem; }   /* M5.7: wider question screen, fewer wrapped options */
