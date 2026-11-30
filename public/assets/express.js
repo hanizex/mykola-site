@@ -157,7 +157,7 @@
         const r = await api('POST', '/attempts', p.version ? { locale: L, plan: p.version } : { locale: L });
         if (r.status !== 200) { b.disabled = false; return root.prepend(say(T.error, 'note mx-err')); }
         recoveryPanel(r.data);
-      } }, p.default ? T.start : fmt(T.startPlan || '{n} questions', { n: p.items, m: p.minutes }));
+      } }, p.default ? T.start : fmt((p.mode === 'standard' ? T.startStandard : T.startPlan) || '{n} questions', { n: p.items, m: p.minutes }));
       return b;
     };
     const start = plans.flatMap((p, i) => (i ? [' ', startBtn(p)] : [startBtn(p)]));
@@ -229,8 +229,9 @@
     const sel = q.selection;
     const multi = q.format === 'multiple_choice';
     const rank = q.format === 'ranking';
+    const openOnly = q.format === 'open_only';   // private Standard path: the text box is the answer
     let order = q.options.map((o) => o.id);
-    const hint = rank ? fmt(T.rankHint, { n: sel.min }) : multi ? (sel.min === sel.max ? fmt(T.chooseN, { n: sel.min }) : fmt(T.chooseRange, { min: sel.min, max: sel.max })) : T.chooseOne;
+    const hint = openOnly ? T.writeOwn : rank ? fmt(T.rankHint, { n: sel.min }) : multi ? (sel.min === sel.max ? fmt(T.chooseN, { n: sel.min }) : fmt(T.chooseRange, { min: sel.min, max: sel.max })) : T.chooseOne;
     const legend = h('legend', { id: 'mx-stem', tabindex: '-1', lang: langOf(q.content_locale) }, q.stem);
     let choices;
     if (rank) {
@@ -265,7 +266,7 @@
     const msg = h('p', { class: 'mx-err', role: 'alert', hidden: true });
     // optional written answer (releases that accept it; never on ranking): explain the choice or answer in your own words
     const own = q.written ? h('textarea', { id: 'mx-own', name: 'own', rows: 3, maxlength: 2000, lang: 'en', 'aria-describedby': 'mx-own-hint' }) : null;
-    const ownBox = own ? h('div', { class: 'mx-own' }, h('label', { for: 'mx-own' }, T.writtenLabel), own, h('p', { class: 'note', id: 'mx-own-hint' }, T.writtenHint)) : '';
+    const ownBox = own ? h('div', { class: 'mx-own' }, h('label', { for: 'mx-own' }, openOnly ? T.writtenLabelOpen : T.writtenLabel), own, h('p', { class: 'note', id: 'mx-own-hint' }, T.writtenHint)) : '';
     const send = async (skip) => {
       let selected = [];
       const text = !skip && own ? own.value.trim() : '';
@@ -354,9 +355,11 @@
       h('tbody', {}, d.domains.map((x) => h('tr', { class: x.measured ? '' : 'off' }, h('th', { scope: 'row' }, domainName(x)),
         x.measured ? [h('td', {}, pct(x.observed)), h('td', {}, pct(x.coverage)), h('td', {}, pct(x.confidence))] : h('td', { colspan: '3' }, T.notMeasured))))));
     const tm = d.timing || {};
-    const cert = certBlock(id);
+    const standard = d.mode === 'standard';   // private Standard path: no card, no V2 view; the difficulty per domain instead
+    const cert = standard ? difficultyBlock(d) : certBlock(id);
     show(
       h('h2', { id: 'mx-rep', tabindex: '-1' }, T.reportTitle),
+      standard ? say(T.standardNote) : '',
       enNote(d.content_locale),
       d.partial ? say(T.partialNote) : '',
       h('dl', { class: 'mx-head' },
@@ -381,9 +384,18 @@
       h('h3', {}, T.nextStepH), say(T.nextStepText),
       cert,
       say(fmt(T.versions, { p: d.versions.policy, f: d.versions.framework, r: d.versions.registry })),
-      v2Slot(id),
+      standard ? '' : v2Slot(id),
       h('p', {}, h('a', { href: location.pathname }, T.backToList)));
     document.getElementById('mx-rep').focus();
+  }
+
+  // Private Standard path: the difficulty level each domain reached (every domain starts at level 3).
+  function difficultyBlock(d) {
+    const r = d.difficulty || { levels: {}, changes: [] };
+    const moved = d.domains.filter((x) => r.levels[x.id] !== undefined);
+    return h('section', { class: 'mx-cert-block', 'aria-labelledby': 'mx-diff-h' }, h('h3', { id: 'mx-diff-h' }, T.difficultyH),
+      moved.length ? h('ul', { class: 'mx-find' }, moved.map((x) => h('li', {}, `${domainName(x)}: 3 → ${r.levels[x.id]}`))) : say(T.difficultyNone),
+      say(fmt(T.difficultyChanges, { n: r.changes.length })));
   }
 
   // A visitor types the name to show on a certificate (the owner's comes from the server); sent with the consent.

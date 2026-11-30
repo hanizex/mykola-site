@@ -177,7 +177,14 @@
         "Planned",
         "Focused checks of one skill: planning, risk, people, finance, AI, leadership and 12 more."
       ]
-    ]
+    ],
+    "startStandard": "Standard (private test): {n} questions",
+    "writtenLabelOpen": "Your answer (in English)",
+    "writeOwn": "Write your answer in the box below.",
+    "standardNote": "Private Standard test (owner only): no final result card. Difficulty changes per domain from your answers.",
+    "difficultyH": "Difficulty by domain",
+    "difficultyNone": "Every domain stayed at level 3.",
+    "difficultyChanges": "Level changes: {n}."
   },
   "uk": {
     "pageTitle": "Managerial DNA (Express) – відкритий пілот",
@@ -358,6 +365,13 @@
         "Заплановано",
         "Окремі перевірки однієї навички: планування, ризики, люди, фінанси, ШІ, лідерство й ще 12."
       ]
-    ]
+    ],
+    "startStandard": "Standard (приватний тест): {n} запитань",
+    "writtenLabelOpen": "Ваша відповідь (англійською)",
+    "writeOwn": "Напишіть відповідь у полі нижче.",
+    "standardNote": "Приватний тест Standard (лише для власника): без картки фінального результату. Складність змінюється для кожного домену за вашими відповідями.",
+    "difficultyH": "Складність за доменами",
+    "difficultyNone": "Усі домени лишилися на рівні 3.",
+    "difficultyChanges": "Змін рівня: {n}."
   }
 }
