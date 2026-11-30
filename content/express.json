@@ -116,7 +116,7 @@
     "eligibleTheme": "qualifies",
     "notEligibleTheme": "does not qualify yet",
     "certV2H": "Your final result",
-    "certContext": "Based on {q} answered questions across {d} of {t} management domains",
+    "certContext": "Express · {d} management domains explored · {q} answers",
     "certSub": "Final result · Express Edition",
     "download": "Download card (PNG)",
     "wordingAi": "Wording drafted by AI from your answers and checked against them.",
@@ -240,7 +240,10 @@
     "consultFindingText": "In a free 20-minute call with me, Mykola, we take one upcoming decision from your work where this matters and leave with a concrete way to test it. Bring the situation; you decide what to share from your report.",
     "consultTopicH": "Have a management decision you want to talk through?",
     "consultTopicText": "A free 20-minute call with me, Mykola: bring one real decision or plan, and we agree on one practical next step. Your report stays private unless you choose to share it.",
-    "aiPending": "A more detailed explanation is being prepared and will appear here."
+    "aiPending": "A more detailed explanation is being prepared and will appear here.",
+    "cardLevelConfirmed": "Superpower",
+    "cardLevelObserved": "Standout Edge",
+    "cardLevelPeak": "Signature Talent"
   },
   "uk": {
     "pageTitle": "Управлінська ДНК (Експрес) – відкритий пілот",
@@ -360,7 +363,7 @@
     "eligibleTheme": "проходить",
     "notEligibleTheme": "поки не проходить",
     "certV2H": "Ваш фінальний результат",
-    "certContext": "На основі {q} відповідей у {d} з {t} доменів менеджменту",
+    "certContext": "Експрес · {d} доменів менеджменту · відповідей: {q}",
     "certSub": "Фінальний результат · Експрес",
     "download": "Завантажити картку (PNG)",
     "wordingAi": "Текст підготував ШІ на основі ваших відповідей; система перевірила його за ними.",
@@ -392,7 +395,7 @@
     "tone_bold": "Сміливий",
     "tone_direct": "Прямий",
     "levelConfirmed": "Підтверджена сильна сторона · Експрес",
-    "cardLevelConfirmed": "Підтверджена сила",
+    "cardLevelConfirmed": "Суперсила",
     "levelObserved": "Помічений сигнал · Експрес",
     "levelPeak": "Особистий пік · Експрес",
     "levelZero": "Рідкісний результат · Експрес",
@@ -485,6 +488,8 @@
     "consultFindingText": "На безкоштовній 20-хвилинній розмові зі мною, Миколою, ми візьмемо одне найближче рішення з вашої роботи, де це важливо, і складемо конкретний спосіб його перевірити. Принесіть ситуацію; що показувати зі звіту, вирішуєте ви.",
     "consultTopicH": "Маєте управлінське рішення, яке хочете обговорити?",
     "consultTopicText": "Безкоштовна 20-хвилинна розмова зі мною, Миколою: принесіть одне реальне рішення чи план, і ми домовимося про один практичний наступний крок. Ваш звіт лишається приватним, якщо ви самі не вирішите ним поділитися.",
-    "aiPending": "Готуємо детальніше пояснення, воно з’явиться тут."
+    "aiPending": "Готуємо детальніше пояснення, воно з’явиться тут.",
+    "cardLevelObserved": "Яскрава грань",
+    "cardLevelPeak": "Головний козир"
   }
 }

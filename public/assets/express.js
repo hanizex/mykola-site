@@ -654,7 +654,8 @@
   const ukT = (uk, en) => (L === 'uk' && uk) || en;
   const cardItems = (c, tone) => (c.kind === 'zero'
     ? [{ title: ukT(c.titles_uk?.[tone]?.title, c.titles[tone].title), level: short('levelZero'), sub: ukT(c.titles_uk?.[tone]?.note, c.titles[tone].note) }]
-    : c.domains.map((d) => ({ title: ukT(d.titles_uk?.[tone], d.titles[tone]), level: short(LEVEL[d.level]), sub: domainName(d) })));
+    // M5.5: the praise line under the title (the title already names the domain); older cards without it show the domain
+    : c.domains.map((d) => ({ title: ukT(d.titles_uk?.[tone], d.titles[tone]), level: short(LEVEL[d.level]), sub: (d.praise && ukT(d.praise.uk, d.praise.en)) || domainName(d), domain: domainName(d) })));
   function qrNode(text, x, y, size) {   // white tile with the QR code (quiet zone of 4 modules)
     const q = window.qrcode(0, 'M'); q.addData(text); q.make();
     const n = q.getModuleCount(), cell = size / (n + 8), g = s('g', {});
@@ -738,7 +739,7 @@
     const pageUrl = (src) => `${location.origin}${L === 'uk' ? '/uk' : ''}${pub.path}${src ? '?src=' + src : ''}`;   // M5.3: /uk/r/ on the Ukrainian page
     const counted = (channel) => api('POST', `/attempts/${id}/share`, { channel });
     const first = () => cardItems(c, c.tone)[0];
-    const fill = (text) => fmt(text, { title: first().title, domain: first().sub, q: c.context.questions, url: pageUrl('social') });
+    const fill = (text) => fmt(text, { title: first().title, domain: first().domain || first().sub, q: c.context.questions, url: pageUrl('social') });
     const msg = h('p', { class: 'note', role: 'status' });
     const wait = (on) => { busy = on; el.querySelectorAll('button, input').forEach((b) => { b.disabled = on; }); msg.textContent = on ? T.publicWorking : ''; };
     async function upload() {   // both cards with the QR code, for the page and the link previews

@@ -73,7 +73,8 @@ ${P.bullets.map((b) => `          <li>${esc(b)}</li>`).join('\n')}
     const items = d.items.map((i) => ({
       title: (uk && i.title_uk) || i.title,
       level: LEVELS[lang][i.level_key] || i.level,
-      sub: uk ? (DOMAINS_UK[i.domain_id] || i.sub_uk || i.sub) : i.sub,
+      // M5.5: the praise line when the snapshot has one (public-v3), otherwise the domain as before
+      sub: uk ? (i.praise_uk || DOMAINS_UK[i.domain_id] || i.sub_uk || i.sub) : (i.praise || i.sub),
     }));
     const first = items[0] || { title: '' };
     const date = new Date(d.date + 'T12:00:00Z').toLocaleDateString(P.dateLocale, { dateStyle: 'long', timeZone: 'UTC' });
