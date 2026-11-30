@@ -35,7 +35,7 @@
     "copy": "Copy",
     "copied": "Copied",
     "continue": "Continue to the first question",
-    "qOf": "Question {n} · plan {p}",
+    "qOf": "Question {n} of {p}",
     "coverage": "Coverage",
     "confidence": "Evidence confidence",
     "domains": "Domains with evidence: {n} of {t}",
@@ -249,7 +249,10 @@
     "addOwn": "+ Add your own explanation (optional)",
     "finishFewConfirm": "You have {q} answers; a final result card needs at least {n}. Finish anyway and get a report from the answers so far?",
     "nameNeeded": "Type the name to show on your final result.",
-    "consentNeeded": "Tick the box to agree to show your name on the final result."
+    "consentNeeded": "Tick the box to agree to show your name on the final result.",
+    "cardEdition": "EXPRESS",
+    "pngSquareHint": "Square: best for LinkedIn and phones.",
+    "halfway": "Halfway there! Your final result card is now unlocked. Keep going for a sharper report."
   },
   "uk": {
     "pageTitle": "Управлінська ДНК (Експрес) – відкритий пілот",
@@ -287,7 +290,7 @@
     "copy": "Копіювати",
     "copied": "Скопійовано",
     "continue": "Перейти до першого запитання",
-    "qOf": "Запитання {n} · план {p}",
+    "qOf": "Питання {n} з {p}",
     "coverage": "Покриття",
     "confidence": "Достатність доказів",
     "domains": "Доменів із доказами: {n} з {t}",
@@ -411,7 +414,7 @@
     "heroPills": [
       "Живі ситуації, а не банальні тести",
       "У своєму темпі: пауза будь-коли",
-      "Яскравий результат і детальний приватний звіт"
+      "Яскравий результат і приватний звіт"
     ],
     "heroAnyone": "Порівнюйте результати з друзями, колегами чи близькими. Бути керівником не обов'язково.",
     "teaserH": "Оцінювання",
@@ -502,6 +505,9 @@
     "addOwn": "+ Додати власне пояснення (необов'язково)",
     "finishFewConfirm": "Відповідей у вас: {q}, а для фінального результату потрібно щонайменше {n}. Усе одно завершити й отримати звіт за наявними відповідями?",
     "nameNeeded": "Введіть ім'я, яке показати у фінальному результаті.",
-    "consentNeeded": "Поставте позначку, щоб погодитися показати своє ім'я у фінальному результаті."
+    "consentNeeded": "Поставте позначку, щоб погодитися показати своє ім'я у фінальному результаті.",
+    "cardEdition": "ЕКСПРЕС",
+    "pngSquareHint": "Квадратна: найкраще для LinkedIn і смартфонів.",
+    "halfway": "Половина позаду! Картка фінального результату вже відкрита. Продовжуйте, і звіт буде точнішим."
   }
 }

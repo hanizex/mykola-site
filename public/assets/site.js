@@ -157,3 +157,7 @@
     if (el) send(el.getAttribute('data-ev'));
   });
 })();
+
+// Cross-document view transitions (style.css @view-transition): a skipped transition rejects its promises; nothing waits
+// on them, so they are caught here instead of showing "Transition was skipped" in the console (Anty QA, M5.8).
+for (const ev of ['pageswap', 'pagereveal']) addEventListener(ev, (e) => { const t = e.viewTransition; if (t) for (const k of ['ready', 'finished', 'updateCallbackDone']) t[k]?.catch(() => {}); });

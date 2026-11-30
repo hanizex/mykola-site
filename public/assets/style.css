@@ -1207,3 +1207,8 @@ details.mx-own[open] > summary { margin-bottom: 8px; }
 .mx-in .mx-opt { padding: 9px 14px; }
 .mx-side .mx-unsure { display: inline; margin: 0; }
 .mx.mx-in:has(.mx-q) { max-width: 55rem; }   /* M5.7: wider question screen, fewer wrapped options */
+/* M5.8: start buttons in a flex row (no indent on wrap); benefit pills read as text, not links; halfway note */
+.mx-start { display: flex; flex-wrap: wrap; gap: 10px; }
+.mx-start .btn, .mx-start .btn.ghost { margin: 0; }
+.mx-pills li { color: var(--fg, #e2e8f0); }
+.mx-half { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); font-weight: 600; }
