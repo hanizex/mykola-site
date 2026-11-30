@@ -220,7 +220,20 @@
     "consultHNone": "Want to turn this report into a plan?",
     "consultText": "Book a free 20-minute intro call with me, Mykola. We look at your result together and agree on one practical next step. You decide what to share from your report.",
     "consultBtn": "Book a free intro call",
-    "cardBrand": "MANAGERIAL DNA"
+    "cardBrand": "MANAGERIAL DNA",
+    "themeNames": {
+      "outcome": "Outcome-focused thinking",
+      "lean_quality": "Lean operations and quality",
+      "influence_governance": "Responsible influence and governance",
+      "risk_planning": "Risk-aware planning",
+      "people": "People and team leadership",
+      "change": "Change and experimentation",
+      "tech_ai": "Technology and AI judgment",
+      "commercial": "Financial and commercial judgment"
+    },
+    "themesUserH": "Your themes",
+    "howH": "How we worked this out",
+    "howText": "Each answer is scored against expert-reviewed criteria for one management skill. A short run visits all 18 domains once or twice, so each finding rests on one or two situations. A strength needs a strong answer; the focus comes from your weakest answer. Longer modes check findings with more situations."
   },
   "uk": {
     "pageTitle": "Управлінська ДНК (Експрес) – відкритий пілот",
@@ -445,6 +458,19 @@
     "consultHNone": "Хочете перетворити цей звіт на план?",
     "consultText": "Запишіться на безкоштовну 20-хвилинну розмову зі мною, Миколою. Разом подивимося на ваш результат і домовимося про один практичний наступний крок. Що показувати зі звіту, вирішуєте ви.",
     "consultBtn": "Записатися на безкоштовну розмову",
-    "cardBrand": "УПРАВЛІНСЬКА ДНК"
+    "cardBrand": "УПРАВЛІНСЬКА ДНК",
+    "themeNames": {
+      "outcome": "Мислення на результат",
+      "lean_quality": "Ощадливі операції та якість",
+      "influence_governance": "Відповідальний вплив і врядування",
+      "risk_planning": "Планування з урахуванням ризиків",
+      "people": "Лідерство людей і команд",
+      "change": "Зміни й експерименти",
+      "tech_ai": "Судження про технології та ШІ",
+      "commercial": "Фінансове й комерційне судження"
+    },
+    "themesUserH": "Ваші теми",
+    "howH": "Як ми це визначили",
+    "howText": "Кожну відповідь оцінюємо за перевіреними експертами критеріями однієї управлінської навички. Короткий раунд проходить усі 18 доменів один-два рази, тож кожен висновок спирається на одну-дві ситуації. Для сильної сторони потрібна сильна відповідь; фокус береться з найслабшої відповіді. Довші режими перевіряють висновки на більшій кількості ситуацій."
   }
 }

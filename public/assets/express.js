@@ -367,7 +367,8 @@
 
   // ---------------------------------------------------------------- report
   const domainName = (d) => (L === 'uk' && cfg.domainsUk[d.id]) || d.name;
-  const pct = (v) => (v === null || v === undefined ? '–' : v + '%');
+  // numbers in the page language (uk: 45,3 %)
+  const pct = (v) => (v === null || v === undefined ? '–' : new Intl.NumberFormat(L === 'uk' ? 'uk-UA' : 'en-GB', { style: 'percent', maximumFractionDigits: 1 }).format(v / 100));
   const dur = (ms) => { if (ms === null || ms === undefined) return '–'; const s = Math.round(ms / 1000); const [sec, min] = L === 'uk' ? ['с', 'хв'] : ['s', 'min']; return s < 60 ? `${s} ${sec}` : `${Math.floor(s / 60)} ${min} ${s % 60} ${sec}`; };
 
   async function report(id) {
@@ -500,6 +501,7 @@
         h('ul', { class: 'mx-find' }, only.map((f) => h('li', {}, h('span', { lang: 'en' }, f.statement), h('span', { class: 'note' }, ` · ${f.observed}%`))))] : '');
   }
 
+  const audit = (ids) => (IS_OWNER && ids && ids.length ? ` · ${T.evidence}: ${ids.join(', ')}` : '');   // ids: owner audit view only
   function renderV2(id, d) { return renderV2Parts(id, d).flat(2).filter((x) => x !== ''); }
   function renderV2Parts(id, d) {
     const v = d.v2, c = v.copy || {};
@@ -507,13 +509,16 @@
     const byId = Object.fromEntries(v.technical.domains.map((x) => [x.id, x]));
     const strengths = v.strengths.length ? h('ol', { class: 'mx-strengths' }, v.strengths.map((s, i) => {
       const txt = (c.strengths || [])[i];
-      return h('li', {}, h('p', {}, txt ? tx(txt) : s.statement), h('p', { class: 'note' }, `${domainName(byId[s.domain])} · ${scen(s.scenarios)} · ${T.evidence}: ${s.evidence_ids.join(', ')}`));
+      return h('li', {}, h('p', {}, txt ? tx(txt) : s.statement), h('p', { class: 'note' }, `${domainName(byId[s.domain])} · ${scen(s.scenarios)}${audit(s.evidence_ids)}`));
     })) : say(T.noStrengths);
     const dev = v.development ? h('div', { class: 'mx-dev' }, h('p', {}, c.development ? tx(c.development) : v.development.statement),
-      v.development.recheck ? h('p', { class: 'note' }, T.recheckNote) : '', h('p', { class: 'note' }, `${domainName(byId[v.development.domain])} · ${T.evidence}: ${v.development.evidence_ids.join(', ')}`)) : '';
+      v.development.recheck ? h('p', { class: 'note' }, T.recheckNote) : '', h('p', { class: 'note' }, `${domainName(byId[v.development.domain])}${audit(v.development.evidence_ids)}`)) : '';
     const tm = v.time || {};
-    const themes = h('ul', { class: 'mx-find' }, v.themes.map((t) => h('li', {}, `${tx(t)} · ${t.eligible ? T.eligibleTheme : T.notEligibleTheme}`,
-      t.eligible ? h('span', { class: 'note' }, ` · ${scen(t.scenarios)} · ${T.evidence}: ${t.evidence_ids.join(', ')}`) : '')));
+    // users see the themes they reached, named in the page language; the owner also sees the rest and the ids
+    const themeName = (t) => (T.themeNames && T.themeNames[t.id]) || tx(t);
+    const shownThemes = IS_OWNER ? v.themes : v.themes.filter((t) => t.eligible);
+    const themes = shownThemes.length ? h('ul', { class: 'mx-find' }, shownThemes.map((t) => h('li', {}, IS_OWNER ? `${themeName(t)} · ${t.eligible ? T.eligibleTheme : T.notEligibleTheme}` : themeName(t),
+      t.eligible ? h('span', { class: 'note' }, ` · ${scen(t.scenarios)}${audit(t.evidence_ids)}`) : ''))) : '';
     const tech = h('details', { class: 'mx-tech' }, h('summary', {}, T.techH),
       h('dl', { class: 'mx-head' },
         h('div', {}, h('dt', {}, T.observed), h('dd', {}, pct(v.technical.headline.observed))),
@@ -537,12 +542,13 @@
       h('h3', {}, T.strengthsV2H), strengths,
       dev ? [h('h3', {}, T.devH), dev] : '',
       v.preview ? '' : consultBlock(id, d, v.development ? domainName(byId[v.development.domain]) : null),
-      h('h3', {}, T.themesH), themes,
+      themes ? [h('h3', {}, IS_OWNER ? T.themesH : (T.themesUserH || T.themesH)), themes] : '',
       h('h3', {}, T.timingH),
       h('ul', { class: 'mx-find' },
-        h('li', {}, `${T.activeTime}: ${dur(tm.active_ms)}`), h('li', {}, `${T.pausedTime}: ${dur(tm.paused_ms)}`),
-        h('li', {}, `${T.elapsedTime}: ${dur(tm.elapsed_ms)}`), h('li', {}, `${T.unclassified}: ${dur(tm.unclassified_ms)}`)),
-      tech,
+        h('li', {}, `${T.activeTime}: ${dur(tm.active_ms)}`), IS_OWNER ? h('li', {}, `${T.pausedTime}: ${dur(tm.paused_ms)}`) : '',
+        h('li', {}, `${T.elapsedTime}: ${dur(tm.elapsed_ms)}`), IS_OWNER ? h('li', {}, `${T.unclassified}: ${dur(tm.unclassified_ms)}`) : ''),
+      // the technical view (framework percentages, criteria, ids) is the owner's audit view; visitors get the method in brief
+      IS_OWNER ? tech : h('details', { class: 'mx-tech' }, h('summary', {}, T.howH), say(T.howText)),
       say(c.source === 'gemini' ? T.wordingAi : T.wordingTpl),
     ];
   }
@@ -572,7 +578,7 @@
       const dl = share ? share.el : h('p', {}, h('button', { class: 'btn', type: 'button', onclick: () => pngOf(cardSvg(c, c.tone), 1200, 630).then((b) => saveBlob(b, `managerial-dna-${c.date.slice(0, 10)}.png`)) }, T.download));
       const ev = (c.domains || []).filter((d) => d.evidence_ids.length);
       box.replaceChildren(h('h3', {}, T.certV2H), tones, card, dl,
-        ev.length ? h('ul', { class: 'mx-find' }, ev.map((d) => h('li', { class: 'note' }, `${domainName(d)} · ${T.evidence}: ${d.evidence_ids.join(', ')}`))) : '');
+        IS_OWNER && ev.length ? h('ul', { class: 'mx-find' }, ev.map((d) => h('li', { class: 'note' }, `${domainName(d)} · ${T.evidence}: ${d.evidence_ids.join(', ')}`))) : '');
     };
     const btn = h('button', { class: 'btn', type: 'button', onclick: async () => {
       if (name.input && !name.value().trim()) { name.input.focus(); return; }
