@@ -1202,3 +1202,7 @@ details.mx-own > summary { cursor: pointer; color: var(--accent, #2563eb); font-
 details.mx-own[open] > summary { margin-bottom: 8px; }
 .mx .tool-tag { white-space: nowrap; }
 @media (max-width: 520px) { .mx-start .btn { display: block; width: 100%; text-align: center; margin: 10px 0 0; } }
+.mx-in #mx-title { font-size: 1.6rem; margin: 4px 0 10px; }
+.mx-in .mx-q { max-width: none; }
+.mx-in .mx-opt { padding: 9px 14px; }
+.mx-side .mx-unsure { display: inline; margin: 0; }

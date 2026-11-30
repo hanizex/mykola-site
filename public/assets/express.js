@@ -84,6 +84,7 @@
     const m = location.hash.match(/^#([ar])=([0-9a-f]{32})$/);
     // The intro (hero and the list of assessments) shows only on the start screen, not inside an attempt or a report.
     for (const el of document.querySelectorAll('.mx-intro')) el.hidden = !!m;
+    root.closest('main')?.classList.toggle('mx-in', !!m);   // M5.7: compact header inside an attempt or a report
     moreBox()?.replaceChildren();
     title.textContent = m ? T.expressTitle : T.heroTitle;
     show(say(T.loading));
@@ -330,12 +331,13 @@
       enNote(q.content_locale),
       h('fieldset', {}, legend, h('p', { class: 'note', id: 'mx-hint' }, hint), h('div', { lang: langOf(q.content_locale) }, choices)),
       ownBox,
-      h('p', { class: 'mx-unsure' }, h('label', { for: 'mx-unsure' }, unsure, ' ', T.notSure), h('span', { class: 'note' }, ' ' + T.notSureHint)),
       msg,
+      // M5.7: Answer right under the options; "not sure", Pause and Finish in one compact row
       h('p', { class: 'mx-buttons' },
         h('button', { class: 'btn', type: 'submit' }, T.submit), ' ',
         h('button', { class: 'btn ghost', type: 'button', onclick: () => send(true) }, T.skip)),
       h('p', { class: 'mx-side' },
+        h('label', { for: 'mx-unsure', class: 'mx-unsure', title: T.notSureHint }, unsure, ' ', T.notSure), ' · ',
         h('button', { class: 'linkbtn', type: 'button', onclick: pause }, T.pause), ' · ',
         h('button', { class: 'linkbtn', type: 'button', onclick: (ev) => confirmBox(ev.target.parentNode, finishText(prog), T.finishYes, finish) }, T.finishEarly)));
     show(progressBox(prog, q.seq), form);
