@@ -332,7 +332,7 @@
     const co = (q.get('c') || 'Example Company').slice(0, 80), role = (q.get('r') || 'Delivery Manager').slice(0, 80);
     // Job ads are usually in English, so the sample ad stays English on both language versions.
     const text = adBody(co, role);
-    const h = document.createElement('h1'); h.style.fontSize = '1.8rem'; h.textContent = `${role}`;
+    const h = document.createElement('h1'); h.style.fontSize = '1.8rem'; h.textContent = `Demo: ${role}`;   // an invented ad, open to search: always marked (the copied text stays the plain ad)
     const sub = document.createElement('p'); sub.className = 'lead'; sub.textContent = co;
     const pre = document.createElement('pre'); pre.className = 'jse-adtext'; pre.lang = 'en'; pre.textContent = text.split('\n').slice(2).join('\n');
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; btn.textContent = el.dataset.copy;

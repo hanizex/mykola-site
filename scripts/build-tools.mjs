@@ -309,8 +309,8 @@ function demo(k) {
 }
 
 const AD = {
-  en: { title: 'Sample job ad (invented)', desc: 'An invented sample job ad used by the Job Search Engine demo.', h1: 'Sample job ad', note: 'This is an invented sample, not a real vacancy. In your real tracker this link opens the employer\'s page. Select the text, copy it and paste it into your JSE AI chat.', back: 'Back to the demo' },
-  uk: { title: 'Зразкове оголошення (вигадане)', desc: 'Вигадане зразкове оголошення для демо Job Search Engine.', h1: 'Зразкове оголошення', note: 'Це вигаданий зразок, а не справжня вакансія. У вашому справжньому трекері це посилання відкриває сторінку роботодавця. Виділіть текст, скопіюйте його й вставте у ваш чат JSE зі ШІ.', back: 'Назад до демо' },
+  en: { title: 'Demo job ad (invented, not a real vacancy)', desc: 'Demo only: an invented job ad used by the Job Search Engine demo. It is not a real vacancy, and there is nothing to apply for.', h1: 'Demo job ad (not a real vacancy)', note: 'This is an invented sample, not a real vacancy. In your real tracker this link opens the employer\'s page. Select the text, copy it and paste it into your JSE AI chat.', back: 'Back to the demo' },
+  uk: { title: 'Демо-оголошення (вигадане, не справжня вакансія)', desc: 'Лише для демо: вигадане оголошення для демо Job Search Engine. Це не справжня вакансія, подаватися нікуди не потрібно.', h1: 'Демо-оголошення (не справжня вакансія)', note: 'Це вигаданий зразок, а не справжня вакансія. У вашому справжньому трекері це посилання відкриває сторінку роботодавця. Виділіть текст, скопіюйте його й вставте у ваш чат JSE зі ШІ.', back: 'Назад до демо' },
 };
 function ad(k) {
   const c = AD[k], p = P[k], base = pth(k, '/tools/job-search-engine/'), path = `${base}demo/ad/`;
@@ -318,7 +318,7 @@ function ad(k) {
     <p class="jse-notice" role="note">${esc(c.note)}</p>
     <article id="jse-ad" class="jse-ad" data-copy="${k === 'uk' ? 'Копіювати текст оголошення' : 'Copy the job description'}" data-copied="${k === 'uk' ? 'Скопійовано' : 'Copied'}" data-manual="${k === 'uk' ? 'Виділіть текст і скопіюйте вручну' : 'Select the text and copy it'}"><noscript><p>${k === 'uk' ? 'Потрібен JavaScript.' : 'This page needs JavaScript.'}</p></noscript></article>
     <p style="margin-top:22px"><a class="btn ghost" href="${base}demo/">${esc(c.back)}</a></p>`;
-  return shell(k, { path, otherPath: pth(k === 'en' ? 'uk' : 'en', '/tools/job-search-engine/demo/ad/'), title: c.title, desc: c.desc, crumbs: [{ name: p.tools, item: `${SITE}${pth(k, '/tools/')}` }, { name: C[k].jse.crumb, item: `${SITE}${base}` }, { name: C[k].demo.crumb, item: `${SITE}${base}demo/` }, { name: c.h1, item: `${SITE}${path}` }], body, script: '/assets/jse-demo.js', robots: 'noindex, follow' });
+  return shell(k, { path, otherPath: pth(k === 'en' ? 'uk' : 'en', '/tools/job-search-engine/demo/ad/'), title: c.title, desc: c.desc, crumbs: [{ name: p.tools, item: `${SITE}${pth(k, '/tools/')}` }, { name: C[k].jse.crumb, item: `${SITE}${base}` }, { name: C[k].demo.crumb, item: `${SITE}${base}demo/` }, { name: c.h1, item: `${SITE}${path}` }], body, script: '/assets/jse-demo.js' });
 }
 
 function write(rel, html) { const f = join(ROOT, 'public', rel, 'index.html'); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, html); }
