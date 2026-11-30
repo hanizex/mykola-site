@@ -1125,6 +1125,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .mx-table th, .mx-table td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
 .mx-table tr.off { color: var(--muted); }
 .mx-cert-block { margin: 26px 0; }
+.mx-cert-top { margin-top: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }   /* M5.4: the final result leads the report */
 .mx-cert { padding: 22px; border: 2px solid var(--accent); border-radius: var(--radius); background: var(--surface); }
 .mx-cert-t { font-weight: 800; letter-spacing: .03em; color: var(--accent); margin: 0 0 6px; }
 .mx-cert-n { font-size: 1.5rem; font-weight: 800; margin: 0; color: var(--head, var(--fg)); }

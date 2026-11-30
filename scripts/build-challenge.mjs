@@ -127,10 +127,8 @@ function page(k) {
 // ---------------------------------------------------------------- Managerial DNA (Express): owner-only pilot UI
 // The page is a shell; public/assets/express.js talks to /api/challenge/express/* (private Worker, owner session).
 // Nothing private is in this HTML: strings and domain names only. Not indexed, not in the sitemap.
-const DOMAINS_UK = { SM: 'Стратегічний менеджмент', FCM: 'Фінансовий і комерційний менеджмент', PVM: 'Управління продуктом і цінністю', PRM: 'Планування й управління ресурсами',
-  EDM: 'Управління виконанням і поставкою', POM: 'Управління процесами й операціями', QM: 'Управління якістю', RIM: 'Управління ризиками й проблемами', PTM: 'Управління людьми й командою',
-  LI: 'Лідерство й вплив', STM: 'Управління стейкхолдерами', CN: 'Комунікація й переговори', GEC: 'Врядування, етика й комплаєнс', CTM: 'Управління змінами й трансформацією',
-  MEL: 'Вимірювання, оцінювання й навчання', TM: 'Управління технологіями', AIM: 'Управління ШІ й автоматизацією', IE: 'Інновації й експерименти' };
+// the Ukrainian domain names live with the public result page strings (one source for the build and the page)
+import { DOMAINS_UK } from '../functions/_lib/result-l10n.js';
 const X = JSON.parse(readFileSync(join(ROOT, 'content', 'express.json'), 'utf8'));
 
 // Asset version for the Express page: a content hash, so a deploy reaches the browser at once despite the asset cache.
@@ -187,10 +185,10 @@ function expressPage(k) {
 
 // Public final result page (/r/<code>, M3-M5): this template is filled by functions/r/[[path]].js from the Worker's public
 // snapshot. English only (the Express tool is English-only). Not indexed; the placeholders are {{...}}.
-function resultTemplate() {
-  const u = UI.en;
+function resultTemplate(k = 'en') {   // M5.3: one template per language (/r/<code> and /uk/r/<code>)
+  const u = UI[k];
   return `<!doctype html>
-<html lang="en">
+<html lang="${k}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -210,11 +208,11 @@ function resultTemplate() {
   <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V}">
 </head>
 <body class="r-page">
-  <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="/challenge/">Challenge AI</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}</nav></div></header>
+  <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.pre}/challenge/">Challenge AI</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}{{SWITCH}}</nav></div></header>
   <main class="wrap">
 {{MAIN}}
   </main>
-  <footer class="site"><div class="wrap">© <span id="y">2026</span> ${esc(u.name)} · <a href="/challenge/">Challenge AI</a> · <a href="${u.privacyPath}#express">${u.privacy}</a> · <a href="${u.termsPath}">${u.terms}</a></div></footer>
+  <footer class="site"><div class="wrap">© <span id="y">2026</span> ${esc(u.name)} · <a href="${u.pre}/challenge/">Challenge AI</a> · <a href="${u.privacyPath}#express">${u.privacy}</a> · <a href="${u.termsPath}">${u.terms}</a></div></footer>
   <script src="/assets/site.js" defer></script>
 </body>
 </html>
@@ -293,7 +291,9 @@ for (const k of ['en', 'uk']) {
   if (!expressOnly) writeFileSync(join(d, 'index.html'), page(k));
   writeFileSync(join(d, 'express', 'index.html'), expressPage(k));
 }
-writeFileSync(join(ROOT, 'public', 'challenge', 'express', 'result-template.html'), resultTemplate());
+writeFileSync(join(ROOT, 'public', 'challenge', 'express', 'result-template.html'), resultTemplate('en'));
+mkdirSync(join(ROOT, 'public', 'uk', 'challenge', 'express'), { recursive: true });
+writeFileSync(join(ROOT, 'public', 'uk', 'challenge', 'express', 'result-template.html'), resultTemplate('uk'));
 for (const k of ['en', 'uk']) {   // M6 variant B page
   const d = join(ROOT, 'public', k === 'uk' ? 'uk' : '', 'consult', 'management-dna');
   mkdirSync(d, { recursive: true });

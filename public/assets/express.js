@@ -527,16 +527,17 @@
           x.sampled ? [h('td', {}, pct(x.observed)), h('td', {}, pct(x.coverage)), h('td', {}, pct(x.confidence))] : h('td', { colspan: '3' }, T.notMeasured)))))),
       v.technical.lows.length ? [h('h4', {}, T.improveH), h('ul', { class: 'mx-find' }, v.technical.lows.map((f) => h('li', {}, h('span', { lang: 'en' }, f.statement),
         h('span', { class: 'note' }, ` · ${domainName(byId[f.domain])} · ${f.observed}% · ${scen(f.scenarios)}${f.recheck ? ' · ' + T.recheckNote : ''}`))))] : '');
+    // M5.4 (owner, 30 Nov 2026): the final result and its share tools first, then the private report, then the details
     return [
       h('h2', { tabindex: '-1' }, v.preview ? T.showV2.replace(/^Show |^Показати /, '') : T.reportTitle),
       v.preview ? '' : enNote(d.content_locale),
       v.preview ? say(T.previewNote) : '',
       h('p', { class: 'mx-breadth' }, fmt(T.breadth, { n: v.breadth.domains_sampled, t: v.breadth.domains_total, q: v.breadth.answered })),
+      certV2Block(id, v.preview, d.card),
       h('h3', {}, T.strengthsV2H), strengths,
       dev ? [h('h3', {}, T.devH), dev] : '',
       v.preview ? '' : consultBlock(id, d, v.development ? domainName(byId[v.development.domain]) : null),
       h('h3', {}, T.themesH), themes,
-      certV2Block(id, v.preview),
       h('h3', {}, T.timingH),
       h('ul', { class: 'mx-find' },
         h('li', {}, `${T.activeTime}: ${dur(tm.active_ms)}`), h('li', {}, `${T.pausedTime}: ${dur(tm.paused_ms)}`),
@@ -548,15 +549,13 @@
 
   // Final result card (M2): the Worker decides the card type (strong, peak or zero) and sends titles in every tone;
   // the person picks a tone here and the choice is saved (POST /tone). The card is not called a certificate.
-  function certV2Block(id, preview) {
-    const box = h('section', { class: 'mx-cert-block' });
+  // given: { consented, name } from the report - after the first consent the card opens again without the form (M5.4)
+  function certV2Block(id, preview, given) {
+    const box = h('section', { class: 'mx-cert-block mx-cert-top' });
     const consent = h('input', { type: 'checkbox', id: 'mx-consent2' });
     const name = nameField('mx-cert-name2');
-    const btn = h('button', { class: 'btn ghost', type: 'button', onclick: async () => {
-      if (name.input && !name.value().trim()) { name.input.focus(); return; }
-      if (!consent.checked) { consent.focus(); return; }
-      btn.disabled = true;
-      const r = await api('POST', `/attempts/${id}/certificate${preview ? '?v=2' : ''}`, { consent: true, name: name.value() });
+    const open = async (nameValue) => {
+      const r = await api('POST', `/attempts/${id}/certificate${preview ? '?v=2' : ''}`, { consent: true, name: nameValue });
       if (r.status !== 200) { btn.disabled = false; return certError(box, r); }
       const c = r.data;
       if (c.status !== 'ready') return box.replaceChildren(h('h3', {}, T.certV2H),
@@ -574,8 +573,15 @@
       const ev = (c.domains || []).filter((d) => d.evidence_ids.length);
       box.replaceChildren(h('h3', {}, T.certV2H), tones, card, dl,
         ev.length ? h('ul', { class: 'mx-find' }, ev.map((d) => h('li', { class: 'note' }, `${domainName(d)} · ${T.evidence}: ${d.evidence_ids.join(', ')}`))) : '');
+    };
+    const btn = h('button', { class: 'btn', type: 'button', onclick: async () => {
+      if (name.input && !name.value().trim()) { name.input.focus(); return; }
+      if (!consent.checked) { consent.focus(); return; }
+      btn.disabled = true;
+      await open(name.value());
     } }, T.certBtn);
     box.append(h('h3', {}, T.certV2H), name.node, h('p', {}, h('label', { for: 'mx-consent2' }, consent, ' ', T.certConsent)), h('p', {}, btn));
+    if (given && given.consented && !preview) { btn.disabled = true; open(given.name); }   // returning finisher: straight to the card
     return box;
   }
 
@@ -607,8 +613,11 @@
   const SHORT_URL = 'mykola.pages.dev/challenge/express';
   // card labels: the short card form (cardLevel*, Anty M5.2) or the report label without '· Express' (the header says Express)
   const short = (key) => T['card' + key[0].toUpperCase() + key.slice(1)] || String(T[key]).replace(/\s*·\s*Express$/, '');
-  const cardItems = (c, tone) => (c.kind === 'zero' ? [{ title: c.titles[tone].title, level: short('levelZero'), sub: c.titles[tone].note }]
-    : c.domains.map((d) => ({ title: d.titles[tone], level: short(LEVEL[d.level]), sub: domainName(d) })));
+  // M5.3: on the Ukrainian page the card is Ukrainian (titles_uk from the Worker; English when a title is missing)
+  const ukT = (uk, en) => (L === 'uk' && uk) || en;
+  const cardItems = (c, tone) => (c.kind === 'zero'
+    ? [{ title: ukT(c.titles_uk?.[tone]?.title, c.titles[tone].title), level: short('levelZero'), sub: ukT(c.titles_uk?.[tone]?.note, c.titles[tone].note) }]
+    : c.domains.map((d) => ({ title: ukT(d.titles_uk?.[tone], d.titles[tone]), level: short(LEVEL[d.level]), sub: domainName(d) })));
   function qrNode(text, x, y, size) {   // white tile with the QR code (quiet zone of 4 modules)
     const q = window.qrcode(0, 'M'); q.addData(text); q.make();
     const n = q.getModuleCount(), cell = size / (n + 8), g = s('g', {});
@@ -689,7 +698,7 @@
   function shareBlock(id, c) {
     const el = h('section', { class: 'mx-share', 'aria-labelledby': 'mx-share-h' });
     let pub = null, busy = false;
-    const pageUrl = (src) => `${location.origin}${pub.path}${src ? '?src=' + src : ''}`;
+    const pageUrl = (src) => `${location.origin}${L === 'uk' ? '/uk' : ''}${pub.path}${src ? '?src=' + src : ''}`;   // M5.3: /uk/r/ on the Ukrainian page
     const counted = (channel) => api('POST', `/attempts/${id}/share`, { channel });
     const first = () => cardItems(c, c.tone)[0];
     const fill = (text) => fmt(text, { title: first().title, domain: first().sub, q: c.context.questions, url: pageUrl('social') });
@@ -705,7 +714,7 @@
     }
     async function publish(showName, searchable) {
       wait(true);
-      const r = await api('POST', `/attempts/${id}/public`, searchable === undefined ? { show_name: showName } : { show_name: showName, searchable });
+      const r = await api('POST', `/attempts/${id}/public`, searchable === undefined ? { show_name: showName, locale: L } : { show_name: showName, searchable, locale: L });
       if (r.status === 200 && r.data.public) { pub = r.data.public; try { await upload(); } catch (e) { /* the page still works without images */ } }
       wait(false);
       if (r.status !== 200) msg.textContent = T.error;
