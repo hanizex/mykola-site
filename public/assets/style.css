@@ -1079,6 +1079,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .tool-card h2, .tool-h { margin-top: 0; }
 .tool-tag { display: inline-block; margin: 0 0 8px; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .mx { max-width: 46rem; }
+/* While the app loads, keep the space of the first-visit start panel (364 px on a 412 px phone, 340 px on desktop), so the
+   text below does not jump down when it appears (PageSpeed CLS 0.148 on mobile, 30 Nov 2026). */
+#mx:has(> p.note:only-child) { min-height: 23rem; }
+@media (min-width: 700px) { #mx:has(> p.note:only-child) { min-height: 21.5rem; } }
 .mx-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0; }
 .mx-form label { flex-basis: 100%; font-weight: 600; }
 .mx-form input { flex: 1 1 14rem; min-width: 0; padding: 10px 12px; border-radius: 10px; font: inherit; }
