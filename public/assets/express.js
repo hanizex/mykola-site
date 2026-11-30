@@ -180,7 +180,23 @@
     const signOut = async () => { await api('POST', '/logout'); route(); };
     const out = h('button', { class: 'linkbtn', type: 'button', onclick: () => (me.owner ? signOut() : confirmBox(outP, T.signOutVisitor, T.confirmSignOut, signOut)) }, T.signOut);
     const outP = h('p', {}, out);
-    show(say(fmt(T.dashIntro, { n: me.plan.items, m: me.plan.minutes })), h('p', {}, start), h('h2', {}, T.attemptsH), list, outP, privacyLink());
+    show(say(fmt(T.dashIntro, { n: me.plan.items, m: me.plan.minutes })), h('p', {}, start), h('h2', {}, T.attemptsH), list, outP, ...(me.owner ? [campaignLinks()] : []), privacyLink());
+  }
+
+  // M7.2: owner only. Ready campaign links to the start page, copied with one click (no hand-made UTMs). English: owner tool.
+  function campaignLinks() {
+    const base = `${location.origin}${location.pathname}`;
+    const links = [['LinkedIn post', 'linkedin', 'post'], ['Telegram channel', 'telegram', 'channel'], ['Direct message', 'peer_dm', 'dm']];
+    const box = h('details', { class: 'mx-rec' }, h('summary', {}, 'Share links (owner)'));
+    for (const [label, source, medium] of links) {
+      const url = `${base}?utm_source=${source}&utm_medium=${medium}&utm_campaign=m8_launch`;
+      const b = h('button', { class: 'btn ghost', type: 'button', onclick: async () => {
+        try { await navigator.clipboard.writeText(url); b.textContent = 'Copied'; } catch (e) { b.textContent = url; }
+        setTimeout(() => { b.textContent = 'Copy ' + label + ' link'; }, 2000);
+      } }, 'Copy ' + label + ' link');
+      box.append(h('p', {}, b, ' ', h('code', {}, url)));
+    }
+    return box;
   }
 
   function confirmBox(anchor, text, yes, action) {

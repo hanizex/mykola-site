@@ -6,6 +6,9 @@
 // name or initials, titles, levels, domain names and the date. A turned-off or deleted result answers 404.
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const SOURCES = new Set(['qr', 'png', 'link', 'social']);
+// M7.2: share links stay short (?src=...), and a dense QR code stays easy to scan; the page adds the campaign tags with
+// one redirect, so GA4 sees them for every link ever shared, with nothing typed by hand.
+const UTM = { link: ['share_copy', 'referral'], social: ['linkedin', 'social'], qr: ['qr', 'image'], png: ['card_png', 'image'] };
 
 export async function onRequest({ request, env, params }) {
   const url = new URL(request.url);
@@ -20,6 +23,11 @@ export async function onRequest({ request, env, params }) {
       headers: { 'content-type': img.status === 200 ? 'image/jpeg' : 'text/plain', 'cache-control': 'public, max-age=300', 'x-robots-tag': 'noindex' } });
   }
   const src = SOURCES.has(url.searchParams.get('src')) ? url.searchParams.get('src') : 'direct';
+  if (UTM[src] && !url.searchParams.has('utm_source')) {
+    const to = new URL(url);
+    to.searchParams.set('utm_source', UTM[src][0]); to.searchParams.set('utm_medium', UTM[src][1]); to.searchParams.set('utm_campaign', 'mdna_result');
+    return new Response(null, { status: 302, headers: { location: to.pathname + to.search, 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+  }
   const r = await api(`?src=${src}`);
   if (r.status !== 200) return page(env, url, null, 404);
   return page(env, url, await r.json(), 200, src);
