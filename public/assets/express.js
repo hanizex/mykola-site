@@ -567,7 +567,7 @@
   // The AI text is drafted in the background (RCA H4): the report first shows the reviewed wording, then asks again a few
   // times and swaps the AI text into the same places when it is ready. Nothing else on the page moves or re-renders.
   function awaitCopy(id, root, tries = 0) {
-    if (tries >= 5) { const w = root.querySelector('[data-copy="wording"]'); if (w) w.textContent = T.wordingTpl; return; }
+    if (tries >= 8) { const w = root.querySelector('[data-copy="wording"]'); if (w) w.textContent = T.wordingTpl; return; }
     setTimeout(async () => {
       try {
         const r = await api('GET', `/attempts/${id}/report?locale=${L}`);
@@ -581,7 +581,7 @@
         }
         const w = root.querySelector('[data-copy="wording"]'); if (w) w.textContent = c.source === 'gemini' ? T.wordingAi : T.wordingTpl;
       } catch (e) { awaitCopy(id, root, tries + 1); }
-    }, [4000, 6000, 8000, 10000, 15000][tries]);
+    }, [4000, 6000, 8000, 10000, 15000, 20000, 25000, 30000][tries]);   // about 2 minutes: a slow draft is retried on the server
   }
 
   // Final result card (M2): the Worker decides the card type (strong, peak or zero) and sends titles in every tone;
