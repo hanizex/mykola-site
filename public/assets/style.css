@@ -1194,3 +1194,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   .mx-dbg-stem { font-weight: 700; }
   .mx-dbg .off { opacity: .8; } .mx-dbg .off .off { opacity: 1; } .mx-dbg-sec.off > p:first-child b { color: var(--muted); }
 }
+
+/* M5.7: progress bar during the test, folded optional text, start buttons and badges on phones */
+.mx-bar { height: 8px; border-radius: 999px; background: var(--line, #e2e8f0); overflow: hidden; margin: 6px 0 14px; }
+.mx-bar > span { display: block; height: 100%; background: var(--accent, #2563eb); border-radius: inherit; transition: width .3s ease; }
+details.mx-own > summary { cursor: pointer; color: var(--accent, #2563eb); font-weight: 600; margin: 6px 0; }
+details.mx-own[open] > summary { margin-bottom: 8px; }
+.mx .tool-tag { white-space: nowrap; }
+@media (max-width: 520px) { .mx-start .btn { display: block; width: 100%; text-align: center; margin: 10px 0 0; } }

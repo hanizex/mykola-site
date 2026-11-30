@@ -84,6 +84,7 @@
     const m = location.hash.match(/^#([ar])=([0-9a-f]{32})$/);
     // The intro (hero and the list of assessments) shows only on the start screen, not inside an attempt or a report.
     for (const el of document.querySelectorAll('.mx-intro')) el.hidden = !!m;
+    moreBox()?.replaceChildren();
     title.textContent = m ? T.expressTitle : T.heroTitle;
     show(say(T.loading));
     const me = await api('GET', '/me');
@@ -112,17 +113,17 @@
       go.disabled = true;
       const r = await api('POST', '/visitor', {});
       if (r.status !== 200) return access(r.status === 429 ? T.tooMany : T.error);
-      if (!SRC) return route();
-      // from a shared result: start the default round at once (the recovery code is still shown once)
-      const s = await api('POST', '/attempts', { locale: L, src: takeSrc() });
-      if (s.status === 200) return recoveryPanel(s.data);
+      // M5.7: one click opens question 1 (the default round); the recovery code is kept for Pause and the report
+      const s = await api('POST', '/attempts', SRC ? { locale: L, src: takeSrc() } : { locale: L });
+      if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }
       route();
     } }, T.startOpen);
     const code = codeForm(errorFrom === 'code' ? errorMsg : null);
     const owner = h('details', { class: 'mx-rec', open: errorFrom === 'code' }, h('summary', {}, T.ownerToggle), code.form);
-    show(h('h2', {}, T.accessOpenTitle), say(T.accessOpenText), errorMsg ? h('p', { class: 'mx-err', id: 'mx-err', role: 'alert' }, errorMsg) : '',
-      h('p', {}, go), privacyLink(), owner, recoveryForm(errorFrom === 'recovery'), h('p', {}, h('a', { href: cfg.hub }, T.toHub)));
-    (errorFrom === 'code' ? code.input : go).focus();
+    show(h('h2', {}, T.accessOpenTitle), say(T.accessOpenText), errorMsg ? h('p', { class: 'mx-err', id: 'mx-err', role: 'alert' }, errorMsg) : '', h('p', { class: 'mx-start' }, go));
+    // M5.7: the secondary links (owner code, recovery, privacy) go below the benefit pills
+    more(privacyLink(), owner, recoveryForm(errorFrom === 'recovery'), h('p', {}, h('a', { href: cfg.hub }, T.toHub)));
+    if (errorFrom === 'code') code.input.focus(); else if (errorMsg) go.focus();   // no focus ring on a fresh page
   }
   function codeAccess(errorMsg, errorFrom) {
     const code = codeForm(errorMsg);
@@ -140,6 +141,20 @@
     } },
       h('label', { for: 'mx-code' }, T.codeLabel), input, h('button', { class: 'btn', type: 'submit' }, T.signIn));
     return { form, input };
+  }
+  const moreBox = () => document.getElementById('mx-more');
+  function more(...nodes) { const m = moreBox(); if (m) m.replaceChildren(...nodes.filter((x) => x !== '')); else root.append(...nodes.filter((x) => x !== '')); }
+  // The recovery code is issued once, when an attempt starts. It is kept in this browser (which already holds the account
+  // cookie) and offered on Pause and in the report under "continue on another device".
+  function keepCode(d) { try { localStorage.setItem('mx-rec-' + d.attempt_id, d.recovery_code); } catch (e) { /* storage off: not shown later */ } }
+  function codeBox(id) {
+    let code = null; try { code = localStorage.getItem('mx-rec-' + id); } catch (e) { /* storage off */ }
+    if (!code) return '';
+    const c = h('code', { class: 'mx-code' }, code);
+    const copy = h('button', { class: 'btn ghost', type: 'button', onclick: async () => {
+      try { await navigator.clipboard.writeText(code); copy.textContent = T.copied; } catch (e) { getSelection().selectAllChildren(c); }
+    } }, T.copy);
+    return h('details', { class: 'mx-rec' }, h('summary', {}, T.saveCodeToggle), say(T.saveCodeText), h('p', {}, c, ' ', copy));
   }
   function recoveryForm(open) {
     const recInput = h('input', { type: 'text', id: 'mx-rec', name: 'recovery', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none', inputmode: 'latin' });
@@ -171,7 +186,7 @@
         const src = SRC ? { src: takeSrc() } : {};
         const r = await api('POST', '/attempts', p.version ? { locale: L, plan: p.version, ...src } : { locale: L, ...src });
         if (r.status !== 200) { b.disabled = false; return root.prepend(say(T.error, 'note mx-err')); }
-        recoveryPanel(r.data);
+        keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;   // M5.7: straight to the first question
       } }, p.default ? T.start : fmt((p.mode === 'standard' ? T.startStandard : T.startPlan) || '{n} questions', { n: p.items, m: p.minutes }));
       return b;
     };
@@ -180,7 +195,7 @@
     const signOut = async () => { await api('POST', '/logout'); route(); };
     const out = h('button', { class: 'linkbtn', type: 'button', onclick: () => (me.owner ? signOut() : confirmBox(outP, T.signOutVisitor, T.confirmSignOut, signOut)) }, T.signOut);
     const outP = h('p', {}, out);
-    show(say(fmt(T.dashIntro, { n: me.plan.items, m: me.plan.minutes })), h('p', {}, start), h('h2', {}, T.attemptsH), list, outP, ...(me.owner ? [campaignLinks()] : []), privacyLink());
+    show(say(fmt(T.dashIntro, { n: me.plan.items, m: me.plan.minutes })), h('p', { class: 'mx-start' }, start), h('h2', {}, T.attemptsH), list, outP, ...(me.owner ? [campaignLinks()] : []), privacyLink());
   }
 
   // M7.2: owner only. Ready campaign links to the start page, copied with one click (no hand-made UTMs). English: owner tool.
@@ -207,15 +222,7 @@
     box.querySelector('button').focus();
   }
 
-  function recoveryPanel(d) {
-    const code = h('code', { class: 'mx-code' }, d.recovery_code);
-    const copy = h('button', { class: 'btn ghost', type: 'button', onclick: async () => {
-      try { await navigator.clipboard.writeText(d.recovery_code); copy.textContent = T.copied; } catch (e) { getSelection().selectAllChildren(code); }
-    } }, T.copy);
-    const go = h('a', { class: 'btn', href: '#a=' + d.attempt_id }, T.continue);
-    show(h('div', { class: 'mx-panel' }, say(T.recoveryShow), h('p', {}, code, ' ', copy), h('p', {}, go)));
-    go.focus();
-  }
+
 
   // ---------------------------------------------------------------- attempt: one question at a time
   let A = null;   // { id, revision, status }
@@ -245,14 +252,13 @@
     question(n.data.current, p);
   }
 
+  // M5.7: a progress bar during the test; coverage and confidence stay in the report (they read as failure mid-test)
   function progressBox(p, seq) {
+    const n = seq || p.shown, of = Math.max(p.plan || 1, n), pc = Math.min(100, Math.round((n / of) * 100));
     return h('div', { class: 'mx-progress' },
-      h('p', { class: 'mx-qof' }, fmt(T.qOf, { n: seq || p.shown, p: p.plan })),
-      h('dl', { class: 'mx-metrics' },
-        h('div', {}, h('dt', {}, T.coverage), h('dd', {}, (p.coverage ?? 0) + '%')),
-        h('div', {}, h('dt', {}, T.confidence), h('dd', {}, (p.confidence ?? 0) + '%')),
-        h('div', {}, h('dt', {}, fmt(T.domains, { n: p.domains_with_evidence, t: p.domains_total })))),
-      h('p', { class: 'note' }, T.measuresHint));
+      h('p', { class: 'mx-qof' }, fmt(T.qOf, { n, p: p.plan })),
+      h('div', { class: 'mx-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(of), 'aria-valuenow': String(n), 'aria-label': fmt(T.qOf, { n, p: p.plan }) },
+        h('span', { style: `width:${pc}%` })));
   }
 
   function question(q, prog, dbg) {
@@ -297,7 +303,10 @@
     const msg = h('p', { class: 'mx-err', role: 'alert', hidden: true });
     // optional written answer (releases that accept it; never on ranking): explain the choice or answer in your own words
     const own = q.written ? h('textarea', { id: 'mx-own', name: 'own', rows: 3, maxlength: 2000, lang: 'en', 'aria-describedby': 'mx-own-hint' }) : null;
-    const ownBox = own ? h('div', { class: 'mx-own' }, h('label', { for: 'mx-own' }, openOnly ? T.writtenLabelOpen : T.writtenLabel), own, h('p', { class: 'note', id: 'mx-own-hint' }, T.writtenHint)) : '';
+    // M5.7: the optional text box is folded behind one line, so the question and Answer fit on the screen
+    const ownBox = !own ? '' : openOnly
+      ? h('div', { class: 'mx-own' }, h('label', { for: 'mx-own' }, T.writtenLabelOpen), own, h('p', { class: 'note', id: 'mx-own-hint' }, T.writtenHint))
+      : h('details', { class: 'mx-own' }, h('summary', {}, T.addOwn), h('label', { for: 'mx-own' }, T.writtenLabel), own, h('p', { class: 'note', id: 'mx-own-hint' }, T.writtenHint));
     const send = async (skip) => {
       let selected = [];
       const text = !skip && own ? own.value.trim() : '';
@@ -328,7 +337,7 @@
         h('button', { class: 'btn ghost', type: 'button', onclick: () => send(true) }, T.skip)),
       h('p', { class: 'mx-side' },
         h('button', { class: 'linkbtn', type: 'button', onclick: pause }, T.pause), ' · ',
-        h('button', { class: 'linkbtn', type: 'button', onclick: (ev) => confirmBox(ev.target.parentNode, T.finishConfirm, T.finishYes, finish) }, T.finishEarly)));
+        h('button', { class: 'linkbtn', type: 'button', onclick: (ev) => confirmBox(ev.target.parentNode, finishText(prog), T.finishYes, finish) }, T.finishEarly)));
     show(progressBox(prog, q.seq), form);
     debugLoad();
     if (rank) debugSelect(order.slice(0, sel.min));
@@ -337,6 +346,11 @@
     startBeat();
   }
 
+  // M5.7: finishing early with fewer answers than a final result needs (half the plan) says so before finishing
+  function finishText(p) {
+    const needed = Math.ceil((p && p.plan ? p.plan : 24) / 2), got = p && p.answered !== undefined ? p.answered : needed;
+    return got < needed ? fmt(T.finishFewConfirm, { q: got, n: needed }) : T.finishConfirm;
+  }
   async function pause() {
     const r = await api('POST', `/attempts/${A.id}/pause`, {});
     if (r.status !== 200) return attempt(A.id);
@@ -349,7 +363,7 @@
       if (r.status === 200) A.revision = r.data.revision;
       attempt(A.id);
     } }, T.resumeBtn);
-    show(prog ? progressBox(prog) : '', say(T.pausedText), h('p', {}, btn), h('p', {}, h('a', { href: location.pathname }, T.backToList)));
+    show(prog ? progressBox(prog) : '', say(T.pausedText), h('p', {}, btn), codeBox(A.id), h('p', {}, h('a', { href: location.pathname }, T.backToList)));
     btn.focus();
   }
   function planReached(prog) {
@@ -561,6 +575,7 @@
       // the technical view (framework percentages, criteria, ids) is the owner's audit view; visitors get the method in brief
       IS_OWNER ? tech : h('details', { class: 'mx-tech' }, h('summary', {}, T.howH), say(T.howText)),
       h('p', { class: 'note', 'data-copy': 'wording' }, c.pending ? T.aiPending : c.source === 'gemini' ? T.wordingAi : T.wordingTpl),
+      v.preview ? '' : codeBox(id),
     ];
   }
 
@@ -611,13 +626,16 @@
       box.replaceChildren(h('h3', {}, T.certV2H), tones, card, dl,
         IS_OWNER && ev.length ? h('ul', { class: 'mx-find' }, ev.map((d) => h('li', { class: 'note' }, `${domainName(d)} · ${T.evidence}: ${d.evidence_ids.join(', ')}`))) : '');
     };
+    const need = h('p', { class: 'mx-err', role: 'alert', hidden: true });   // M5.7: never a silent click
     const btn = h('button', { class: 'btn', type: 'button', onclick: async () => {
-      if (name.input && !name.value().trim()) { name.input.focus(); return; }
-      if (!consent.checked) { consent.focus(); return; }
-      btn.disabled = true;
+      if (name.input && !name.value().trim()) { need.textContent = T.nameNeeded; need.hidden = false; name.input.focus(); return; }
+      if (!consent.checked) { need.textContent = T.consentNeeded; need.hidden = false; consent.focus(); return; }
+      need.hidden = true; btn.disabled = true;
       await open(name.value());
     } }, T.certBtn);
-    box.append(h('h3', {}, T.certV2H), name.node, h('p', {}, h('label', { for: 'mx-consent2' }, consent, ' ', T.certConsent)), h('p', {}, btn));
+    // M5.7: too few answers for a final result: say so at once, before asking for a name
+    if (given && given.possible === false) { box.append(h('h3', {}, T.certV2H), say(fmt(T.notEnough, { n: given.needed, q: given.answered ?? '' }))); return box; }
+    box.append(h('h3', {}, T.certV2H), name.node, h('p', {}, h('label', { for: 'mx-consent2' }, consent, ' ', T.certConsent)), need, h('p', {}, btn));
     if (given && given.consented && !preview) { btn.disabled = true; open(given.name); }   // returning finisher: straight to the card
     return box;
   }
@@ -780,10 +798,13 @@
     }
     function draw() {
       const name = tx(c.name);
-      const full = h('input', { type: 'checkbox', id: 'mx-fullname', checked: !!(pub && pub.show_name) });
+      // M5.7 (owner, 30 Nov 2026): full name by default; while it is shown, search starts unticked (the person can tick it)
+      const full = h('input', { type: 'checkbox', id: 'mx-fullname', checked: pub ? !!pub.show_name : true });
       const fullLabel = h('p', {}, h('label', { for: 'mx-fullname' }, full, ' ', fmt(T.showFullName, { i: initialsOf(name) })));
-      // search engines (owner decision 30 Nov 2026, B + C): on by default for a new page, the person can untick it any time
-      const search = h('input', { type: 'checkbox', id: 'mx-search', checked: pub ? !!pub.searchable : true });
+      // search engines: a new page with initials is searchable by default (owner B + C); with the full name it is not,
+      // unless the person ticks it. Until they touch the search box it follows the name box.
+      const search = h('input', { type: 'checkbox', id: 'mx-search', checked: pub ? !!pub.searchable : !full.checked });
+      if (!pub) { let touched = false; search.addEventListener('change', () => { touched = true; }); full.addEventListener('change', () => { if (!touched) search.checked = !full.checked; }); }
       const searchLabel = h('p', {}, h('label', { for: 'mx-search' }, search, ' ', T.searchable));
       // M5.2: without a public link, creating it is the main action (its card images carry the QR code); the downloads
       // come second. With a link, the downloads are primary again (they then carry the QR code too).

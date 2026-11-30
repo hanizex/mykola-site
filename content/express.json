@@ -155,11 +155,11 @@
     "expressTitle": "Managerial DNA (Express)",
     "heroLead": "Everyone manages something: a home, a craft, a study plan, a farm or a company. Answer real-life decision scenarios, find your strongest instincts and get a final result worth sharing. Free, fast, at your own pace.",
     "heroPills": [
-      "Real choices, not clichés",
-      "Fast: pause or stop anytime",
-      "Praise first: a final result and a full private report"
+      "Real dilemmas, zero fluff",
+      "Go at your own pace, pause anytime",
+      "Shareable result card + full private report"
     ],
-    "heroAnyone": "Compare results with friends, teammates or family. No job title required.",
+    "heroAnyone": "Compare results with friends, teammates, or family. You don't need \"Manager\" in your job title.",
     "teaserH": "Assessments",
     "teaser": [
       [
@@ -195,7 +195,7 @@
     "viewOnline": "View this result online",
     "publicOff": "Turn off the public link",
     "copyLink": "Copy link and text",
-    "copyBlurb": "I checked my Managerial DNA and got \"{title}\". Curious what yours looks like? {url}",
+    "copyBlurb": "Just checked my Managerial DNA and got \"{title}\". Curious what you get! {url}",
     "liPost": "Share on LinkedIn",
     "liTip": "Tip: attach your PNG card to the post and put the link in the first comment.",
     "liCopy": "Copy text",
@@ -203,15 +203,15 @@
     "liTemplates": [
       [
         "Short",
-        "I checked my Managerial DNA: {title}. Real decision scenarios, no job title needed. Curious what yours looks like? {url}"
+        "Just ran my Managerial DNA check and got \"{title}\". Real trade-offs, zero corporate clichés. Curious what you get? {url}"
       ],
       [
         "Reflective",
-        "I answered {q} real management decisions in the Managerial DNA Express check. My strongest signal: {title} ({domain}). It made me think about how I decide under pressure. You can try it free: {url}"
+        "Just went through {q} real decision scenarios in Managerial DNA. My top instinct: {title} ({domain}). Honestly made me rethink how I make calls under pressure. Try it free here: {url}"
       ],
       [
         "Peer challenge",
-        "Managerial DNA check done: {title}. Who wants to try it and compare? Free, real scenarios, pause any time: {url}"
+        "Checked my Managerial DNA: \"{title}\". Who's next? Drop your result in the comments so we can compare: {url}"
       ]
     ],
     "pngWide": "Download PNG (1200×630)",
@@ -237,13 +237,19 @@
     "questionRef1": "Question {n}",
     "questionRefN": "Questions {n}",
     "consultFindingH": "Want to work on this with a real decision?",
-    "consultFindingText": "In a free 20-minute call with me, Mykola, we take one upcoming decision from your work where this matters and leave with a concrete way to test it. Bring the situation; you decide what to share from your report.",
+    "consultFindingText": "In a free 20-minute call with me, Mykola, we'll unpack one real upcoming decision from your work and map out a concrete way to test it. Your report stays private unless you want to share it.",
     "consultTopicH": "Have a management decision you want to talk through?",
     "consultTopicText": "A free 20-minute call with me, Mykola: bring one real decision or plan, and we agree on one practical next step. Your report stays private unless you choose to share it.",
     "aiPending": "A more detailed explanation is being prepared and will appear here.",
     "cardLevelConfirmed": "Superpower",
     "cardLevelObserved": "Standout Edge",
-    "cardLevelPeak": "Signature Talent"
+    "cardLevelPeak": "Signature Talent",
+    "saveCodeToggle": "Continue on another device",
+    "saveCodeText": "Save this recovery code. It lets you return to this attempt on another device or after clearing your browser.",
+    "addOwn": "+ Add your own explanation (optional)",
+    "finishFewConfirm": "You have {q} answers; a final result card needs at least {n}. Finish anyway and get a report from the answers so far?",
+    "nameNeeded": "Type the name to show on your final result.",
+    "consentNeeded": "Tick the box to agree to show your name on the final result."
   },
   "uk": {
     "pageTitle": "Управлінська ДНК (Експрес) – відкритий пілот",
@@ -381,7 +387,7 @@
     "writtenScoring": "Оцінюємо вашу письмову відповідь…",
     "writtenEnglish": "Поки що пишіть відповідь англійською, будь ласка.",
     "accessOpenTitle": "Почніть без реєстрації",
-    "accessOpenText": "Дайте відповідь приблизно на 24 короткі запитання й отримайте приватний звіт. Ваші спроби зберігаються в приватному обліковому записі в цьому браузері, і лише ви можете їх відкрити чи видалити.",
+    "accessOpenText": "Пройдіть близько 24 коротких ситуацій і одразу отримайте результат та приватний звіт. Спроби прив'язані до цього браузера: відкрити чи видалити їх в один клік можете лише ви.",
     "startOpen": "Перевірити мою Управлінську ДНК (безкоштовно)",
     "ownerToggle": "У мене є код доступу",
     "privacyLink": "Як зберігаються й видаляються ваші відповіді",
@@ -401,19 +407,19 @@
     "levelZero": "Рідкісний результат · Експрес",
     "heroTitle": "Відкрийте свою Управлінську ДНК",
     "expressTitle": "Управлінська ДНК (Експрес)",
-    "heroLead": "Кожен чимось керує: домом, ремеслом, навчанням, фермою чи компанією. Відповідайте на життєві сценарії рішень, знайдіть свої найсильніші інстинкти й отримайте фінальний результат, яким захочеться поділитися. Безкоштовно, швидко, у вашому темпі.",
+    "heroLead": "Усі ми чимось керуємо: домом, навчанням, власною справою чи командою. Пройдіть реальні життєві ситуації, дізнайтеся свої найсильніші сторони й заберіть картку, якою захочеться поділитися. Безкоштовно, швидко і без поспіху.",
     "heroPills": [
-      "Справжній вибір, а не кліше",
-      "Швидко: пауза чи зупинка будь-коли",
-      "Спершу похвала: фінальний результат і повний приватний звіт"
+      "Живі ситуації, а не банальні тести",
+      "У своєму темпі: пауза будь-коли",
+      "Яскравий результат і детальний приватний звіт"
     ],
-    "heroAnyone": "Порівнюйте результати з друзями, колегами чи родиною. Посада не потрібна.",
+    "heroAnyone": "Порівнюйте результати з друзями, колегами чи близькими. Бути керівником не обов'язково.",
     "teaserH": "Оцінювання",
     "teaser": [
       [
         "Експрес",
         "Доступно · безкоштовно",
-        "Широка швидка перевірка 18 доменів рішень для будь-кого."
+        "Швидкий зріз у 18 сферах управління. Підійде кожному, незалежно від професії."
       ],
       [
         "Стандарт і Поглиблений",
@@ -443,7 +449,7 @@
     "viewOnline": "Переглянути результат онлайн",
     "publicOff": "Вимкнути публічне посилання",
     "copyLink": "Копіювати посилання й текст",
-    "copyBlurb": "Мій результат Управлінської ДНК: «{title}». Цікаво, який у вас? {url}",
+    "copyBlurb": "Мій результат Управлінської ДНК: «{title}». Цікаво, що вийде у тебе? {url}",
     "liPost": "Поділитися в LinkedIn",
     "liTip": "Порада: додайте до допису PNG-картку, а посилання дайте в першому коментарі.",
     "liCopy": "Копіювати текст",
@@ -451,15 +457,15 @@
     "liTemplates": [
       [
         "Коротко",
-        "Мій результат Управлінської ДНК: {title}. Реальні управлінські рішення, посада не потрібна. Цікаво, який у вас? {url}"
+        "Мій результат Управлінської ДНК: «{title}». Живі ситуації, перевірити себе може кожен (навіть без досвіду керівника). Цікаво, що вийде у вас? {url}"
       ],
       [
         "Роздум",
-        "В Управлінській ДНК (Експрес) було {q} реальних управлінських рішень. Мій найсильніший сигнал: {title} ({domain}). Є над чим подумати: як я ухвалюю рішення під тиском. Спробуйте безкоштовно: {url}"
+        "Реальних кейсів в Управлінській ДНК позаду: {q}. Моя головна фішка: «{title}» ({domain}). Це реально змусило замислитися, як я дію під тиском. Хто хоче перевірити себе (безкоштовно): {url}"
       ],
       [
         "Виклик колегам",
-        "Управлінська ДНК: мій результат {title}. Хто спробує й порівняє? Безкоштовно, реальні сценарії, можна зробити паузу: {url}"
+        "Управлінська ДНК: мій результат «{title}». Хто наступний? Кидайте свої результати в коментарі, порівняємо: {url}"
       ]
     ],
     "pngWide": "Завантажити PNG (1200×630)",
@@ -485,11 +491,17 @@
     "questionRef1": "Питання {n}",
     "questionRefN": "Питання {n}",
     "consultFindingH": "Хочете попрацювати над цим на реальному рішенні?",
-    "consultFindingText": "На безкоштовній 20-хвилинній розмові зі мною, Миколою, ми візьмемо одне найближче рішення з вашої роботи, де це важливо, і складемо конкретний спосіб його перевірити. Принесіть ситуацію; що показувати зі звіту, вирішуєте ви.",
+    "consultFindingText": "На безкоштовній 20-хвилинній розмові зі мною, Миколою, розберемо одне ваше найближче робоче рішення і знайдемо, як його перевірити на практиці. Звіт показуєте лише за власним бажанням.",
     "consultTopicH": "Маєте управлінське рішення, яке хочете обговорити?",
-    "consultTopicText": "Безкоштовна 20-хвилинна розмова зі мною, Миколою: принесіть одне реальне рішення чи план, і ми домовимося про один практичний наступний крок. Ваш звіт лишається приватним, якщо ви самі не вирішите ним поділитися.",
+    "consultTopicText": "Безкоштовна 20-хвилинна розмова зі мною, Миколою: розберемо одне ваше реальне рішення чи план і вийдемо з чітким наступним кроком. Звіт лишається приватним, якщо самі не захочете його показати.",
     "aiPending": "Готуємо детальніше пояснення, воно з’явиться тут.",
     "cardLevelObserved": "Яскрава грань",
-    "cardLevelPeak": "Головний козир"
+    "cardLevelPeak": "Головний козир",
+    "saveCodeToggle": "Продовжити на іншому пристрої",
+    "saveCodeText": "Збережіть цей код відновлення. З ним можна повернутися до цієї спроби з іншого пристрою або після очищення браузера.",
+    "addOwn": "+ Додати власне пояснення (необов'язково)",
+    "finishFewConfirm": "Відповідей у вас: {q}, а для фінального результату потрібно щонайменше {n}. Усе одно завершити й отримати звіт за наявними відповідями?",
+    "nameNeeded": "Введіть ім'я, яке показати у фінальному результаті.",
+    "consentNeeded": "Поставте позначку, щоб погодитися показати своє ім'я у фінальному результаті."
   }
 }
