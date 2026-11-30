@@ -196,7 +196,8 @@ function resultTemplate() {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{TITLE}}</title>
   <meta name="description" content="{{DESC}}">
-  <meta name="robots" content="noindex, nofollow">
+  <meta name="robots" content="{{ROBOTS}}">
+  <link rel="canonical" href="{{URL}}">
   <meta property="og:title" content="{{TITLE}}">
   <meta property="og:description" content="{{DESC}}">
   <meta property="og:type" content="website">

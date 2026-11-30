@@ -1,5 +1,5 @@
 // Public final result page of Managerial DNA (Express), marketing M3-M5.
-//   /r/<code>                  the page (opt-in, revocable, noindex), filled from the Worker's public snapshot
+//   /r/<code>                  the page (opt-in, revocable; indexed only while its owner allows it), filled from the Worker's public snapshot
 //   /r/<code>/wide.jpg         1200x630 card (og:image) made in the owner's browser
 //   /r/<code>/square.jpg       1080x1080 card
 // The Worker (service binding EXPRESS) holds the data; this page shows only what the person chose to make public: the
@@ -74,6 +74,9 @@ ${start(`How does yours compare to ${esc(possessive(shortName(d.display_name)))}
 ${explore}
     </div>` };
   }
-  const html = tpl.replace(/\{\{(TITLE|DESC|URL|OG_IMAGE)\}\}/g, (m, k) => esc(fill[k])).replace('{{MAIN}}', fill.MAIN);
-  return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' } });
+  // search engines: only a page whose owner allows it (searchable, owner decision 30 Nov 2026); missing or off: noindex
+  const robots = d && d.searchable === true ? 'index, follow, max-image-preview:large' : 'noindex, nofollow';
+  fill.ROBOTS = robots;
+  const html = tpl.replace(/\{\{(TITLE|DESC|URL|OG_IMAGE|ROBOTS)\}\}/g, (m, k) => esc(fill[k])).replace('{{MAIN}}', fill.MAIN);
+  return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store', 'x-robots-tag': robots } });
 }

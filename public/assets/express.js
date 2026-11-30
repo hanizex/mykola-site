@@ -662,9 +662,9 @@
         await fetch(`${API}/attempts/${id}/image?size=${size}`, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'image/jpeg' }, body: blob });
       }
     }
-    async function publish(showName) {
+    async function publish(showName, searchable) {
       wait(true);
-      const r = await api('POST', `/attempts/${id}/public`, { show_name: showName });
+      const r = await api('POST', `/attempts/${id}/public`, searchable === undefined ? { show_name: showName } : { show_name: showName, searchable });
       if (r.status === 200 && r.data.public) { pub = r.data.public; try { await upload(); } catch (e) { /* the page still works without images */ } }
       wait(false);
       if (r.status !== 200) msg.textContent = T.error;
@@ -694,12 +694,20 @@
       const name = tx(c.name);
       const full = h('input', { type: 'checkbox', id: 'mx-fullname', checked: !!(pub && pub.show_name) });
       const fullLabel = h('p', {}, h('label', { for: 'mx-fullname' }, full, ' ', fmt(T.showFullName, { i: initialsOf(name) })));
+      // search engines (owner decision 30 Nov 2026, B + C): on by default for a new page, the person can untick it any time
+      const search = h('input', { type: 'checkbox', id: 'mx-search', checked: pub ? !!pub.searchable : true });
+      const searchLabel = h('p', {}, h('label', { for: 'mx-search' }, search, ' ', T.searchable));
       if (!pub) {
-        el.replaceChildren(h('h4', { id: 'mx-share-h' }, T.shareH), downloads, say(T.shareNote), fullLabel,
-          h('p', {}, h('button', { class: 'btn ghost', type: 'button', onclick: () => publish(full.checked) }, T.publicCreate)), msg);
+        el.replaceChildren(h('h4', { id: 'mx-share-h' }, T.shareH), downloads, say(T.shareNote), fullLabel, searchLabel,
+          h('p', {}, h('button', { class: 'btn ghost', type: 'button', onclick: () => publish(full.checked, search.checked) }, T.publicCreate)), msg);
         return;
       }
       full.addEventListener('change', () => publish(full.checked));
+      search.addEventListener('change', async () => {
+        wait(true); const r = await api('POST', `/attempts/${id}/public`, { searchable: search.checked }); wait(false);
+        if (r.status === 200 && r.data.public) pub = r.data.public; else msg.textContent = T.error;
+        draw();
+      });
       const copy = h('button', { class: 'btn ghost', type: 'button', onclick: async () => {
         try { await navigator.clipboard.writeText(fmt(T.copyBlurb, { title: first().title, url: pageUrl('link') })); copy.textContent = T.copied; } catch (e) { /* no clipboard */ }
         counted('copy');
@@ -716,7 +724,7 @@
       el.replaceChildren(h('h4', { id: 'mx-share-h' }, T.shareH),
         h('p', {}, T.publicOn, ' ', h('a', { href: pageUrl(), target: '_blank', rel: 'noopener', onclick: () => counted('open_page') }, T.viewOnline)),
         h('p', { class: 'mx-share-url' }, h('code', {}, pageUrl())),
-        h('p', {}, copy, ' ', li), liSlot, downloads, say(T.shareNote), fullLabel, h('p', {}, off), msg);
+        h('p', {}, copy, ' ', li), liSlot, downloads, say(T.shareNote), fullLabel, searchLabel, h('p', {}, off), msg);
     }
     api('GET', `/attempts/${id}/public`).then((r) => { pub = r.status === 200 ? r.data.public : null; draw(); });
     draw();
