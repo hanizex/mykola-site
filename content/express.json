@@ -119,8 +119,8 @@
     "certContext": "Based on {q} answered questions across {d} of {t} management domains",
     "certSub": "Final result · Express Edition",
     "download": "Download card (PNG)",
-    "wordingAi": "Wording drafted by AI from your evidence and checked against it.",
-    "wordingTpl": "Wording from the standard template.",
+    "wordingAi": "Wording drafted by AI from your answers and checked against them.",
+    "wordingTpl": "Wording from reviewed descriptions of each skill.",
     "evidence": "Evidence",
     "contentEnNote": "Questions and reports are shown in English for now.",
     "evidenceSources": "Evidence used: {p} main-answer observations and {s} supporting signals from the same answers ({w} of them weakening). Supporting signals count at reduced weight and never count as an independent second scenario.",
@@ -233,7 +233,14 @@
     },
     "themesUserH": "Your themes",
     "howH": "How we worked this out",
-    "howText": "Each answer is scored against expert-reviewed criteria for one management skill. A short run visits all 18 domains once or twice, so each finding rests on one or two situations. A strength needs a strong answer; the focus comes from your weakest answer. Longer modes check findings with more situations."
+    "howText": "Each answer is scored against expert-reviewed criteria for one management skill. A short run visits all 18 domains once or twice, so each finding rests on one or two situations. A strength needs a strong answer. The focus comes first from weaker answers seen in two or more situations; a single weaker answer is shown as something to check, not a verdict. Longer modes check findings with more situations.",
+    "questionRef1": "Question {n}",
+    "questionRefN": "Questions {n}",
+    "consultFindingH": "Want to work on this with a real decision?",
+    "consultFindingText": "In a free 20-minute call with me, Mykola, we take one upcoming decision from your work where this matters and leave with a concrete way to test it. Bring the situation; you decide what to share from your report.",
+    "consultTopicH": "Have a management decision you want to talk through?",
+    "consultTopicText": "A free 20-minute call with me, Mykola: bring one real decision or plan, and we agree on one practical next step. Your report stays private unless you choose to share it.",
+    "aiPending": "A more detailed explanation is being prepared and will appear here."
   },
   "uk": {
     "pageTitle": "Управлінська ДНК (Експрес) – відкритий пілот",
@@ -356,8 +363,8 @@
     "certContext": "На основі {q} відповідей у {d} з {t} доменів менеджменту",
     "certSub": "Фінальний результат · Експрес",
     "download": "Завантажити картку (PNG)",
-    "wordingAi": "Формулювання підготував AI на основі ваших доказів і перевірено за ними.",
-    "wordingTpl": "Формулювання за стандартним шаблоном.",
+    "wordingAi": "Текст підготував ШІ на основі ваших відповідей; система перевірила його за ними.",
+    "wordingTpl": "Текст складено з перевірених описів кожної навички.",
     "evidence": "Докази",
     "contentEnNote": "Поки що питання та звіт показуємо англійською. Українська версія повернеться після доопрацювання розрахунків.",
     "evidenceSources": "Використані докази: {p} спостережень за основною відповіддю і {s} додаткових сигналів із тих самих відповідей (з них {w} послаблюють). Додаткові сигнали мають меншу вагу і ніколи не рахуються як незалежний другий сценарій.",
@@ -471,6 +478,13 @@
     },
     "themesUserH": "Ваші теми",
     "howH": "Як ми це визначили",
-    "howText": "Кожну відповідь оцінюємо за перевіреними експертами критеріями однієї управлінської навички. Короткий раунд проходить усі 18 доменів один-два рази, тож кожен висновок спирається на одну-дві ситуації. Для сильної сторони потрібна сильна відповідь; фокус береться з найслабшої відповіді. Довші режими перевіряють висновки на більшій кількості ситуацій."
+    "howText": "Кожну відповідь оцінюємо за перевіреними експертами критеріями однієї управлінської навички. Короткий раунд проходить усі 18 доменів один-два рази, тож кожен висновок спирається на одну-дві ситуації. Для сильної сторони потрібна сильна відповідь. Фокус насамперед береться зі слабших відповідей, що повторилися у двох чи більше ситуаціях; одна слабша відповідь показується як привід перевірити, а не вирок. Довші режими перевіряють висновки на більшій кількості ситуацій.",
+    "questionRef1": "Питання {n}",
+    "questionRefN": "Питання {n}",
+    "consultFindingH": "Хочете попрацювати над цим на реальному рішенні?",
+    "consultFindingText": "За безкоштовну 20-хвилинну розмову зі мною, Миколою, ми візьмемо одне найближче рішення з вашої роботи, де це важливо, і складемо конкретний спосіб його перевірити. Принесіть ситуацію; що показувати зі звіту, вирішуєте ви.",
+    "consultTopicH": "Маєте управлінське рішення, яке хочете обговорити?",
+    "consultTopicText": "Безкоштовна 20-хвилинна розмова зі мною, Миколою: принесіть одне реальне рішення чи план, і ми домовимося про один практичний наступний крок. Ваш звіт лишається приватним, якщо ви самі не вирішите ним поділитися.",
+    "aiPending": "Готуємо детальніше пояснення, воно з’явиться тут."
   }
 }

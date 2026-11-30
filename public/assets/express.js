@@ -377,7 +377,11 @@
     if (r.status !== 200) return show(say(T.error, 'note mx-err'));
     const d = r.data;
     if (d.status !== 'ready') return show(say(T.partialNote));
-    if (d.v2 && !d.v2.preview) return show(...renderV2(id, d), h('p', {}, h('a', { href: location.pathname }, T.backToList)));
+    if (d.v2 && !d.v2.preview) {
+      show(...renderV2(id, d), h('p', {}, h('a', { href: location.pathname }, T.backToList)));
+      if (d.v2.copy && d.v2.copy.pending) awaitCopy(id, root);
+      return;
+    }
     const byId = Object.fromEntries(d.domains.map((x) => [x.id, x]));
     const findList = (items) => items.length ? h('ul', { class: 'mx-find' }, items.map((f) =>
       h('li', {}, h('span', { lang: 'en' }, f.statement), h('span', { class: 'note' }, ` · ${domainName(byId[f.domain])} · ${f.observed}% · ${f.support === 'corroborated' ? T.corroborated : T.single}`)))) : say(T.none);
@@ -436,13 +440,15 @@
   // Both offer the free intro call. The click is counted (anonymous, with the variant) before the new tab opens.
   function consultBlock(id, d, domain) {
     if (!d.consult) return '';
+    const basis = d.v2 && d.v2.consult ? d.v2.consult.basis : null;   // RCA H5: 'finding' (corroborated) or 'topic' (the person's own)
     const v = d.consult.variant === 'b' ? 'b' : 'a';
     const href = v === 'b' ? `${cfg.consultPage}?src=mdna_report&v=b` : `${cfg.home}?src=mdna_report&v=a#consult`;
     const go = h('a', { class: 'btn', href, target: '_blank', rel: 'noopener', 'data-variant': v, onclick: () => {
       try { fetch(`${API}/attempts/${id}/consult`, { method: 'POST', credentials: 'same-origin', keepalive: true }); } catch (e) { /* the link still opens */ }
     } }, T.consultBtn);
     return h('section', { class: 'mx-consult', 'aria-labelledby': 'mx-consult-h' },
-      h('h3', { id: 'mx-consult-h' }, domain ? fmt(T.consultH, { domain }) : T.consultHNone), say(T.consultText, 'mx-consult-text'), h('p', {}, go));
+      h('h3', { id: 'mx-consult-h' }, basis === 'finding' ? T.consultFindingH : basis === 'topic' ? T.consultTopicH : domain ? fmt(T.consultH, { domain }) : T.consultHNone),
+      say(basis === 'finding' ? T.consultFindingText : basis === 'topic' ? T.consultTopicText : T.consultText, 'mx-consult-text'), h('p', {}, go));
   }
 
   // A visitor types the name to show on a certificate (the owner's comes from the server); sent with the consent.
@@ -483,6 +489,7 @@
       const r = await api('GET', `/attempts/${id}/report?locale=${L}&v=2`);
       if (r.status !== 200 || !r.data.v2) { btn.disabled = false; return slot.append(say(T.error, 'note mx-err')); }
       slot.replaceChildren(...renderV2(id, r.data));
+      if (r.data.v2.copy && r.data.v2.copy.pending) awaitCopy(id, slot);
       slot.querySelector('h2')?.focus();
     } }, T.showV2);
     slot.append(h('p', {}, btn));
@@ -507,15 +514,19 @@
     const v = d.v2, c = v.copy || {};
     const scen = (n) => (n > 1 ? fmt(T.manyScenarios, { n }) : T.oneScenario);
     const byId = Object.fromEntries(v.technical.domains.map((x) => [x.id, x]));
+    // "Question 5, 24": the questions in the order the person saw them (internal ids are for the owner's audit view only)
+    const qref = (f) => (f.questions && f.questions.length ? ' · ' + fmt(f.questions.length > 1 ? T.questionRefN : T.questionRef1, { n: f.questions.join(', ') }) : '');
+    const plain = (f) => (f.label && f.label[L]) || (L === 'en' ? f.statement : '');
     const strengths = v.strengths.length ? h('ol', { class: 'mx-strengths' }, v.strengths.map((s, i) => {
       const txt = (c.strengths || [])[i];
-      return h('li', {}, h('p', {}, txt ? tx(txt) : s.statement), h('p', { class: 'note' }, `${domainName(byId[s.domain])} · ${scen(s.scenarios)}${audit(s.evidence_ids)}`));
+      return h('li', {}, h('p', { 'data-copy': 'S' + (i + 1) }, txt ? tx(txt) : plain(s)), h('p', { class: 'note' }, `${domainName(byId[s.domain])} · ${scen(s.scenarios)}${qref(s)}${audit(s.evidence_ids)}`));
     })) : say(T.noStrengths);
-    const dev = v.development ? h('div', { class: 'mx-dev' }, h('p', {}, c.development ? tx(c.development) : v.development.statement),
-      v.development.recheck ? h('p', { class: 'note' }, T.recheckNote) : '', h('p', { class: 'note' }, `${domainName(byId[v.development.domain])}${audit(v.development.evidence_ids)}`)) : '';
+    const dev = v.development ? h('div', { class: 'mx-dev' }, h('p', { 'data-copy': 'D1' }, c.development ? tx(c.development) : plain(v.development)),
+      v.development.recheck ? h('p', { class: 'note' }, T.recheckNote) : '', h('p', { class: 'note' }, `${domainName(byId[v.development.domain])}${qref(v.development)}${audit(v.development.evidence_ids)}`)) : '';
+    const summary = h('p', { class: 'mx-summary', 'data-copy': 'summary', hidden: c.summary && tx(c.summary) ? null : '' }, c.summary ? tx(c.summary) : '');
     const tm = v.time || {};
     // users see the themes they reached, named in the page language; the owner also sees the rest and the ids
-    const themeName = (t) => (T.themeNames && T.themeNames[t.id]) || tx(t);
+    const themeName = (t) => (t.name && t.name[L]) || (T.themeNames && T.themeNames[t.id]) || tx(t);
     const shownThemes = IS_OWNER ? v.themes : v.themes.filter((t) => t.eligible);
     const themes = shownThemes.length ? h('ul', { class: 'mx-find' }, shownThemes.map((t) => h('li', {}, IS_OWNER ? `${themeName(t)} · ${t.eligible ? T.eligibleTheme : T.notEligibleTheme}` : themeName(t),
       t.eligible ? h('span', { class: 'note' }, ` · ${scen(t.scenarios)}${audit(t.evidence_ids)}`) : ''))) : '';
@@ -539,7 +550,7 @@
       v.preview ? say(T.previewNote) : '',
       h('p', { class: 'mx-breadth' }, fmt(T.breadth, { n: v.breadth.domains_sampled, t: v.breadth.domains_total, q: v.breadth.answered })),
       certV2Block(id, v.preview, d.card),
-      h('h3', {}, T.strengthsV2H), strengths,
+      h('h3', {}, T.strengthsV2H), summary, strengths,
       dev ? [h('h3', {}, T.devH), dev] : '',
       v.preview ? '' : consultBlock(id, d, v.development ? domainName(byId[v.development.domain]) : null),
       themes ? [h('h3', {}, IS_OWNER ? T.themesH : (T.themesUserH || T.themesH)), themes] : '',
@@ -549,8 +560,28 @@
         h('li', {}, `${T.elapsedTime}: ${dur(tm.elapsed_ms)}`), IS_OWNER ? h('li', {}, `${T.unclassified}: ${dur(tm.unclassified_ms)}`) : ''),
       // the technical view (framework percentages, criteria, ids) is the owner's audit view; visitors get the method in brief
       IS_OWNER ? tech : h('details', { class: 'mx-tech' }, h('summary', {}, T.howH), say(T.howText)),
-      say(c.source === 'gemini' ? T.wordingAi : T.wordingTpl),
+      h('p', { class: 'note', 'data-copy': 'wording' }, c.pending ? T.aiPending : c.source === 'gemini' ? T.wordingAi : T.wordingTpl),
     ];
+  }
+
+  // The AI text is drafted in the background (RCA H4): the report first shows the reviewed wording, then asks again a few
+  // times and swaps the AI text into the same places when it is ready. Nothing else on the page moves or re-renders.
+  function awaitCopy(id, root, tries = 0) {
+    if (tries >= 5) { const w = root.querySelector('[data-copy="wording"]'); if (w) w.textContent = T.wordingTpl; return; }
+    setTimeout(async () => {
+      try {
+        const r = await api('GET', `/attempts/${id}/report?locale=${L}`);
+        const c = r.status === 200 ? (r.data.v2 || {}).copy : null;
+        if (!c || c.pending) return awaitCopy(id, root, tries + 1);
+        if (c.source === 'gemini') {
+          const put = (k, o) => { const n = root.querySelector(`[data-copy="${k}"]`); if (n && o && tx(o)) { n.textContent = tx(o); n.hidden = false; } };
+          put('summary', c.summary);
+          (c.strengths || []).forEach((o) => put(o.id, o));
+          put('D1', c.development);
+        }
+        const w = root.querySelector('[data-copy="wording"]'); if (w) w.textContent = c.source === 'gemini' ? T.wordingAi : T.wordingTpl;
+      } catch (e) { awaitCopy(id, root, tries + 1); }
+    }, [4000, 6000, 8000, 10000, 15000][tries]);
   }
 
   // Final result card (M2): the Worker decides the card type (strong, peak or zero) and sends titles in every tone;
