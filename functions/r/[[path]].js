@@ -25,37 +25,54 @@ export async function onRequest({ request, env, params }) {
   return page(env, url, await r.json(), 200, src);
 }
 
+// The name in the Start box: the first name when the person shows the full name, the initials otherwise (M5.1).
+const shortName = (n) => (/^(\p{Lu}\.\s?)+$/u.test(n) ? n : String(n).trim().split(/\s+/)[0]);
+const possessive = (n) => `${n}'s`;
+
 async function page(env, url, d, status, src = 'direct') {
   const tpl = await (await env.ASSETS.fetch(new URL('/challenge/express/result-template.html', url.origin))).text();
   const cta = `/challenge/express/?src=${src === 'qr' || src === 'png' ? src : 'result_cta'}`;
-  const invite = `    <section class="tool-card r-cta" aria-labelledby="r-cta-h">
-      <h2 id="r-cta-h">Check your own Managerial DNA</h2>
-      <p>Real decision scenarios across 18 management domains. Free, fast, and you can pause at any time. No sign-up.</p>
-      <p><a class="btn" href="${cta}">Check my Managerial DNA (free)</a></p>
-      <p class="note"><a href="/challenge/express/">Explore Express, Standard and the 18 domain checks</a></p>
-    </section>`;
+  const start = (h) => `      <section class="tool-card r-cta" aria-labelledby="r-cta-h">
+        <h2 id="r-cta-h">${h}</h2>
+        <ul>
+          <li>Real decision scenarios across 18 management domains</li>
+          <li>Free, and you can pause at any time</li>
+          <li>No sign-up to start</li>
+        </ul>
+        <p><a class="btn" href="${cta}">Check my Managerial DNA (free)</a></p>
+      </section>`;
+  const explore = '    <p class="note"><a href="/challenge/express/">Explore Express, Standard and the 18 domain checks</a></p>';
   let fill;
   if (!d) {
     fill = { TITLE: 'Result not available | Managerial DNA', DESC: 'This final result is not public, or its owner turned the link off.',
       URL: url.origin + url.pathname, OG_IMAGE: `${url.origin}/assets/og/challenge.png`,
-      MAIN: `    <p class="note"><a href="/challenge/">Challenge AI</a> · Managerial DNA</p>\n    <h1>This result is not available</h1>\n    <p class="lead">It is not public, or its owner turned the link off.</p>\n${invite}` };
+      MAIN: `    <p class="note"><a href="/challenge/">Challenge AI</a> · Managerial DNA</p>\n    <h1 class="r-h1">This result is not available</h1>\n    <p class="lead">It is not public, or its owner turned the link off.</p>\n${start('Check your own Managerial DNA')}\n${explore}` };
   } else {
     const first = d.items[0] || { title: '' };
-    const img = d.images && d.images.wide ? `    <p><img class="r-card" src="/r/${esc(d.code)}/wide.jpg" width="1200" height="630" alt="${esc(`Managerial DNA final result of ${d.display_name}: ${d.items.map((i) => i.title).join(', ')}`)}"></p>\n` : '';
-    const items = d.items.map((i) => `      <li><strong>${esc(i.title)}</strong><br><span class="tool-tag">${esc(i.level)}</span> <span class="note">${esc(i.sub)}</span></li>`).join('\n');
+    const summary = d.items.map((i) => `${i.title} (${i.level}, ${i.sub})`).join('; ');
     const date = new Date(d.date + 'T12:00:00Z').toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+    const context = `${d.context.questions} answered questions across ${d.context.domains_sampled} of ${d.context.domains_total} management domains, ${date}`;
+    // with the card image the card is the summary (its alt text carries it); without it, the list
+    const left = d.images && d.images.wide
+      ? `      <img class="r-card" src="/r/${esc(d.code)}/wide.jpg" width="1200" height="630" alt="${esc(`Managerial DNA final result of ${d.display_name}: ${summary}. ${context}.`)}">`
+      : `      <div>
+        <ul class="r-items">
+${d.items.map((i) => `          <li><strong>${esc(i.title)}</strong><br><span class="tool-tag">${esc(i.level)}</span> <span class="note">${esc(i.sub)}</span></li>`).join('\n')}
+        </ul>
+        <p class="note">${esc(context)}</p>
+      </div>`;
     fill = { TITLE: `${d.display_name}: ${first.title} | Managerial DNA`,
       DESC: 'A Managerial DNA (Express) final result. Check yours free: real decision scenarios, at your own pace.',
       URL: `${url.origin}/r/${d.code}`, OG_IMAGE: d.images && d.images.wide ? `${url.origin}/r/${d.code}/wide.jpg` : `${url.origin}/assets/og/challenge.png`,
-      MAIN: `    <p class="note"><a href="/challenge/">Challenge AI</a> · Managerial DNA (Express)</p>
-    <h1>${esc(d.display_name)}</h1>
-    <p class="lead">Final result · Managerial DNA (Express)</p>
-${img}    <ul class="r-items">
-${items}
-    </ul>
-    <p class="note">Based on ${esc(d.context.questions)} answered questions across ${esc(d.context.domains_sampled)} of ${esc(d.context.domains_total)} management domains · ${esc(date)}</p>
-    <p class="note">A snapshot from a pilot assessment, published by its owner. Not an accreditation; no grade.</p>
-${invite}` };
+      MAIN: `    <h1 class="r-h1">${esc(possessive(d.display_name))} Managerial DNA</h1>
+    <div class="r-grid">
+${left}
+${start(`How does yours compare to ${esc(possessive(shortName(d.display_name)))}?`)}
+    </div>
+    <div class="r-foot">
+      <p class="note">Scenario-based self-assessment shared by the participant. <a href="/challenge/">Challenge AI</a></p>
+${explore}
+    </div>` };
   }
   const html = tpl.replace(/\{\{(TITLE|DESC|URL|OG_IMAGE)\}\}/g, (m, k) => esc(fill[k])).replace('{{MAIN}}', fill.MAIN);
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' } });

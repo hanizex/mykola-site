@@ -569,6 +569,11 @@
   const NS = 'http://www.w3.org/2000/svg';
   function s(tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; }
   function wrap(text, max) { const out = []; let cur = ''; for (const w of String(text).split(/\s+/)) { if ((cur + ' ' + w).trim().length > max && cur) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); } if (cur) out.push(cur); return out; }
+  function balanced(text, max) {   // same number of lines as wrap(), but even lengths (M5.1: no orphan word)
+    const n = wrap(text, max).length; let lo = 1, hi = max;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (wrap(text, mid).length <= n) hi = mid; else lo = mid + 1; }
+    return wrap(text, lo);
+  }
   const LEVEL = { confirmed: 'levelConfirmed', observed: 'levelObserved', peak: 'levelPeak' };
   const FONT = 'Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
   const SHORT_URL = 'mykola.pages.dev/challenge/express';
@@ -600,7 +605,7 @@
     const items = cardItems(c, tone), n = items.length;
     const box = (x, y, w, hgt, it, size, chars, subChars) => {
       svg.append(s('rect', { x, y, width: w, height: hgt, rx: '18', fill: '#ffffff', 'fill-opacity': '.06', stroke: '#f59e0b', 'stroke-opacity': '.6' }));
-      const lh = size + 8, lines = wrap(it.title, chars).slice(0, 3);
+      const lh = size + 8, lines = balanced(it.title, chars).slice(0, 3);
       lines.forEach((line, j) => svg.append(s('text', { x: x + 24, y: y + 24 + size + j * lh, fill: '#ffffff', 'font-family': FONT, 'font-size': size, 'font-weight': '800' }, line)));
       const top = y + 24 + size + (lines.length - 1) * lh + 40;
       svg.append(s('text', { x: x + 24, y: top, fill: '#f59e0b', 'font-family': FONT, 'font-size': '19', 'font-weight': '700' }, it.level));

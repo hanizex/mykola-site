@@ -91,7 +91,7 @@ function page(k) {
   <link rel="stylesheet" href="/assets/style.css">
   <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
-<body>
+<body class="r-page">
   <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.cvPath}">${u.cv}</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}<a href="${u.other}" hreflang="${u.otherHl}" lang="${u.otherHl}" title="${u.otherTitle}">${u.otherLabel}</a></nav></div></header>
   <main class="wrap">
     <h1>Challenge AI</h1>
@@ -208,7 +208,7 @@ function resultTemplate() {
 </head>
 <body>
   <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="/challenge/">Challenge AI</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}</nav></div></header>
-  <main class="wrap mx">
+  <main class="wrap">
 {{MAIN}}
   </main>
   <footer class="site"><div class="wrap">© <span id="y">2026</span> ${esc(u.name)} · <a href="/challenge/">Challenge AI</a> · <a href="${u.privacyPath}#express">${u.privacy}</a> · <a href="${u.termsPath}">${u.terms}</a></div></footer>
