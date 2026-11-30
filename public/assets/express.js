@@ -585,16 +585,30 @@
   const NS = 'http://www.w3.org/2000/svg';
   function s(tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; }
   function wrap(text, max) { const out = []; let cur = ''; for (const w of String(text).split(/\s+/)) { if ((cur + ' ' + w).trim().length > max && cur) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); } if (cur) out.push(cur); return out; }
-  function balanced(text, max) {   // same number of lines as wrap(), but even lengths (M5.1: no orphan word)
-    const n = wrap(text, max).length; let lo = 1, hi = max;
-    while (lo < hi) { const mid = (lo + hi) >> 1; if (wrap(text, mid).length <= n) hi = mid; else lo = mid + 1; }
-    return wrap(text, lo);
+  // M5.2: card text is wrapped by its measured width (not by characters: Ukrainian and bold text are wider), with a 4%
+  // margin for the font the image is finally drawn with, and every box is clipped, so no text can reach the next box.
+  let mctx = null;
+  const textW = (t, size, weight) => { mctx ||= document.createElement('canvas').getContext('2d'); mctx.font = `${weight} ${size}px ${FONT}`; return mctx.measureText(t).width * 1.04; };
+  function wrapPx(text, size, weight, maxW) {
+    const out = []; let cur = '';
+    for (const w of String(text).split(/\s+/).filter(Boolean)) { const next = cur ? cur + ' ' + w : w; if (cur && textW(next, size, weight) > maxW) { out.push(cur); cur = w; } else cur = next; }
+    if (cur) out.push(cur);
+    return out;
   }
+  function balancedPx(text, size, weight, maxW) {   // as few lines as wrapPx, with even lengths (no orphan word)
+    const n = wrapPx(text, size, weight, maxW).length; if (n < 2) return wrapPx(text, size, weight, maxW);
+    let lo = maxW / (n + 1), hi = maxW;
+    while (hi - lo > 2) { const mid = (lo + hi) / 2; if (wrapPx(text, size, weight, mid).length <= n) hi = mid; else lo = mid; }
+    return wrapPx(text, size, weight, hi);
+  }
+  let clipSeq = 0;
   const LEVEL = { confirmed: 'levelConfirmed', observed: 'levelObserved', peak: 'levelPeak' };
   const FONT = 'Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
   const SHORT_URL = 'mykola.pages.dev/challenge/express';
-  const cardItems = (c, tone) => (c.kind === 'zero' ? [{ title: c.titles[tone].title, level: T.levelZero, sub: c.titles[tone].note }]
-    : c.domains.map((d) => ({ title: d.titles[tone], level: T[LEVEL[d.level]], sub: domainName(d) })));
+  // card labels: the short card form (cardLevel*, Anty M5.2) or the report label without '· Express' (the header says Express)
+  const short = (key) => T['card' + key[0].toUpperCase() + key.slice(1)] || String(T[key]).replace(/\s*·\s*Express$/, '');
+  const cardItems = (c, tone) => (c.kind === 'zero' ? [{ title: c.titles[tone].title, level: short('levelZero'), sub: c.titles[tone].note }]
+    : c.domains.map((d) => ({ title: d.titles[tone], level: short(LEVEL[d.level]), sub: domainName(d) })));
   function qrNode(text, x, y, size) {   // white tile with the QR code (quiet zone of 4 modules)
     const q = window.qrcode(0, 'M'); q.addData(text); q.make();
     const n = q.getModuleCount(), cell = size / (n + 8), g = s('g', {});
@@ -616,32 +630,43 @@
     svg.append(s('rect', { width: W, height: H, fill: 'url(#mxg)' }), s('rect', { x: '24', y: '24', width: W - 48, height: H - 48, rx: '28', fill: 'none', stroke: '#5b9bf8', 'stroke-opacity': '.55', 'stroke-width': '2' }));
     svg.append(s('text', { x: '72', y: square ? '124' : '108', fill: '#5b9bf8', 'font-family': FONT, 'font-size': square ? '34' : '30', 'font-weight': '800', 'letter-spacing': '1' }, 'MANAGERIAL DNA'));
     svg.append(s('text', { x: '72', y: square ? '166' : '146', fill: '#94a3b8', 'font-family': FONT, 'font-size': square ? '24' : '22' }, T.certSub));
-    svg.append(s('text', { x: '72', y: square ? '252' : '220', fill: '#ffffff', 'font-family': FONT, 'font-size': square ? '56' : '52', 'font-weight': '800' }, name));
+    let nameSize = square ? 56 : 52;   // a long name gets smaller, never cut off (M5.2)
+    while (nameSize > 30 && textW(name, nameSize, 800) > W - 144) nameSize -= 2;
+    svg.append(s('text', { x: '72', y: square ? '252' : '220', fill: '#ffffff', 'font-family': FONT, 'font-size': String(nameSize), 'font-weight': '800' }, name));
     // one box per domain (up to 3), or one box for the zero card: title in the chosen tone, level, then domain or note
     const items = cardItems(c, tone), n = items.length;
-    const box = (x, y, w, hgt, it, size, chars, subChars) => {
+    // titleRows: boxes side by side put their level lines on one baseline (the tallest title decides)
+    const box = (x, y, w, hgt, it, size, titleRows) => {
+      const id = 'mxc' + (++clipSeq), inner = w - 48;
+      const clip = s('clipPath', { id }); clip.append(s('rect', { x, y, width: w, height: hgt, rx: '18' })); defs.append(clip);
       svg.append(s('rect', { x, y, width: w, height: hgt, rx: '18', fill: '#ffffff', 'fill-opacity': '.06', stroke: '#f59e0b', 'stroke-opacity': '.6' }));
-      const lh = size + 8, lines = balanced(it.title, chars).slice(0, 3);
-      lines.forEach((line, j) => svg.append(s('text', { x: x + 24, y: y + 24 + size + j * lh, fill: '#ffffff', 'font-family': FONT, 'font-size': size, 'font-weight': '800' }, line)));
-      const top = y + 24 + size + (lines.length - 1) * lh + 40;
-      svg.append(s('text', { x: x + 24, y: top, fill: '#f59e0b', 'font-family': FONT, 'font-size': '19', 'font-weight': '700' }, it.level));
-      wrap(it.sub, subChars).slice(0, Math.max(1, Math.floor((y + hgt - 12 - top - 28) / 24) + 1))
-        .forEach((line, j) => svg.append(s('text', { x: x + 24, y: top + 30 + j * 24, fill: '#cbd5e1', 'font-family': FONT, 'font-size': '18' }, line)));
+      const g = s('g', { 'clip-path': `url(#${id})` }); svg.append(g);
+      const lh = size + 6, lines = balancedPx(it.title, size, 800, inner).slice(0, 3);
+      lines.forEach((line, j) => g.append(s('text', { x: x + 24, y: y + 24 + size + j * lh, fill: '#ffffff', 'font-family': FONT, 'font-size': size, 'font-weight': '800' }, line)));
+      let top = y + 22 + size + (Math.max(lines.length, titleRows || 1) - 1) * lh + 34;
+      const lv = wrapPx(it.level, 19, 700, inner).slice(0, 2);
+      lv.forEach((line, j) => g.append(s('text', { x: x + 24, y: top + j * 22, fill: '#f59e0b', 'font-family': FONT, 'font-size': '19', 'font-weight': '700' }, line)));
+      top += (lv.length - 1) * 22;
+      const subAll = wrapPx(it.sub, 18, 400, inner), fit = Math.max(1, Math.floor((y + hgt - 12 - top - 28) / 22) + 1), sub = subAll.slice(0, fit);
+      if (subAll.length > fit) { let last = sub[fit - 1] + '…'; while (last.length > 2 && textW(last, 18, 400) > inner) last = last.slice(0, -2).trimEnd() + '…'; sub[fit - 1] = last; }
+      sub.forEach((line, j) => g.append(s('text', { x: x + 24, y: top + 28 + j * 22, fill: '#cbd5e1', 'font-family': FONT, 'font-size': '18' }, line)));
     };
     if (square) {   // boxes stacked
       const gap = 20, hgt = Math.min(240, (560 - (n - 1) * gap) / Math.max(n, 1)), top = 296 + (560 - n * hgt - (n - 1) * gap) / 2;
-      items.forEach((it, i) => box(72, top + i * (hgt + gap), 936, hgt, it, n === 1 ? 44 : n === 2 ? 36 : 30, n === 1 ? 34 : 44, 80));
+      items.forEach((it, i) => box(72, top + i * (hgt + gap), 936, hgt, it, n === 1 ? 44 : n === 2 ? 36 : 30));
     } else {        // boxes side by side
-      const w = (1056 - (n - 1) * 24) / Math.max(n, 1), big = n === 1;
-      items.forEach((it, i) => box(72 + i * (w + 24), 262, w, opts.qr ? 216 : 236, it, big ? 42 : n === 2 ? 30 : 26, big ? 40 : n === 2 ? 26 : 18, big ? 84 : n === 2 ? 44 : 30));
+      const w = (1056 - (n - 1) * 24) / Math.max(n, 1), size = n === 1 ? 42 : n === 2 ? 30 : 24;
+      const rows = Math.max(...items.map((it) => balancedPx(it.title, size, 800, w - 48).slice(0, 3).length));
+      items.forEach((it, i) => box(72 + i * (w + 24), 262, w, opts.qr ? 216 : 236, it, size, n > 1 ? rows : 1));
     }
     const date = new Date(c.date).toLocaleDateString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'long' });
     const y1 = square ? 920 : 552, y2 = square ? 958 : 584;
     svg.append(s('text', { x: '72', y: y1, fill: '#e2e8f0', 'font-family': FONT, 'font-size': '21' }, fmt(T.certContext, { q: c.context.questions, d: c.context.domains_sampled, t: c.context.domains_total })));
-    svg.append(s('text', { x: '72', y: y2, fill: '#94a3b8', 'font-family': FONT, 'font-size': '18' }, opts.qr ? `${date} · ${SHORT_URL}` : `${date} · mykola.pages.dev/challenge · ${T.certNotice.split('.')[0]}.`));
+    svg.append(s('text', { x: '72', y: y2, fill: '#94a3b8', 'font-family': FONT, 'font-size': '18' }, `${date} · ${SHORT_URL}`));
     if (opts.qr) svg.append(square ? qrNode(opts.qr, 868, 868, 164) : qrNode(opts.qr, 1044, 490, 108));
     return svg;
   }
+  if (location.hostname === 'localhost') window.__mxCard = { cardSvg, cardItems };   // local tests only
   // type: 'image/png' (downloads) or 'image/jpeg' (the stored images of a public page: about a tenth of the size)
   function pngOf(svg, w, hgt, type = 'image/png') {
     return new Promise((ok, fail) => {
