@@ -1140,8 +1140,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .mx-teaser ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; list-style: none; padding: 0; margin: 0; }
 .mx-teaser li { padding: 16px; border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 14px; }
 .mx-teaser h3 { margin: 0 0 6px; font-size: 1.05rem; }
-.mx-tones { border: 0; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+.mx-tones { border: 0; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .mx-tones legend { float: left; margin-right: 12px; font-weight: 700; }
+/* M5.2: the title styles as a pill toggle; the native radio stays for keyboard and screen readers (visually hidden) */
+.mx-tones label { position: relative; padding: 6px 16px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; font-size: .95rem; line-height: 1.4; }
+.mx-tones label:hover { border-color: var(--accent); }
+.mx-tones label:has(input:checked) { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.mx-tones label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mx-tones input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
 .mx-share { margin-top: 20px; padding-top: 4px; border-top: 1px solid var(--line, rgba(255,255,255,.12)); }
 .mx-share h4 { margin: 16px 0 8px; font-size: 1.05rem; }
 .mx-share-url code { overflow-wrap: anywhere; }

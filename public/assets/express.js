@@ -738,9 +738,13 @@
       // search engines (owner decision 30 Nov 2026, B + C): on by default for a new page, the person can untick it any time
       const search = h('input', { type: 'checkbox', id: 'mx-search', checked: pub ? !!pub.searchable : true });
       const searchLabel = h('p', {}, h('label', { for: 'mx-search' }, search, ' ', T.searchable));
+      // M5.2: without a public link, creating it is the main action (its card images carry the QR code); the downloads
+      // come second. With a link, the downloads are primary again (they then carry the QR code too).
+      downloads.querySelector('button').className = pub ? 'btn' : 'btn ghost';
       if (!pub) {
-        el.replaceChildren(h('h4', { id: 'mx-share-h' }, T.shareH), downloads, say(T.shareNote), fullLabel, searchLabel,
-          h('p', {}, h('button', { class: 'btn ghost', type: 'button', onclick: () => publish(full.checked, search.checked) }, T.publicCreate)), msg);
+        el.replaceChildren(h('h4', { id: 'mx-share-h' }, T.shareH), fullLabel, searchLabel,
+          h('p', {}, h('button', { class: 'btn', type: 'button', onclick: () => publish(full.checked, search.checked) }, T.publicCreate)),
+          say(T.shareNote), downloads, msg);
         return;
       }
       full.addEventListener('change', () => publish(full.checked));
