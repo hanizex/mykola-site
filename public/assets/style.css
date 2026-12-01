@@ -1256,3 +1256,9 @@ button.mx-scan-pill { cursor: pointer; }
 .mx-bar.violet > span { background: linear-gradient(90deg, #8b5cf6, #ec4899); }
 .mx-scan-pill.teal { border-color: #14b8a6; } .mx-scan-pill.violet { border-color: #a855f7; box-shadow: 0 0 8px rgba(168,85,247,.4); }
 .mx-thanks { font-weight: 600; }
+/* M6.0b: tighter scan header so Answer stays near the fold on long questions */
+.mx-in .mx-progress .mx-qof { margin: 0 0 4px; }
+.mx-in .mx-strip { margin: 4px 0 2px; }
+.mx-in .mx-bar { margin: 4px 0 8px; height: 6px; }
+.mx-in .mx-thanks { margin: 0 0 6px; font-size: .95rem; }
+.mx-in #mx-hint { margin: 2px 0 6px; }
