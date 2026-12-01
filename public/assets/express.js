@@ -304,10 +304,11 @@
     const has = d ? d.card_possible : p.scored >= Math.ceil((p.plan || 24) / 2);
     const text = d ? (d.strong_count ? fmt(T.dnaHintSome, { strong: d.strong_count }) : has ? T.scanHintSure : T.dnaHintNone) : T.scanHintEarly;
     const box = h('div', { class: 'mx-hint mx-confirm', role: 'group' }, say(fmt(text, { n: Math.ceil((p.plan || 24) / 2) })),
+      // M6.2 (owner review): keep scanning is the only button; leaving is a quiet link
       h('p', { class: 'mx-start' },
         h('button', { class: 'btn', type: 'button', onclick: close }, T.keepScanning),
-        has ? h('button', { class: 'btn ghost', type: 'button', onclick: finish }, T.generateNow) : h('button', { class: 'btn ghost', type: 'button', onclick: pause }, T.pauseLater)),
-      has ? '' : h('p', {}, h('button', { class: 'linkbtn', type: 'button', onclick: finish }, T.finishAnyway)));
+        has ? '' : h('button', { class: 'btn ghost', type: 'button', onclick: pause }, T.pauseLater)),
+      h('p', {}, h('button', { class: 'linkbtn mx-quiet', type: 'button', onclick: finish }, has ? T.generateNow : T.finishAnyway)));
     pill.parentNode.after(box); pill.setAttribute('aria-expanded', 'true');
     box.querySelector('button').focus();
   }
@@ -366,8 +367,17 @@
     // optional written answer (releases that accept it; never on ranking): explain the choice or answer in your own words
     const own = q.written ? h('textarea', { id: 'mx-own', name: 'own', rows: 3, maxlength: 2000, lang: 'en', 'aria-describedby': 'mx-own-hint' }) : null;
     // M5.7: the optional text box is folded behind one line, so the question and Answer fit on the screen
+    // M6.2: a visible one-line box that grows as the person types, where written answers are accepted in this language
+    // (English for now: Ukrainian written scoring waits for Che's EN/UK parity check, so Ukrainian keeps the folded form)
+    if (own && !openOnly && L === 'en') {
+      own.setAttribute('rows', '1'); own.setAttribute('placeholder', T.ownPlaceholder); own.setAttribute('aria-label', T.writtenLabel);
+      own.addEventListener('input', () => { own.style.height = 'auto'; own.style.height = Math.min(own.scrollHeight, 240) + 'px'; });
+    }
     const ownBox = !own ? '' : openOnly
       ? h('div', { class: 'mx-own' }, h('label', { for: 'mx-own' }, T.writtenLabelOpen), own, h('p', { class: 'note', id: 'mx-own-hint' }, T.writtenHint))
+      // the privacy note (sent to Gemini, no real names) appears as soon as the person starts on the box
+      : L === 'en' ? (() => { const note = h('p', { class: 'note', id: 'mx-own-hint', hidden: '' }, T.writtenHint);
+          own.addEventListener('focus', () => { note.hidden = false; }); return h('div', { class: 'mx-own mx-own-inline' }, own, note); })()
       : h('details', { class: 'mx-own' }, h('summary', {}, T.addOwn), h('label', { for: 'mx-own' }, T.writtenLabel), own, h('p', { class: 'note', id: 'mx-own-hint' }, T.writtenHint));
     const send = async (skip) => {
       let selected = [];
@@ -398,9 +408,10 @@
         h('button', { class: 'btn', type: 'submit' }, T.submit), ' ',
         h('button', { class: 'btn ghost', type: 'button', onclick: () => send(true) }, T.skip)),
       h('p', { class: 'mx-side' },
-        h('label', { for: 'mx-unsure', class: 'mx-unsure', title: T.notSureHint }, unsure, ' ', T.notSure), ' · ',
-        h('button', { class: 'linkbtn', type: 'button', onclick: pause }, T.pause), ' · ',
-        h('button', { class: 'linkbtn', type: 'button', onclick: (ev) => confirmBox(ev.target.parentNode, finishText(prog), T.finishYes, finish) }, T.finishEarly)));
+        h('label', { for: 'mx-unsure', class: 'mx-unsure', title: T.notSureHint }, unsure, ' ', T.notSure),
+        h('span', { class: 'mx-side-right' },
+          h('button', { class: 'linkbtn', type: 'button', onclick: pause }, T.pause),
+          h('button', { class: 'linkbtn mx-quiet', type: 'button', onclick: (ev) => finishBox(ev.target.closest('.mx-side'), prog) }, T.finishEarly))));
     show(progressBox(prog, q.seq), halfway(prog) || thanks(prog), form);
     debugLoad();
     if (rank) debugSelect(order.slice(0, sel.min));
@@ -416,24 +427,37 @@
     try { if (sessionStorage.getItem(key)) return ''; sessionStorage.setItem(key, '1'); } catch (e) { return ''; }
     return h('p', { class: 'mx-half', role: 'status' }, T.halfway);
   }
+  // M6.2 (owner review): the early-finish choice leads with keep scanning, then pause (the recovery code opens on the pause
+  // screen), and finishing is a quiet link; the text says what finishing now means for the card
+  function finishBox(anchor, p) {
+    anchor.parentNode.querySelector('.mx-finish')?.remove();
+    const box = h('div', { class: 'mx-confirm mx-finish', role: 'group' }, say(T.finishInvite), say(finishText(p), 'note'),
+      h('p', { class: 'mx-start' },
+        h('button', { class: 'btn', type: 'button', onclick: () => box.remove() }, T.keepScanning),
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => pause(true) }, T.pauseResume)),
+      h('p', {}, h('button', { class: 'linkbtn mx-quiet', type: 'button', onclick: finish }, T.finishAnywayNow)));
+    anchor.after(box);
+    box.querySelector('button').focus();
+  }
   // M5.7: finishing early with fewer answers than a final result needs (half the plan) says so before finishing
   function finishText(p) {
     const needed = Math.ceil((p && p.plan ? p.plan : 24) / 2), got = p && p.scored !== undefined ? p.scored : p && p.answered !== undefined ? p.answered : needed;
     return got < needed ? fmt(T.finishFewConfirm, { q: got, n: needed }) : T.finishConfirm;
   }
-  async function pause() {
+  async function pause(openCode) {
     const r = await api('POST', `/attempts/${A.id}/pause`, {});
     if (r.status !== 200) return attempt(A.id);
     A.revision = r.data.revision; stopBeat(); cur = null;
-    pausedView();
+    pausedView(undefined, openCode === true);
   }
-  function pausedView(prog) {
+  function pausedView(prog, openCode) {
     const btn = h('button', { class: 'btn', type: 'button', onclick: async () => {
       const r = await api('POST', `/attempts/${A.id}/resume`, { visible: document.visibilityState === 'visible' });
       if (r.status === 200) A.revision = r.data.revision;
       attempt(A.id);
     } }, T.resumeBtn);
-    show(prog ? progressBox(prog) : '', say(T.pausedText), h('p', {}, btn), codeBox(A.id), h('p', {}, h('a', { href: location.pathname }, T.backToList)));
+    const code = codeBox(A.id); if (openCode && code) code.open = true;
+    show(prog ? progressBox(prog) : '', say(T.pausedText), h('p', {}, btn), code, h('p', {}, h('a', { href: location.pathname }, T.backToList)));
     btn.focus();
   }
   function planReached(prog) {
@@ -592,7 +616,16 @@
         h('ul', { class: 'mx-find' }, only.map((f) => h('li', {}, h('span', { lang: 'en' }, f.statement), h('span', { class: 'note' }, ` · ${f.observed}%`))))] : '');
   }
 
-  const audit = (ids) => (IS_OWNER && ids && ids.length ? ` · ${T.evidence}: ${ids.join(', ')}` : '');   // ids: owner audit view only
+  // M6.2 (owner review): report cards stay clean for everyone; raw evidence ids are listed only in the owner's audit drawer
+  const audit = () => '';
+  // the owner's audit drawer: every raw evidence id and the themes that did not qualify (English: an owner tool)
+  function ownerAudit(v) {
+    const row = (label, ids) => (ids && ids.length ? h('li', { class: 'note' }, `${label}: ${ids.join(', ')}`) : '');
+    return h('details', { class: 'mx-tech' }, h('summary', {}, 'Owner audit IDs'), h('ul', { class: 'mx-find' },
+      v.strengths.map((x, i) => row('S' + (i + 1) + ' ' + x.unit, x.evidence_ids)),
+      v.development ? row('D1 ' + v.development.unit, v.development.evidence_ids) : '',
+      v.themes.map((t) => row(`Theme ${t.id}${t.eligible ? '' : ' (not qualified)'}`, t.evidence_ids.length ? t.evidence_ids : ['-']))));
+  }
   function renderV2(id, d) { return renderV2Parts(id, d).flat(2).filter((x) => x !== ''); }
   function renderV2Parts(id, d) {
     const v = d.v2, c = v.copy || {};
@@ -611,8 +644,8 @@
     const tm = v.time || {};
     // users see the themes they reached, named in the page language; the owner also sees the rest and the ids
     const themeName = (t) => (t.name && t.name[L]) || (T.themeNames && T.themeNames[t.id]) || tx(t);
-    const shownThemes = IS_OWNER ? v.themes : v.themes.filter((t) => t.eligible);
-    const themes = shownThemes.length ? h('ul', { class: 'mx-find' }, shownThemes.map((t) => h('li', {}, IS_OWNER ? `${themeName(t)} · ${t.eligible ? T.eligibleTheme : T.notEligibleTheme}` : themeName(t),
+    const shownThemes = v.themes.filter((t) => t.eligible);   // M6.2: qualified themes only, for everyone
+    const themes = shownThemes.length ? h('ul', { class: 'mx-find' }, shownThemes.map((t) => h('li', {}, themeName(t),
       t.eligible ? h('span', { class: 'note' }, ` · ${scen(t.scenarios)}${audit(t.evidence_ids)}`) : ''))) : '';
     const tech = h('details', { class: 'mx-tech' }, h('summary', {}, T.techH),
       h('dl', { class: 'mx-head' },
@@ -643,7 +676,7 @@
         h('li', {}, `${T.activeTime}: ${dur(tm.active_ms)}`), IS_OWNER ? h('li', {}, `${T.pausedTime}: ${dur(tm.paused_ms)}`) : '',
         h('li', {}, `${T.elapsedTime}: ${dur(tm.elapsed_ms)}`), IS_OWNER ? h('li', {}, `${T.unclassified}: ${dur(tm.unclassified_ms)}`) : ''),
       // the technical view (framework percentages, criteria, ids) is the owner's audit view; visitors get the method in brief
-      IS_OWNER ? tech : h('details', { class: 'mx-tech' }, h('summary', {}, T.howH), say(T.howText)),
+      IS_OWNER ? [tech, ownerAudit(v)] : h('details', { class: 'mx-tech' }, h('summary', {}, T.howH), say(T.howText)),
       h('p', { class: 'note', 'data-copy': 'wording' }, c.pending ? T.aiPending : c.source === 'gemini' ? T.wordingAi : T.wordingTpl),
       v.preview ? '' : codeBox(id),
     ];
@@ -674,7 +707,6 @@
   // given: { consented, name } from the report - after the first consent the card opens again without the form (M5.4)
   function certV2Block(id, preview, given) {
     const box = h('section', { class: 'mx-cert-block mx-cert-top' });
-    const consent = h('input', { type: 'checkbox', id: 'mx-consent2' });
     const name = nameField('mx-cert-name2');
     const open = async (nameValue) => {
       const r = await api('POST', `/attempts/${id}/certificate${preview ? '?v=2' : ''}`, { consent: true, name: nameValue });
@@ -694,12 +726,11 @@
       const dl = share ? share.el : h('p', {}, h('button', { class: 'btn', type: 'button', onclick: () => pngOf(cardSvg(c, c.tone), 1200, 630).then((b) => saveBlob(b, `managerial-dna-${c.date.slice(0, 10)}.png`)) }, T.download));
       const ev = (c.domains || []).filter((d) => d.evidence_ids.length);
       box.replaceChildren(h('h3', {}, T.certV2H), tones, card, dl,
-        IS_OWNER && ev.length ? h('ul', { class: 'mx-find' }, ev.map((d) => h('li', { class: 'note' }, `${domainName(d)} · ${T.evidence}: ${d.evidence_ids.join(', ')}`))) : '');
+        IS_OWNER && ev.length ? h('details', { class: 'mx-tech' }, h('summary', {}, 'Owner audit IDs (card)'), h('ul', { class: 'mx-find' }, ev.map((d) => h('li', { class: 'note' }, `${domainName(d)} · ${T.evidence}: ${d.evidence_ids.join(', ')}`)))) : '');
     };
     const need = h('p', { class: 'mx-err', role: 'alert', hidden: true });   // M5.7: never a silent click
     const btn = h('button', { class: 'btn', type: 'button', onclick: async () => {
       if (name.input && !name.value().trim()) { need.textContent = T.nameNeeded; need.hidden = false; name.input.focus(); return; }
-      if (!consent.checked) { need.textContent = T.consentNeeded; need.hidden = false; consent.focus(); return; }
       need.hidden = true; btn.disabled = true;
       await open(name.value());
     } }, T.certBtn);
@@ -713,10 +744,13 @@
         if (r.status === 200) { location.hash = '#a=' + id; return; }
         cont.remove();
       } }, T.continueScan);
-      box.append(h('h3', {}, T.certV2H), say(fmt(T.notEnough, { n: given.needed, q: given.answered ?? '' })), preview ? '' : say(T.continueScanText), preview ? '' : h('p', {}, cont));
+      const canGo = !preview && given.continuable !== false;   // Che: no Continue once every question is closed
+      box.append(h('h3', {}, T.certV2H), say(fmt(T.notEnough, { n: given.needed, q: given.answered ?? '' })), canGo ? say(T.continueScanText) : say(T.planClosed, 'note'), canGo ? h('p', {}, cont) : '');
       return box;
     }
-    box.append(h('h3', {}, T.certV2H), name.node, h('p', {}, h('label', { for: 'mx-consent2' }, consent, ' ', T.certConsent)), need, h('p', {}, btn));
+    // M6.2 (owner, 1 Dec 2026): the button is the consent (a pre-ticked box is not valid consent in the EU); the line
+    // next to it says what the click does
+    box.append(h('h3', {}, T.certV2H), name.node, need, h('p', {}, btn), say(T.certConsentClick, 'note'));
     if (given && given.consented && !preview) { btn.disabled = true; open(given.name); }   // returning finisher: straight to the card
     return box;
   }
@@ -770,20 +804,41 @@
   // M5.8 (Anty, owner's LinkedIn mobile check): a shared card is mostly seen on a phone, about a third of its size.
   // Square (1080): strengths stacked as full-width rows, title 40, badge 24, praise 28. Wide (1200x630, link previews):
   // tight margins, three columns, title 30, badge 22, praise 22. High-contrast text; every box is clipped (M5.2).
+  // M6.2 (owner review): the square card reads as a collectible award: slate frame + gold hairline with corner brackets,
+  // a soft spotlight behind the header and a vector gold seal (brand ring, 18 dots, star). Pure SVG, no assets.
+  function prestige(svg, defs, W, H) {
+    const rg = s('radialGradient', { id: 'mxspot', cx: '0.35', cy: '0', r: '0.75' });
+    rg.append(s('stop', { offset: '0', 'stop-color': '#60a5fa', 'stop-opacity': '.16' }), s('stop', { offset: '1', 'stop-color': '#60a5fa', 'stop-opacity': '0' }));
+    defs.append(rg);
+    svg.append(s('rect', { width: W, height: H, fill: 'url(#mxspot)' }));
+    const m = 34, arm = 46, gold = '#fbbf24';
+    svg.append(s('rect', { x: m, y: m, width: W - 2 * m, height: H - 2 * m, rx: '14', fill: 'none', stroke: gold, 'stroke-opacity': '.45', 'stroke-width': '1' }));
+    for (const [x, y, dx, dy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]])
+      svg.append(s('path', { d: `M${x + dx * arm} ${y} H${x} V${y + dy * arm}`, fill: 'none', stroke: gold, 'stroke-width': '3', 'stroke-linecap': 'round' }));
+    const cx = W - 150, cy = 150, r = 74;
+    svg.append(s('circle', { cx, cy, r, fill: '#0b1020', 'fill-opacity': '.6', stroke: gold, 'stroke-width': '2.5' }), s('circle', { cx, cy, r: r - 17, fill: 'none', stroke: gold, 'stroke-opacity': '.6', 'stroke-width': '1' }));
+    for (let i = 0; i < 18; i++) { const a = (i / 18) * 2 * Math.PI - Math.PI / 2; svg.append(s('circle', { cx: cx + Math.cos(a) * (r - 27), cy: cy + Math.sin(a) * (r - 27), r: '2.4', fill: gold })); }
+    svg.append(s('text', { x: cx, y: cy + 12, 'text-anchor': 'middle', fill: gold, 'font-family': FONT, 'font-size': '34' }, '★'));
+    const ar = r - 14, q = Math.SQRT1_2 * ar, arc = s('path', { id: 'mxseal', d: `M ${cx - q} ${cy + q} A ${ar} ${ar} 0 1 1 ${cx + q} ${cy + q}`, fill: 'none' }); defs.append(arc);   // text on 270 degrees over the top
+    const t = s('text', { fill: gold, 'font-family': FONT, 'font-size': '11', 'font-weight': '700', 'letter-spacing': '1.5' });
+    const tp = s('textPath', { href: '#mxseal', startOffset: '50%', 'text-anchor': 'middle' }, T.cardSeal || 'MANAGERIAL DNA · 2026'); t.append(tp); svg.append(t);
+  }
   function cardSvg(c, tone, opts = {}) {
     const square = opts.layout === 'square', W = square ? 1080 : 1200, H = square ? 1080 : 630, name = opts.name || tx(c.name);
     const L8 = square
-      ? { pad: 60, frame: 20, brandY: 96, brand: 26, nameY: 172, name: 58, nameMin: 40, boxTop: 222, boxBottom: 878, gap: 20, title: 40, titleRows: 2, level: 24, sub: 28, subLh: 36, subRows: 2, ctxY: 934, ctx: 24, dateY: 974, date: 22, qr: [916, 916, 128] }
+      ? { pad: 60, frame: 20, brandY: 96, brand: 26, nameY: 172, name: 58, nameMin: 40, boxTop: 222, boxBottom: 878, gap: 20, title: 40, titleRows: 2, level: 24, sub: 28, subLh: 36, subRows: 2, ctxY: 934, ctx: 24, dateY: 974, date: 22, qr: [906, 902, 124] }
       : { pad: 40, frame: 14, brandY: 66, brand: 20, nameY: 124, name: 46, nameMin: 30, boxTop: 154, boxBottom: 496, gap: 20, title: 30, titleRows: 3, level: 22, sub: 22, subLh: 28, subRows: 4, ctxY: 550, ctx: 20, dateY: 584, date: 18, qr: [1072, 504, 100] };
     const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, width: String(W), height: String(H), role: 'img', 'aria-label': `${T.certTitle}: ${name}` });
     const g = s('linearGradient', { id: 'mxg', x1: '0', y1: '0', x2: '1', y2: '1' });
     g.append(s('stop', { offset: '0', 'stop-color': '#0b1020' }), s('stop', { offset: '1', 'stop-color': '#16213d' }));
     const defs = s('defs', {}); defs.append(g); svg.append(defs);
     svg.append(s('rect', { width: W, height: H, fill: 'url(#mxg)' }), s('rect', { x: L8.frame, y: L8.frame, width: W - 2 * L8.frame, height: H - 2 * L8.frame, rx: '24', fill: 'none', stroke: '#5b9bf8', 'stroke-opacity': '.45', 'stroke-width': '2' }));
+    if (square) prestige(svg, defs, W, H);   // M6.2: certificate-like frame, spotlight and gold seal
     // one eyebrow line: brand and edition (UK: УПРАВЛІНСЬКА ДНК · ЕКСПРЕС)
     svg.append(s('text', { x: L8.pad, y: L8.brandY, fill: '#60a5fa', 'font-family': FONT, 'font-size': L8.brand, 'font-weight': '800', 'letter-spacing': '1.5' }, `${T.cardBrand || 'MANAGERIAL DNA'} · ${T.cardEdition || 'EXPRESS'}`));
     let nameSize = L8.name;   // a long name gets smaller, never cut off (M5.2)
-    while (nameSize > L8.nameMin && textW(name, nameSize, 800) > W - 2 * L8.pad) nameSize -= 2;
+    const nameRoom = W - 2 * L8.pad - (square ? 200 : 0);   // the square card's seal sits at the top right
+    while (nameSize > L8.nameMin && textW(name, nameSize, 800) > nameRoom) nameSize -= 2;
     svg.append(s('text', { x: L8.pad, y: L8.nameY, fill: '#ffffff', 'font-family': FONT, 'font-size': String(nameSize), 'font-weight': '800' }, name));
     const items = cardItems(c, tone), n = items.length;
     // fewer boxes get larger type (one or two strengths would otherwise leave empty space)
@@ -794,6 +849,7 @@
       const id = 'mxc' + (++clipSeq), padX = square ? 28 : 20, inner = w - 2 * padX;
       const clip = s('clipPath', { id }); clip.append(s('rect', { x, y, width: w, height: hgt, rx: '18' })); defs.append(clip);
       svg.append(s('rect', { x, y, width: w, height: hgt, rx: '18', fill: '#ffffff', 'fill-opacity': '.07', stroke: '#f59e0b', 'stroke-opacity': '.55' }));
+      if (square) svg.append(s('rect', { x: x + 1, y: y + 14, width: 5, height: hgt - 28, rx: '2.5', fill: '#fbbf24' }));   // gold accent
       const gr = s('g', { 'clip-path': `url(#${id})` }); svg.append(gr);
       const tl = L8.title + 6, lines = balancedPx(it.title, L8.title, 800, inner).slice(0, L8.titleRows);
       lines.forEach((line, j) => gr.append(s('text', { x: x + padX, y: y + 20 + L8.title + j * tl, fill: '#ffffff', 'font-family': FONT, 'font-size': L8.title, 'font-weight': '800' }, line)));
@@ -806,9 +862,13 @@
       sub.forEach((line, j) => gr.append(s('text', { x: x + padX, y: top + 10 + L8.subLh * (j + 1) - (L8.subLh - L8.sub), fill: '#e6edf3', 'font-family': FONT, 'font-size': L8.sub }, line)));
     };
     const area = L8.boxBottom - L8.boxTop, full = W - 2 * L8.pad;
-    if (square) {   // rows stacked, full width
-      const hgt = Math.min(n === 1 ? 340 : n === 2 ? 290 : 260, (area - (n - 1) * L8.gap) / Math.max(n, 1)), top = L8.boxTop + (area - n * hgt - (n - 1) * L8.gap) / 2;
-      items.forEach((it, i) => box(L8.pad, top + i * (hgt + L8.gap), full, hgt, it));
+    if (square) {   // rows stacked, full width, each as tall as its content (M6.2: no empty stretched boxes)
+      const inner = full - 56, tl = L8.title + 6;
+      const hs = items.map((it) => { const t = Math.min(L8.titleRows, balancedPx(it.title, L8.title, 800, inner).length), u = Math.min(L8.subRows, wrapPx(it.sub, L8.sub, 400, inner).length);
+        return Math.min(300, 20 + L8.title + (t - 1) * tl + L8.level + 12 + 10 + u * L8.subLh + 22); });
+      const total = hs.reduce((a, b) => a + b, 0) + (n - 1) * L8.gap, scale = total > area ? area / total : 1;
+      let y = L8.boxTop + Math.max(0, (area - total * scale) / 2);
+      items.forEach((it, i) => { box(L8.pad, y, full, hs[i] * scale, it); y += hs[i] * scale + L8.gap; });
     } else {        // columns side by side
       const w = (full - (n - 1) * L8.gap) / Math.max(n, 1);
       const rows = Math.max(...items.map((it) => balancedPx(it.title, L8.title, 800, w - 40).slice(0, L8.titleRows).length));
@@ -816,6 +876,13 @@
     }
     const date = new Date(c.date).toLocaleDateString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'long' });
     // footer: what the result rests on (answers and domains: owner guardrail, M5.5), then date and address
+    if (square) {   // M6.2: gold divider, the person's 18-domain DNA bar and a signature line
+      svg.append(s('rect', { x: L8.pad, y: 888, width: 840, height: 1.5, fill: '#fbbf24', 'fill-opacity': '.55' }));
+      const dna = c.dna || [], seg = 840 / 18;
+      const fillOf = { idle: 'rgba(148,163,184,.25)', scanned: '#3b82f6', strong: '#10b981', confirmed: '#fbbf24' };
+      for (let i = 0; i < 18; i++) svg.append(s('rect', { x: L8.pad + i * seg + 1.5, y: 900, width: seg - 3, height: 10, rx: '3', fill: fillOf[dna[i]] || fillOf.idle }));
+      svg.append(s('text', { x: L8.pad, y: 1012, fill: '#fbbf24', 'fill-opacity': '.85', 'font-family': FONT, 'font-size': '20', 'font-style': 'italic' }, T.cardSignature || ''));
+    }
     svg.append(s('text', { x: L8.pad, y: L8.ctxY, fill: '#cbd5e1', 'font-family': FONT, 'font-size': L8.ctx }, fmt(T.certContext, { q: c.context.questions, d: c.context.domains_sampled, t: c.context.domains_total })));
     svg.append(s('text', { x: L8.pad, y: L8.dateY, fill: '#94a3b8', 'font-family': FONT, 'font-size': L8.date }, `${date} · ${SHORT_URL}`));
     if (opts.qr) svg.append(qrNode(opts.qr, L8.qr[0], L8.qr[1], L8.qr[2]));
@@ -894,8 +961,8 @@
       const fullLabel = h('p', {}, h('label', { for: 'mx-fullname' }, full, ' ', fmt(T.showFullName, { i: initialsOf(name) })));
       // search engines: a new page with initials is searchable by default (owner B + C); with the full name it is not,
       // unless the person ticks it. Until they touch the search box it follows the name box.
-      const search = h('input', { type: 'checkbox', id: 'mx-search', checked: pub ? !!pub.searchable : !full.checked });
-      if (!pub) { let touched = false; search.addEventListener('change', () => { touched = true; }); full.addEventListener('change', () => { if (!touched) search.checked = !full.checked; }); }
+      // M6.2 (owner, 1 Dec 2026): search ticked by default too (the person can untick either box)
+      const search = h('input', { type: 'checkbox', id: 'mx-search', checked: pub ? !!pub.searchable : true });
       const searchLabel = h('p', {}, h('label', { for: 'mx-search' }, search, ' ', T.searchable));
       // M5.2: without a public link, creating it is the main action (its card images carry the QR code); the downloads
       // come second. With a link, the downloads are primary again (they then carry the QR code too).

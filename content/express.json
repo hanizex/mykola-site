@@ -369,7 +369,15 @@
     "pauseLater": "Pause for later",
     "finishAnyway": "Finish anyway",
     "continueScan": "Continue this scan",
-    "continueScanText": "Your answers are saved. Continue where you stopped and your card unlocks as soon as a strong signal appears."
+    "continueScanText": "Your answers are saved. Continue where you stopped and your card unlocks as soon as a strong signal appears.",
+    "certConsentClick": "By clicking \"Show my final result\", you agree to show the name above on your final result. You can delete it at any time.",
+    "finishInvite": "Pause and come back whenever it's convenient: this browser keeps your exact spot, and the pause screen gives a code to continue on another device. Or keep going right now to reveal your full Managerial DNA.",
+    "pauseResume": "Pause & get resume code",
+    "finishAnywayNow": "Finish anyway",
+    "ownPlaceholder": "Optional: extend or improve your answer with your own details...",
+    "planClosed": "All questions of this round are answered, so this attempt cannot continue. A new attempt starts with fresh scenarios.",
+    "cardSignature": "Managerial DNA · Mykola Kalakutskyi",
+    "cardSeal": "MANAGERIAL DNA · 2026"
   },
   "uk": {
     "pageTitle": "Управлінська ДНК (Експрес) – відкритий пілот",
@@ -742,6 +750,14 @@
     "pauseLater": "Пауза, повернуся пізніше",
     "finishAnyway": "Завершити без картки",
     "continueScan": "Продовжити сканування",
-    "continueScanText": "Ваші відповіді збережено. Продовжте з того місця, де зупинилися, і картка відкриється, щойно з’явиться сильний сигнал."
+    "continueScanText": "Ваші відповіді збережено. Продовжте з того місця, де зупинилися, і картка відкриється, щойно з’явиться сильний сигнал.",
+    "certConsentClick": "Натискаючи «Показати мій фінальний результат», ви погоджуєтеся показати вказане вище ім’я у фінальному результаті. Видалити його можна будь-коли.",
+    "finishInvite": "Продовжуйте, коли буде зручно: цей браузер пам’ятає ваше місце, а на екрані паузи є код, щоб продовжити на іншому пристрої. Або відповідайте далі просто зараз і відкрийте свою повну Управлінську ДНК.",
+    "pauseResume": "Пауза (отримати код повернення)",
+    "finishAnywayNow": "Завершити зараз",
+    "ownPlaceholder": "Необов'язково: доповніть або посильте відповідь своїми деталями...",
+    "planClosed": "Усі запитання цього раунду вже мають відповіді, тож цю спробу не можна продовжити. Нова спроба почнеться зі свіжих сценаріїв.",
+    "cardSignature": "Управлінська ДНК · Микола Калакуцький",
+    "cardSeal": "УПРАВЛІНСЬКА ДНК · 2026"
   }
 }

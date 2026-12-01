@@ -1262,3 +1262,10 @@ button.mx-scan-pill { cursor: pointer; }
 .mx-in .mx-bar { margin: 4px 0 8px; height: 6px; }
 .mx-in .mx-thanks { margin: 0 0 6px; font-size: .95rem; }
 .mx-in #mx-hint { margin: 2px 0 6px; }
+/* M6.2: quiet leave links, readable hint text, visible one-line optional box, bottom row apart */
+.mx-quiet { color: #8b949e !important; font-size: .85rem; text-decoration: none; }
+.mx-quiet:hover { text-decoration: underline; }
+.mx-hint p:not(.note), .mx-finish p:not(.note) { color: #e6edf3; }
+.mx-side { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.mx-side-right { display: inline-flex; gap: 16px; align-items: center; }
+.mx-own-inline textarea { width: 100%; min-height: 38px; resize: none; overflow: hidden; padding: 8px 12px; border-radius: 10px; font: inherit; }
