@@ -134,7 +134,7 @@
     "writtenScoring": "Scoring your written answer…",
     "writtenEnglish": "Please write your answer in English for now.",
     "accessOpenTitle": "Start without signing up",
-    "accessOpenText": "Real management dilemmas that actually make you think. Your final result card unlocks after 12 answers (full round: 24), and you can pause anytime. Attempts stay tied to this browser, and only you can open or delete them in one click.",
+    "accessOpenText": "Real management dilemmas that actually make you think. Your result card is guaranteed after 12 answers and often opens sooner (full round: 24), and you can pause anytime. Attempts stay tied to this browser, and only you can open or delete them in one click.",
     "startOpen": "Check my Managerial DNA (free)",
     "ownerToggle": "I have an access code",
     "privacyLink": "How your answers are stored and deleted",
@@ -142,7 +142,7 @@
     "confirmSignOut": "Yes, sign out",
     "certName": "Name to show on your final result",
     "certNameNeeded": "Enter the name to show on your final result (2 to 80 letters).",
-    "notEnough": "To get a final result, answer at least {n} questions. This attempt has {q} answers.",
+    "notEnough": "No strong signal yet in these {q} answers. A final result needs one strong signal or at least {n} answers.",
     "toneLegend": "Title style",
     "tone_executive": "Executive",
     "tone_bold": "Bold",
@@ -153,10 +153,10 @@
     "levelZero": "Rare result · Express",
     "heroTitle": "Discover your Managerial DNA",
     "expressTitle": "Managerial DNA (Express)",
-    "heroLead": "Everyone manages something: a home, a craft, a study plan, a farm or a company. Answer real-life decision scenarios, see where your instincts shine, and get a final result worth sharing. Unlocks at 12 answers; pause anytime.",
+    "heroLead": "Everyone manages something: a home, a craft, a study plan, a farm or a company. Answer real-life decision scenarios, see where your instincts shine, and get a final result worth sharing. Card guaranteed at 12 answers; pause anytime.",
     "heroPills": [
       "Real dilemmas that make you think",
-      "Card unlocks at 12 answers · pause anytime",
+      "Card guaranteed at 12 answers · pause anytime",
       "Shareable result card + full private report"
     ],
     "heroAnyone": "Compare results with friends, teammates, or family. You don't need \"Manager\" in your job title.",
@@ -247,18 +247,45 @@
     "saveCodeToggle": "Continue on another device",
     "saveCodeText": "Save this recovery code. It lets you return to this attempt on another device or after clearing your browser.",
     "addOwn": "+ Add your own explanation (optional)",
-    "finishFewConfirm": "You have {q} answers; a final result card needs at least {n}. Finish anyway and get a report from the answers so far?",
+    "finishFewConfirm": "You have {q} answers. A card is guaranteed from {n}; with fewer it opens only if a strong signal is already there. Finish anyway?",
     "nameNeeded": "Type the name to show on your final result.",
     "consentNeeded": "Tick the box to agree to show your name on the final result.",
     "cardEdition": "EXPRESS",
     "pngSquareHint": "Square: best for LinkedIn and phones.",
-    "halfway": "Halfway there! Your final result card is now unlocked. Keep going for a sharper report.",
-    "unlockAt": "Card unlocks at {n}",
-    "unlocked": "Card unlocked!",
+    "halfway": "Halfway there! Your result card is guaranteed now. Keep going for a sharper report.",
     "fbShare": "Share on Facebook",
     "tgShare": "Share in Telegram",
     "fbCopied": "Post text copied: paste it into your Facebook post.",
-    "fbText": "Just tried Managerial DNA and got {title} ({domain}). Real situations that actually make you pause and think. Curious what you'd get: {url}"
+    "fbText": "Just tried Managerial DNA and got {title} ({domain}). Real situations that actually make you pause and think. Curious what you'd get: {url}",
+    "scanPill": "Scanning DNA · {x}/{t} domains",
+    "scanGuaranteed": "✦ Card guaranteed · keep scanning",
+    "scanAll": "✦ All 18 domains scanned",
+    "scanHintEarly": "You can generate now: if a strong signal is already there, your card opens right away. From {n} answers a card is guaranteed, and the full round shows all your brightest genes.",
+    "scanHintSure": "Your card is guaranteed. You can generate it now, but finishing the round uncovers all your brightest managerial genes and the full DNA picture.",
+    "keepScanning": "Keep scanning",
+    "generateNow": "Generate as is",
+    "thanksStart": [
+      "Managerial DNA scan started. Let's see what shines first!",
+      "Good start! Every answer sharpens your DNA map."
+    ],
+    "thanksEarly": [
+      "Nice pace. Every scenario adds real signal.",
+      "Good start! Every answer sharpens your DNA map.",
+      "Thanks for thinking it through. Your map is taking shape."
+    ],
+    "thanksMid": [
+      "Thank you for thinking through these! Real dilemmas take focus, and you're doing great.",
+      "Respect for the thoughtful pace! Every scenario adds real signal.",
+      "Appreciate the effort! Keep rolling, your profile is taking shape."
+    ],
+    "thanksSure": [
+      "Thank you for sticking with it! Your card is guaranteed now. Keep going to see what else lights up.",
+      "Big respect for investing your time! Every next answer sharpens your report."
+    ],
+    "thanksAll": [
+      "Huge thank you for your focus! All 18 domains scanned; the last questions check what stood out.",
+      "Awesome persistence! Every domain is on the map now."
+    ]
   },
   "uk": {
     "pageTitle": "Управлінська ДНК (Експрес) – відкритий пілот",
@@ -396,7 +423,7 @@
     "writtenScoring": "Оцінюємо вашу письмову відповідь…",
     "writtenEnglish": "Поки що пишіть відповідь англійською, будь ласка.",
     "accessOpenTitle": "Почніть без реєстрації",
-    "accessOpenText": "Це не банальна вікторина, а реальні управлінські дилеми, над якими цікаво подумати. Картка результату відкриється вже після 12 відповідей (повний раунд: 24), а поставити на паузу можна будь-коли. Спроби прив'язані до цього браузера: відкрити чи видалити їх в один клік можете лише ви.",
+    "accessOpenText": "Це не банальна вікторина, а реальні управлінські дилеми, над якими цікаво подумати. Картку результату гарантовано після 12 відповідей, а часто вона відкривається раніше (повний раунд: 24); поставити на паузу можна будь-коли. Спроби прив'язані до цього браузера: відкрити чи видалити їх в один клік можете лише ви.",
     "startOpen": "Перевірити мою Управлінську ДНК (безкоштовно)",
     "ownerToggle": "У мене є код доступу",
     "privacyLink": "Як зберігаються й видаляються ваші відповіді",
@@ -404,7 +431,7 @@
     "confirmSignOut": "Так, вийти",
     "certName": "Ім'я у фінальному результаті",
     "certNameNeeded": "Введіть ім'я для фінального результату (від 2 до 80 літер).",
-    "notEnough": "Щоб отримати фінальний результат, дайте відповідь щонайменше на {n} запитань. У цій спробі відповідей: {q}.",
+    "notEnough": "У цих відповідях ({q}) ще немає сильного сигналу. Для фінального результату потрібен один сильний сигнал або щонайменше {n} відповідей.",
     "toneLegend": "Стиль титулу",
     "tone_executive": "Діловий",
     "tone_bold": "Сміливий",
@@ -416,10 +443,10 @@
     "levelZero": "Рідкісний результат · Експрес",
     "heroTitle": "Відкрийте свою Управлінську ДНК",
     "expressTitle": "Управлінська ДНК (Експрес)",
-    "heroLead": "Усі ми чимось керуємо: домом, навчанням, власною справою чи командою. Пройдіть реальні управлінські сценарії, дізнайтеся свої сильні грані та отримайте результат, яким хочеться поділитися. Картка вже після 12 відповідей, пауза будь-коли.",
+    "heroLead": "Усі ми чимось керуємо: домом, навчанням, власною справою чи командою. Пройдіть реальні управлінські сценарії, дізнайтеся свої сильні грані та отримайте результат, яким хочеться поділитися. Картку гарантовано після 12 відповідей, пауза будь-коли.",
     "heroPills": [
       "Реальні дилеми, над якими цікаво подумати",
-      "Картка вже після 12 відповідей · пауза будь-коли",
+      "Картка гарантовано після 12 відповідей · пауза будь-коли",
       "Яскравий результат і приватний звіт"
     ],
     "heroAnyone": "Порівнюйте результати з друзями, колегами чи близькими. Бути керівником не обов'язково.",
@@ -509,17 +536,44 @@
     "saveCodeToggle": "Продовжити на іншому пристрої",
     "saveCodeText": "Збережіть цей код відновлення. З ним можна повернутися до цієї спроби з іншого пристрою або після очищення браузера.",
     "addOwn": "+ Додати власне пояснення (необов'язково)",
-    "finishFewConfirm": "Відповідей у вас: {q}, а для фінального результату потрібно щонайменше {n}. Усе одно завершити й отримати звіт за наявними відповідями?",
+    "finishFewConfirm": "Відповідей у вас: {q}. Картку гарантовано після {n}; з меншою кількістю вона відкриється, лише якщо сильний сигнал уже є. Усе одно завершити?",
     "nameNeeded": "Введіть ім'я, яке показати у фінальному результаті.",
     "consentNeeded": "Поставте позначку, щоб погодитися показати своє ім'я у фінальному результаті.",
     "cardEdition": "ЕКСПРЕС",
     "pngSquareHint": "Квадратна: найкраще для LinkedIn і смартфонів.",
-    "halfway": "Половина позаду! Картка фінального результату вже відкрита. Продовжуйте, і звіт буде точнішим.",
-    "unlockAt": "Картка після {n}",
-    "unlocked": "Картку відкрито!",
+    "halfway": "Половина позаду! Картку вже гарантовано. Продовжуйте, і звіт буде точнішим.",
     "fbShare": "Поділитися у Facebook",
     "tgShare": "Поділитися в Telegram",
     "fbCopied": "Текст допису скопійовано: вставте його у свій допис у Facebook.",
-    "fbText": "Управлінська ДНК показала мій головний козир: {title} ({domain}). Реальні ситуації, де справді треба подумати, а не просто тиснути кнопки. Цікаво, що випаде у вас: {url}"
+    "fbText": "Управлінська ДНК показала мій головний козир: {title} ({domain}). Реальні ситуації, де справді треба подумати, а не просто тиснути кнопки. Цікаво, що випаде у вас: {url}",
+    "scanPill": "Скануємо ДНК · {x}/{t} доменів",
+    "scanGuaranteed": "✦ Картку гарантовано · скануємо далі",
+    "scanAll": "✦ Усі 18 доменів проскановано",
+    "scanHintEarly": "Можна згенерувати вже зараз: якщо сильний сигнал уже є, картка відкриється одразу. Після {n} відповідей картку гарантовано, а повний раунд покаже всі найяскравіші гени.",
+    "scanHintSure": "Картку вже гарантовано. Можна згенерувати її зараз, але повний раунд розкриє всі найяскравіші управлінські гени й повну картину ДНК.",
+    "keepScanning": "Продовжити сканування",
+    "generateNow": "Згенерувати як є",
+    "thanksStart": [
+      "Пошук Управлінської ДНК розпочато. Подивимось, що спалахне першим!",
+      "Гарний старт! Кожна відповідь робить мапу ДНК чіткішою."
+    ],
+    "thanksEarly": [
+      "Чудовий темп. Кожен кейс додає точності вашому профілю.",
+      "Гарний старт! Кожна відповідь робить мапу ДНК чіткішою.",
+      "Дякую, що обмірковуєте відповіді. Мапа вже складається."
+    ],
+    "thanksMid": [
+      "Дякую за вдумливі відповіді! Це непрості дилеми, і ви тримаєте чудовий темп.",
+      "Респект за зосередженість! Кожен кейс додає точності вашому профілю.",
+      "Молодець, що не поспішаєте! Картина вашої ДНК поступово складається."
+    ],
+    "thanksSure": [
+      "Щиро дякую за витримку й час! Картку вже гарантовано. Продовжуйте, попереду ще цікаві кейси!",
+      "Умнічка! Кожна наступна відповідь робить звіт точнішим."
+    ],
+    "thanksAll": [
+      "Величезне дякую за ваш час і фокус! Усі 18 доменів проскановано, останні питання перевіряють те, що вирізнилося.",
+      "Класна витримка! Кожен домен уже на мапі."
+    ]
   }
 }

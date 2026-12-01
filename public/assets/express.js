@@ -253,15 +253,41 @@
     question(n.data.current, p);
   }
 
-  // M5.7: a progress bar during the test; coverage and confidence stay in the report (they read as failure mid-test)
+  // M6.0 (owner, 1 Dec 2026), key-safe: a live scan of the 18 domains this attempt has answered in (never how strong an
+  // answer was: strength would teach the answer key), a bar coloured by progress, a status pill that opens the
+  // "keep scanning / generate as is" choice, and a thank-you line that grows with effort.
   function progressBox(p, seq) {
     const n = seq || p.shown, of = Math.max(p.plan || 1, n), pc = Math.min(100, Math.round((n / of) * 100));
-    // H1 (Anty, 1 Dec 2026): the visible finish line is the card at half the plan (12 of 24), counted by scored answers
-    const needed = Math.ceil((p.plan || 24) / 2), tag = p.scored === undefined ? '' : p.scored >= needed ? T.unlocked : fmt(T.unlockAt, { n: needed });
+    const needed = Math.ceil((p.plan || 24) / 2), ex = p.explored || [], seen = ex.filter(Boolean).length;
+    const stage = pc >= 75 ? 'gold' : pc >= 50 ? 'green' : pc >= 25 ? 'amber' : 'coral';
+    const pillText = seen >= ex.length && ex.length ? T.scanAll : p.scored >= needed ? T.scanGuaranteed : fmt(T.scanPill, { x: seen, t: ex.length || 18 });
+    const pill = A && A.id && n < of ? h('button', { class: 'mx-scan-pill ' + stage, type: 'button', 'aria-expanded': 'false', onclick: () => scanHint(pill, p) }, pillText)
+      : h('span', { class: 'mx-scan-pill ' + stage }, pillText);
+    const strip = ex.length ? h('div', { class: 'mx-strip', role: 'img', 'aria-label': fmt(T.scanPill, { x: seen, t: ex.length }) },
+      ex.map((v, i) => h('span', { class: 'mx-node' + (v ? ' on' : '') + (i === p.domain_now ? ' now' : '') }))) : '';
     return h('div', { class: 'mx-progress' },
-      h('p', { class: 'mx-qof' }, fmt(T.qOf, { n, p: p.plan }), tag ? h('span', { class: 'mx-unlock' + (p.scored >= needed ? ' on' : '') }, tag) : ''),
-      h('div', { class: 'mx-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(of), 'aria-valuenow': String(n), 'aria-label': fmt(T.qOf, { n, p: p.plan }) },
+      h('p', { class: 'mx-qof' }, fmt(T.qOf, { n, p: p.plan }), ' ', pill),
+      strip,
+      h('div', { class: 'mx-bar ' + stage, role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(of), 'aria-valuenow': String(n), 'aria-label': fmt(T.qOf, { n, p: p.plan }) },
         h('span', { style: `width:${pc}%` })));
+  }
+  function scanHint(pill, p) {
+    const next = pill.parentNode.nextElementSibling;
+    if (next && next.classList.contains('mx-hint')) { next.remove(); pill.setAttribute('aria-expanded', 'false'); return; }
+    const needed = Math.ceil((p.plan || 24) / 2);
+    const box = h('div', { class: 'mx-hint mx-confirm', role: 'group' }, say(fmt(p.scored >= needed ? T.scanHintSure : T.scanHintEarly, { n: needed, q: p.scored ?? 0 })),
+      h('button', { class: 'btn', type: 'button', onclick: () => { box.remove(); pill.setAttribute('aria-expanded', 'false'); } }, T.keepScanning), ' ',
+      h('button', { class: 'btn ghost', type: 'button', onclick: finish }, T.generateNow));
+    pill.parentNode.after(box); pill.setAttribute('aria-expanded', 'true');
+    box.querySelector('button').focus();
+  }
+  // thanks that grow with effort (never with correctness), rotated per attempt so lines do not repeat in a row
+  function thanks(p) {
+    const a = p && p.answered ? p.answered : 0, needed = Math.ceil(((p && p.plan) || 24) / 2), ex = (p && p.explored) || [];
+    const bank = a === 0 ? T.thanksStart : ex.length && ex.every(Boolean) ? T.thanksAll : p.scored >= needed ? T.thanksSure : a >= 6 ? T.thanksMid : T.thanksEarly;
+    if (!bank || !bank.length) return '';
+    const k = (parseInt(String(A.id).slice(0, 6), 16) + a) % bank.length;
+    return h('p', { class: 'mx-thanks note' }, fmt(bank[k], { n: needed }));
   }
 
   function question(q, prog, dbg) {
@@ -342,7 +368,7 @@
         h('label', { for: 'mx-unsure', class: 'mx-unsure', title: T.notSureHint }, unsure, ' ', T.notSure), ' · ',
         h('button', { class: 'linkbtn', type: 'button', onclick: pause }, T.pause), ' · ',
         h('button', { class: 'linkbtn', type: 'button', onclick: (ev) => confirmBox(ev.target.parentNode, finishText(prog), T.finishYes, finish) }, T.finishEarly)));
-    show(progressBox(prog, q.seq), halfway(prog), form);
+    show(progressBox(prog, q.seq), halfway(prog) || thanks(prog), form);
     debugLoad();
     if (rank) debugSelect(order.slice(0, sel.min));
     legend.focus({ preventScroll: false });
