@@ -7,8 +7,8 @@ export const DOMAINS_UK = { SM: 'Стратегічний менеджмент',
 
 export const LEVELS = {
   // M5.5 (owner, 30 Nov 2026): generous public labels; the private report keeps its evidence labels
-  en: { confirmed: 'Superpower · Express', observed: 'Standout Edge · Express', peak: 'Signature Talent · Express', zero: 'Rare result · Express' },
-  uk: { confirmed: 'Суперсила · Експрес', observed: 'Яскрава грань · Експрес', peak: 'Головний козир · Експрес', zero: 'Рідкісний результат · Експрес' },
+  en: { confirmed: 'Superpower · Express', observed: 'Standout Edge · Express', supporting: 'Supporting Talent · Express', peak: 'Signature Talent · Express', zero: 'Rare result · Express' },
+  uk: { confirmed: 'Суперсила · Експрес', observed: 'Яскрава грань · Експрес', supporting: 'Сильна грань · Експрес', peak: 'Головний козир · Експрес', zero: 'Рідкісний результат · Експрес' },
 };
 
 // Ukrainian cannot put a name into "compare with <name>" without declining it, so the Ukrainian heading has no name.

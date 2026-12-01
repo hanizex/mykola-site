@@ -169,6 +169,7 @@ function expressPage(k) {
       <ul class="mx-pills">${t.heroPills.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
       <p class="note">${esc(t.heroAnyone)}</p>
     </div>
+    <figure id="mx-sample" class="mx-intro mx-sample" hidden></figure>
     <div id="mx-more" class="mx-intro"></div>
     <section class="mx-intro mx-teaser" aria-labelledby="mx-teaser-h">
       <h2 id="mx-teaser-h">${esc(t.teaserH)}</h2>

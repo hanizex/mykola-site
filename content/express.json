@@ -134,7 +134,7 @@
     "writtenScoring": "Scoring your written answer…",
     "writtenEnglish": "Please write your answer in English for now.",
     "accessOpenTitle": "Start without signing up",
-    "accessOpenText": "Real management dilemmas that actually make you think. Your result card is guaranteed after 12 answers and often opens sooner (full round: 24), and you can pause anytime. Attempts stay tied to this browser, and only you can open or delete them in one click.",
+    "accessOpenText": "Real management dilemmas worth thinking through across 18 areas. Pause anytime and return in one click. Attempts stay tied to this browser, and only you can open or delete them.",
     "startOpen": "Check my Managerial DNA (free)",
     "ownerToggle": "I have an access code",
     "privacyLink": "How your answers are stored and deleted",
@@ -153,10 +153,10 @@
     "levelZero": "Rare result · Express",
     "heroTitle": "Discover your Managerial DNA",
     "expressTitle": "Managerial DNA (Express)",
-    "heroLead": "Everyone manages something: a home, a craft, a study plan, a farm or a company. Answer real-life decision scenarios, see where your instincts shine, and get a final result worth sharing. Card guaranteed at 12 answers; pause anytime.",
+    "heroLead": "Everyone manages something: a home, a project, a study plan, or a team. Answer real decision scenarios, see your managerial DNA come alive, and get a result worth sharing. Pause anytime.",
     "heroPills": [
       "Real dilemmas that make you think",
-      "Card guaranteed at 12 answers · pause anytime",
+      "Go at your own pace · pause anytime",
       "Shareable result card + full private report"
     ],
     "heroAnyone": "Compare results with friends, teammates, or family. You don't need \"Manager\" in your job title.",
@@ -186,7 +186,7 @@
     "difficultyNone": "Every domain stayed at level 3.",
     "difficultyChanges": "Level changes: {n}.",
     "shareH": "Share your final result",
-    "shareNote": "A public link shows your name or initials, your titles, levels and domains, and the date. It never shows your answers or your report. Search engines can show it only while the search box below is ticked. You can turn the link off at any time; search results can take a few days to update.",
+    "shareNote": "A public link shows your name or initials, your titles, levels and domains, and the date. It never shows your answers or your report. Search engines can show it only while the search box above is ticked. You can turn the link off at any time; search results can take a few days to update.",
     "searchable": "Let search engines, such as Google, show this page",
     "showFullName": "Show my full name on the public page (otherwise initials: {i})",
     "publicCreate": "Create a public link",
@@ -377,7 +377,48 @@
     "ownPlaceholder": "Optional: extend or improve your answer with your own details...",
     "planClosed": "All questions of this round are answered, so this attempt cannot continue. A new attempt starts with fresh scenarios.",
     "cardSignature": "Managerial DNA · Mykola Kalakutskyi",
-    "cardSeal": "MANAGERIAL DNA · 2026"
+    "cardSeal": "MANAGERIAL DNA · 2026",
+    "levelSupporting": "Supporting Talent · Express",
+    "cardLevelSupporting": "Supporting Talent",
+    "resumeWrong": "This resume link does not work any more. Start a new attempt or open one from your list.",
+    "resumeLinkLabel": "Private resume link",
+    "copyResume": "Copy resume link",
+    "resumeText": "Save this private link to continue from this exact spot on your phone or another computer in one click. Anyone with the link can open this attempt, so keep it to yourself.",
+    "layoutLabel": "Card format",
+    "layoutSquare": "Square",
+    "layoutWide": "Wide",
+    "copyImage": "Copy image",
+    "imageCopied": "Image copied!",
+    "sampleCaption": "Example of your final result",
+    "sampleCard": {
+      "name": "Your name here",
+      "items": [
+        [
+          "SM",
+          "confirmed",
+          "Grand Strategist",
+          "Connects daily moves to the big picture others miss."
+        ],
+        [
+          "PTM",
+          "observed",
+          "Talent Catalyst",
+          "Unlocks people's potential and builds teams that actually win."
+        ],
+        [
+          "RIM",
+          "supporting",
+          "Crisis Tamer",
+          "Stays sharp in a storm and spots danger before it strikes."
+        ],
+        [
+          "AIM",
+          "observed",
+          "AI Vanguard",
+          "Uses AI with sharp judgment where it creates real leverage."
+        ]
+      ]
+    }
   },
   "uk": {
     "pageTitle": "Управлінська ДНК (Експрес) – відкритий пілот",
@@ -515,7 +556,7 @@
     "writtenScoring": "Оцінюємо вашу письмову відповідь…",
     "writtenEnglish": "Поки що пишіть відповідь англійською, будь ласка.",
     "accessOpenTitle": "Почніть без реєстрації",
-    "accessOpenText": "Це не банальна вікторина, а реальні управлінські дилеми, над якими цікаво подумати. Картку результату гарантовано після 12 відповідей, а часто вона відкривається раніше (повний раунд: 24); поставити на паузу можна будь-коли. Спроби прив'язані до цього браузера: відкрити чи видалити їх в один клік можете лише ви.",
+    "accessOpenText": "Реальні управлінські дилеми у 18 сферах, над якими цікаво подумати. Поставити на паузу й повернутись можна будь-коли в один клік. Спроби прив'язані до цього браузера: відкрити чи видалити їх можете лише ви.",
     "startOpen": "Перевірити мою Управлінську ДНК (безкоштовно)",
     "ownerToggle": "У мене є код доступу",
     "privacyLink": "Як зберігаються й видаляються ваші відповіді",
@@ -535,10 +576,10 @@
     "levelZero": "Рідкісний результат · Експрес",
     "heroTitle": "Відкрийте свою Управлінську ДНК",
     "expressTitle": "Управлінська ДНК (Експрес)",
-    "heroLead": "Усі ми чимось керуємо: домом, навчанням, власною справою чи командою. Пройдіть реальні управлінські сценарії, дізнайтеся свої сильні грані та отримайте результат, яким хочеться поділитися. Картку гарантовано після 12 відповідей, пауза будь-коли.",
+    "heroLead": "Усі ми чимось керуємо: домом, навчанням, власною справою чи командою. Пройдіть реальні управлінські сценарії, дізнайтесь свої сильні грані та отримайте результат, яким хочеться поділитися. Пауза будь-коли.",
     "heroPills": [
       "Реальні дилеми, над якими цікаво подумати",
-      "Картка гарантовано після 12 відповідей · пауза будь-коли",
+      "У своєму темпі · пауза будь-коли",
       "Яскравий результат і приватний звіт"
     ],
     "heroAnyone": "Порівнюйте результати з друзями, колегами чи близькими. Бути керівником не обов'язково.",
@@ -758,6 +799,47 @@
     "ownPlaceholder": "Необов'язково: доповніть або посильте відповідь своїми деталями...",
     "planClosed": "Усі запитання цього раунду вже мають відповіді, тож цю спробу не можна продовжити. Нова спроба почнеться зі свіжих сценаріїв.",
     "cardSignature": "Управлінська ДНК · Микола Калакуцький",
-    "cardSeal": "УПРАВЛІНСЬКА ДНК · 2026"
+    "cardSeal": "УПРАВЛІНСЬКА ДНК · 2026",
+    "levelSupporting": "Сильна грань · Експрес",
+    "cardLevelSupporting": "Сильна грань",
+    "resumeWrong": "Це посилання для продовження вже не працює. Почніть нову спробу або відкрийте одну зі свого списку.",
+    "resumeLinkLabel": "Приватне посилання для продовження",
+    "copyResume": "Копіювати посилання",
+    "resumeText": "Збережіть це приватне посилання, щоб продовжити саме з цього місця на телефоні чи іншому комп'ютері в один клік. Хто має посилання, може відкрити цю спробу, тож не діліться ним.",
+    "layoutLabel": "Формат картки",
+    "layoutSquare": "Квадрат",
+    "layoutWide": "Широка",
+    "copyImage": "Копіювати зображення",
+    "imageCopied": "Зображення скопійовано!",
+    "sampleCaption": "Приклад вашого фінального результату",
+    "sampleCard": {
+      "name": "Ваше ім'я",
+      "items": [
+        [
+          "SM",
+          "confirmed",
+          "Гранд-стратег",
+          "Бачить велику картину й веде до головної мети."
+        ],
+        [
+          "PTM",
+          "observed",
+          "Каталізатор талантів",
+          "Розкриває сильні сторони людей і збирає сильні команди."
+        ],
+        [
+          "RIM",
+          "supporting",
+          "Приборкувач криз",
+          "Зберігає холодну голову й бачить ризики раніше за інших."
+        ],
+        [
+          "AIM",
+          "observed",
+          "ШІ-авангард",
+          "Застосовує ШІ з розумом там, де це дає справжній прорив."
+        ]
+      ]
+    }
   }
 }

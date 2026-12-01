@@ -1269,3 +1269,11 @@ button.mx-scan-pill { cursor: pointer; }
 .mx-side { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .mx-side-right { display: inline-flex; gap: 16px; align-items: center; }
 .mx-own-inline textarea { width: 100%; min-height: 38px; resize: none; overflow: hidden; padding: 8px 12px; border-radius: 10px; font: inherit; }
+/* M6.3: square preview toggle, sample award on the start screen */
+.mx-lay { display: inline-flex; gap: 0; margin: 4px 0 10px; border: 1px solid rgba(148,163,184,.35); border-radius: 999px; overflow: hidden; }
+.mx-lay-b { font: inherit; font-size: .85rem; padding: 4px 14px; background: transparent; color: inherit; border: 0; cursor: pointer; }
+.mx-lay-b.on { background: var(--accent-soft); font-weight: 700; }
+.mx-card.sq { max-width: 540px; }
+.mx-sample { margin: 18px 0 8px; max-width: 360px; }
+.mx-sample svg { width: 100%; height: auto; border-radius: 14px; }
+.mx-resume { width: 100%; padding: 8px 10px; border-radius: 8px; font: inherit; font-size: .85rem; }
