@@ -256,8 +256,10 @@
   // M5.7: a progress bar during the test; coverage and confidence stay in the report (they read as failure mid-test)
   function progressBox(p, seq) {
     const n = seq || p.shown, of = Math.max(p.plan || 1, n), pc = Math.min(100, Math.round((n / of) * 100));
+    // H1 (Anty, 1 Dec 2026): the visible finish line is the card at half the plan (12 of 24), counted by scored answers
+    const needed = Math.ceil((p.plan || 24) / 2), tag = p.scored === undefined ? '' : p.scored >= needed ? T.unlocked : fmt(T.unlockAt, { n: needed });
     return h('div', { class: 'mx-progress' },
-      h('p', { class: 'mx-qof' }, fmt(T.qOf, { n, p: p.plan })),
+      h('p', { class: 'mx-qof' }, fmt(T.qOf, { n, p: p.plan }), tag ? h('span', { class: 'mx-unlock' + (p.scored >= needed ? ' on' : '') }, tag) : ''),
       h('div', { class: 'mx-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(of), 'aria-valuenow': String(n), 'aria-label': fmt(T.qOf, { n, p: p.plan }) },
         h('span', { style: `width:${pc}%` })));
   }
@@ -853,10 +855,18 @@
         wait(true); const r = await api('DELETE', `/attempts/${id}/public`); wait(false);
         if (r.status === 200) { pub = null; draw(); } else msg.textContent = T.error;
       } }, T.publicOff);
+      // H3 (Anty, 1 Dec 2026): participants share on Facebook on their own; Facebook's sharer takes only the link, so the
+      // post text is copied first. Telegram takes the text with the link.
+      const fbNote = h('span', { class: 'note', role: 'status' });
+      const fb = h('a', { class: 'btn ghost', href: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(pageUrl('social')), target: '_blank', rel: 'noopener', onclick: () => {
+        counted('fb');
+        try { navigator.clipboard.writeText(fill(T.fbText)).then(() => { fbNote.textContent = ' ' + T.fbCopied; }, () => {}); } catch (e) { /* no clipboard */ }
+      } }, T.fbShare);
+      const tg = h('a', { class: 'btn ghost', href: 'https://t.me/share/url?url=' + encodeURIComponent(pageUrl('social')) + '&text=' + encodeURIComponent(fill(T.fbText).replace(/\s*\S*$/, '')), target: '_blank', rel: 'noopener', onclick: () => counted('tg') }, T.tgShare);
       el.replaceChildren(h('h4', { id: 'mx-share-h' }, T.shareH),
         h('p', {}, T.publicOn, ' ', h('a', { href: pageUrl(), target: '_blank', rel: 'noopener', onclick: () => counted('open_page') }, T.viewOnline)),
         h('p', { class: 'mx-share-url' }, h('code', {}, pageUrl())),
-        h('p', {}, copy, ' ', li), liSlot, downloads, say(T.shareNote), fullLabel, searchLabel, h('p', {}, off), msg);
+        h('p', { class: 'mx-share-row' }, copy, li, fb, tg, fbNote), liSlot, downloads, say(T.shareNote), fullLabel, searchLabel, h('p', {}, off), msg);
     }
     api('GET', `/attempts/${id}/public`).then((r) => { pub = r.status === 200 ? r.data.public : null; draw(); });
     draw();

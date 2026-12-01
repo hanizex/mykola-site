@@ -134,7 +134,7 @@
     "writtenScoring": "Scoring your written answer…",
     "writtenEnglish": "Please write your answer in English for now.",
     "accessOpenTitle": "Start without signing up",
-    "accessOpenText": "Answer about 24 short questions and get a private report. Your attempts are kept in a private account in this browser, and only you can open or delete them.",
+    "accessOpenText": "Real management dilemmas that actually make you think. Your final result card unlocks after 12 answers (full round: 24), and you can pause anytime. Attempts stay tied to this browser, and only you can open or delete them in one click.",
     "startOpen": "Check my Managerial DNA (free)",
     "ownerToggle": "I have an access code",
     "privacyLink": "How your answers are stored and deleted",
@@ -153,10 +153,10 @@
     "levelZero": "Rare result · Express",
     "heroTitle": "Discover your Managerial DNA",
     "expressTitle": "Managerial DNA (Express)",
-    "heroLead": "Everyone manages something: a home, a craft, a study plan, a farm or a company. Answer real-life decision scenarios, find your strongest instincts and get a final result worth sharing. Free, fast, at your own pace.",
+    "heroLead": "Everyone manages something: a home, a craft, a study plan, a farm or a company. Answer real-life decision scenarios, see where your instincts shine, and get a final result worth sharing. Unlocks at 12 answers; pause anytime.",
     "heroPills": [
-      "Real dilemmas, zero fluff",
-      "Go at your own pace, pause anytime",
+      "Real dilemmas that make you think",
+      "Card unlocks at 12 answers · pause anytime",
       "Shareable result card + full private report"
     ],
     "heroAnyone": "Compare results with friends, teammates, or family. You don't need \"Manager\" in your job title.",
@@ -165,7 +165,7 @@
       [
         "Express",
         "Live · free",
-        "A broad, fast check across 18 decision domains, built for anyone."
+        "A broad check across 18 decision domains, built for anyone."
       ],
       [
         "Standard and Deep",
@@ -252,7 +252,13 @@
     "consentNeeded": "Tick the box to agree to show your name on the final result.",
     "cardEdition": "EXPRESS",
     "pngSquareHint": "Square: best for LinkedIn and phones.",
-    "halfway": "Halfway there! Your final result card is now unlocked. Keep going for a sharper report."
+    "halfway": "Halfway there! Your final result card is now unlocked. Keep going for a sharper report.",
+    "unlockAt": "Card unlocks at {n}",
+    "unlocked": "Card unlocked!",
+    "fbShare": "Share on Facebook",
+    "tgShare": "Share in Telegram",
+    "fbCopied": "Post text copied: paste it into your Facebook post.",
+    "fbText": "Just tried Managerial DNA and got {title} ({domain}). Real situations that actually make you pause and think. Curious what you'd get: {url}"
   },
   "uk": {
     "pageTitle": "Управлінська ДНК (Експрес) – відкритий пілот",
@@ -390,7 +396,7 @@
     "writtenScoring": "Оцінюємо вашу письмову відповідь…",
     "writtenEnglish": "Поки що пишіть відповідь англійською, будь ласка.",
     "accessOpenTitle": "Почніть без реєстрації",
-    "accessOpenText": "Пройдіть близько 24 коротких ситуацій і одразу отримайте результат та приватний звіт. Спроби прив'язані до цього браузера: відкрити чи видалити їх в один клік можете лише ви.",
+    "accessOpenText": "Це не банальна вікторина, а реальні управлінські дилеми, над якими цікаво подумати. Картка результату відкриється вже після 12 відповідей (повний раунд: 24), а поставити на паузу можна будь-коли. Спроби прив'язані до цього браузера: відкрити чи видалити їх в один клік можете лише ви.",
     "startOpen": "Перевірити мою Управлінську ДНК (безкоштовно)",
     "ownerToggle": "У мене є код доступу",
     "privacyLink": "Як зберігаються й видаляються ваші відповіді",
@@ -410,10 +416,10 @@
     "levelZero": "Рідкісний результат · Експрес",
     "heroTitle": "Відкрийте свою Управлінську ДНК",
     "expressTitle": "Управлінська ДНК (Експрес)",
-    "heroLead": "Усі ми чимось керуємо: домом, навчанням, власною справою чи командою. Пройдіть реальні життєві ситуації, дізнайтеся свої найсильніші сторони й заберіть картку, якою захочеться поділитися. Безкоштовно, швидко і без поспіху.",
+    "heroLead": "Усі ми чимось керуємо: домом, навчанням, власною справою чи командою. Пройдіть реальні управлінські сценарії, дізнайтеся свої сильні грані та отримайте результат, яким хочеться поділитися. Картка вже після 12 відповідей, пауза будь-коли.",
     "heroPills": [
-      "Живі ситуації, а не банальні тести",
-      "У своєму темпі: пауза будь-коли",
+      "Реальні дилеми, над якими цікаво подумати",
+      "Картка вже після 12 відповідей · пауза будь-коли",
       "Яскравий результат і приватний звіт"
     ],
     "heroAnyone": "Порівнюйте результати з друзями, колегами чи близькими. Бути керівником не обов'язково.",
@@ -422,7 +428,7 @@
       [
         "Експрес",
         "Доступно · безкоштовно",
-        "Швидкий зріз у 18 сферах управління. Підійде кожному, незалежно від професії."
+        "Зріз у 18 сферах управління. Підійде кожному, незалежно від професії."
       ],
       [
         "Стандарт і Поглиблений",
@@ -508,6 +514,12 @@
     "consentNeeded": "Поставте позначку, щоб погодитися показати своє ім'я у фінальному результаті.",
     "cardEdition": "ЕКСПРЕС",
     "pngSquareHint": "Квадратна: найкраще для LinkedIn і смартфонів.",
-    "halfway": "Половина позаду! Картка фінального результату вже відкрита. Продовжуйте, і звіт буде точнішим."
+    "halfway": "Половина позаду! Картка фінального результату вже відкрита. Продовжуйте, і звіт буде точнішим.",
+    "unlockAt": "Картка після {n}",
+    "unlocked": "Картку відкрито!",
+    "fbShare": "Поділитися у Facebook",
+    "tgShare": "Поділитися в Telegram",
+    "fbCopied": "Текст допису скопійовано: вставте його у свій допис у Facebook.",
+    "fbText": "Управлінська ДНК показала мій головний козир: {title} ({domain}). Реальні ситуації, де справді треба подумати, а не просто тиснути кнопки. Цікаво, що випаде у вас: {url}"
   }
 }
