@@ -248,46 +248,79 @@
     if (n.status === 409) { root.prepend(say(T.stale)); return attempt(A.id); }
     if (n.status !== 200) return show(say(T.error, 'note mx-err'));
     A.revision = n.data.revision;
+    domainNow = n.data.domain_now ?? -1;   // M6.0b: the answer's progress was computed before this question existed
     if (n.data.done) { planReached(n.data.progress || prog); return debugLoad(); }
     const p = prog || (await api('GET', `/attempts/${A.id}`)).data.progress;
     question(n.data.current, p);
   }
 
-  // M6.0 (owner, 1 Dec 2026), key-safe: a live scan of the 18 domains this attempt has answered in (never how strong an
-  // answer was: strength would teach the answer key), a bar coloured by progress, a status pill that opens the
-  // "keep scanning / generate as is" choice, and a thank-you line that grows with effort.
+  // M6.0b (owner, 1 Dec 2026): a live DNA scan that rewards every answer. The 18 domain nodes sit in a per-attempt shuffled
+  // order; each answer lights, strengthens or adds an aura to one or more nodes (a strong answer glows amber, a second
+  // independent one turns the node into a gold star), and when nothing visibly changed the whole chain ripples. The
+  // bar, the status pill and the praise line follow the evidence (dna_status from the Worker; no ids, keys or scores).
+  // Detailed feedback on answers comes only after the finish, in the report.
+  let lastDna = null, lastDnaAttempt = null, domainNow = -1;
+  function shuffled(n, id) {   // stable per attempt
+    let x = parseInt(String(id || '0').slice(0, 8), 16) || 1; const order = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) { x = (x * 1103515245 + 12345) >>> 0; const j = x % (i + 1); [order[i], order[j]] = [order[j], order[i]]; }
+    return order;
+  }
+  const TIER_STAGE = { scanning: 'coral', emerging: 'teal', unlocked: 'amber', ready: 'green', gold: 'gold', rare_zero: 'violet' };
+  const pillKey = (d) => (!d ? 't0' : d.tier === 'rare_zero' ? 'rare' : d.tier === 'gold' ? 't6' : d.confirmed_count >= 1 ? 't5'
+    : d.strong_count >= 4 ? 't4' : d.strong_count === 3 ? 't3' : d.strong_count === 2 ? 't2' : d.strong_count === 1 ? 't1'
+    : d.scanned_count >= 18 ? 'full' : d.card_possible ? 'peak' : d.secondary_hits > 0 ? 'aura' : 't0');
   function progressBox(p, seq) {
     const n = seq || p.shown, of = Math.max(p.plan || 1, n), pc = Math.min(100, Math.round((n / of) * 100));
-    const needed = Math.ceil((p.plan || 24) / 2), ex = p.explored || [], seen = ex.filter(Boolean).length;
-    const stage = pc >= 75 ? 'gold' : pc >= 50 ? 'green' : pc >= 25 ? 'amber' : 'coral';
-    const pillText = seen >= ex.length && ex.length ? T.scanAll : p.scored >= needed ? T.scanGuaranteed : fmt(T.scanPill, { x: seen, t: ex.length || 18 });
+    const d = p.dna, ex = p.explored || [];
+    const stage = d ? TIER_STAGE[d.tier] || 'coral' : pc >= 75 ? 'gold' : pc >= 50 ? 'green' : pc >= 25 ? 'amber' : 'coral';
+    const key = pillKey(d), pillText = (T.dnaPill && T.dnaPill[key]) || fmt(T.scanPill, { x: ex.filter(Boolean).length, t: ex.length || 18 });
     const pill = A && A.id && n < of ? h('button', { class: 'mx-scan-pill ' + stage, type: 'button', 'aria-expanded': 'false', onclick: () => scanHint(pill, p) }, pillText)
       : h('span', { class: 'mx-scan-pill ' + stage }, pillText);
-    const strip = ex.length ? h('div', { class: 'mx-strip', role: 'img', 'aria-label': fmt(T.scanPill, { x: seen, t: ex.length }) },
-      ex.map((v, i) => h('span', { class: 'mx-node' + (v ? ' on' : '') + (i === p.domain_now ? ' now' : '') }))) : '';
+    let strip = '';
+    if (d && d.nodes) {
+      const same = lastDnaAttempt === A.id && lastDna ? lastDna : null, order = shuffled(d.nodes.length, A.id);
+      const changed = new Set(d.nodes.map((x, i) => (same && (same.nodes[i].state !== x.state || same.nodes[i].aura !== x.aura) ? i : -1)).filter((i) => i >= 0));
+      const now = p.domain_now >= 0 ? p.domain_now : domainNow;
+      // nothing visibly changed after an answer (a follow-up, a skip), or now and then anyway: the whole chain ripples
+      const ripple = same && (p.answered || 0) > (same.answered || 0) && (!changed.size || ((parseInt(String(A.id).slice(-4), 16) + (p.answered || 0)) % 4 === 0));
+      const cells = order.map((i) => { const x = d.nodes[i];
+        return h('span', { class: `mx-node ${x.state}${x.aura ? ' aura' + x.aura : ''}${changed.has(i) ? ' pop' : ''}${i === now ? ' now' : ''}` }, x.state === 'confirmed' ? '★' : ''); });
+      strip = h('div', { class: 'mx-strip' + (ripple ? ' ripple' : ''), role: 'img', 'aria-label': pillText }, cells);
+      lastDna = { nodes: d.nodes, answered: p.answered || 0 }; lastDnaAttempt = A.id;
+    } else if (ex.length) {
+      strip = h('div', { class: 'mx-strip' }, ex.map((v, i) => h('span', { class: 'mx-node' + (v ? ' scanned' : '') + (i === p.domain_now ? ' now' : '') })));
+    }
     return h('div', { class: 'mx-progress' },
       h('p', { class: 'mx-qof' }, fmt(T.qOf, { n, p: p.plan }), ' ', pill),
       strip,
       h('div', { class: 'mx-bar ' + stage, role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(of), 'aria-valuenow': String(n), 'aria-label': fmt(T.qOf, { n, p: p.plan }) },
         h('span', { style: `width:${pc}%` })));
   }
+  // the pill's choice: keep scanning first; "generate as is" is never the headline while no strong signal exists
   function scanHint(pill, p) {
     const next = pill.parentNode.nextElementSibling;
     if (next && next.classList.contains('mx-hint')) { next.remove(); pill.setAttribute('aria-expanded', 'false'); return; }
-    const needed = Math.ceil((p.plan || 24) / 2);
-    const box = h('div', { class: 'mx-hint mx-confirm', role: 'group' }, say(fmt(p.scored >= needed ? T.scanHintSure : T.scanHintEarly, { n: needed, q: p.scored ?? 0 })),
-      h('button', { class: 'btn', type: 'button', onclick: () => { box.remove(); pill.setAttribute('aria-expanded', 'false'); } }, T.keepScanning), ' ',
-      h('button', { class: 'btn ghost', type: 'button', onclick: finish }, T.generateNow));
+    const d = p.dna, close = () => { box.remove(); pill.setAttribute('aria-expanded', 'false'); };
+    const has = d ? d.card_possible : p.scored >= Math.ceil((p.plan || 24) / 2);
+    const text = d ? (d.strong_count ? fmt(T.dnaHintSome, { strong: d.strong_count }) : has ? T.scanHintSure : T.dnaHintNone) : T.scanHintEarly;
+    const box = h('div', { class: 'mx-hint mx-confirm', role: 'group' }, say(fmt(text, { n: Math.ceil((p.plan || 24) / 2) })),
+      h('p', { class: 'mx-start' },
+        h('button', { class: 'btn', type: 'button', onclick: close }, T.keepScanning),
+        has ? h('button', { class: 'btn ghost', type: 'button', onclick: finish }, T.generateNow) : h('button', { class: 'btn ghost', type: 'button', onclick: pause }, T.pauseLater)),
+      has ? '' : h('p', {}, h('button', { class: 'linkbtn', type: 'button', onclick: finish }, T.finishAnyway)));
     pill.parentNode.after(box); pill.setAttribute('aria-expanded', 'true');
     box.querySelector('button').focus();
   }
-  // thanks that grow with effort (never with correctness), rotated per attempt so lines do not repeat in a row
+  // praise after every answer: the ladder follows the evidence (Anty's M6.0 bank); with no strong signal yet it thanks
+  // the effort; lines rotate per attempt so they do not repeat in a row
   function thanks(p) {
-    const a = p && p.answered ? p.answered : 0, needed = Math.ceil(((p && p.plan) || 24) / 2), ex = (p && p.explored) || [];
-    const bank = a === 0 ? T.thanksStart : ex.length && ex.every(Boolean) ? T.thanksAll : p.scored >= needed ? T.thanksSure : a >= 6 ? T.thanksMid : T.thanksEarly;
+    const d = p && p.dna, a = (p && p.answered) || 0;
+    let key = pillKey(d);
+    if (key === 't0' && a >= 6) key = 'mid';
+    const bank = (T.dnaPraise && T.dnaPraise[key]) || T.thanksEarly;
     if (!bank || !bank.length) return '';
     const k = (parseInt(String(A.id).slice(0, 6), 16) + a) % bank.length;
-    return h('p', { class: 'mx-thanks note' }, fmt(bank[k], { n: needed }));
+    return h('p', { class: 'mx-thanks' }, fmt(bank[k], { strong: d ? d.strong_count : 0, auras: d ? d.secondary_hits : 0, answered: a }));
   }
 
   function question(q, prog, dbg) {
@@ -671,7 +704,18 @@
       await open(name.value());
     } }, T.certBtn);
     // M5.7: too few answers for a final result: say so at once, before asking for a name
-    if (given && given.possible === false) { box.append(h('h3', {}, T.certV2H), say(fmt(T.notEnough, { n: given.needed, q: given.answered ?? '' }))); return box; }
+    if (given && given.possible === false) {
+      // M6.0b: no dead end; the attempt can be reopened and continued where it stopped (the server allows it only while no
+      // card exists and questions are left)
+      const cont = h('button', { class: 'btn', type: 'button', onclick: async () => {
+        cont.disabled = true;
+        const r = await api('POST', `/attempts/${id}/reopen`, {});
+        if (r.status === 200) { location.hash = '#a=' + id; return; }
+        cont.remove();
+      } }, T.continueScan);
+      box.append(h('h3', {}, T.certV2H), say(fmt(T.notEnough, { n: given.needed, q: given.answered ?? '' })), preview ? '' : say(T.continueScanText), preview ? '' : h('p', {}, cont));
+      return box;
+    }
     box.append(h('h3', {}, T.certV2H), name.node, h('p', {}, h('label', { for: 'mx-consent2' }, consent, ' ', T.certConsent)), need, h('p', {}, btn));
     if (given && given.consented && !preview) { btn.disabled = true; open(given.name); }   // returning finisher: straight to the card
     return box;

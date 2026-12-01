@@ -285,7 +285,91 @@
     "thanksAll": [
       "Huge thank you for your focus! All 18 domains scanned; the last questions check what stood out.",
       "Awesome persistence! Every domain is on the map now."
-    ]
+    ],
+    "dnaPill": {
+      "t0": "Scanning DNA...",
+      "t1": "✦ First managerial gene found!",
+      "t2": "✦ Strong DNA signal detected!",
+      "t3": "✦ Bright Managerial DNA confirmed!",
+      "t4": "★ Powerful Managerial DNA!",
+      "t5": "★ Superpower Confirmed!",
+      "t6": "★ Cosmic Managerial DNA!",
+      "aura": "✦ Hidden traits shining through",
+      "peak": "✦ Personal DNA profile emerging!",
+      "full": "✦ Full 18-domain DNA mapped!",
+      "rare": "⚡ Ultra-Rare DNA Anomaly!"
+    },
+    "dnaPraise": {
+      "t0": [
+        "Managerial DNA scan started. Let's see what shines first!",
+        "Good start! Every answer sharpens your DNA map.",
+        "Nice pace. Let's uncover your first strong gene!"
+      ],
+      "t1": [
+        "Nice! First strong managerial gene lit up.",
+        "Good call! That's a clear managerial spark right there.",
+        "Way to go! First strong trait locked in. Keep rolling!",
+        "Solid instinct! One strong gene is already glowing."
+      ],
+      "t2": [
+        "Awesome! Two strong genes glowing already.",
+        "Sharp thinking! You've got real managerial instincts.",
+        "Well played! Two strong signals in, one more for a full trio.",
+        "Love that! Your DNA is really starting to light up."
+      ],
+      "t3": [
+        "Brilliant! Three strong genes confirmed. Your DNA is officially bright!",
+        "Nailed it! Full trio of strengths unlocked. Keep going for gold!",
+        "Impressive! Three clear superpowers already on the board.",
+        "Spot on! That's unmistakable managerial DNA."
+      ],
+      "t4": [
+        "Whoa, you're on fire! {strong} strong genes glowing now.",
+        "Incredible! {strong} strong signals and counting.",
+        "Seriously impressive! You handle tough calls like a pro.",
+        "Look at you go! {strong} bright genes lit up across your DNA."
+      ],
+      "t5": [
+        "Boom! Gold star unlocked! That strength isn't luck, it's real DNA.",
+        "Fantastic! Double confirmation on a core superpower.",
+        "Unstoppable! That's a verified golden managerial trait."
+      ],
+      "t6": [
+        "Cosmic level! {strong} strong genes & {auras} bonus auras. Absolute powerhouse!",
+        "Mind-blowing! Your DNA strip is glowing like a supernova.",
+        "Legendary run! We'll put your brightest 3 on the card and the whole map in your report.",
+        "Next-level instincts! Honestly, this is a rare golden profile."
+      ],
+      "aura": [
+        "Nice! A supporting skill aura just lit up on your map.",
+        "Good eye! Hidden managerial instincts are starting to shine through.",
+        "Keep going! Those bonus auras add real depth to your profile."
+      ],
+      "mid": [
+        "Thank you for thinking through these! Real dilemmas take focus, and you're doing great.",
+        "Respect for the thoughtful pace! Every scenario adds real signal.",
+        "Appreciate the effort! Keep rolling, your profile is taking shape."
+      ],
+      "peak": [
+        "Thank you for sticking with it! Your Personal Peak card is now unlocked. Keep going to see what else lights up!",
+        "Big respect for investing your time! We already have enough to highlight your best personal traits."
+      ],
+      "full": [
+        "Huge thank you for your focus! All 18 domains scanned. Your unique Personal Peak map is ready!",
+        "Awesome persistence! Every domain is now mapped and your personal strengths are locked in."
+      ],
+      "rare": [
+        "Whoa, wait a second! Dodging every textbook move across {answered} scenarios is like winning the lottery!",
+        "Unbelievable! You might be a one-in-a-million Anti-Managerial DNA unicorn!",
+        "Jackpot of rarity! Almost nobody pulls this off. Finish the round to claim your legendary rare result!"
+      ]
+    },
+    "dnaHintNone": "No strong managerial gene locked in yet. Keep answering to reveal your first superpower and unlock your card.",
+    "dnaHintSome": "We have already found {strong} strong confirmation(s) of your Managerial DNA. You can stop here, but we recommend finishing the round to uncover all your brightest managerial genes and reveal your full DNA.",
+    "pauseLater": "Pause for later",
+    "finishAnyway": "Finish anyway",
+    "continueScan": "Continue this scan",
+    "continueScanText": "Your answers are saved. Continue where you stopped and your card unlocks as soon as a strong signal appears."
   },
   "uk": {
     "pageTitle": "Управлінська ДНК (Експрес) – відкритий пілот",
@@ -574,6 +658,90 @@
     "thanksAll": [
       "Величезне дякую за ваш час і фокус! Усі 18 доменів проскановано, останні питання перевіряють те, що вирізнилося.",
       "Класна витримка! Кожен домен уже на мапі."
-    ]
+    ],
+    "dnaPill": {
+      "t0": "Скануємо ДНК...",
+      "t1": "✦ Перший управлінський ген знайдено!",
+      "t2": "✦ Сильне підтвердження ДНК!",
+      "t3": "✦ Яскраву Управлінську ДНК підтверджено!",
+      "t4": "★ Потужна Управлінська ДНК!",
+      "t5": "★ Суперсилу підтверджено!",
+      "t6": "★ Космічна Управлінська ДНК!",
+      "aura": "✦ Проявляються приховані грані",
+      "peak": "✦ Персональний профіль ДНК готовий!",
+      "full": "✦ Усі 18 доменів ДНК проскановано!",
+      "rare": "⚡ Ультрарідкісна аномалія ДНК!"
+    },
+    "dnaPraise": {
+      "t0": [
+        "Пошук Управлінської ДНК розпочато. Подивимось, що спалахне першим!",
+        "Гарний старт! Кожна відповідь робить мапу ДНК чіткішою.",
+        "Чудовий темп. Шукаємо перший сильний ген!"
+      ],
+      "t1": [
+        "Добре! Перший сильний управлінський ген уже світиться.",
+        "Молодець! Класний хід, перший сильний сигнал зафіксовано.",
+        "Умнічка! Вже є перший яскравий прояв управлінської ДНК.",
+        "Гарне чуття! Один сильний ген є, їдемо далі!"
+      ],
+      "t2": [
+        "Чудово! Вже два сильні гени підсвітились.",
+        "Класно! Сильне управлінське мислення відчувається одразу.",
+        "Супер! Два сильні сигнали є, ще один і трійка в зборі.",
+        "Круто! Ваша ДНК починає реально розгорятися."
+      ],
+      "t3": [
+        "Шикарно! Три сильні гени підтверджено, ваша ДНК уже сяє!",
+        "Вогонь! Повна трійка сильних граней відкрита. Можна йти на золото!",
+        "Вражаюче! Вже три яскраві суперсили на мапі.",
+        "Краса! Це точно справжня управлінська ДНК."
+      ],
+      "t4": [
+        "Ого, ну ти даєш! Вже {strong} сильних генів світяться.",
+        "Неймовірно! Сильних сигналів уже {strong}, і це ще не межа.",
+        "Фантастично! Складні рішення даються просто на рівні профі.",
+        "Браво! Вже {strong} яскравих генів у вашій ДНК."
+      ],
+      "t5": [
+        "Бомбезно! Золота зірка відкрита! Це не випадковість, а реальна суперсила.",
+        "Просто космос! Подвійне підтвердження сильної грані.",
+        "Потужно! Зафіксовано справжній золотий ген менеджменту."
+      ],
+      "t6": [
+        "Космічно! Сильних генів: {strong}, плюс бонусні аури. Справжня міць!",
+        "Бомбезно! Ваша стрічка ДНК просто палає золотом.",
+        "Нереально круто! Топ-3 найяскравіших потраплять на картку, а вся мапа буде у звіті.",
+        "Вау, це топ-рівень! Рідкісний золотий профіль управлінської ДНК."
+      ],
+      "aura": [
+        "Класно! Щойно підсвітилась додаткова аура управлінської навички.",
+        "Добре! Приховані сильні грані вже починають проявлятися.",
+        "Молодець! Додаткові аури роблять ваш профіль значно глибшим."
+      ],
+      "mid": [
+        "Дякую за вдумливі відповіді! Це непрості дилеми, і ви тримаєте чудовий темп.",
+        "Респект за зосередженість! Кожен кейс додає точності вашому профілю.",
+        "Молодець, що не поспішаєте! Картина вашої ДНК поступово складається."
+      ],
+      "peak": [
+        "Щиро дякую за витримку й час! Картку з вашими найсильнішими гранями вже відкрито. Продовжуйте, попереду ще цікаві кейси!",
+        "Умнічка! Вже достатньо даних, щоб підсвітити ваші головні козирі."
+      ],
+      "full": [
+        "Величезне дякую за ваш час і фокус! Усі 18 доменів проскановано, ваша унікальна мапа готова!",
+        "Класна витримка! Кожен домен уже на мапі, ваші найкращі грані зафіксовано."
+      ],
+      "rare": [
+        "Ого, зачекайте! Обійти всі підручникові ходи в {answered} сценаріях поспіль: це як виграти в лотерею!",
+        "Неймовірно! Схоже, ми знайшли унікального володаря анти-управлінської ДНК!",
+        "Ну ти даєш! Таке трапляється раз на мільйон. Завершіть раунд, щоб забрати суперрідкісний результат!"
+      ]
+    },
+    "dnaHintNone": "Сильний управлінський ген ще не зафіксовано. Продовжуйте відповідати, щоб проявити свою першу суперсилу й відкрити картку.",
+    "dnaHintSome": "Ми вже знайшли сильних підтверджень вашої Управлінської ДНК: {strong}. Ви можете зупинитись уже зараз, але радимо пройти тест до кінця, щоб розкрити всі найяскравіші управлінські гени й побачити повну картину ДНК.",
+    "pauseLater": "Пауза, повернуся пізніше",
+    "finishAnyway": "Завершити без картки",
+    "continueScan": "Продовжити сканування",
+    "continueScanText": "Ваші відповіді збережено. Продовжте з того місця, де зупинилися, і картка відкриється, щойно з’явиться сильний сигнал."
   }
 }
