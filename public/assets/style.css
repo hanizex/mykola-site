@@ -1362,3 +1362,13 @@ header.site a.acct.in::before { content: ""; display: inline-block; width: 7px; 
 .mx-std h3 { margin: 2px 0 6px; }
 .mx-std .mx-start { margin-bottom: 0; }
 .mx-std-tag { display: inline-block; margin: 0; padding: 2px 10px; border-radius: 999px; background: #fbbf24; color: #1c1c1a; font-size: .75rem; font-weight: 800; letter-spacing: .06em; }
+/* Owner debug panels next to the wider question screen (owner, 3 Dec 2026: they covered the question). The panels sit
+   outside the column: from 1500px they make room for the 55rem question column; below that, while they are shown, the
+   question column keeps 46rem so they never overlap the text. Visitors never get the panels. */
+@media (min-width: 1280px) and (max-width: 1499px) {
+  body:has(.mx-dbg) .mx.mx-in:has(.mx-q) { max-width: 46rem; }
+}
+@media (min-width: 1500px) {
+  body:has(.mx.mx-in .mx-q) .mx-dbg-l { right: calc(50% + 27.5rem + 20px); width: min(616px, calc(50vw - 27.5rem - 36px)); }
+  body:has(.mx.mx-in .mx-q) .mx-dbg-r { left: calc(50% + 27.5rem + 20px); width: min(380px, calc(50vw - 27.5rem - 36px)); }
+}
