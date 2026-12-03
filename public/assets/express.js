@@ -927,9 +927,14 @@
     const c = { kind: 'strong', date: new Date().toISOString(), name: { en: sc.name }, context: { questions: 24, domains_sampled: 18, domains_total: 18 },
       dna: ['confirmed', 'scanned', 'idle', 'strong', 'scanned', 'scanned', 'idle', 'strong', 'scanned', 'scanned', 'strong', 'idle', 'scanned', 'scanned', 'idle', 'scanned', 'strong', 'scanned'],
       domains: sc.items.map(([id, level, title, praise]) => ({ id, name: id, level, titles: { bold: title }, titles_uk: { bold: title }, praise: { en: praise, uk: praise } })) };
-    const svg = cardSvg(c, 'bold', { layout: 'square', name: sc.name });
-    svg.setAttribute('aria-label', T.sampleCaption);
-    el.replaceChildren(svg, h('figcaption', { class: 'note' }, T.sampleCaption)); el.hidden = false;
+    // Anty entry 33 (owner): a Square | Wide toggle on the sample too, square first
+    const holder = h('div', {}), draw = (layout) => { const svg = cardSvg(c, 'bold', { layout, name: sc.name }); svg.setAttribute('aria-label', T.sampleCaption); holder.replaceChildren(svg); };
+    const lay = h('div', { class: 'mx-lay', role: 'group', 'aria-label': T.layoutLabel }, ['square', 'wide'].map((l) => h('button', { type: 'button', class: 'mx-lay-b' + (l === 'square' ? ' on' : ''), 'aria-pressed': String(l === 'square'), onclick: (e) => {
+      draw(l); el.classList.toggle('wide', l === 'wide');
+      lay.querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b === e.target); b.setAttribute('aria-pressed', String(b === e.target)); });
+    } }, l === 'square' ? T.layoutSquare : T.layoutWide)));
+    draw('square');
+    el.replaceChildren(lay, holder, h('figcaption', { class: 'note' }, T.sampleCaption)); el.hidden = false;
   }
   if (location.hostname === 'localhost') window.__mxCard = { cardSvg, cardItems };   // local tests only
   // type: 'image/png' (downloads) or 'image/jpeg' (the stored images of a public page: about a tenth of the size)

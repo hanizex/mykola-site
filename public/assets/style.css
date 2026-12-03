@@ -1277,3 +1277,4 @@ button.mx-scan-pill { cursor: pointer; }
 .mx-sample { margin: 18px 0 8px; max-width: 360px; }
 .mx-sample svg { width: 100%; height: auto; border-radius: 14px; }
 .mx-resume { width: 100%; padding: 8px 10px; border-radius: 8px; font: inherit; font-size: .85rem; }
+.mx-sample.wide { max-width: 560px; }
