@@ -12,7 +12,7 @@ preview_urls = false
 
 [vars]
 ACCOUNT_ENABLED = "true"   # rollback switch: "false" -> sign-in off everywhere, /me says signed out
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "328683322427-e2dv07mifkbsiha36g2abm5nthd3v3al.apps.googleusercontent.com"
 TELEGRAM_BOT_USERNAME = ""
 
 [[d1_databases]]
@@ -28,7 +28,7 @@ preview_urls = false
 
 [env.preview.vars]
 ACCOUNT_ENABLED = "true"
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "328683322427-e2dv07mifkbsiha36g2abm5nthd3v3al.apps.googleusercontent.com"
 TELEGRAM_BOT_USERNAME = ""
 
 [[env.preview.d1_databases]]
