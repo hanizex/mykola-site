@@ -134,6 +134,11 @@
     "writtenScoring": "Scoring your written answer…",
     "writtenEnglish": "Please write your answer in English for now.",
     "accessOpenTitle": "Start without signing up",
+    "standardTitle": "Managerial DNA (Standard)",
+    "certContextStd": "Standard · {d} management domains explored · {q} answers",
+    "standardV2Note": "Standard (preview): 90 questions across all 18 domains, with questions that get harder or easier per domain as you answer.",
+    "cardEditionStd": "STANDARD",
+    "startStandardSignIn": "Standard: {n} questions (sign in first)",
     "accessOpenTitleIn": "Your Managerial DNA",
     "accessOpenTextIn": "Real management dilemmas across 18 areas. Your progress and results are saved to your account automatically, so you can open them on any device.",
     "pausedSaved": "✓ Progress saved to your account. Open this site on any device and sign in to continue from this exact spot.",
@@ -185,7 +190,7 @@
         "Focused checks of one skill: planning, risk, people, finance, AI, leadership and 12 more."
       ]
     ],
-    "startStandard": "Standard (private test): {n} questions",
+    "startStandard": "Standard: {n} questions, about {m} min",
     "writtenLabelOpen": "Your answer (in English)",
     "writeOwn": "Write your answer in the box below.",
     "standardNote": "Private Standard test (owner only): no final result card. Difficulty changes per domain from your answers.",
@@ -608,6 +613,11 @@
     "writtenScoring": "Оцінюємо вашу письмову відповідь…",
     "writtenEnglish": "Поки що пишіть відповідь англійською, будь ласка.",
     "accessOpenTitle": "Почніть без реєстрації",
+    "standardTitle": "Менеджерська ДНК (Стандарт)",
+    "certContextStd": "Стандарт · {d} доменів менеджменту · відповідей: {q}",
+    "standardV2Note": "Стандарт (попередній перегляд): 90 запитань у всіх 18 доменах; складність запитань у кожному домені змінюється за вашими відповідями.",
+    "cardEditionStd": "СТАНДАРТ",
+    "startStandardSignIn": "Стандарт: {n} запитань (спершу увійдіть)",
     "accessOpenTitleIn": "Ваша Менеджерська ДНК",
     "accessOpenTextIn": "Реальні управлінські дилеми у 18 сферах. Ваш прогрес і результати автоматично зберігаються у вашому акаунті, тож ви відкриєте їх з будь-якого пристрою.",
     "pausedSaved": "✓ Прогрес збережено у вашому акаунті. Відкрийте сайт на іншому пристрої й увійдіть, щоб продовжити саме з цього місця.",
@@ -659,7 +669,7 @@
         "Окремі перевірки однієї навички: планування, ризики, люди, фінанси, ШІ, лідерство й ще 12."
       ]
     ],
-    "startStandard": "Стандарт (приватний тест): {n} запитань",
+    "startStandard": "Стандарт: {n} запитань, близько {m} хв",
     "writtenLabelOpen": "Ваша відповідь (англійською)",
     "writeOwn": "Напишіть відповідь у полі нижче.",
     "standardNote": "Приватний тест «Стандарт» (лише для власника): без картки фінального результату. Складність змінюється для кожного домену за вашими відповідями.",

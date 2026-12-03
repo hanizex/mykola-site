@@ -80,6 +80,7 @@
   });
 
   // ---------------------------------------------------------------- router
+  let MODE = 'express';   // the mode of the report on screen (S1: Standard has the same report and card, no public page yet)
   let OPEN = false, IS_OWNER = false, AUTH = { google: false, telegram: false }, LINKED = [], FLASH = null;   // from /me: visitors may start without the code; the owner's name is on certificates
   const privacyLink = () => (cfg.privacy ? h('p', { class: 'note' }, h('a', { href: cfg.privacy }, T.privacyLink)) : '');
   async function route() {
@@ -228,6 +229,9 @@
     // One button per plan the server offers: the default (24 questions) first, then the longer 30-question round.
     const plans = me.plans && me.plans.length ? me.plans : [{ version: null, items: me.plan.items, minutes: me.plan.minutes, default: true }];
     const startBtn = (p) => {
+      // S1: Standard takes several sittings, so it needs the site account (the server says sign_in); the account page
+      // brings the person back here
+      if (p.mode === 'standard' && p.sign_in) return h('a', { class: 'btn ghost', href: `${L === 'uk' ? '/uk' : ''}/account/?return=${encodeURIComponent(location.pathname)}` }, fmt(T.startStandardSignIn || T.startStandard, { n: p.items, m: p.minutes }));
       const b = h('button', { class: p.default ? 'btn' : 'btn ghost', type: 'button', onclick: async () => {
         b.disabled = true;
         const src = SRC ? { src: takeSrc() } : {};
@@ -282,6 +286,7 @@
     if (s.status === 404) { location.hash = ''; return; }
     if (s.status !== 200) return show(say(T.error, 'note mx-err'));
     A = { id, revision: s.data.revision, status: s.data.status };
+    if (/^standard-/.test(s.data.progress?.plan_version || '')) title.textContent = T.standardTitle || T.expressTitle;   // S1
     if (s.data.status === 'finished') { location.hash = '#r=' + id; return; }
     let current = s.data.current;
     if (s.data.locale !== L) {   // the attempt was last used in the other language: follow this page
@@ -559,6 +564,8 @@
     if (r.status !== 200) return show(say(T.error, 'note mx-err'));
     const d = r.data;
     if (d.status !== 'ready') return show(say(T.partialNote));
+    MODE = d.mode || 'express';
+    if (MODE === 'standard') title.textContent = T.standardTitle || T.expressTitle;
     if (d.v2 && !d.v2.preview) {
       show(...renderV2(id, d), h('p', {}, h('a', { href: location.pathname }, T.backToList)));
       if (d.v2.copy && d.v2.copy.pending) awaitCopy(id, root);
@@ -741,12 +748,14 @@
       h('h2', { tabindex: '-1' }, v.preview ? T.showV2.replace(/^Show |^Показати /, '') : T.reportTitle),
       v.preview ? '' : enNote(d.content_locale),
       v.preview ? say(T.previewNote) : '',
+      d.mode === 'standard' ? say(T.standardV2Note) : '',
       h('p', { class: 'mx-breadth' }, fmt(T.breadth, { n: v.breadth.domains_sampled, t: v.breadth.domains_total, q: v.breadth.answered })),
       certV2Block(id, v.preview, d.card),
       h('h3', {}, T.strengthsV2H), summary, strengths,
       dev ? [h('h3', {}, T.devH), dev] : '',
       v.preview ? '' : consultBlock(id, d, v.development ? domainName(byId[v.development.domain]) : null),
       themes ? [h('h3', {}, IS_OWNER ? T.themesH : (T.themesUserH || T.themesH)), themes] : '',
+      d.mode === 'standard' ? difficultyBlock(d) : '',
       h('h3', {}, T.timingH),
       h('ul', { class: 'mx-find' },
         h('li', {}, `${T.activeTime}: ${dur(tm.active_ms)}`), IS_OWNER ? h('li', {}, `${T.pausedTime}: ${dur(tm.paused_ms)}`) : '',
@@ -820,7 +829,7 @@
       } }, l === 'square' ? T.layoutSquare : T.layoutWide)));
       let share = null;
       const nameBox = nameEditor(id, c, preview, redraw, () => share && share.refresh());
-      share = preview ? null : shareBlock(id, c, () => layout, nameBox, (url) => { if (url !== pubQr) { pubQr = url; redraw(); } });
+      share = preview || MODE === 'standard' ? null : shareBlock(id, c, () => layout, nameBox, (url) => { if (url !== pubQr) { pubQr = url; redraw(); } });
       if (!window.qrcode) loadQr().then(redraw).catch(() => null);   // public link and share tools: plan V2 attempts only
       const tones = c.kind === 'speedrun' ? '' : h('fieldset', { class: 'mx-tones' }, h('legend', {}, T.toneLegend), h('div', { class: 'mx-tone-pills' }, c.tones.map((t) => h('label', {},
         h('input', { type: 'radio', name: 'mx-tone', value: t.id, checked: t.id === c.tone, onchange: async () => {
@@ -836,7 +845,7 @@
       // M6.5 #10: the Speedrunner card says why and offers a real round
       const again = c.kind === 'speedrun' ? h('div', { class: 'mx-speed' }, say(T.speedrunText), h('p', {}, h('button', { class: 'btn', type: 'button', onclick: async (ev) => {
         ev.target.disabled = true;
-        const r2 = await api('POST', '/attempts', { locale: L });
+        const r2 = await api('POST', '/attempts', MODE === 'standard' ? { locale: L, plan: 'standard-90-v1' } : { locale: L });
         if (r2.status === 200) { keepCode(r2.data); location.hash = '#a=' + r2.data.attempt_id; } else ev.target.disabled = false;
       } }, T.speedrunAgain))) : '';
       const ev = (c.domains || []).filter((d) => d.evidence_ids.length);
@@ -1006,7 +1015,7 @@
     const defs = s('defs', {}); defs.append(g); svg.append(defs);
     svg.append(s('rect', { width: W, height: H, fill: 'url(#mxg)' }), s('rect', { x: square ? 20 : 12, y: square ? 20 : 12, width: W - (square ? 40 : 24), height: H - (square ? 40 : 24), rx: '24', fill: 'none', stroke: '#5b9bf8', 'stroke-opacity': '.45', 'stroke-width': '2' }));
     prestige(svg, defs, W, H, F.seal);   // M6.2/M6.3: certificate-like frame, spotlight and gold seal on both formats
-    svg.append(s('text', { x: F.pad, y: F.brandY, fill: '#60a5fa', 'font-family': FONT, 'font-size': F.brand, 'font-weight': '800', 'letter-spacing': '1.5' }, `${T.cardBrand || 'MANAGERIAL DNA'} · ${T.cardEdition || 'EXPRESS'}`));
+    svg.append(s('text', { x: F.pad, y: F.brandY, fill: '#60a5fa', 'font-family': FONT, 'font-size': F.brand, 'font-weight': '800', 'letter-spacing': '1.5' }, `${T.cardBrand || 'MANAGERIAL DNA'} · ${(c.mode === 'standard' ? T.cardEditionStd : T.cardEdition) || 'EXPRESS'}`));
     let nameSize = F.name;   // a long name gets smaller, never cut off (M5.2); the seal sits at the top right
     const nameRoom = W - 2 * F.pad - (W - F.seal.cx + F.seal.r + 10) + F.pad;
     while (nameSize > F.nameMin && textW(name, nameSize, 800) > nameRoom) nameSize -= 2;
@@ -1061,7 +1070,7 @@
     const fillOf = { idle: 'rgba(148,163,184,.25)', scanned: '#3b82f6', strong: '#10b981', confirmed: '#fbbf24' };
     for (let i = 0; i < 18; i++) svg.append(s('rect', { x: F.pad + i * seg + 1.5, y: F.bar, width: seg - 3, height: square ? 10 : 8, rx: '3', fill: fillOf[dna[i]] || fillOf.idle }));
     const date = new Date(c.date).toLocaleDateString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'long' });
-    svg.append(s('text', { x: F.pad, y: F.ctxY, fill: '#cbd5e1', 'font-family': FONT, 'font-size': F.ctx }, fmt(T.certContext, { q: c.context.questions, d: c.context.domains_sampled, t: c.context.domains_total })));
+    svg.append(s('text', { x: F.pad, y: F.ctxY, fill: '#cbd5e1', 'font-family': FONT, 'font-size': F.ctx }, fmt((c.mode === 'standard' && T.certContextStd) || T.certContext, { q: c.context.questions, d: c.context.domains_sampled, t: c.context.domains_total })));
     svg.append(s('text', { x: F.pad, y: F.dateY, fill: '#94a3b8', 'font-family': FONT, 'font-size': F.date }, `${date} · ${SHORT_URL}`));
     svg.append(s('text', { x: F.pad, y: F.signY, fill: '#fbbf24', 'fill-opacity': '.85', 'font-family': FONT, 'font-size': F.sign, 'font-style': 'italic' }, T.cardSignature || ''));
     // M6.6 (owner review, Anty entry 38): every card carries a QR code in the same place (no layout jump): the Express
