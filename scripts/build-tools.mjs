@@ -15,11 +15,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const C = {
   en: {
     hub: {
-      title: 'Tools I built for my own work and now share', desc: 'Small free tools from an IT project manager: the Job Search Engine (a job-search pipeline with a tracker and a live demo) and the Challenge AI quiz.',
+      title: 'Tools I built for my own work and now share', desc: 'Small free tools from an IT project manager: the Job Search Engine (a job-search pipeline with a tracker and a live demo) and Managerial DNA (real-life decision scenarios plus an AI quiz).',
       h1: 'Tools', lead: 'Small tools I built for my own work. I share the ones that can help other people.',
       cards: [
         { tag: 'Free test', title: 'Job Search Engine (JSE)', text: 'A job search run like a delivery project. The online tracker finds jobs that fit your goals every morning and works together with your AI chat. Also here: the open engine, the method, diagrams and a demo.', go: 'Open the online tracker', href: '/tools/job-search-engine/hosted/' },
-        { tag: 'Free quiz', title: 'Challenge AI', text: 'Six questions that tell you whether AI is enough for a work problem, or whether you need a human view. Runs in your browser.', go: 'Take the quiz', href: '/challenge/' },
+        { tag: 'Free test', title: 'Managerial DNA', text: 'Real-life decision scenarios across 18 management domains that find real evidence of your strengths, plus a six-question quiz on whether AI is enough for a work problem.', go: 'Try it free', href: '/challenge/' },
       ],
     },
     jse: {
@@ -107,11 +107,11 @@ const C = {
   },
   uk: {
     hub: {
-      title: 'Інструменти, які я зробив для власної роботи і тепер ділюся', desc: 'Невеликі безкоштовні інструменти від IT проєктного менеджера: Job Search Engine (конвеєр пошуку роботи з трекером і живим демо) та тест Challenge AI.',
+      title: 'Інструменти, які я зробив для власної роботи і тепер ділюся', desc: 'Невеликі безкоштовні інструменти від IT проєктного менеджера: Job Search Engine (конвеєр пошуку роботи з трекером і живим демо) та Менеджерська ДНК (життєві сценарії рішень і тест про ШІ).',
       h1: 'Інструменти', lead: 'Невеликі інструменти, які я зробив для власної роботи. Ділюся тими, що можуть допомогти іншим.',
       cards: [
         { tag: 'Безкоштовний тест', title: 'Job Search Engine (JSE)', text: 'Пошук роботи, організований як проєкт доставки. Онлайн трекер щоранку знаходить вакансії під ваші цілі й працює разом із вашим AI-чатом. Також тут: відкритий рушій, метод, схеми та демо.', go: 'Відкрити онлайн трекер', href: '/uk/tools/job-search-engine/hosted/' },
-        { tag: 'Безкоштовний тест', title: 'Виклик ШІ', text: 'Шість запитань, які покажуть, чи вистачить ШІ для робочої проблеми, чи потрібен погляд людини. Працює у вашому браузері.', go: 'Пройти тест', href: '/uk/challenge/' },
+        { tag: 'Безкоштовний тест', title: 'Менеджерська ДНК', text: 'Життєві сценарії рішень у 18 доменах менеджменту, що знаходять реальні докази ваших сильних сторін, і тест із шести запитань: чи вистачить ШІ для робочої проблеми.', go: 'Спробувати безкоштовно', href: '/uk/challenge/' },
       ],
     },
     jse: {

@@ -1,4 +1,4 @@
-/* Challenge AI quiz. Runs fully in the browser: answers stay in memory and are never sent anywhere.
+/* AI quiz on the Managerial DNA hub ("Can AI solve your problem?"). Runs fully in the browser: answers stay in memory and are never sent anywhere.
    Only two counters are posted through site.js (start, finish); they carry no answers. */
 (() => {
   'use strict';

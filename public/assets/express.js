@@ -1,4 +1,4 @@
-/* Managerial DNA (Express) pilot UI. Talks to /api/challenge/express/* (private Worker; session cookie). The owner signs in
+/* Managerial DNA (Express) UI. Talks to /api/challenge/express/* (private Worker; session cookie). The owner signs in
    with the access code; when the Worker is open (EXPRESS_OPEN), anyone else starts in a private anonymous account of their own.
    No answer keys, rubrics or scoring here. DOM is built from text nodes only (no innerHTML).
    Views (location.hash): none = sign-in or attempt list, #a=<id> = an attempt, #r=<id> = its report. */
@@ -138,7 +138,10 @@
     } }, T.startOpen);
     const code = codeForm(errorFrom === 'code' ? errorMsg : null);
     const owner = h('details', { class: 'mx-rec', open: errorFrom === 'code' }, h('summary', {}, T.ownerToggle), code.form);
-    show(h('h2', {}, T.accessOpenTitle), say(T.accessOpenText), errorMsg ? h('p', { class: 'mx-err', id: 'mx-err', role: 'alert' }, errorMsg) : '', h('p', { class: 'mx-start' }, go));
+    // M6.4 (owner, with the correction of 3 Dec 2026): a calm line under Start instead of a consent wall at the finish;
+    // nothing is agreed here (the name is stored only when typed, a public page only on Share)
+    const startNote = T.startNote ? h('p', { class: 'note mx-start-note' }, T.startNote, ' ', cfg.privacy ? h('a', { href: cfg.privacy }, T.privacyShort) : '') : '';
+    show(h('h2', {}, T.accessOpenTitle), say(T.accessOpenText), errorMsg ? h('p', { class: 'mx-err', id: 'mx-err', role: 'alert' }, errorMsg) : '', h('p', { class: 'mx-start' }, go), startNote);
     // M5.7: the secondary links (owner code, recovery, privacy) go below the benefit pills
     // M6.3: no code boxes for visitors: the owner signs in at #owner; the old recovery form stays reachable at #recover
     const showOwner = location.hash === '#owner' || errorFrom === 'code', showRec = location.hash === '#recover' || errorFrom === 'recovery';
@@ -180,7 +183,7 @@
   // The recovery code is issued once, when an attempt starts. It is kept in this browser (which already holds the account
   // cookie) and offered on Pause and in the report under "continue on another device".
   function keepCode(d) { try { localStorage.setItem('mx-rec-' + d.attempt_id, d.recovery_code); } catch (e) { /* storage off: not shown later */ } }
-  function codeBox(id) {
+  function codeBox(id, finished) {   // finished: on a report the link opens the report (M6.5 wording)
     let code = null; try { code = localStorage.getItem('mx-rec-' + id); } catch (e) { /* storage off */ }
     if (!code) return '';
     // M6.3: a one-click private resume link instead of the raw code
@@ -189,7 +192,7 @@
     const copy = h('button', { class: 'btn', type: 'button', onclick: async () => {
       try { await navigator.clipboard.writeText(link); copy.textContent = T.copied; } catch (e) { field.select(); }
     } }, T.copyResume);
-    return h('details', { class: 'mx-rec' }, h('summary', {}, T.saveCodeToggle), say(T.resumeText), h('p', {}, field), h('p', {}, copy));
+    return h('details', { class: 'mx-rec' }, h('summary', {}, finished ? T.openReportElsewhere : T.saveCodeToggle), say(finished ? T.openReportText : T.resumeText), h('p', {}, field), h('p', {}, copy));
   }
   function recoveryForm(open) {
     const recInput = h('input', { type: 'text', id: 'mx-rec', name: 'recovery', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none', inputmode: 'latin' });
@@ -293,7 +296,7 @@
   // independent one turns the node into a gold star), and when nothing visibly changed the whole chain ripples. The
   // bar, the status pill and the praise line follow the evidence (dna_status from the Worker; no ids, keys or scores).
   // Detailed feedback on answers comes only after the finish, in the report.
-  let lastDna = null, lastDnaAttempt = null, domainNow = -1;
+  let lastDna = null, lastDnaAttempt = null, domainNow = -1, geneHit = null;
   function shuffled(n, id) {   // stable per attempt
     let x = parseInt(String(id || '0').slice(0, 8), 16) || 1; const order = [...Array(n).keys()];
     for (let i = n - 1; i > 0; i--) { x = (x * 1103515245 + 12345) >>> 0; const j = x % (i + 1); [order[i], order[j]] = [order[j], order[i]]; }
@@ -314,6 +317,9 @@
     if (d && d.nodes) {
       const same = lastDnaAttempt === A.id && lastDna ? lastDna : null, order = shuffled(d.nodes.length, A.id);
       const changed = new Set(d.nodes.map((x, i) => (same && (same.nodes[i].state !== x.state || same.nodes[i].aura !== x.aura) ? i : -1)).filter((i) => i >= 0));
+      // M6.5 #9: a node that just turned strong (or confirmed) names its gene in the praise line under the bar
+      const lit = same ? d.nodes.findIndex((x, i) => x.title && x.state !== same.nodes[i].state && (x.state === 'confirmed' || same.nodes[i].state !== 'strong')) : -1;
+      geneHit = lit >= 0 ? { title: d.nodes[lit].title, confirmed: d.nodes[lit].state === 'confirmed' } : null;
       const now = p.domain_now >= 0 ? p.domain_now : domainNow;
       // nothing visibly changed after an answer (a follow-up, a skip), or now and then anyway: the whole chain ripples
       const ripple = same && (p.answered || 0) > (same.answered || 0) && (!changed.size || ((parseInt(String(A.id).slice(-4), 16) + (p.answered || 0)) % 4 === 0));
@@ -350,12 +356,16 @@
   // the effort; lines rotate per attempt so they do not repeat in a row
   function thanks(p) {
     const d = p && p.dna, a = (p && p.answered) || 0;
+    const stage = d ? TIER_STAGE[d.tier] || 'coral' : 'coral';
+    // M6.4: the praise sits in its own tinted callout, clearly apart from the next question
+    const callout = (text, gene) => h('div', { class: `mx-thanks ${stage}${gene ? ' gene' : ''}`, role: 'status' }, h('span', { class: 'mx-spark', 'aria-hidden': 'true' }, '✨'), h('span', {}, text));
+    if (geneHit) { const g = geneHit; geneHit = null; return callout(fmt(g.confirmed ? T.geneConfirmed : T.geneActivated, { gene: ukT(g.title.uk, g.title.en) }), true); }
     let key = pillKey(d);
     if (key === 't0' && a >= 6) key = 'mid';
     const bank = (T.dnaPraise && T.dnaPraise[key]) || T.thanksEarly;
     if (!bank || !bank.length) return '';
     const k = (parseInt(String(A.id).slice(0, 6), 16) + a) % bank.length;
-    return h('p', { class: 'mx-thanks' }, fmt(bank[k], { strong: d ? d.strong_count : 0, auras: d ? d.secondary_hits : 0, answered: a }));
+    return callout(fmt(bank[k], { strong: d ? d.strong_count : 0, auras: d ? d.secondary_hits : 0, answered: a }));
   }
 
   function question(q, prog, dbg) {
@@ -422,12 +432,13 @@
         if (!ok) { msg.textContent = T.needSelection; msg.hidden = false; return; }
       }
       form.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      if (!skip) { const sb = form.querySelector('button[type=submit]'); sb.classList.add('busy'); sb.setAttribute('aria-busy', 'true'); }   // M6.5: at once
       if (text) { msg.textContent = T.writtenScoring; msg.hidden = false; }
       const body = { display_id: q.display_id, revision: A.revision, idem_key: key(), selected_ids: skip ? [] : selected, uncertain: !skip && unsure.checked, skip, ...(text ? { own_text: text } : {}) };
       let r = await api('POST', `/attempts/${A.id}/answer`, body);
       if (r.status === 0) r = await api('POST', `/attempts/${A.id}/answer`, body);   // one retry with the same key is a safe replay
       if (r.status === 409) { stopBeat(); return attempt(A.id); }
-      if (r.status !== 200) { msg.textContent = r.data && r.data.detail === 'english_only' ? T.writtenEnglish : T.error; msg.hidden = false; form.querySelectorAll('button').forEach((b) => { b.disabled = false; }); return; }
+      if (r.status !== 200) { msg.textContent = r.data && r.data.detail === 'english_only' ? T.writtenEnglish : T.error; msg.hidden = false; form.querySelectorAll('button').forEach((b) => { b.disabled = false; b.classList.remove('busy'); b.removeAttribute('aria-busy'); }); return; }
       A.revision = r.data.revision;
       stopBeat(); cur = null;
       nextQuestion(r.data.progress);
@@ -453,7 +464,9 @@
     show(progressBox(prog, q.seq), halfway(prog) || thanks(prog), form);
     debugLoad();
     if (rank) debugSelect(order.slice(0, sel.min));
-    legend.focus({ preventScroll: false });
+    // M6.5: every new question starts at the top (on a phone the counter and the scan stay in view)
+    window.scrollTo(0, 0);
+    legend.focus({ preventScroll: true });
     sendEvents([{ type: 'display', display_id: q.display_id }].concat(document.visibilityState === 'visible' ? [{ type: 'visibility', visible: true }] : []));
     startBeat();
   }
@@ -717,15 +730,16 @@
         h('li', {}, `${T.elapsedTime}: ${dur(tm.elapsed_ms)}`), IS_OWNER ? h('li', {}, `${T.unclassified}: ${dur(tm.unclassified_ms)}`) : ''),
       // the technical view (framework percentages, criteria, ids) is the owner's audit view; visitors get the method in brief
       IS_OWNER ? [tech, ownerAudit(v)] : h('details', { class: 'mx-tech' }, h('summary', {}, T.howH), say(T.howText)),
-      h('p', { class: 'note', 'data-copy': 'wording' }, c.pending ? T.aiPending : c.source === 'gemini' ? T.wordingAi : T.wordingTpl),
-      v.preview ? '' : codeBox(id),
+      // M6.5: nothing is shown while the AI text is being prepared (the line appears when it is ready)
+      h('p', { class: 'note', 'data-copy': 'wording', hidden: c.pending ? '' : null }, c.pending ? '' : c.source === 'gemini' ? T.wordingAi : T.wordingTpl),
+      v.preview ? '' : codeBox(id, true),
     ];
   }
 
   // The AI text is drafted in the background (RCA H4): the report first shows the reviewed wording, then asks again a few
   // times and swaps the AI text into the same places when it is ready. Nothing else on the page moves or re-renders.
   function awaitCopy(id, root, tries = 0) {
-    if (tries >= 8) { const w = root.querySelector('[data-copy="wording"]'); if (w) w.textContent = T.wordingTpl; return; }
+    if (tries >= 8) { const w = root.querySelector('[data-copy="wording"]'); if (w) { w.textContent = T.wordingTpl; w.hidden = false; } return; }
     setTimeout(async () => {
       try {
         const r = await api('GET', `/attempts/${id}/report?locale=${L}`);
@@ -737,7 +751,7 @@
           (c.strengths || []).forEach((o) => put(o.id, o));
           put('D1', c.development);
         }
-        const w = root.querySelector('[data-copy="wording"]'); if (w) w.textContent = c.source === 'gemini' ? T.wordingAi : T.wordingTpl;
+        const w = root.querySelector('[data-copy="wording"]'); if (w) { w.textContent = c.source === 'gemini' ? T.wordingAi : T.wordingTpl; w.hidden = false; }
       } catch (e) { awaitCopy(id, root, tries + 1); }
     }, [4000, 6000, 8000, 10000, 15000, 20000, 25000, 30000][tries]);   // about 2 minutes: a slow draft is retried on the server
   }
@@ -747,41 +761,7 @@
   // given: { consented, name } from the report - after the first consent the card opens again without the form (M5.4)
   function certV2Block(id, preview, given) {
     const box = h('section', { class: 'mx-cert-block mx-cert-top' });
-    const name = nameField('mx-cert-name2');
-    const open = async (nameValue) => {
-      const r = await api('POST', `/attempts/${id}/certificate${preview ? '?v=2' : ''}`, { consent: true, name: nameValue });
-      if (r.status !== 200) { btn.disabled = false; return certError(box, r); }
-      const c = r.data;
-      if (c.status !== 'ready') return box.replaceChildren(h('h3', {}, T.certV2H),
-        say(c.status === 'not_enough_answers' ? fmt(T.notEnough, { n: c.needed, q: c.context.questions }) : T.error));
-      // M6.3: the on-page preview is the square award (what most people share), with a Square | Wide toggle
-      let layout = 'square';
-      const draw = () => cardSvg(c, c.tone, { layout });
-      let svg = draw();
-      const card = h('div', { class: 'mx-card' + (layout === 'square' ? ' sq' : '') }, svg);
-      const lay = h('div', { class: 'mx-lay', role: 'group', 'aria-label': T.layoutLabel }, ['square', 'wide'].map((l) => h('button', { type: 'button', class: 'mx-lay-b' + (l === layout ? ' on' : ''), 'aria-pressed': String(l === layout), onclick: (e) => {
-        layout = l; svg = draw(); card.replaceChildren(svg); card.classList.toggle('sq', l === 'square');
-        lay.querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b === e.target); b.setAttribute('aria-pressed', String(b === e.target)); });
-      } }, l === 'square' ? T.layoutSquare : T.layoutWide)));
-      const share = preview ? null : shareBlock(id, c);   // public link and share tools: plan V2 attempts only
-      const tones = h('fieldset', { class: 'mx-tones' }, h('legend', {}, T.toneLegend), c.tones.map((t) => h('label', {},
-        h('input', { type: 'radio', name: 'mx-tone', value: t.id, checked: t.id === c.tone, onchange: async () => {
-          c.tone = t.id; svg = draw(); card.replaceChildren(svg);
-          await api('POST', `/attempts/${id}/tone`, { tone: t.id });
-          if (share) share.refresh();
-        } }), ' ', T['tone_' + t.id] || t.label)));
-      const dl = share ? share.el : h('p', {}, h('button', { class: 'btn', type: 'button', onclick: () => pngOf(cardSvg(c, c.tone), 1200, 630).then((b) => saveBlob(b, `managerial-dna-${c.date.slice(0, 10)}.png`)) }, T.download));
-      const ev = (c.domains || []).filter((d) => d.evidence_ids.length);
-      box.replaceChildren(h('h3', {}, T.certV2H), tones, lay, card, dl, saveBox('result'),
-        IS_OWNER && ev.length ? h('details', { class: 'mx-tech' }, h('summary', {}, 'Owner audit IDs (card)'), h('ul', { class: 'mx-find' }, ev.map((d) => h('li', { class: 'note' }, `${domainName(d)} · ${T.evidence}: ${d.evidence_ids.join(', ')}`)))) : '');
-    };
-    const need = h('p', { class: 'mx-err', role: 'alert', hidden: true });   // M5.7: never a silent click
-    const btn = h('button', { class: 'btn', type: 'button', onclick: async () => {
-      if (name.input && !name.value().trim()) { need.textContent = T.nameNeeded; need.hidden = false; name.input.focus(); return; }
-      need.hidden = true; btn.disabled = true;
-      await open(name.value());
-    } }, T.certBtn);
-    // M5.7: too few answers for a final result: say so at once, before asking for a name
+    // M5.7: too few answers for a final result: say so at once
     if (given && given.possible === false) {
       // M6.0b: no dead end; the attempt can be reopened and continued where it stopped (the server allows it only while no
       // card exists and questions are left)
@@ -795,11 +775,84 @@
       box.append(h('h3', {}, T.certV2H), say(fmt(T.notEnough, { n: given.needed, q: given.answered ?? '' })), canGo ? say(T.continueScanText) : say(T.planClosed, 'note'), canGo ? h('p', {}, cont) : '');
       return box;
     }
-    // M6.2 (owner, 1 Dec 2026): the button is the consent (a pre-ticked box is not valid consent in the EU); the line
-    // next to it says what the click does
-    box.append(h('h3', {}, T.certV2H), name.node, need, h('p', {}, btn), say(T.certConsentClick, 'note'));
-    if (given && given.consented && !preview) { btn.disabled = true; open(given.name); }   // returning finisher: straight to the card
+    // M6.4 (owner, 3 Dec 2026): the card shows at once, with no button and no consent wall. The name is typed under the
+    // card (the card follows as the person types) and stored only then; publishing stays a separate click on Share.
+    const open = async () => {
+      const r = await api('POST', `/attempts/${id}/certificate${preview ? '?v=2' : ''}`, { consent: true });
+      if (r.status !== 200) return box.replaceChildren(h('h3', {}, T.certV2H), say(T.error, 'note mx-err'));
+      const c = r.data;
+      if (c.status !== 'ready') return box.replaceChildren(h('h3', {}, T.certV2H),
+        say(c.status === 'not_enough_answers' ? fmt(T.notEnough, { n: c.needed, q: c.context.questions }) : T.error));
+      // M6.3: the on-page preview is the square award (what most people share), with a Square | Wide toggle
+      let layout = 'square';
+      const named = () => IS_OWNER || !!tx(c.name).trim();
+      const draw = () => cardSvg(c, c.tone, { layout, ...(named() ? {} : { name: T.cardNamePh, placeholder: true }) });
+      let svg = draw();
+      const card = h('div', { class: 'mx-card' + (layout === 'square' ? ' sq' : '') }, svg);
+      const redraw = () => { svg = draw(); card.replaceChildren(svg); };
+      const lay = h('div', { class: 'mx-lay', role: 'group', 'aria-label': T.layoutLabel }, ['square', 'wide'].map((l) => h('button', { type: 'button', class: 'mx-lay-b' + (l === layout ? ' on' : ''), 'aria-pressed': String(l === layout), onclick: (e) => {
+        layout = l; redraw(); card.classList.toggle('sq', l === 'square');
+        lay.querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b === e.target); b.setAttribute('aria-pressed', String(b === e.target)); });
+      } }, l === 'square' ? T.layoutSquare : T.layoutWide)));
+      let share = null;
+      const nameBox = nameEditor(id, c, preview, redraw, () => share && share.refresh());
+      share = preview ? null : shareBlock(id, c, () => layout, nameBox);   // public link and share tools: plan V2 attempts only
+      const tones = c.kind === 'speedrun' ? '' : h('fieldset', { class: 'mx-tones' }, h('legend', {}, T.toneLegend), h('div', { class: 'mx-tone-pills' }, c.tones.map((t) => h('label', {},
+        h('input', { type: 'radio', name: 'mx-tone', value: t.id, checked: t.id === c.tone, onchange: async () => {
+          c.tone = t.id; redraw();
+          await api('POST', `/attempts/${id}/tone`, { tone: t.id });
+          if (share) share.refresh();
+        } }), ' ', T['tone_' + t.id] || t.label))));
+      const dl = share ? share.el : h('p', {}, h('button', { class: 'btn', type: 'button', onclick: async () => {
+        if (!(await nameBox.ensure())) return;
+        pngOf(cardSvg(c, c.tone, { layout }), layout === 'square' ? 1080 : 1200, layout === 'square' ? 1080 : 630).then((b) => saveBlob(b, `managerial-dna-${c.date.slice(0, 10)}-${layout}.png`));
+      } }, T.downloadPng || T.download));
+      // M6.5 #10: the Speedrunner card says why and offers a real round
+      const again = c.kind === 'speedrun' ? h('div', { class: 'mx-speed' }, say(T.speedrunText), h('p', {}, h('button', { class: 'btn', type: 'button', onclick: async (ev) => {
+        ev.target.disabled = true;
+        const r2 = await api('POST', '/attempts', { locale: L });
+        if (r2.status === 200) { keepCode(r2.data); location.hash = '#a=' + r2.data.attempt_id; } else ev.target.disabled = false;
+      } }, T.speedrunAgain))) : '';
+      const ev = (c.domains || []).filter((d) => d.evidence_ids.length);
+      box.replaceChildren(h('h3', {}, T.certV2H), lay, card, again, nameBox.el, tones, dl, saveBox('result'),
+        IS_OWNER && ev.length ? h('details', { class: 'mx-tech' }, h('summary', {}, 'Owner audit IDs (card)'), h('ul', { class: 'mx-find' }, ev.map((d) => h('li', { class: 'note' }, `${domainName(d)} · ${T.evidence}: ${d.evidence_ids.join(', ')}`)))) : '');
+    };
+    box.append(h('h3', {}, T.certV2H), say(T.loading));
+    open();
     return box;
+  }
+
+  // M6.4: the name under the card. Typing redraws the card at once; the name is saved after a short pause or when the field
+  // is left (2-80 letters, the server's rule). ensure() is called before a download or a public link: it asks for the name
+  // when there is none and waits for a save in progress.
+  const NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M} .'\u2019-]{1,79}$/u;
+  function nameEditor(id, c, preview, redraw, saved) {
+    if (IS_OWNER) return { el: '', ensure: async () => true, input: null };
+    let last = tx(c.name) || '', timer = null, saving = null;
+    const input = h('input', { type: 'text', id: 'mx-cert-name2', name: 'name', autocomplete: 'name', maxlength: '80', placeholder: T.cardNamePh, value: last });
+    const note = h('p', { class: 'note mx-name-status', role: 'status' });
+    const clean = () => input.value.trim().replace(/\s+/g, ' ');
+    const save = () => {
+      clearTimeout(timer);
+      const v = clean();
+      if (!v || v === last) return saving || Promise.resolve(!!last);
+      if (!NAME_OK.test(v)) { note.textContent = T.certNameNeeded; return Promise.resolve(false); }
+      saving = api('POST', `/attempts/${id}/certificate${preview ? '?v=2' : ''}`, { consent: true, name: v }).then((r) => {
+        saving = null;
+        if (r.status !== 200) { note.textContent = T.certNameNeeded; return false; }
+        last = v; note.textContent = T.nameSaved; saved();
+        return true;
+      });
+      return saving;
+    };
+    input.addEventListener('input', () => { c.name = { en: input.value.trim() }; note.textContent = ''; redraw(); clearTimeout(timer); timer = setTimeout(save, 1200); });
+    input.addEventListener('change', save);
+    const ensure = async () => {
+      if (!clean()) { note.textContent = T.nameNeeded; input.focus(); return false; }
+      return save();
+    };
+    const el = h('div', { class: 'mx-name' }, h('label', { for: 'mx-cert-name2' }, T.certName), input, note, say(T.nameNote, 'note'));
+    return { el, ensure, input };
   }
 
   // Final result card, drawn as SVG (shown inline) and exported to PNG through a canvas. Layouts: 'wide' 1200x630
@@ -827,13 +880,13 @@
   let clipSeq = 0;
   const LEVEL = { confirmed: 'levelConfirmed', observed: 'levelObserved', supporting: 'levelSupporting', peak: 'levelPeak' };
   const FONT = 'Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
-  const SHORT_URL = 'mykola.pages.dev/challenge/express';
+  const SHORT_URL = L === 'uk' ? 'mykola.pages.dev/uk/challenge/express' : 'mykola.pages.dev/challenge/express';   // M6.5: the card's own language
   // card labels: the short card form (cardLevel*, Anty M5.2) or the report label without '· Express' (the header says Express)
   const short = (key) => T['card' + key[0].toUpperCase() + key.slice(1)] || String(T[key]).replace(/\s*·\s*(Express|Експрес)$/, '');
   // M5.3: on the Ukrainian page the card is Ukrainian (titles_uk from the Worker; English when a title is missing)
   const ukT = (uk, en) => (L === 'uk' && uk) || en;
-  const cardItems = (c, tone) => (c.kind === 'zero'
-    ? [{ title: ukT(c.titles_uk?.[tone]?.title, c.titles[tone].title), level: short('levelZero'), sub: ukT(c.titles_uk?.[tone]?.note, c.titles[tone].note) }]
+  const cardItems = (c, tone) => (c.kind === 'zero' || c.kind === 'speedrun'   // M6.5: the Speedrunner card has the zero card's shape
+    ? [{ title: ukT(c.titles_uk?.[tone]?.title, c.titles[tone].title), level: short(c.kind === 'speedrun' ? 'levelSpeedrun' : 'levelZero'), sub: ukT(c.titles_uk?.[tone]?.note, c.titles[tone].note) }]
     // M5.5: the praise line under the title (the title already names the domain); older cards without it show the domain
     : c.domains.map((d) => ({ title: ukT(d.titles_uk?.[tone], d.titles[tone]), level: short(LEVEL[d.level]), sub: (d.praise && ukT(d.praise.uk, d.praise.en)) || domainName(d), domain: domainName(d) })));
   function qrNode(text, x, y, size) {   // white tile with the QR code (quiet zone of 4 modules)
@@ -865,7 +918,14 @@
     const cx = o.cx || W - 150, cy = o.cy || 150, r = o.r || 74;
     svg.append(s('circle', { cx, cy, r, fill: '#0b1020', 'fill-opacity': '.6', stroke: gold, 'stroke-width': '2.5' }), s('circle', { cx, cy, r: r - 17, fill: 'none', stroke: gold, 'stroke-opacity': '.6', 'stroke-width': '1' }));
     for (let i = 0; i < 18; i++) { const a = (i / 18) * 2 * Math.PI - Math.PI / 2; svg.append(s('circle', { cx: cx + Math.cos(a) * (r - 27), cy: cy + Math.sin(a) * (r - 27), r: '2.4', fill: gold })); }
-    svg.append(s('text', { x: cx, y: cy + 12, 'text-anchor': 'middle', fill: gold, 'font-family': FONT, 'font-size': '34' }, '★'));
+    // M6.5 (owner): a gold DNA double helix in the seal (vector, no font glyph): two strands and the base pairs between them
+    const hh = r * 0.62, hw = r * 0.2, turns = 1.25, N = 28, xAt = (t, ph) => cx + hw * Math.sin(t * 2 * Math.PI * turns + ph), yAt = (t) => cy - hh / 2 + t * hh;
+    for (let k = 1; k < 9; k++) { const t = k / 9, a = Math.sin(t * 2 * Math.PI * turns); if (Math.abs(a) < 0.3) continue;
+      svg.append(s('line', { x1: xAt(t, 0), y1: yAt(t), x2: xAt(t, Math.PI), y2: yAt(t), stroke: '#fde68a', 'stroke-opacity': '.8', 'stroke-width': (r * 0.022).toFixed(1), 'stroke-linecap': 'round' })); }
+    for (const ph of [0, Math.PI]) {
+      let d = ''; for (let i = 0; i <= N; i++) { const t = i / N; d += (i ? 'L' : 'M') + xAt(t, ph).toFixed(1) + ' ' + yAt(t).toFixed(1); }
+      svg.append(s('path', { d, fill: 'none', stroke: gold, 'stroke-width': (r * 0.045).toFixed(1), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    }
     const ar = r - 14, q = Math.SQRT1_2 * ar, arc = s('path', { id: 'mxseal', d: `M ${cx - q} ${cy + q} A ${ar} ${ar} 0 1 1 ${cx + q} ${cy + q}`, fill: 'none' }); defs.append(arc);   // text on 270 degrees over the top
     const t = s('text', { fill: gold, 'font-family': FONT, 'font-size': '11', 'font-weight': '700', 'letter-spacing': '1.5' });
     const tp = s('textPath', { href: '#mxseal', startOffset: '50%', 'text-anchor': 'middle' }, T.cardSeal || 'MANAGERIAL DNA · 2026'); t.append(tp); svg.append(t);
@@ -877,10 +937,37 @@
     square: { 1: [52, 28, 34, 44, 2, 3], 2: [46, 26, 30, 40, 2, 2], 3: [40, 24, 28, 36, 2, 2], 4: [34, 22, 24, 30, 2, 3] },
     wide: { 1: [46, 26, 30, 38, 2, 3], 2: [36, 24, 26, 34, 2, 3], 3: [30, 22, 22, 28, 3, 4], 4: [28, 20, 20, 26, 1, 2] },
   };
+  // M6.5 (owner, with the correction of 3 Dec 2026): the framework behind the result, not a claim that 24 questions
+  // tested it all: "Measured against a framework of 18 domains | 36 capabilities | 900 competencies".
+  function scopeStrip(svg, x, y, w, wide) {
+    const sc = T.scope || [], gold = '#fbbf24';
+    if (!sc.length) return;
+    if (!wide) {   // square: a dark-glass band with the lead on the left and three columns
+      const hgt = 70, lead = 220, col = (w - lead) / sc.length;
+      svg.append(s('rect', { x, y, width: w, height: hgt, rx: '12', fill: '#ffffff', 'fill-opacity': '.03', stroke: gold, 'stroke-opacity': '.22' }));
+      wrapPx(T.scopeLead || '', 17, 400, lead - 28).slice(0, 2).forEach((line, j, all) => svg.append(s('text', { x: x + 20, y: y + hgt / 2 + 6 + (j - (all.length - 1) / 2) * 22, fill: '#94a3b8', 'font-family': FONT, 'font-size': '17' }, line)));
+      sc.forEach(([n, label], i) => {
+        const x0 = x + lead + i * col, mid = x0 + col / 2;
+        svg.append(s('rect', { x: x0, y: y + 14, width: 1, height: hgt - 28, fill: gold, 'fill-opacity': '.3' }));
+        svg.append(s('text', { x: mid, y: y + 32, 'text-anchor': 'middle', fill: gold, 'font-family': FONT, 'font-size': '27', 'font-weight': '800' }, n));
+        svg.append(s('text', { x: mid, y: y + 56, 'text-anchor': 'middle', fill: '#cbd5e1', 'font-family': FONT, 'font-size': '16' }, label));
+      });
+      return;
+    }
+    // wide: a compact block in the footer, right of the DNA bar (left of the QR code when there is one)
+    svg.append(s('text', { x, y, fill: '#94a3b8', 'font-family': FONT, 'font-size': '13' }, T.scopeLead || ''));
+    const col = w / sc.length;
+    sc.forEach(([n, , short], i) => {
+      const x0 = x + i * col;
+      if (i) svg.append(s('rect', { x: x0 - 6, y: y + 14, width: 1, height: 40, fill: gold, 'fill-opacity': '.3' }));
+      svg.append(s('text', { x: x0, y: y + 38, fill: gold, 'font-family': FONT, 'font-size': '24', 'font-weight': '800' }, n));
+      svg.append(s('text', { x: x0, y: y + 56, fill: '#cbd5e1', 'font-family': FONT, 'font-size': '12' }, short));
+    });
+  }
   function cardSvg(c, tone, opts = {}) {
     const square = opts.layout === 'square', W = square ? 1080 : 1200, H = square ? 1080 : 630, name = opts.name || tx(c.name);
     const F = square
-      ? { pad: 60, brandY: 96, brand: 26, nameY: 172, name: 58, nameMin: 40, seal: { cx: W - 150, cy: 150, r: 74, m: 34 }, top: 222, bottom: 872,
+      ? { pad: 60, brandY: 96, brand: 26, nameY: 172, name: 58, nameMin: 40, seal: { cx: W - 150, cy: 150, r: 74, m: 34 }, scopeY: 238, top: 330, bottom: 872,
           rule: 886, bar: 898, barW: 840, ctxY: 940, ctx: 24, dateY: 976, date: 22, signY: 1012, sign: 20, qr: [906, 902, 124] }
       : { pad: 44, brandY: 70, brand: 20, nameY: 122, name: 46, nameMin: 30, seal: { cx: W - 112, cy: 104, r: 60, m: 24, arm: 36 }, top: 148, bottom: 474,
           rule: 486, bar: 496, barW: 660, ctxY: 536, ctx: 20, dateY: 564, date: 17, signY: 592, sign: 16, qr: [1066, 490, 94] };
@@ -894,7 +981,9 @@
     let nameSize = F.name;   // a long name gets smaller, never cut off (M5.2); the seal sits at the top right
     const nameRoom = W - 2 * F.pad - (W - F.seal.cx + F.seal.r + 10) + F.pad;
     while (nameSize > F.nameMin && textW(name, nameSize, 800) > nameRoom) nameSize -= 2;
-    svg.append(s('text', { x: F.pad, y: F.nameY, fill: '#ffffff', 'font-family': FONT, 'font-size': String(nameSize), 'font-weight': '800' }, name));
+    // M6.4: before the person types a name the card shows a quiet placeholder ("Your name"), never in an export
+    svg.append(s('text', { x: F.pad, y: F.nameY, fill: opts.placeholder ? '#64748b' : '#ffffff', 'font-family': FONT, 'font-size': String(nameSize), 'font-weight': '800' }, name));
+    if (square) scopeStrip(svg, F.pad, F.scopeY, W - 2 * F.pad, false); else scopeStrip(svg, 736, 512, 306, true);
     const items = cardItems(c, tone), n = Math.max(1, Math.min(4, items.length));
     const [ts, ls, ss, sl, tr, sr] = CARD_TYPE[square ? 'square' : 'wide'][n];
     const padX = square ? 28 : 22, tl = ts + 6;
@@ -978,13 +1067,24 @@
   // ---------------------------------------------------------------- share tools and the public link (M3, M4)
   // Off by default. The person turns the public page on (initials unless they choose the full name), can change the name
   // style or the title style (the page and its images follow), and can turn it off (the server deletes it).
-  function shareBlock(id, c) {
+  // getLayout: the layout the toggle above the card shows (one Download button follows it, M6.5); nameBox: the name field
+  function shareBlock(id, c, getLayout = () => 'square', nameBox = { ensure: async () => true }) {
     const el = h('section', { class: 'mx-share', 'aria-labelledby': 'mx-share-h' });
-    let pub = null, busy = false;
+    let pub = null, busy = false, pending = Promise.resolve();
     const pageUrl = (src) => `${location.origin}${L === 'uk' ? '/uk' : ''}${pub.path}${src ? '?src=' + src : ''}`;   // M5.3: /uk/r/ on the Ukrainian page
     const counted = (channel) => api('POST', `/attempts/${id}/share`, { channel });
     const first = () => cardItems(c, c.tone)[0];
-    const fill = (text) => fmt(text, { title: first().title, domain: first().domain || first().sub, q: c.context.questions, url: pageUrl('social') });
+    // one tag per network (fb, tg, li) so the page knows where a visit came from (older links keep ?src=social)
+    const fill = (text, src = 'social') => fmt(text, { title: first().title, domain: first().domain || first().sub, q: c.context.questions, url: pageUrl(src) });
+    // M6.5 (P0): a share or copy waits for the card images of the public page (link previews read them once and cache them)
+    const whenReady = async () => { if (busy) { msg.textContent = T.preparingCard; await pending; msg.textContent = ''; } };
+    const openShare = (ev, href) => {
+      if (!busy) return;   // the link opens as usual
+      ev.preventDefault();
+      const w = window.open('', '_blank');
+      msg.textContent = T.preparingCard;
+      pending.then(() => { msg.textContent = ''; if (w) { w.opener = null; w.location.href = href; } else window.open(href, '_blank', 'noopener'); });
+    };
     const msg = h('p', { class: 'note', role: 'status' });
     const wait = (on) => { busy = on; el.querySelectorAll('button, input').forEach((b) => { b.disabled = on; }); msg.textContent = on ? T.publicWorking : ''; };
     async function upload() {   // both cards with the QR code, for the page and the link previews
@@ -995,15 +1095,19 @@
         await fetch(`${API}/attempts/${id}/image?size=${size}`, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'image/jpeg' }, body: blob });
       }
     }
-    async function publish(showName, searchable) {
-      wait(true);
-      const r = await api('POST', `/attempts/${id}/public`, searchable === undefined ? { show_name: showName, locale: L } : { show_name: showName, searchable, locale: L });
-      if (r.status === 200 && r.data.public) { pub = r.data.public; try { await upload(); } catch (e) { /* the page still works without images */ } }
-      wait(false);
-      if (r.status !== 200) msg.textContent = T.error;
-      draw();
+    function publish(showName, searchable) {
+      pending = (async () => {
+        wait(true);
+        const r = await api('POST', `/attempts/${id}/public`, searchable === undefined ? { show_name: showName, locale: L } : { show_name: showName, searchable, locale: L });
+        if (r.status === 200 && r.data.public) { pub = r.data.public; try { await upload(); } catch (e) { /* the page still works without images */ } }
+        wait(false);
+        if (r.status !== 200) msg.textContent = T.error;
+        draw();
+      })();
+      return pending;
     }
     const download = async (layout) => {
+      if (!(await nameBox.ensure())) return;
       if (pub) await loadQr().catch(() => null);
       const opts = pub && window.qrcode ? { name: pub.snapshot.display_name, qr: pageUrl('png') } : {};
       const [w, hgt] = layout === 'square' ? [1080, 1080] : [1200, 630];
@@ -1013,25 +1117,28 @@
     // M5.8: the square card first (most of the feed space on a phone), the wide one second
     // M6.3: copy the square image straight into a post (only where the browser can put images on the clipboard)
     const canCopyImg = typeof window.ClipboardItem === 'function' && navigator.clipboard && navigator.clipboard.write;
+    // M6.5: one Download button for the layout shown above the card, and Copy image (same layout)
     const copyImg = canCopyImg ? h('button', { class: 'btn ghost', type: 'button', onclick: async () => {
+      if (!(await nameBox.ensure())) return;
       try {
-        if (pub) await loadQr().catch(() => null);
+        const layout = getLayout(), sq = layout === 'square';
         const opts = pub && window.qrcode ? { name: pub.snapshot.display_name, qr: pageUrl('png') } : {};
-        await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': pngOf(cardSvg(c, c.tone, { ...opts, layout: 'square' }), 1080, 1080) })]);
-        copyImg.textContent = T.imageCopied; counted('png_square');
+        // the image promise is handed to the clipboard at once (Safari needs that inside the click)
+        await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': pngOf(cardSvg(c, c.tone, { ...opts, layout }), sq ? 1080 : 1200, sq ? 1080 : 630) })]);
+        copyImg.textContent = T.imageCopied; counted(sq ? 'png_square' : 'png_wide');
       } catch (e) { copyImg.textContent = T.error; }
     } }, T.copyImage) : '';
-    const downloads = h('p', { class: 'mx-share-row' }, h('button', { class: 'btn', type: 'button', onclick: () => download('square') }, T.pngSquare),
-      copyImg, h('button', { class: 'btn ghost', type: 'button', onclick: () => download('wide') }, T.pngWide), h('span', { class: 'note' }, ' ' + (T.pngSquareHint || '')));
+    const downloads = h('p', { class: 'mx-share-row' }, h('button', { class: 'btn', type: 'button', onclick: () => download(getLayout()) }, T.downloadPng), copyImg);
     function linkedIn() {
       const panel = h('div', { class: 'mx-li' }, say(T.liTip));
       for (const [label, text] of T.liTemplates) {
         const area = h('textarea', { rows: 4, 'aria-label': label });
-        area.value = fill(text);
+        area.value = fill(text, 'li');
         const copy = h('button', { class: 'btn ghost', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(area.value); copy.textContent = T.copied; } catch (e) { area.select(); } counted('li_post'); } }, T.liCopy);
         panel.append(h('h5', {}, label), area, h('p', {}, copy));
       }
-      panel.append(h('p', {}, h('a', { class: 'btn', href: 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(pageUrl('social')), target: '_blank', rel: 'noopener', onclick: () => counted('li_open') }, T.liOpen)));
+      const liHref = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(pageUrl('li'));
+      panel.append(h('p', {}, h('a', { class: 'btn', href: liHref, target: '_blank', rel: 'noopener', onclick: (ev) => { counted('li_open'); openShare(ev, liHref); } }, T.liOpen)));
       return panel;
     }
     function draw() {
@@ -1049,7 +1156,7 @@
       downloads.querySelector('button').className = pub ? 'btn' : 'btn ghost';
       if (!pub) {
         el.replaceChildren(h('h4', { id: 'mx-share-h' }, T.shareH), fullLabel, searchLabel,
-          h('p', {}, h('button', { class: 'btn', type: 'button', onclick: () => publish(full.checked, search.checked) }, T.publicCreate)),
+          h('p', {}, h('button', { class: 'btn', type: 'button', onclick: async () => { if (await nameBox.ensure()) publish(full.checked, search.checked); } }, T.publicCreate)),
           say(T.shareNote), downloads, msg);
         return;
       }
@@ -1060,6 +1167,7 @@
         draw();
       });
       const copy = h('button', { class: 'btn ghost', type: 'button', onclick: async () => {
+        await whenReady();
         try { await navigator.clipboard.writeText(fmt(T.copyBlurb, { title: first().title, url: pageUrl('link') })); copy.textContent = T.copied; } catch (e) { /* no clipboard */ }
         counted('copy');
       } }, T.copyLink);
@@ -1075,11 +1183,14 @@
       // H3 (Anty, 1 Dec 2026): participants share on Facebook on their own; Facebook's sharer takes only the link, so the
       // post text is copied first. Telegram takes the text with the link.
       const fbNote = h('span', { class: 'note', role: 'status' });
-      const fb = h('a', { class: 'btn ghost', href: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(pageUrl('social')), target: '_blank', rel: 'noopener', onclick: () => {
+      const fbHref = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(pageUrl('fb'));
+      const fb = h('a', { class: 'btn ghost', href: fbHref, target: '_blank', rel: 'noopener', onclick: (ev) => {
         counted('fb');
-        try { navigator.clipboard.writeText(fill(T.fbText)).then(() => { fbNote.textContent = ' ' + T.fbCopied; }, () => {}); } catch (e) { /* no clipboard */ }
+        try { navigator.clipboard.writeText(fill(T.fbText, 'fb')).then(() => { fbNote.textContent = ' ' + T.fbCopied; }, () => {}); } catch (e) { /* no clipboard */ }
+        openShare(ev, fbHref);
       } }, T.fbShare);
-      const tg = h('a', { class: 'btn ghost', href: 'https://t.me/share/url?url=' + encodeURIComponent(pageUrl('social')) + '&text=' + encodeURIComponent(fill(T.fbText).replace(/\s*\S*$/, '')), target: '_blank', rel: 'noopener', onclick: () => counted('tg') }, T.tgShare);
+      const tgHref = 'https://t.me/share/url?url=' + encodeURIComponent(pageUrl('tg')) + '&text=' + encodeURIComponent(fill(T.fbText, 'tg').replace(/\s*\S*$/, ''));
+      const tg = h('a', { class: 'btn ghost', href: tgHref, target: '_blank', rel: 'noopener', onclick: (ev) => { counted('tg'); openShare(ev, tgHref); } }, T.tgShare);
       el.replaceChildren(h('h4', { id: 'mx-share-h' }, T.shareH),
         h('p', {}, T.publicOn, ' ', h('a', { href: pageUrl(), target: '_blank', rel: 'noopener', onclick: () => counted('open_page') }, T.viewOnline)),
         h('p', { class: 'mx-share-url' }, h('code', {}, pageUrl())),
@@ -1088,7 +1199,8 @@
     api('GET', `/attempts/${id}/public`).then((r) => { pub = r.status === 200 ? r.data.public : null; draw(); });
     draw();
     // after a title style change: the public page and its images follow
-    return { el, refresh: () => (pub && !busy ? publish(pub.show_name) : null) };
+    // after a title style or name change: the public page and its images follow (the name box label too)
+    return { el, refresh: () => (pub ? pending.then(() => publish(pub.show_name)) : draw()) };
   }
 
   // ---------------------------------------------------------------- owner debug panel (testing aid)

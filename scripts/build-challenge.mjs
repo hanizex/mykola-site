@@ -1,4 +1,4 @@
-// Challenge AI: a client-side quiz generated from content/challenge.json.
+// Managerial DNA hub: the Express-24 card plus a client-side AI quiz generated from content/challenge.json.
 //   /challenge/  and  /uk/challenge/
 // The quiz runs fully in the browser; answers are never sent. Only start/finish counts are posted by public/assets/challenge.js.
 
@@ -22,34 +22,34 @@ for (const k of ['en', 'uk']) for (const q of Q.questions) for (const o of q.opt
 
 const UI = {
   en: {
-    lang: 'en', hub: 'Challenge AI', pre: '', home: '/', other: '/uk/challenge/', otherLabel: 'UA', otherHl: 'uk', otherTitle: 'Читати українською', name: 'Mykola Kalakutskyi',
+    lang: 'en', hub: 'Managerial DNA', pre: '', home: '/', other: '/uk/challenge/', otherLabel: 'UA', otherHl: 'uk', otherTitle: 'Читати українською', name: 'Mykola Kalakutskyi',
     cv: 'CV', cvPath: '/cv/', blog: 'Blog', blogPath: '/blog/', privacy: 'Privacy', privacyPath: '/privacy/', terms: 'Terms', termsPath: '/terms/', footOther: 'Українською',
-    title: 'Challenge AI: management tools by Mykola Kalakutskyi',
-    desc: 'Challenge AI tools: Managerial DNA (Express), an evidence-based view across 18 management domains (open pilot), and a free 6-question quiz on whether AI can solve your work problem.',
-    hubLead: 'Tools that check management thinking against evidence, not opinions.',
-    pilot: 'Open pilot', dnaTitle: 'Managerial DNA (Express)', dnaText: 'Everyone manages something. Answer real-life decision scenarios across 18 management domains, see your strongest instincts and get a final result to share. You also get a private report with three separate measures and a list of what was not measured. Free, at your own pace.', dnaCta: 'Check my Managerial DNA', dnaNote: 'This is a pilot. You can start without signing up.',
+    title: 'Managerial DNA: management tools by Mykola Kalakutskyi',
+    desc: 'Managerial DNA tools: Express-24 (real-life decision scenarios across 18 management domains) and a free 6-question quiz on whether AI can solve your work problem.',
+    hubLead: 'Tools that find real evidence of your strengths.',
+    dnaTitle: 'Express-24', dnaText: 'Everyone manages something in life. Our hypothesis is that everyone has managerial skills, we just don\'t always realize it. Built on 18 management domains, 36 core capabilities and 900 competencies. Express questions draw on 225 of them.', dnaCta: 'Discover my DNA', dnaNote: 'You can start without signing up.',
     quizH: 'Can AI solve your problem?',
     progress: 'Question {n} of {t}', back: 'Back', why: 'Why this verdict', steps: 'Next steps', promptTitle: 'Prompt for your chatbot', promptHint: 'Copy it into the AI tool you use. Add one or two lines about your situation.',
     copy: 'Copy prompt', copied: 'Copied', shareCopy: 'Copy result text', again: 'Take the quiz again', intro: 'Book a free intro call', tried: 'Tried it and still stuck?', triedLink: 'Book a free intro call',
     noscript: 'This quiz needs JavaScript. You can still book a free intro call or read the blog.', tryAi: 'Prefer to try AI first? Open the prompt',
     send: 'Send my result to Mykola', sendHint: 'Opens the request form with your result filled in. Nothing is sent until you press Send there.',
     follow: 'Not ready for a call? I share short management notes in my Telegram channel.', followLink: 'Outstanding PM on Telegram',
-    prefill: 'My Challenge AI result: {verdict}.\nWhat pointed that way: {signals}.\nWhat I need help with: ', reqPath: '/request/',
+    prefill: 'My AI quiz result: {verdict}.\nWhat pointed that way: {signals}.\nWhat I need help with: ', reqPath: '/request/',
   },
   uk: {
-    lang: 'uk', hub: 'Виклик ШІ', pre: '/uk', home: '/uk/', other: '/challenge/', otherLabel: 'EN', otherHl: 'en', otherTitle: 'Read in English', name: 'Микола Калакуцький',
+    lang: 'uk', hub: 'Менеджерська ДНК', pre: '/uk', home: '/uk/', other: '/challenge/', otherLabel: 'EN', otherHl: 'en', otherTitle: 'Read in English', name: 'Микола Калакуцький',
     cv: 'Резюме', cvPath: '/uk/cv/', blog: 'Блог', blogPath: '/uk/blog/', privacy: 'Конфіденційність', privacyPath: '/uk/privacy/', terms: 'Умови', termsPath: '/uk/terms/', footOther: 'English',
-    title: 'Виклик ШІ: інструменти для менеджерів від Миколи Калакуцького',
-    desc: 'Інструменти «Виклик ШІ»: Управлінська ДНК (Експрес), доказовий погляд на всі 18 доменів менеджменту (відкритий пілот), і безкоштовний тест із 6 запитань: чи вирішить ШІ вашу робочу проблему.',
-    hubLead: 'Інструменти, які перевіряють управлінське мислення доказами, а не думками.',
-    pilot: 'Відкритий пілот', dnaTitle: 'Управлінська ДНК (Експрес)', dnaText: 'Кожен чимось керує. Відповідайте на життєві сценарії рішень у 18 доменах менеджменту, побачте свої найсильніші інстинкти й отримайте фінальний результат, яким можна поділитися. Також ви отримуєте приватний звіт із трьома окремими показниками й переліком того, що не виміряно. Безкоштовно, у вашому темпі.', dnaCta: 'Перевірити мою Управлінську ДНК', dnaNote: 'Це пілотна версія. Можна почати без реєстрації.',
+    title: 'Менеджерська ДНК: інструменти для менеджерів від Миколи Калакуцького',
+    desc: 'Інструменти «Менеджерська ДНК»: Експрес-24 (життєві сценарії рішень у 18 доменах менеджменту) і безкоштовний тест із 6 запитань: чи вирішить ШІ вашу робочу проблему.',
+    hubLead: 'Інструменти, що знаходять реальні докази ваших сильних сторін.',
+    dnaTitle: 'Експрес-24', dnaText: 'Кожен чимось управляє у своєму житті. Є гіпотеза, що менеджерські навички є в кожного, просто ми не завжди це усвідомлюємо. У базі 18 управлінських доменів, 36 ключових навичок і 900 компетенцій. Питання Експресу охоплюють 225 із них.', dnaCta: 'Дізнатися свою ДНК', dnaNote: 'Можна почати без реєстрації.',
     quizH: 'Чи вирішить ШІ вашу проблему?',
     progress: 'Запитання {n} з {t}', back: 'Назад', why: 'Чому такий висновок', steps: 'Наступні кроки', promptTitle: 'Промпт для вашого чатбота', promptHint: 'Скопіюйте його в ШІ-інструмент, яким користуєтеся. Додайте один-два рядки про свою ситуацію.',
     copy: 'Копіювати промпт', copied: 'Скопійовано', shareCopy: 'Копіювати текст результату', again: 'Пройти тест ще раз', intro: 'Записатися на безкоштовне знайомство', tried: 'Спробували, а проблема лишилась?', triedLink: 'Запишіться на безкоштовне знайомство',
     noscript: 'Для тесту потрібен JavaScript. Ви все одно можете записатися на безкоштовне знайомство або почитати блог.', tryAi: 'Хочете спершу спробувати ШІ? Відкрити промпт',
     send: 'Надіслати результат Миколі', sendHint: 'Відкриє форму запиту з вашим результатом. Нічого не надсилається, доки ви самі не натиснете «Надіслати» у формі.',
     follow: 'Ще не час для розмови? Короткі нотатки про менеджмент я публікую в Telegram-каналі.', followLink: 'Outstanding PM у Telegram',
-    prefill: 'Мій результат у «Виклику ШІ»: {verdict}.\nНа що це вказує: {signals}.\nЗ чим мені потрібна допомога: ', reqPath: '/uk/request/',
+    prefill: 'Мій результат у тесті про ШІ: {verdict}.\nНа що це вказує: {signals}.\nЗ чим мені потрібна допомога: ', reqPath: '/uk/request/',
   },
 };
 
@@ -65,7 +65,7 @@ function page(k) {
     overrides: Q.overrides.map((o) => ({ if: o.if, minBand: o.minBand })),
     aiPrompt: Q.aiPrompt[k], share: Q.share[k],
   };
-  const ld = { '@context': 'https://schema.org', '@type': 'WebApplication', name: k === "uk" ? "Тест «Виклик ШІ»" : "Challenge AI quiz", url: cfg.url, description: u.desc, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', inLanguage: k, isAccessibleForFree: true,
+  const ld = { '@context': 'https://schema.org', '@type': 'WebApplication', name: u.hub, url: cfg.url, description: u.desc, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', inLanguage: k, isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, author: { '@type': 'Person', name: u.name, url: `${SITE}${u.home}` } };
   const intro = Q.intro[k];
   return `<!doctype html>
@@ -93,11 +93,10 @@ function page(k) {
 </head>
 <body>
   <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.cvPath}">${u.cv}</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}<a href="${u.other}" hreflang="${u.otherHl}" lang="${u.otherHl}" title="${u.otherTitle}">${u.otherLabel}</a></nav></div></header>
-  <main class="wrap">
+  <main class="wrap hub">
     <h1>${u.hub}</h1>
     <p class="lead">${esc(u.hubLead)}</p>
     <section class="tool-card" aria-labelledby="dna-h">
-      <p class="tool-tag">${esc(u.pilot)}</p>
       <h2 id="dna-h">${esc(u.dnaTitle)}</h2>
       <p>${esc(u.dnaText)}</p>
       <p><a class="btn" href="${u.pre}/challenge/express/">${esc(u.dnaCta)}</a></p>
@@ -107,7 +106,7 @@ function page(k) {
       <div id="qz-intro">
         <h2 class="tool-h">${esc(u.quizH)}</h2>
         <p class="lead">${esc(intro.lead)}</p>
-        <p><button class="btn" type="button" id="qz-start" data-ev="challenge_start">${esc(intro.start)}</button></p>
+        <p><button class="btn ghost" type="button" id="qz-start" data-ev="challenge_start">${esc(intro.start)}</button></p>
         <p class="note">${esc(Q.disclaimer[k])}</p>
         <noscript><p class="note">${esc(u.noscript)}</p></noscript>
       </div>
@@ -124,7 +123,7 @@ function page(k) {
 `;
 }
 
-// ---------------------------------------------------------------- Managerial DNA (Express): owner-only pilot UI
+// ---------------------------------------------------------------- Managerial DNA (Express) UI
 // The page is a shell; public/assets/express.js talks to /api/challenge/express/* (private Worker, owner session).
 // Nothing private is in this HTML: strings and domain names only. Not indexed, not in the sitemap.
 // the Ukrainian domain names live with the public result page strings (one source for the build and the page)
@@ -160,7 +159,7 @@ function expressPage(k) {
 <body>
   <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.pre}/challenge/">${u.hub}</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}<a href="${cfg.other}" hreflang="${u.otherHl}" lang="${u.otherHl}" title="${u.otherTitle}" id="mx-lang">${u.otherLabel}</a></nav></div></header>
   <main class="wrap mx">
-    <p class="note"><a href="${u.pre}/challenge/">${u.hub}</a> · <span class="tool-tag">${esc(u.pilot)}</span></p>
+    <p class="note"><a href="${u.pre}/challenge/">${u.hub}</a></p>
     <h1 id="mx-title" tabindex="-1">${esc(t.heroTitle)}</h1>
     <p class="lead mx-intro">${esc(t.heroLead)}</p>
     <div id="mx" aria-live="polite"><p class="note">${esc(t.loading)}</p></div>
@@ -237,16 +236,16 @@ const CONSULT = {
     back: 'Back to Managerial DNA',
   },
   uk: {
-    title: 'Управлінська ДНК: перетворіть результат на план',
-    desc: 'У вас є результат Управлінської ДНК. Запишіться на безкоштовну 20-хвилинну розмову з Миколою Калакуцьким і перетворіть один висновок на практичний наступний крок.',
-    h1: 'Ви побачили свою Управлінську ДНК. Тепер перетворімо її на план.',
+    title: 'Менеджерська ДНК: перетворіть результат на план',
+    desc: 'У вас є результат Менеджерської ДНК. Запишіться на безкоштовну 20-хвилинну розмову з Миколою Калакуцьким і перетворіть один висновок на практичний наступний крок.',
+    h1: 'Ви побачили свою Менеджерську ДНК. Тепер перетворімо її на план.',
     lead: 'Звіт показує, де ви зараз. Він не каже, що робити в понеділок. Для цього й потрібна розмова.',
     coverH: 'Що встигнемо за 20 хвилин',
     cover: ['Ваш найсильніший інстинкт і як застосовувати його свідомо.', 'Одне, що варто спробувати зі звіту, на реальному кейсі з вашої роботи.', 'Практичний наступний крок, який можна почати цього тижня.'],
     privacy: 'Розмова безкоштовна й онлайн. Ваш звіт лишається приватним: я бачу лише те, що ви самі покажете.',
     cta: 'Записатися на безкоштовну розмову',
     more: 'Потрібна ціла година на конкретну проблему?', moreLink: 'Дивіться годинну консультацію',
-    back: 'Назад до Управлінської ДНК',
+    back: 'Назад до Менеджерської ДНК',
   },
 };
 function consultPage(k) {
@@ -302,4 +301,4 @@ for (const k of ['en', 'uk']) {   // M6 variant B page
   writeFileSync(join(d, 'index.html'), consultPage(k));
 }
 console.log(expressOnly ? `challenge: Managerial DNA (Express) pages only, en + uk written (assets v=${ASSET_V})`
-  : 'challenge: hub + Managerial DNA (Express) pilot pages, en + uk written');
+  : 'challenge: hub + Managerial DNA (Express) pages, en + uk written');

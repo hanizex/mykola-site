@@ -1,13 +1,13 @@
 {
   "en": {
-    "pageTitle": "Managerial DNA (Express) – open pilot",
-    "pageDesc": "Discover your Managerial DNA: real-life decision scenarios across 18 management domains. Free, at your own pace. Open pilot.",
+    "pageTitle": "Managerial DNA (Express)",
+    "pageDesc": "Discover your Managerial DNA: real-life decision scenarios across 18 management domains. Free, at your own pace.",
     "loading": "Loading…",
     "noscript": "This tool needs JavaScript.",
-    "unavailable": "Managerial DNA is not available right now. The quiz on the Challenge AI page still works.",
-    "toHub": "Back to Challenge AI",
-    "accessTitle": "Private pilot",
-    "accessText": "Access to the pilot is limited for now. If you have the access code, enter it below.",
+    "unavailable": "Express is not available right now. The AI quiz on the Managerial DNA page still works.",
+    "toHub": "Back to Managerial DNA",
+    "accessTitle": "Private access",
+    "accessText": "Access is limited for now. If you have the access code, enter it below.",
     "codeLabel": "Access code",
     "signIn": "Enter",
     "wrongCode": "Wrong access code.",
@@ -18,7 +18,7 @@
     "recoveryWrong": "This recovery code does not match any attempt.",
     "signOut": "Sign out",
     "dashIntro": "Plan: about {n} questions. You can pause, resume or finish early. Each finished attempt gives a private report and a final result.",
-    "start": "Check my Managerial DNA (free)",
+    "start": "Discover my DNA",
     "resume": "Continue",
     "viewReport": "Open report",
     "delete": "Delete",
@@ -127,7 +127,7 @@
     "capabilityLine": "Cross-cutting capabilities (measured through supporting signals): coverage {c}, evidence confidence {f}.",
     "secondaryOnlyH": "Seen only as a supporting signal",
     "secondaryOnlyNote": "These criteria showed up only as a side signal of another question. They add to coverage but are not reported as findings until a question that targets them confirms them.",
-    "startPlan": "Go deeper: {n}-scenario Express",
+    "startPlan": "Go deeper: Express-{n}",
     "planTag": "{n}-question round",
     "writtenLabel": "Explain or write your own answer (optional)",
     "writtenHint": "In English. It is scored against the same criteria as the options; to score it, the text is sent to Google Gemini. Don't include real names of people, clients or companies.",
@@ -135,7 +135,7 @@
     "writtenEnglish": "Please write your answer in English for now.",
     "accessOpenTitle": "Start without signing up",
     "accessOpenText": "Real management dilemmas worth thinking through across 18 areas. Pause anytime and return in one click. Attempts stay tied to this browser, and only you can open or delete them.",
-    "startOpen": "Check my Managerial DNA (free)",
+    "startOpen": "Discover my DNA",
     "ownerToggle": "I have an access code",
     "privacyLink": "How your answers are stored and deleted",
     "signOutVisitor": "Sign out? This browser will forget your attempts. You can return to an attempt only with its recovery code.",
@@ -164,12 +164,12 @@
     "teaserH": "Assessments",
     "teaser": [
       [
-        "Express",
+        "Express-24",
         "Live · free",
         "A broad check across 18 decision domains, built for anyone."
       ],
       [
-        "Standard and Deep",
+        "Standard Assessment and Deep Analysis",
         "Planned",
         "Longer diagnostics with more scenarios, for professionals."
       ],
@@ -187,7 +187,7 @@
     "difficultyNone": "Every domain stayed at level 3.",
     "difficultyChanges": "Level changes: {n}.",
     "shareH": "Share your final result",
-    "shareNote": "A public link shows your name or initials, your titles, levels and domains, and the date. It never shows your answers or your report. Search engines can show it only while the search box above is ticked. You can turn the link off at any time; search results can take a few days to update.",
+    "shareNote": "The public page shows your name or initials, titles and date, never your answers. You can turn it off at any time.",
     "searchable": "Let search engines, such as Google, show this page",
     "showFullName": "Show my full name on the public page (otherwise initials: {i})",
     "publicCreate": "Create a public link",
@@ -257,7 +257,7 @@
     "fbShare": "Share on Facebook",
     "tgShare": "Share in Telegram",
     "fbCopied": "Post text copied: paste it into your Facebook post.",
-    "fbText": "Just tried Managerial DNA and got {title} ({domain}). Real situations that actually make you pause and think. Curious what you'd get: {url}",
+    "fbText": "I got \"{title}\"! Everyone manages something in life. Curious which title you'd get: {url}",
     "scanPill": "Scanning DNA · {x}/{t} domains",
     "scanGuaranteed": "✦ Card guaranteed · keep scanning",
     "scanAll": "✦ All 18 domains scanned",
@@ -432,17 +432,49 @@
     "signInPrivacy": "We store only a scrambled form of your Google or Telegram account id: no email, name or photo.",
     "savedTo": "✓ Saved to your account ({p}). Sign in on any device to open it.",
     "signedIn": "Signed in. Your progress is saved to your account.",
-    "signInFailed": "Sign-in did not finish. Please try again."
+    "signInFailed": "Sign-in did not finish. Please try again.",
+    "scopeLead": "Measured against a framework of",
+    "scope": [
+      [
+        "18",
+        "management domains",
+        "domains"
+      ],
+      [
+        "36",
+        "core capabilities",
+        "capabilities"
+      ],
+      [
+        "900",
+        "competencies",
+        "competencies"
+      ]
+    ],
+    "levelSpeedrun": "Easter egg",
+    "cardNamePh": "Your name",
+    "nameSaved": "Saved. The card shows this name.",
+    "nameNote": "The name is saved with this result only when you type it. A public page appears only when you click \"Create a public link\". You can delete the result at any time.",
+    "downloadPng": "Download PNG",
+    "preparingCard": "Preparing the share card…",
+    "geneActivated": "Gene activated: {gene}!",
+    "geneConfirmed": "Superpower confirmed: {gene}!",
+    "speedrunText": "Speedrunner DNA: finished faster than light! Too fast to scan real instincts. Try again at a human pace?",
+    "speedrunAgain": "Try again for real",
+    "openReportElsewhere": "Open report on another device",
+    "openReportText": "Save this private link to open this report on your phone or another computer in one click. Anyone with the link can open it, so keep it to yourself.",
+    "startNote": "No sign-up. Your answers stay private, and you decide later whether to share your result.",
+    "privacyShort": "Privacy"
   },
   "uk": {
-    "pageTitle": "Управлінська ДНК (Експрес) – відкритий пілот",
-    "pageDesc": "Відкрийте свою Управлінську ДНК: життєві сценарії рішень у 18 доменах менеджменту. Безкоштовно, у вашому темпі. Відкритий пілот.",
+    "pageTitle": "Менеджерська ДНК (Експрес)",
+    "pageDesc": "Відкрийте свою Менеджерську ДНК: життєві сценарії рішень у 18 доменах менеджменту. Безкоштовно, у вашому темпі.",
     "loading": "Завантаження…",
     "noscript": "Для цього інструмента потрібен JavaScript.",
-    "unavailable": "Управлінська ДНК зараз недоступна. Тест на сторінці «Виклик ШІ» працює.",
-    "toHub": "Повернутися до розділу «Виклик ШІ»",
-    "accessTitle": "Закритий пілот",
-    "accessText": "Доступ до пілоту поки обмежений. Якщо у вас є код доступу, введіть його нижче.",
+    "unavailable": "Експрес зараз недоступний. Тест про ШІ на сторінці «Менеджерська ДНК» працює.",
+    "toHub": "Повернутися до розділу «Менеджерська ДНК»",
+    "accessTitle": "Закритий доступ",
+    "accessText": "Доступ поки обмежений. Якщо у вас є код доступу, введіть його нижче.",
     "codeLabel": "Код доступу",
     "signIn": "Увійти",
     "wrongCode": "Неправильний код доступу.",
@@ -453,7 +485,7 @@
     "recoveryWrong": "Цей код відновлення не підходить до жодної спроби.",
     "signOut": "Вийти",
     "dashIntro": "Запитань у плані: приблизно {n}. Можна поставити на паузу, продовжити або завершити раніше. Кожна завершена спроба дає приватний звіт і фінальний результат.",
-    "start": "Перевірити мою Управлінську ДНК (безкоштовно)",
+    "start": "Дізнатися свою ДНК",
     "resume": "Продовжити",
     "viewReport": "Відкрити звіт",
     "delete": "Видалити",
@@ -532,7 +564,7 @@
     "certConsent": "Я погоджуюся показати своє ім'я у фінальному результаті.",
     "certBtn": "Показати мій фінальний результат",
     "certNone": "У цій спробі поки немає спостереження для фінального результату.",
-    "certTitle": "Управлінська ДНК · Фінальний результат",
+    "certTitle": "Менеджерська ДНК · Фінальний результат",
     "certNotice": "Приватний перегляд спостережень за результатами цього оцінювання. Не акредитація, без оцінки.",
     "certEntry": "Сторінка оцінювання",
     "dateLabel": "Дата",
@@ -563,7 +595,7 @@
     "capabilityLine": "Наскрізні здібності (виміряні через додаткові сигнали): охоплення {c}, достатність доказів {f}.",
     "secondaryOnlyH": "Видно лише як додатковий сигнал",
     "secondaryOnlyNote": "Ці критерії з’явилися лише як побічний сигнал іншого запитання. Вони додають охоплення, але не показуються як висновки, доки їх не підтвердить запитання саме про них.",
-    "startPlan": "Глибше: Експрес на {n} сценаріїв",
+    "startPlan": "Глибше: Експрес-{n}",
     "planTag": "раунд на {n} запитань",
     "writtenLabel": "Поясніть або напишіть власну відповідь (необов’язково)",
     "writtenHint": "Англійською. Її оцінюють за тими самими критеріями, що й варіанти; для оцінки текст надсилається в Google Gemini. Не вказуйте справжніх імен людей, клієнтів чи компаній.",
@@ -571,7 +603,7 @@
     "writtenEnglish": "Поки що пишіть відповідь англійською, будь ласка.",
     "accessOpenTitle": "Почніть без реєстрації",
     "accessOpenText": "Реальні управлінські дилеми у 18 сферах, над якими цікаво подумати. Поставити на паузу й повернутись можна будь-коли в один клік. Спроби прив'язані до цього браузера: відкрити чи видалити їх можете лише ви.",
-    "startOpen": "Перевірити мою Управлінську ДНК (безкоштовно)",
+    "startOpen": "Дізнатися свою ДНК",
     "ownerToggle": "У мене є код доступу",
     "privacyLink": "Як зберігаються й видаляються ваші відповіді",
     "signOutVisitor": "Вийти? Цей браузер забуде ваші спроби. Повернутися до спроби можна буде лише з її кодом відновлення.",
@@ -588,8 +620,8 @@
     "levelObserved": "Помічений сигнал · Експрес",
     "levelPeak": "Особистий пік · Експрес",
     "levelZero": "Рідкісний результат · Експрес",
-    "heroTitle": "Відкрийте свою Управлінську ДНК",
-    "expressTitle": "Управлінська ДНК (Експрес)",
+    "heroTitle": "Відкрийте свою Менеджерську ДНК",
+    "expressTitle": "Менеджерська ДНК (Експрес)",
     "heroLead": "Усі ми чимось керуємо: домом, навчанням, власною справою чи командою. Пройдіть реальні управлінські сценарії, дізнайтесь свої сильні грані та отримайте результат, яким хочеться поділитися. Пауза будь-коли.",
     "heroPills": [
       "Реальні дилеми, над якими цікаво подумати",
@@ -600,12 +632,12 @@
     "teaserH": "Оцінювання",
     "teaser": [
       [
-        "Експрес",
+        "Експрес-24",
         "Доступно · безкоштовно",
         "Зріз у 18 сферах управління. Підійде кожному, незалежно від професії."
       ],
       [
-        "Стандарт і Поглиблений",
+        "Стандартна перевірка і Глибокий аналіз",
         "Заплановано",
         "Довша діагностика з більшою кількістю сценаріїв для професіоналів."
       ],
@@ -623,7 +655,7 @@
     "difficultyNone": "Усі домени лишилися на рівні 3.",
     "difficultyChanges": "Змін рівня: {n}.",
     "shareH": "Поділитися фінальним результатом",
-    "shareNote": "Публічне посилання показує ваше ім’я або ініціали, ваші титули, рівні й домени та дату. Воно ніколи не показує ваші відповіді чи звіт. Пошукові системи можуть показувати його, лише поки позначено пункт про пошук нижче. Ви можете вимкнути посилання будь-коли; результати пошуку можуть оновитися за кілька днів.",
+    "shareNote": "Публічна сторінка показує ім'я або ініціали, титули й дату, але ніколи не ваші відповіді. Вимкнути її можна будь-коли.",
     "searchable": "Дозволити пошуковим системам, як-от Google, показувати цю сторінку",
     "showFullName": "Показувати моє повне ім’я на публічній сторінці (інакше ініціали: {i})",
     "publicCreate": "Створити публічне посилання",
@@ -632,7 +664,7 @@
     "viewOnline": "Переглянути результат онлайн",
     "publicOff": "Вимкнути публічне посилання",
     "copyLink": "Копіювати посилання й текст",
-    "copyBlurb": "Мій результат Управлінської ДНК: «{title}». Цікаво, що вийде у тебе? {url}",
+    "copyBlurb": "Мій результат Менеджерської ДНК: «{title}». Цікаво, що вийде у тебе? {url}",
     "liPost": "Поділитися в LinkedIn",
     "liTip": "Порада: додайте до допису PNG-картку, а посилання дайте в першому коментарі.",
     "liCopy": "Копіювати текст",
@@ -640,15 +672,15 @@
     "liTemplates": [
       [
         "Коротко",
-        "Мій результат Управлінської ДНК: «{title}». Живі ситуації, перевірити себе може кожен (навіть без досвіду керівника). Цікаво, що вийде у вас? {url}"
+        "Мій результат Менеджерської ДНК: «{title}». Живі ситуації, перевірити себе може кожен (навіть без досвіду керівника). Цікаво, що вийде у вас? {url}"
       ],
       [
         "Роздум",
-        "Реальних кейсів в Управлінській ДНК позаду: {q}. Моя головна фішка: «{title}» ({domain}). Це реально змусило замислитися, як я дію під тиском. Хто хоче перевірити себе (безкоштовно): {url}"
+        "Реальних кейсів у Менеджерській ДНК позаду: {q}. Моя головна фішка: «{title}» ({domain}). Це реально змусило замислитися, як я дію під тиском. Хто хоче перевірити себе (безкоштовно): {url}"
       ],
       [
         "Виклик колегам",
-        "Управлінська ДНК: мій результат «{title}». Хто наступний? Кидайте свої результати в коментарі, порівняємо: {url}"
+        "Менеджерська ДНК: мій результат «{title}». Хто наступний? Кидайте свої результати в коментарі, порівняємо: {url}"
       ]
     ],
     "pngWide": "Завантажити PNG (1200×630)",
@@ -657,7 +689,7 @@
     "consultHNone": "Хочете перетворити цей звіт на план?",
     "consultText": "Запишіться на безкоштовну 20-хвилинну розмову зі мною, Миколою. Разом подивимося на ваш результат і домовимося про один практичний наступний крок. Що показувати зі звіту, вирішуєте ви.",
     "consultBtn": "Записатися на безкоштовну розмову",
-    "cardBrand": "УПРАВЛІНСЬКА ДНК",
+    "cardBrand": "МЕНЕДЖЕРСЬКА ДНК",
     "themeNames": {
       "outcome": "Мислення на результат",
       "lean_quality": "Ощадливі операції та якість",
@@ -692,7 +724,7 @@
     "fbShare": "Поділитися у Facebook",
     "tgShare": "Поділитися в Telegram",
     "fbCopied": "Текст допису скопійовано: вставте його у свій допис у Facebook.",
-    "fbText": "Управлінська ДНК показала мій головний козир: {title} ({domain}). Реальні ситуації, де справді треба подумати, а не просто тиснути кнопки. Цікаво, що випаде у вас: {url}",
+    "fbText": "Мені випало «{title}»! Кожен чимось керує: домом, проєктами чи командою. Цікаво, який титул отримаєш ти? {url}",
     "scanPill": "Скануємо ДНК · {x}/{t} доменів",
     "scanGuaranteed": "✦ Картку гарантовано · скануємо далі",
     "scanAll": "✦ Усі 18 доменів проскановано",
@@ -701,7 +733,7 @@
     "keepScanning": "Продовжити сканування",
     "generateNow": "Згенерувати як є",
     "thanksStart": [
-      "Пошук Управлінської ДНК розпочато. Подивимось, що спалахне першим!",
+      "Пошук Менеджерської ДНК розпочато. Подивимось, що спалахне першим!",
       "Гарний старт! Кожна відповідь робить мапу ДНК чіткішою."
     ],
     "thanksEarly": [
@@ -726,10 +758,10 @@
       "t0": "Скануємо ДНК...",
       "t1": "✦ Перший управлінський ген знайдено!",
       "t2": "✦ Сильне підтвердження ДНК!",
-      "t3": "✦ Яскраву Управлінську ДНК підтверджено!",
-      "t4": "★ Потужна Управлінська ДНК!",
+      "t3": "✦ Яскраву Менеджерську ДНК підтверджено!",
+      "t4": "★ Потужна Менеджерська ДНК!",
       "t5": "★ Суперсилу підтверджено!",
-      "t6": "★ Космічна Управлінська ДНК!",
+      "t6": "★ Космічна Менеджерська ДНК!",
       "aura": "✦ Проявляються приховані грані",
       "peak": "✦ Персональний профіль ДНК готовий!",
       "full": "✦ Усі 18 доменів ДНК проскановано!",
@@ -737,14 +769,14 @@
     },
     "dnaPraise": {
       "t0": [
-        "Пошук Управлінської ДНК розпочато. Подивимось, що спалахне першим!",
+        "Пошук Менеджерської ДНК розпочато. Подивимось, що спалахне першим!",
         "Гарний старт! Кожна відповідь робить мапу ДНК чіткішою.",
         "Чудовий темп. Шукаємо перший сильний ген!"
       ],
       "t1": [
         "Добре! Перший сильний управлінський ген уже світиться.",
         "Молодець! Класний хід, перший сильний сигнал зафіксовано.",
-        "Умнічка! Вже є перший яскравий прояв управлінської ДНК.",
+        "Умнічка! Вже є перший яскравий прояв менеджерської ДНК.",
         "Гарне чуття! Один сильний ген є, їдемо далі!"
       ],
       "t2": [
@@ -757,7 +789,7 @@
         "Шикарно! Три сильні гени підтверджено, ваша ДНК уже сяє!",
         "Вогонь! Повна трійка сильних граней відкрита. Можна йти на золото!",
         "Вражаюче! Вже три яскраві суперсили на мапі.",
-        "Краса! Це точно справжня управлінська ДНК."
+        "Краса! Це точно справжня менеджерська ДНК."
       ],
       "t4": [
         "Ого, ну ти даєш! Вже {strong} сильних генів світяться.",
@@ -774,7 +806,7 @@
         "Космічно! Сильних генів: {strong}, плюс бонусні аури. Справжня міць!",
         "Бомбезно! Ваша стрічка ДНК просто палає золотом.",
         "Нереально круто! Топ-3 найяскравіших потраплять на картку, а вся мапа буде у звіті.",
-        "Вау, це топ-рівень! Рідкісний золотий профіль управлінської ДНК."
+        "Вау, це топ-рівень! Рідкісний золотий профіль менеджерської ДНК."
       ],
       "aura": [
         "Класно! Щойно підсвітилась додаткова аура управлінської навички.",
@@ -796,24 +828,24 @@
       ],
       "rare": [
         "Ого, зачекайте! Обійти всі підручникові ходи в {answered} сценаріях поспіль: це як виграти в лотерею!",
-        "Неймовірно! Схоже, ми знайшли унікального володаря анти-управлінської ДНК!",
+        "Неймовірно! Схоже, ми знайшли унікального володаря анти-менеджерської ДНК!",
         "Ну ти даєш! Таке трапляється раз на мільйон. Завершіть раунд, щоб забрати суперрідкісний результат!"
       ]
     },
     "dnaHintNone": "Сильний управлінський ген ще не зафіксовано. Продовжуйте відповідати, щоб проявити свою першу суперсилу й відкрити картку.",
-    "dnaHintSome": "Ми вже знайшли сильних підтверджень вашої Управлінської ДНК: {strong}. Ви можете зупинитись уже зараз, але радимо пройти тест до кінця, щоб розкрити всі найяскравіші управлінські гени й побачити повну картину ДНК.",
+    "dnaHintSome": "Ми вже знайшли сильних підтверджень вашої Менеджерської ДНК: {strong}. Ви можете зупинитись уже зараз, але радимо пройти тест до кінця, щоб розкрити всі найяскравіші управлінські гени й побачити повну картину ДНК.",
     "pauseLater": "Пауза, повернуся пізніше",
     "finishAnyway": "Завершити без картки",
     "continueScan": "Продовжити сканування",
     "continueScanText": "Ваші відповіді збережено. Продовжте з того місця, де зупинилися, і картка відкриється, щойно з’явиться сильний сигнал.",
     "certConsentClick": "Натискаючи «Показати мій фінальний результат», ви погоджуєтеся показати вказане вище ім’я у фінальному результаті. Видалити його можна будь-коли.",
-    "finishInvite": "Продовжуйте, коли буде зручно: цей браузер пам’ятає ваше місце, а на екрані паузи є код, щоб продовжити на іншому пристрої. Або відповідайте далі просто зараз і відкрийте свою повну Управлінську ДНК.",
+    "finishInvite": "Продовжуйте, коли буде зручно: цей браузер пам’ятає ваше місце, а на екрані паузи є код, щоб продовжити на іншому пристрої. Або відповідайте далі просто зараз і відкрийте свою повну Менеджерську ДНК.",
     "pauseResume": "Пауза (отримати код повернення)",
     "finishAnywayNow": "Завершити зараз",
     "ownPlaceholder": "Необов'язково: доповніть або посильте відповідь своїми деталями...",
     "planClosed": "Усі запитання цього раунду вже мають відповіді, тож цю спробу не можна продовжити. Нова спроба почнеться зі свіжих сценаріїв.",
-    "cardSignature": "Управлінська ДНК · Микола Калакуцький",
-    "cardSeal": "УПРАВЛІНСЬКА ДНК · 2026",
+    "cardSignature": "Менеджерська ДНК · Микола Калакуцький",
+    "cardSeal": "МЕНЕДЖЕРСЬКА ДНК · 2026",
     "levelSupporting": "Сильна грань · Експрес",
     "cardLevelSupporting": "Сильна грань",
     "resumeWrong": "Це посилання для продовження вже не працює. Почніть нову спробу або відкрийте одну зі свого списку.",
@@ -867,6 +899,38 @@
     "signInPrivacy": "Ми зберігаємо лише зашифрований відбиток ідентифікатора вашого облікового запису Google чи Telegram: без пошти, імені чи фото.",
     "savedTo": "✓ Збережено у вашому акаунті ({p}). Увійдіть на будь-якому пристрої, щоб відкрити.",
     "signedIn": "Ви увійшли. Ваш прогрес збережено в акаунті.",
-    "signInFailed": "Вхід не завершено. Спробуйте ще раз."
+    "signInFailed": "Вхід не завершено. Спробуйте ще раз.",
+    "scopeLead": "Оцінено за моделлю з",
+    "scope": [
+      [
+        "18",
+        "управлінських доменів",
+        "доменів"
+      ],
+      [
+        "36",
+        "ключових навичок",
+        "навичок"
+      ],
+      [
+        "900",
+        "компетенцій",
+        "компетенцій"
+      ]
+    ],
+    "levelSpeedrun": "Пасхалка",
+    "cardNamePh": "Ваше ім'я",
+    "nameSaved": "Збережено. Картка показує це ім'я.",
+    "nameNote": "Ім'я зберігається з цим результатом, лише коли ви його вводите. Публічна сторінка з'являється, лише коли ви натискаєте «Створити публічне посилання». Видалити результат можна будь-коли.",
+    "downloadPng": "Завантажити PNG",
+    "preparingCard": "Готуємо картку…",
+    "geneActivated": "Активовано ген: {gene}!",
+    "geneConfirmed": "Суперсилу підтверджено: {gene}!",
+    "speedrunText": "ДНК Спідраннера: швидше за світло! Занадто швидко, щоб просканувати справжні інстинкти. Спробуємо ще раз по-справжньому?",
+    "speedrunAgain": "Пройти по-справжньому",
+    "openReportElsewhere": "Відкрити звіт на іншому пристрої",
+    "openReportText": "Збережіть це приватне посилання, щоб відкрити цей звіт на телефоні чи іншому комп'ютері в один клік. Хто має посилання, може його відкрити, тож не діліться ним.",
+    "startNote": "Без реєстрації. Ваші відповіді приватні, а ділитися результатом чи ні, вирішуєте ви.",
+    "privacyShort": "Конфіденційність"
   }
 }
