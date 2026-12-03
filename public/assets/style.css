@@ -1278,3 +1278,7 @@ button.mx-scan-pill { cursor: pointer; }
 .mx-sample svg { width: 100%; height: auto; border-radius: 14px; }
 .mx-resume { width: 100%; padding: 8px 10px; border-radius: 8px; font: inherit; font-size: .85rem; }
 .mx-sample.wide { max-width: 560px; }
+/* sign-in: save progress box */
+.mx-save { margin: 10px 0 14px; padding: 12px 14px; border: 1px solid rgba(148,163,184,.3); border-radius: 12px; }
+.mx-save h4 { margin: 0 0 6px; }
+.mx-saved { margin: 8px 0; }

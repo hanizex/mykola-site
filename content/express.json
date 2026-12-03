@@ -419,7 +419,20 @@
           "Uses AI with sharp judgment where it creates real leverage."
         ]
       ]
-    }
+    },
+    "saveProgress": "Save your progress",
+    "saveProgressH": "Save your progress",
+    "saveResultH": "Save this result to your account",
+    "saveBenefit": "Keep your progress and results on any device.",
+    "withGoogle": "Continue with Google",
+    "withTelegram": "Continue with Telegram",
+    "linkedInHint": "Google sign-in is blocked inside the LinkedIn app. Tap \"...\" and choose \"Open in browser\", or continue with Telegram.",
+    "signInReturnH": "Already saved your progress?",
+    "signInReturnText": "Sign in to open your attempts and results on this device.",
+    "signInPrivacy": "We store only a scrambled form of your Google or Telegram account id: no email, name or photo.",
+    "savedTo": "✓ Saved to your account ({p}). Sign in on any device to open it.",
+    "signedIn": "Signed in. Your progress is saved to your account.",
+    "signInFailed": "Sign-in did not finish. Please try again."
   },
   "uk": {
     "pageTitle": "Управлінська ДНК (Експрес) – відкритий пілот",
@@ -841,6 +854,19 @@
           "Застосовує ШІ з розумом там, де це дає справжній прорив."
         ]
       ]
-    }
+    },
+    "saveProgress": "Зберегти прогрес",
+    "saveProgressH": "Зберегти прогрес",
+    "saveResultH": "Зберегти цей результат у своєму акаунті",
+    "saveBenefit": "Зберігайте прогрес і результати на будь-якому пристрої.",
+    "withGoogle": "Продовжити через Google",
+    "withTelegram": "Продовжити через Telegram",
+    "linkedInHint": "Вхід через Google заблоковано у додатку LinkedIn. Натисніть \"...\" і виберіть \"Відкрити у браузері\" або увійдіть через Telegram.",
+    "signInReturnH": "Уже зберігали прогрес?",
+    "signInReturnText": "Увійдіть, щоб відкрити свої спроби й результати на цьому пристрої.",
+    "signInPrivacy": "Ми зберігаємо лише зашифрований відбиток ідентифікатора вашого облікового запису Google чи Telegram: без пошти, імені чи фото.",
+    "savedTo": "✓ Збережено у вашому акаунті ({p}). Увійдіть на будь-якому пристрої, щоб відкрити.",
+    "signedIn": "Ви увійшли. Ваш прогрес збережено в акаунті.",
+    "signInFailed": "Вхід не завершено. Спробуйте ще раз."
   }
 }

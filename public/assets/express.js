@@ -23,7 +23,10 @@
     for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
     return e;
   }
-  const show = (...nodes) => { root.replaceChildren(...nodes); dbgToken++; debugPanel(null); };   // drops any debug data still loading
+  const show = (...nodes) => {   // drops any debug data still loading
+    const flash = FLASH ? h('p', { class: FLASH === T.signedIn ? 'mx-half' : 'mx-err', role: 'status' }, FLASH) : '';
+    FLASH = null; root.replaceChildren(...[flash, ...nodes].filter((x) => x !== '')); dbgToken++; debugPanel(null);
+  };
   const say = (msg, cls = 'note') => h('p', { class: cls, role: cls.includes('err') ? 'alert' : null }, msg);
   // Content text from the server: this page's language when the server sent it, otherwise English.
   // While Ukrainian content is switched off (Worker setting), the Ukrainian page shows English questions and reports.
@@ -77,12 +80,15 @@
   });
 
   // ---------------------------------------------------------------- router
-  let OPEN = false, IS_OWNER = false;   // from /me: visitors may start without the code; the owner's name is on certificates
+  let OPEN = false, IS_OWNER = false, AUTH = { google: false, telegram: false }, LINKED = [], FLASH = null;   // from /me: visitors may start without the code; the owner's name is on certificates
   const privacyLink = () => (cfg.privacy ? h('p', { class: 'note' }, h('a', { href: cfg.privacy }, T.privacyLink)) : '');
   async function route() {
     stopBeat(); cur = null;
     // M6.3: a private resume link (#resume=<code>) signs this browser into the attempt's account and opens the attempt;
     // the code stays in the hash (never sent to the server in a URL or a Referer) and is removed from the address bar
+    // back from Google or Telegram: say how it went once, then continue as usual
+    const si = location.hash.match(/^#signin=(ok|failed)$/);
+    if (si) { FLASH = si[1] === 'ok' ? T.signedIn : T.signInFailed; history.replaceState(null, '', location.pathname + location.search); }
     const rs = location.hash.match(/^#resume=([0-9a-f]{32})$/i);
     if (rs) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -100,7 +106,7 @@
     show(say(T.loading));
     const me = await api('GET', '/me');
     if (me.status === 503 || me.status === 0 || me.status >= 500) return unavailable();
-    OPEN = !!me.data.open; IS_OWNER = !!me.data.owner;
+    OPEN = !!me.data.open; IS_OWNER = !!me.data.owner; AUTH = me.data.auth || AUTH; LINKED = me.data.linked || [];
     if (!me.data.authenticated) return access();
     if (location.hash === '#owner' && !me.data.owner) return access();   // M6.3: owner sign-in only at #owner
     if (m && m[1] === 'a') return attempt(m[2]);
@@ -136,7 +142,7 @@
     // M5.7: the secondary links (owner code, recovery, privacy) go below the benefit pills
     // M6.3: no code boxes for visitors: the owner signs in at #owner; the old recovery form stays reachable at #recover
     const showOwner = location.hash === '#owner' || errorFrom === 'code', showRec = location.hash === '#recover' || errorFrom === 'recovery';
-    more(showRec ? recoveryForm(errorFrom === 'recovery') : '', privacyLink(), h('p', {}, h('a', { href: cfg.hub }, T.toHub)), showOwner ? owner : '');
+    more(saveBox('return'), showRec ? recoveryForm(errorFrom === 'recovery') : '', privacyLink(), h('p', {}, h('a', { href: cfg.hub }, T.toHub)), showOwner ? owner : '');
     if (showOwner && !errorFrom) owner.open = true;
     if (errorFrom === 'code') code.input.focus(); else if (errorMsg) go.focus();   // no focus ring on a fresh page
   }
@@ -156,6 +162,18 @@
     } },
       h('label', { for: 'mx-code' }, T.codeLabel), input, h('button', { class: 'btn', type: 'submit' }, T.signIn));
     return { form, input };
+  }
+  // Sign-in (owner, 3 Dec 2026; Anty's design): never before question 1; offered after 3 answers, on Pause and under the
+  // final result, and on the start screen for a returning person on a new device. Google or Telegram, no passwords.
+  const authOn = () => !IS_OWNER && (AUTH.google || AUTH.telegram);
+  const authHref = (provider) => `${API}/auth/${provider}/start?return=${encodeURIComponent(location.pathname + location.hash)}`;
+  function saveBox(kind) {
+    if (!authOn()) return '';
+    if (LINKED.length) return h('p', { class: 'note mx-saved' }, fmt(T.savedTo, { p: LINKED.map((x) => (x === 'google' ? 'Google' : 'Telegram')).join(', ') }));
+    const inLinkedIn = /LinkedInApp/i.test(navigator.userAgent);
+    const btns = [AUTH.google ? h('a', { class: 'btn', href: authHref('google') }, T.withGoogle) : '', AUTH.telegram ? h('a', { class: 'btn ghost', href: authHref('telegram') }, T.withTelegram) : ''];
+    return h('section', { class: 'mx-save' }, h('h4', {}, kind === 'result' ? T.saveResultH : kind === 'return' ? T.signInReturnH : T.saveProgressH), say(kind === 'return' ? T.signInReturnText : T.saveBenefit),
+      h('p', { class: 'mx-start' }, ...btns.filter(Boolean)), inLinkedIn && AUTH.google ? say(T.linkedInHint, 'note') : '', say(T.signInPrivacy, 'note'));
   }
   const moreBox = () => document.getElementById('mx-more');
   function more(...nodes) { const m = moreBox(); if (m) m.replaceChildren(...nodes.filter((x) => x !== '')); else root.append(...nodes.filter((x) => x !== '')); }
@@ -426,6 +444,10 @@
       h('p', { class: 'mx-side' },
         h('label', { for: 'mx-unsure', class: 'mx-unsure', title: T.notSureHint }, unsure, ' ', T.notSure),
         h('span', { class: 'mx-side-right' },
+          authOn() && !LINKED.length && (prog.answered || 0) >= 3 ? h('button', { class: 'linkbtn', type: 'button', onclick: (ev) => {
+            const side = ev.target.closest('.mx-side'), open = side.nextElementSibling?.classList.contains('mx-save');
+            if (open) side.nextElementSibling.remove(); else side.after(saveBox('progress'));
+          } }, T.saveProgress) : '',
           h('button', { class: 'linkbtn', type: 'button', onclick: pause }, T.pause),
           h('button', { class: 'linkbtn mx-quiet', type: 'button', onclick: (ev) => finishBox(ev.target.closest('.mx-side'), prog) }, T.finishEarly))));
     show(progressBox(prog, q.seq), halfway(prog) || thanks(prog), form);
@@ -473,7 +495,7 @@
       attempt(A.id);
     } }, T.resumeBtn);
     const code = codeBox(A.id); if (openCode && code) code.open = true;
-    show(prog ? progressBox(prog) : '', say(T.pausedText), h('p', {}, btn), code, h('p', {}, h('a', { href: location.pathname }, T.backToList)));
+    show(prog ? progressBox(prog) : '', say(T.pausedText), h('p', {}, btn), saveBox('progress'), code, h('p', {}, h('a', { href: location.pathname }, T.backToList)));
     btn.focus();
   }
   function planReached(prog) {
@@ -750,7 +772,7 @@
         } }), ' ', T['tone_' + t.id] || t.label)));
       const dl = share ? share.el : h('p', {}, h('button', { class: 'btn', type: 'button', onclick: () => pngOf(cardSvg(c, c.tone), 1200, 630).then((b) => saveBlob(b, `managerial-dna-${c.date.slice(0, 10)}.png`)) }, T.download));
       const ev = (c.domains || []).filter((d) => d.evidence_ids.length);
-      box.replaceChildren(h('h3', {}, T.certV2H), tones, lay, card, dl,
+      box.replaceChildren(h('h3', {}, T.certV2H), tones, lay, card, dl, saveBox('result'),
         IS_OWNER && ev.length ? h('details', { class: 'mx-tech' }, h('summary', {}, 'Owner audit IDs (card)'), h('ul', { class: 'mx-find' }, ev.map((d) => h('li', { class: 'note' }, `${domainName(d)} · ${T.evidence}: ${d.evidence_ids.join(', ')}`)))) : '');
     };
     const need = h('p', { class: 'mx-err', role: 'alert', hidden: true });   // M5.7: never a silent click
