@@ -12,7 +12,7 @@
   
   
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/style.css?v=b1d7d5b7d7">
+  <link rel="stylesheet" href="/assets/style.css?v=60013a7994">
   <meta property="og:title" content="Ваш акаунт – Микола Калакуцький">
   <meta property="og:description" content="Один вхід для всього сайту. Ваші результати Менеджерської ДНК і майбутні інструменти зберігаються в ньому, тож ви відкриєте їх на будь-якому пристрої. Без пароля.">
   <meta property="og:type" content="website">
@@ -32,17 +32,17 @@
 </head>
 <body>
   <a class="skip" href="#main">Перейти до змісту</a>
-  <header class="site"><div class="wrap"><a class="brand" href="/uk/">Микола Калакуцький</a></div></header>
+  <header class="site"><div class="wrap"><a class="brand" href="/uk/">Микола Калакуцький</a><nav><a href="/uk/challenge/">Менеджерська ДНК</a><a href="/uk/blog/">Блог</a><a href="/uk/tools/">Інструменти</a><a href="/account/" hreflang="en" lang="en">EN</a></nav></div></header>
   <main id="main" class="wrap">
     <h1 style="font-size:2rem">Ваш акаунт</h1>
     <p class="lead">Один вхід для всього сайту. Ваші результати Менеджерської ДНК і майбутні інструменти зберігаються в ньому, тож ви відкриєте їх на будь-якому пристрої. Без пароля.</p>
     <div id="acc" class="panel" aria-live="polite"></div>
   </main>
   <footer class="site"><div class="wrap"><a href="/uk/privacy/">Конфіденційність</a> · <a href="/uk/terms/">Умови</a></div></footer>
-  <script src="/assets/site.js?v=052ed525db" defer></script>
+  <script src="/assets/site.js?v=9d3d7b32a8" defer></script>
 <script>
   (() => {
-    const T = {"title":"Ваш акаунт","h1":"Ваш акаунт","lead":"Один вхід для всього сайту. Ваші результати Менеджерської ДНК і майбутні інструменти зберігаються в ньому, тож ви відкриєте їх на будь-якому пристрої. Без пароля.","google":"Продовжити з Google","telegram":"Продовжити з Telegram","privacy":"Ми зберігаємо лише зашифрований відбиток ідентифікатора вашого облікового запису Google чи Telegram: без пошти, імені чи фото. Див. <a href=\"/uk/privacy/#account\">сторінку конфіденційності</a>.","linkedIn":"У застосунку LinkedIn вхід через Google заблоковано. Натисніть «...» і виберіть «Відкрити в браузері» або продовжте з Telegram.","signedWith":"Ви увійшли через: {p}.","addOther":"Можна також під'єднати {p}, щоб входити будь-яким способом.","back":"Повернутися, де ви були","toExpress":"Відкрити Менеджерську ДНК","out":"Вийти","outAll":"Вийти на всіх пристроях","del":"Видалити акаунт","delAsk":"Видалити акаунт? Це прибирає ваш вхід. Збережені в ньому результати можна буде відкрити лише за їхніми приватними посиланнями. Щоб видалити самі результати, спершу видаліть їх у кожному інструменті.","delYes":"Так, видалити","cancel":"Скасувати","ok":"Ви увійшли.","failed":"Вхід не завершено. Спробуйте ще раз.","off":"Вхід поки недоступний.","err":"Щось пішло не так. Спробуйте ще раз.","done":"Ви вийшли."}, PRE = "/uk";
+    const T = {"title":"Ваш акаунт","h1":"Ваш акаунт","lead":"Один вхід для всього сайту. Ваші результати Менеджерської ДНК і майбутні інструменти зберігаються в ньому, тож ви відкриєте їх на будь-якому пристрої. Без пароля.","google":"Продовжити з Google","telegram":"Продовжити з Telegram","privacy":"Ми зберігаємо лише зашифрований відбиток ідентифікатора вашого облікового запису Google чи Telegram: без пошти, імені чи фото. Див. <a href=\"/uk/privacy/#account\">сторінку конфіденційності</a>.","linkedIn":"У застосунку LinkedIn вхід через Google заблоковано. Натисніть «...» і виберіть «Відкрити в браузері» або продовжте з Telegram.","signedWith":"✓ Увійшли через {p}","addOther":"Можна також під'єднати {p}, щоб входити будь-яким способом.","back":"Повернутися, де ви були","toExpress":"Відкрити Менеджерську ДНК","toSite":"← Повернутися на сайт","link":"Підключити {p}","nav":{"dna":"Менеджерська ДНК","blog":"Блог","tools":"Інструменти"},"out":"Вийти","outAll":"Вийти на всіх пристроях","del":"Видалити акаунт","delAsk":"Видалити акаунт? Це прибирає ваш вхід. Збережені в ньому результати можна буде відкрити лише за їхніми приватними посиланнями. Щоб видалити самі результати, спершу видаліть їх у кожному інструменті.","delYes":"Так, видалити","cancel":"Скасувати","ok":"Ви увійшли.","failed":"Вхід не завершено. Спробуйте ще раз.","off":"Вхід поки недоступний.","err":"Щось пішло не так. Спробуйте ще раз.","done":"Ви вийшли."}, PRE = "/uk";
     const box = document.getElementById('acc');
     const q = new URLSearchParams(location.search);
     const ret = q.get('return') && /^\/(?!\/)/.test(q.get('return')) && !/^\/(uk\/)?account\//.test(q.get('return')) ? q.get('return') : '';
@@ -65,16 +65,18 @@
         if (/LinkedInApp/i.test(navigator.userAgent) && me.available.google) box.append(el('p', { class: 'note' }, T.linkedIn));
         return box.append(el('p', { class: 'note', html: T.privacy }));
       }
-      box.append(el('p', {}, T.signedWith.replace('{p}', me.linked.map((p) => NAME[p] || p).join(', '))));
+      // M6.6: one status badge (the flash "Signed in." is not repeated above it)
+      box.replaceChildren(el('p', { class: 'acc-status' }, T.signedWith.replace('{p}', me.linked.map((p) => NAME[p] || p).join(' + '))));
+      if (note && note !== T.ok) box.prepend(el('p', { class: 'note' }, note));
       const more = av.filter((p) => !me.linked.includes(p));
-      if (more.length) box.append(el('p', { class: 'note' }, T.addOther.replace('{p}', more.map((p) => NAME[p]).join(', '))), el('p', { class: 'cta-row' }, ...more.map((p) => start(p, 'btn ghost'))));
-      box.append(el('p', { class: 'cta-row' }, el('a', { class: 'btn', href: ret || PRE + '/challenge/express/' }, ret ? T.back : T.toExpress)));
+      if (more.length) box.append(el('p', { class: 'cta-row' }, ...more.map((p) => { const a = start(p, 'btn ghost'); a.textContent = T.link.replace('{p}', NAME[p]); return a; })));
+      box.append(el('p', { class: 'cta-row' }, el('a', { class: 'btn', href: ret || PRE + '/challenge/express/' }, ret ? T.back : T.toExpress), el('a', { class: 'btn ghost', href: PRE + '/' }, T.toSite)));
       const ask = el('p', { class: 'note', hidden: '' });
       const out = (path) => async () => { const ok = await post(path); draw(ok ? T.done : T.err); };
-      box.append(el('p', { class: 'cta-row' },
+      box.append(el('div', { class: 'acc-actions' },
         el('button', { class: 'linkbtn', type: 'button', onclick: out('logout') }, T.out),
         el('button', { class: 'linkbtn', type: 'button', onclick: out('logout-all') }, T.outAll),
-        el('button', { class: 'linkbtn', type: 'button', onclick: () => { ask.hidden = false; } }, T.del)), ask);
+        el('button', { class: 'linkbtn acc-del', type: 'button', onclick: () => { ask.hidden = false; } }, T.del)), ask);
       ask.append(T.delAsk, ' ', el('button', { class: 'btn ghost', type: 'button', onclick: out('delete') }, T.delYes), ' ', el('button', { class: 'linkbtn', type: 'button', onclick: () => { ask.hidden = true; } }, T.cancel));
       box.append(el('p', { class: 'note', html: T.privacy }));
     }

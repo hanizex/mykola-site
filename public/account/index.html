@@ -12,7 +12,7 @@
   
   
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/style.css?v=b1d7d5b7d7">
+  <link rel="stylesheet" href="/assets/style.css?v=60013a7994">
   <meta property="og:title" content="Your account – Mykola Kalakutskyi">
   <meta property="og:description" content="One sign-in for the whole site. Your Managerial DNA results and the tools that come later are saved to it, so you can open them on any device. No password.">
   <meta property="og:type" content="website">
@@ -32,17 +32,17 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site"><div class="wrap"><a class="brand" href="/">Mykola Kalakutskyi</a></div></header>
+  <header class="site"><div class="wrap"><a class="brand" href="/">Mykola Kalakutskyi</a><nav><a href="/challenge/">Managerial DNA</a><a href="/blog/">Blog</a><a href="/tools/">Tools</a><a href="/uk/account/" hreflang="uk" lang="uk">UA</a></nav></div></header>
   <main id="main" class="wrap">
     <h1 style="font-size:2rem">Your account</h1>
     <p class="lead">One sign-in for the whole site. Your Managerial DNA results and the tools that come later are saved to it, so you can open them on any device. No password.</p>
     <div id="acc" class="panel" aria-live="polite"></div>
   </main>
   <footer class="site"><div class="wrap"><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></div></footer>
-  <script src="/assets/site.js?v=052ed525db" defer></script>
+  <script src="/assets/site.js?v=9d3d7b32a8" defer></script>
 <script>
   (() => {
-    const T = {"title":"Your account","h1":"Your account","lead":"One sign-in for the whole site. Your Managerial DNA results and the tools that come later are saved to it, so you can open them on any device. No password.","google":"Continue with Google","telegram":"Continue with Telegram","privacy":"We store only a scrambled form of your Google or Telegram account id: no email, name or photo. See the <a href=\"/privacy/#account\">privacy page</a>.","linkedIn":"Google sign-in is blocked inside the LinkedIn app. Tap \"...\" and choose \"Open in browser\", or continue with Telegram.","signedWith":"You are signed in with: {p}.","addOther":"You can also link {p}, to sign in with either one.","back":"Continue where you were","toExpress":"Open Managerial DNA","out":"Sign out","outAll":"Sign out on all devices","del":"Delete account","delAsk":"Delete your account? This removes your sign-in. Results saved to it can then be opened only with their private resume links. To delete the results themselves, delete them in each tool first.","delYes":"Yes, delete","cancel":"Cancel","ok":"Signed in.","failed":"Sign-in did not finish. Please try again.","off":"Sign-in is not available yet.","err":"Something went wrong. Please try again.","done":"Signed out."}, PRE = "";
+    const T = {"title":"Your account","h1":"Your account","lead":"One sign-in for the whole site. Your Managerial DNA results and the tools that come later are saved to it, so you can open them on any device. No password.","google":"Continue with Google","telegram":"Continue with Telegram","privacy":"We store only a scrambled form of your Google or Telegram account id: no email, name or photo. See the <a href=\"/privacy/#account\">privacy page</a>.","linkedIn":"Google sign-in is blocked inside the LinkedIn app. Tap \"...\" and choose \"Open in browser\", or continue with Telegram.","signedWith":"✓ Signed in with {p}","addOther":"You can also link {p}, to sign in with either one.","back":"Continue where you were","toExpress":"Open Managerial DNA","toSite":"← Back to site","link":"Link {p}","nav":{"dna":"Managerial DNA","blog":"Blog","tools":"Tools"},"out":"Sign out","outAll":"Sign out on all devices","del":"Delete account","delAsk":"Delete your account? This removes your sign-in. Results saved to it can then be opened only with their private resume links. To delete the results themselves, delete them in each tool first.","delYes":"Yes, delete","cancel":"Cancel","ok":"Signed in.","failed":"Sign-in did not finish. Please try again.","off":"Sign-in is not available yet.","err":"Something went wrong. Please try again.","done":"Signed out."}, PRE = "";
     const box = document.getElementById('acc');
     const q = new URLSearchParams(location.search);
     const ret = q.get('return') && /^\/(?!\/)/.test(q.get('return')) && !/^\/(uk\/)?account\//.test(q.get('return')) ? q.get('return') : '';
@@ -65,16 +65,18 @@
         if (/LinkedInApp/i.test(navigator.userAgent) && me.available.google) box.append(el('p', { class: 'note' }, T.linkedIn));
         return box.append(el('p', { class: 'note', html: T.privacy }));
       }
-      box.append(el('p', {}, T.signedWith.replace('{p}', me.linked.map((p) => NAME[p] || p).join(', '))));
+      // M6.6: one status badge (the flash "Signed in." is not repeated above it)
+      box.replaceChildren(el('p', { class: 'acc-status' }, T.signedWith.replace('{p}', me.linked.map((p) => NAME[p] || p).join(' + '))));
+      if (note && note !== T.ok) box.prepend(el('p', { class: 'note' }, note));
       const more = av.filter((p) => !me.linked.includes(p));
-      if (more.length) box.append(el('p', { class: 'note' }, T.addOther.replace('{p}', more.map((p) => NAME[p]).join(', '))), el('p', { class: 'cta-row' }, ...more.map((p) => start(p, 'btn ghost'))));
-      box.append(el('p', { class: 'cta-row' }, el('a', { class: 'btn', href: ret || PRE + '/challenge/express/' }, ret ? T.back : T.toExpress)));
+      if (more.length) box.append(el('p', { class: 'cta-row' }, ...more.map((p) => { const a = start(p, 'btn ghost'); a.textContent = T.link.replace('{p}', NAME[p]); return a; })));
+      box.append(el('p', { class: 'cta-row' }, el('a', { class: 'btn', href: ret || PRE + '/challenge/express/' }, ret ? T.back : T.toExpress), el('a', { class: 'btn ghost', href: PRE + '/' }, T.toSite)));
       const ask = el('p', { class: 'note', hidden: '' });
       const out = (path) => async () => { const ok = await post(path); draw(ok ? T.done : T.err); };
-      box.append(el('p', { class: 'cta-row' },
+      box.append(el('div', { class: 'acc-actions' },
         el('button', { class: 'linkbtn', type: 'button', onclick: out('logout') }, T.out),
         el('button', { class: 'linkbtn', type: 'button', onclick: out('logout-all') }, T.outAll),
-        el('button', { class: 'linkbtn', type: 'button', onclick: () => { ask.hidden = false; } }, T.del)), ask);
+        el('button', { class: 'linkbtn acc-del', type: 'button', onclick: () => { ask.hidden = false; } }, T.del)), ask);
       ask.append(T.delAsk, ' ', el('button', { class: 'btn ghost', type: 'button', onclick: out('delete') }, T.delYes), ' ', el('button', { class: 'linkbtn', type: 'button', onclick: () => { ask.hidden = true; } }, T.cancel));
       box.append(el('p', { class: 'note', html: T.privacy }));
     }
