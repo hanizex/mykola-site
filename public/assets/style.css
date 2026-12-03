@@ -1356,3 +1356,9 @@ header.site a.acct.in::before { content: ""; display: inline-block; width: 7px; 
 .acc-actions .acc-del:hover { opacity: 1; }
 .mx-saved-mini { color: #34d399; font-size: .85rem; }
 .mx-saved a { margin-left: 8px; }
+/* Standard start: its own highlighted block (owner, 3 Dec 2026) */
+.mx-std { margin: 20px 0 8px; padding: 18px 20px; border-radius: 16px; border: 1px solid rgba(251,191,36,.55);
+  background: linear-gradient(135deg, rgba(251,191,36,.12), rgba(139,92,246,.10)); }
+.mx-std h3 { margin: 2px 0 6px; }
+.mx-std .mx-start { margin-bottom: 0; }
+.mx-std-tag { display: inline-block; margin: 0; padding: 2px 10px; border-radius: 999px; background: #fbbf24; color: #1c1c1a; font-size: .75rem; font-weight: 800; letter-spacing: .06em; }

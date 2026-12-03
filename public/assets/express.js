@@ -241,7 +241,12 @@
       } }, p.default ? T.start : fmt((p.mode === 'standard' ? T.startStandard : T.startPlan) || '{n} questions', { n: p.items, m: p.minutes }));
       return b;
     };
-    const start = plans.map(startBtn);   // M5.8: laid out with a flex gap (no indent when the second button wraps)
+    // owner (3 Dec 2026): Standard is easy to miss among the Express buttons, so it gets its own highlighted block
+    const start = plans.filter((p) => p.mode !== 'standard').map(startBtn);   // M5.8: laid out with a flex gap (no indent when the second button wraps)
+    const stdPlan = plans.find((p) => p.mode === 'standard');
+    const stdBox = stdPlan ? h('section', { class: 'mx-std', 'aria-labelledby': 'mx-std-h' },
+      h('p', { class: 'mx-std-tag' }, T.stdTag), h('h3', { id: 'mx-std-h' }, T.stdH), say(fmt(T.stdText, { n: stdPlan.items, m: stdPlan.minutes })),
+      h('p', { class: 'mx-start' }, (() => { const b = startBtn(stdPlan); b.className = 'btn'; b.textContent = stdPlan.sign_in ? T.stdSignIn : T.stdStart; return b; })())) : '';
     // A visitor's account lives only in this browser's cookie, so signing out is confirmed first.
     // Signed in to the site account: sign out of it too (the attempts stay in the account). Anonymous: this browser forgets them.
     const signOut = async () => {
@@ -250,7 +255,7 @@
     };
     const out = h('button', { class: 'linkbtn', type: 'button', onclick: () => (me.owner || LINKED.length ? signOut() : confirmBox(outP, T.signOutVisitor, T.confirmSignOut, signOut)) }, T.signOut);
     const outP = h('p', {}, out);
-    show(say(fmt(T.dashIntro, { n: me.plan.items, m: me.plan.minutes })), h('p', { class: 'mx-start' }, start), h('h2', {}, T.attemptsH), list, outP, ...(me.owner ? [campaignLinks()] : []), privacyLink());
+    show(say(fmt(T.dashIntro, { n: me.plan.items, m: me.plan.minutes })), h('p', { class: 'mx-start' }, start), stdBox, h('h2', {}, T.attemptsH), list, outP, ...(me.owner ? [campaignLinks()] : []), privacyLink());
   }
 
   // M7.2: owner only. Ready campaign links to the start page, copied with one click (no hand-made UTMs). English: owner tool.
