@@ -1,0 +1,10 @@
+{
+  "name": "mykola-account",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/test.mjs",
+    "release:preview": "node scripts/release.mjs preview",
+    "release:production": "node scripts/release.mjs production"
+  }
+}

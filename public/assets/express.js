@@ -104,9 +104,11 @@
     moreBox()?.replaceChildren();
     title.textContent = m ? T.expressTitle : T.heroTitle;
     show(say(T.loading));
-    const me = await api('GET', '/me');
+    // sign-in belongs to the whole site (/api/auth, owner 3 Dec 2026): which providers are on and which this person linked
+    const [me, acc] = await Promise.all([api('GET', '/me'), fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
     if (me.status === 503 || me.status === 0 || me.status >= 500) return unavailable();
-    OPEN = !!me.data.open; IS_OWNER = !!me.data.owner; AUTH = me.data.auth || AUTH; LINKED = me.data.linked || [];
+    OPEN = !!me.data.open; IS_OWNER = !!me.data.owner;
+    AUTH = (acc && acc.available) || { google: false, telegram: false }; LINKED = acc && acc.signed_in ? acc.linked : [];
     if (!me.data.authenticated) return access();
     if (location.hash === '#owner' && !me.data.owner) return access();   // M6.3: owner sign-in only at #owner
     if (m && m[1] === 'a') return attempt(m[2]);
@@ -169,7 +171,7 @@
   // Sign-in (owner, 3 Dec 2026; Anty's design): never before question 1; offered after 3 answers, on Pause and under the
   // final result, and on the start screen for a returning person on a new device. Google or Telegram, no passwords.
   const authOn = () => !IS_OWNER && (AUTH.google || AUTH.telegram);
-  const authHref = (provider) => `${API}/auth/${provider}/start?return=${encodeURIComponent(location.pathname + location.hash)}`;
+  const authHref = (provider) => `/api/auth/${provider}/start?return=${encodeURIComponent(location.pathname + location.hash)}`;
   function saveBox(kind) {
     if (!authOn()) return '';
     if (LINKED.length) return h('p', { class: 'note mx-saved' }, fmt(T.savedTo, { p: LINKED.map((x) => (x === 'google' ? 'Google' : 'Telegram')).join(', ') }));
@@ -230,8 +232,12 @@
     };
     const start = plans.map(startBtn);   // M5.8: laid out with a flex gap (no indent when the second button wraps)
     // A visitor's account lives only in this browser's cookie, so signing out is confirmed first.
-    const signOut = async () => { await api('POST', '/logout'); route(); };
-    const out = h('button', { class: 'linkbtn', type: 'button', onclick: () => (me.owner ? signOut() : confirmBox(outP, T.signOutVisitor, T.confirmSignOut, signOut)) }, T.signOut);
+    // Signed in to the site account: sign out of it too (the attempts stay in the account). Anonymous: this browser forgets them.
+    const signOut = async () => {
+      if (LINKED.length) await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => null);
+      await api('POST', '/logout'); route();
+    };
+    const out = h('button', { class: 'linkbtn', type: 'button', onclick: () => (me.owner || LINKED.length ? signOut() : confirmBox(outP, T.signOutVisitor, T.confirmSignOut, signOut)) }, T.signOut);
     const outP = h('p', {}, out);
     show(say(fmt(T.dashIntro, { n: me.plan.items, m: me.plan.minutes })), h('p', { class: 'mx-start' }, start), h('h2', {}, T.attemptsH), list, outP, ...(me.owner ? [campaignLinks()] : []), privacyLink());
   }

@@ -12,9 +12,10 @@
       "database_id": "f7cdd98d-3d4c-4c66-adec-91b4d152193e"
     }
   ],
-  // Managerial DNA (Express) pilot: the private Worker behind /api/challenge/express/*.
+  // Managerial DNA (Express): the private Worker behind /api/challenge/express/*.
+  // Site-wide account (sign-in for every feature): the Worker behind /api/auth/* (account/ in this repo).
   // This file is the source of truth for bindings: a `wrangler pages deploy` replaces what the dashboard has.
-  "services": [{ "binding": "EXPRESS", "service": "mdna-express" }],
+  "services": [{ "binding": "EXPRESS", "service": "mdna-express" }, { "binding": "ACCOUNT", "service": "mykola-account" }],
   "env": {
     "preview": {
       "d1_databases": [
@@ -24,7 +25,7 @@
           "database_id": "f7cdd98d-3d4c-4c66-adec-91b4d152193e"
         }
       ],
-      "services": [{ "binding": "EXPRESS", "service": "mdna-express-preview" }]
+      "services": [{ "binding": "EXPRESS", "service": "mdna-express-preview" }, { "binding": "ACCOUNT", "service": "mykola-account-preview" }]
     }
   }
 }

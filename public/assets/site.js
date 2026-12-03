@@ -14,6 +14,26 @@
     els.forEach((el) => el.classList.add('in'));
   }
 
+  // --- site account: "Sign in" or "Account" in the header of every page (owner, 3 Dec 2026) ---
+  // Reads only the readable mk_in flag cookie set at sign-in, so a page view makes no extra request.
+  try {
+    const head = document.querySelector('header.site .wrap');
+    if (head && !location.pathname.startsWith('/r/') && !location.pathname.startsWith('/uk/r/')) {
+      const uk = document.documentElement.lang === 'uk';
+      const signed = /(?:^|;\s*)mk_in=1(?:;|$)/.test(document.cookie);
+      const onAccount = /^\/(uk\/)?account\/$/.test(location.pathname);
+      const a = document.createElement('a');
+      a.className = 'acct';
+      a.href = (uk ? '/uk' : '') + '/account/' + (onAccount ? '' : '?return=' + encodeURIComponent(location.pathname + location.hash));
+      a.textContent = signed ? (uk ? 'Акаунт' : 'Account') : (uk ? 'Увійти' : 'Sign in');
+      if (onAccount) a.setAttribute('aria-current', 'page');
+      let nav = head.querySelector('nav');
+      if (!nav) { nav = document.createElement('nav'); head.append(nav); }
+      const lang = nav.querySelector('a[hreflang]');
+      nav.insertBefore(a, lang || null);
+    }
+  } catch (e) { /* the header link is a convenience */ }
+
   // --- analytics ---
   if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
   // Only the production site counts: preview and deployment URLs (QA, tests) share the same database and analytics site.

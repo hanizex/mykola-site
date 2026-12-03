@@ -1,0 +1,38 @@
+# Site-wide account service for mykola.pages.dev (owner, 3 Dec 2026): Google and Telegram sign-in for every feature.
+# No public URL: reached only through service bindings. The Pages project "mykola" forwards /api/auth/* (binding ACCOUNT:
+# production -> mykola-account, previews -> mykola-account-preview); products (the Express Worker and later ones) bind it
+# as ACCOUNT too and call /internal/session.
+# Secrets (set by the owner with `wrangler secret put`, never in this file): GOOGLE_CLIENT_SECRET, TELEGRAM_BOT_TOKEN,
+# ACCOUNT_PEPPER (random key for the provider-id hashes; without it sign-in stays off).
+name = "mykola-account"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+workers_dev = false
+preview_urls = false
+
+[vars]
+ACCOUNT_ENABLED = "true"   # rollback switch: "false" -> sign-in off everywhere, /me says signed out
+GOOGLE_CLIENT_ID = ""
+TELEGRAM_BOT_USERNAME = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mykola-account"
+database_id = "44074e74-b331-4c0d-9006-53016cd1ecd0"
+migrations_dir = "migrations"
+
+[env.preview]
+name = "mykola-account-preview"
+workers_dev = false
+preview_urls = false
+
+[env.preview.vars]
+ACCOUNT_ENABLED = "true"
+GOOGLE_CLIENT_ID = ""
+TELEGRAM_BOT_USERNAME = ""
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "mykola-account-preview"
+database_id = "7f5c6844-cc91-4736-90b1-127d63d6065f"
+migrations_dir = "migrations"

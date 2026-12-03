@@ -1,0 +1,128 @@
+// Account service API tests (run by scripts/test.mjs against a local Worker; ACCOUNT_BASE is its address).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash, createHmac } from 'node:crypto';
+
+const BASE = process.env.ACCOUNT_BASE || 'http://127.0.0.1:8791';
+const req = async (method, path, headers = {}) => {
+  const r = await fetch(BASE + path, { method, headers, redirect: 'manual' });
+  const text = await r.text();
+  let body = null; try { body = JSON.parse(text); } catch {}
+  return { status: r.status, headers: r.headers, text, body, location: r.headers.get('location') || '' };
+};
+const cookies = (h) => (h.getSetCookie ? h.getSetCookie() : []).map((c) => c.split(';')[0]);
+const cookieVal = (h, name) => cookies(h).find((c) => c.startsWith(name + '='));
+const tgParams = (id, token = 'local-test-bot-token') => {
+  const d = { id: String(id), first_name: 'Test', auth_date: String(Math.floor(Date.now() / 1000)) };
+  const check = Object.keys(d).sort().map((k) => `${k}=${d[k]}`).join('\n');
+  return new URLSearchParams({ ...d, hash: createHmac('sha256', createHash('sha256').update(token).digest()).update(check).digest('hex') });
+};
+let ipN = 0; const ip = () => `10.1.0.${++ipN}`;
+// One sign-in round trip. `session` = the browser's mk_s cookie (or none). Returns the new mk_s cookie and the redirect.
+async function signIn(provider, id, { session, ret = '/challenge/express/' } = {}) {
+  const h = { 'cf-connecting-ip': ip(), ...(session ? { cookie: session } : {}) };
+  const st = await req('GET', `/api/auth/${provider}/start?return=${encodeURIComponent(ret)}`, h);
+  const state = cookieVal(st.headers, 'mk_auth');
+  assert.ok(state, 'state cookie');
+  const cookie = [state, session].filter(Boolean).join('; ');
+  let cb;
+  if (provider === 'google') {
+    assert.equal(st.status, 302);
+    const u = new URL(st.location);
+    assert.equal(u.origin, 'https://accounts.example');
+    assert.equal(u.searchParams.get('scope'), 'openid');
+    assert.equal(u.searchParams.get('redirect_uri'), `${BASE}/api/auth/google/callback`);
+    cb = await req('GET', `/api/auth/google/callback?code=${id}&state=${u.searchParams.get('state')}`, { cookie });
+  } else {
+    assert.equal(st.status, 200);
+    assert.match(st.text, /data-telegram-login="TestLoginBot"/);
+    assert.match(st.text, new RegExp(`data-auth-url="${BASE}/api/auth/telegram/callback"`));
+    cb = await req('GET', '/api/auth/telegram/callback?' + tgParams(id), { cookie });
+  }
+  assert.equal(cb.status, 302);
+  return { session: cookieVal(cb.headers, 'mk_s'), hint: cookieVal(cb.headers, 'mk_in'), location: cb.location, all: cookies(cb.headers) };
+}
+const me = async (session) => (await req('GET', '/api/auth/me', session ? { cookie: session } : {})).body;
+const accountId = async (session) => {
+  const r = await req('GET', '/internal/session', { 'x-session': (session || '').split('=')[1] || '' });
+  return r.status === 200 ? r.body.account_id : null;
+};
+
+test('signed out: /me says so and lists the available providers; internal lookup refuses', async () => {
+  assert.deepEqual(await me(), { signed_in: false, linked: [], available: { google: true, telegram: true } });
+  assert.equal((await req('GET', '/internal/session')).status, 401);
+  assert.equal((await req('GET', '/internal/session', { 'x-session': 'f'.repeat(64) })).status, 401);
+  assert.equal((await req('GET', '/api/auth/apple/start')).status, 404, 'unknown provider');
+  assert.equal((await req('GET', '/api/auth/me', {})).headers.get('cache-control'), 'private, no-store');
+});
+
+test('Telegram sign-in: a site-wide session and a readable hint; the return path keeps its hash', async () => {
+  const r = await signIn('telegram', 1001, { ret: '/uk/challenge/express/#a=' + 'a'.repeat(32) });
+  assert.equal(r.location, `${BASE}/uk/challenge/express/#a=${'a'.repeat(32)}`, 'own hash kept, no flag added');
+  assert.match(r.session, /^mk_s=[0-9a-f]{64}$/);
+  assert.equal(r.hint, 'mk_in=1');
+  assert.ok(r.all.includes('mk_auth=0'), 'state cookie cleared');
+  const m = await me(r.session);
+  assert.equal(m.signed_in, true); assert.deepEqual(m.linked, ['telegram']);
+  assert.match(await accountId(r.session), /^[0-9a-f]{32}$/);
+});
+
+test('Google added to a signed-in account; Google alone on another browser opens the same account', async () => {
+  const t = await signIn('telegram', 2002, { ret: '/' });
+  assert.equal(t.location, `${BASE}/#signin=ok`);
+  const id = await accountId(t.session);
+  const g = await signIn('google', 'g-2002', { session: t.session, ret: '/blog/' });
+  assert.equal(g.location, `${BASE}/blog/#signin=ok`);
+  assert.equal(await accountId(g.session), id, 'same account');
+  assert.deepEqual((await me(g.session)).linked, ['telegram', 'google']);
+  assert.equal(await accountId(t.session), null, 'the session before sign-in ended');
+  const other = await signIn('google', 'g-2002');
+  assert.equal(await accountId(other.session), id, 'returning person, another browser');
+});
+
+test('a forged, replayed, foreign or stateless callback fails; bad return paths go home', async () => {
+  const st = await req('GET', '/api/auth/telegram/start', { 'cf-connecting-ip': ip() });
+  const state = cookieVal(st.headers, 'mk_auth');
+  const forged = tgParams(3003); forged.set('id', '1');
+  assert.equal((await req('GET', '/api/auth/telegram/callback?' + forged, { cookie: state })).location, `${BASE}/#signin=failed`);
+  assert.equal((await req('GET', '/api/auth/telegram/callback?' + tgParams(3003), { cookie: state })).location, `${BASE}/#signin=failed`, 'state used once');
+  assert.equal((await req('GET', '/api/auth/telegram/callback?' + tgParams(3003))).location, `${BASE}/#signin=failed`, 'no state cookie');
+  assert.equal((await req('GET', '/api/auth/telegram/callback?' + tgParams(3003, 'other-bot'), { cookie: cookieVal((await req('GET', '/api/auth/telegram/start', { 'cf-connecting-ip': ip() })).headers, 'mk_auth') })).location,
+    `${BASE}/#signin=failed`, 'another bot');
+  // Google: the state in the URL must match the cookie, and a refused code fails
+  const gs = await req('GET', '/api/auth/google/start?return=/cv/', { 'cf-connecting-ip': ip() });
+  const gstate = new URL(gs.location).searchParams.get('state');
+  assert.equal((await req('GET', `/api/auth/google/callback?code=x&state=${'0'.repeat(64)}`, { cookie: cookieVal(gs.headers, 'mk_auth') })).location, `${BASE}/#signin=failed`);
+  const gs2 = await req('GET', '/api/auth/google/start?return=/cv/', { 'cf-connecting-ip': ip() });
+  assert.equal((await req('GET', `/api/auth/google/callback?code=bad&state=${new URL(gs2.location).searchParams.get('state')}`, { cookie: cookieVal(gs2.headers, 'mk_auth') })).location, `${BASE}/cv/#signin=failed`);
+  assert.ok(gstate);
+  for (const bad of ['https://evil.example/', '//evil.example/', '/api/auth/logout'])
+    assert.equal((await signIn('telegram', 3004, { ret: bad })).location, `${BASE}/#signin=ok`, bad);
+});
+
+test('sign-in starts are limited per IP', async () => {
+  const h = { 'cf-connecting-ip': '10.9.9.9' };
+  for (let i = 0; i < 20; i++) assert.equal((await req('GET', '/api/auth/telegram/start', h)).status, 200);
+  assert.equal((await req('GET', '/api/auth/telegram/start', h)).status, 429);
+  assert.equal((await req('GET', '/api/auth/telegram/start', { 'cf-connecting-ip': '10.9.9.8' })).status, 200, 'another IP is not affected');
+});
+
+test('sign out here, sign out everywhere, delete the account', async () => {
+  const a = await signIn('telegram', 4004), b = await signIn('telegram', 4004);
+  const id = await accountId(a.session);
+  assert.equal(await accountId(b.session), id);
+  const out = await req('POST', '/api/auth/logout', { cookie: a.session });
+  assert.ok(cookies(out.headers).includes('mk_in=0'));
+  assert.equal(await accountId(a.session), null); assert.equal(await accountId(b.session), id, 'other device still signed in');
+  const c = await signIn('telegram', 4004);
+  await req('POST', '/api/auth/logout-all', { cookie: c.session });
+  assert.equal(await accountId(b.session), null); assert.equal(await accountId(c.session), null);
+  const d = await signIn('telegram', 4004);
+  assert.equal(await accountId(d.session), id);
+  await req('POST', '/api/auth/delete', { cookie: d.session });
+  assert.equal(await accountId(d.session), null);
+  const e = await signIn('telegram', 4004);
+  assert.notEqual(await accountId(e.session), id, 'after deletion the same Telegram account starts a new account');
+  const stale = await req('GET', '/api/auth/me', { cookie: 'mk_in=1; ' + d.session });
+  assert.equal(stale.body.signed_in, false); assert.ok(cookies(stale.headers).includes('mk_in=0'), 'a stale hint is cleared');
+});
