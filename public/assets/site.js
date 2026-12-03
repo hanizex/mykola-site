@@ -34,6 +34,31 @@
     }
   } catch (e) { /* the header link is a convenience */ }
 
+  // --- phones (under 640 px): a one-row header (name, language, menu button); the links open in a panel below ---
+  // (owner's phone test, Anty entry 37). Links are moved, not copied, and move back on a wider screen.
+  try {
+    const header = document.querySelector('header.site'), nav = header && header.querySelector('nav');
+    const links = nav ? [...nav.querySelectorAll('a:not([hreflang])')] : [];
+    if (links.length >= 2) {
+      const uk = document.documentElement.lang === 'uk', mq = matchMedia('(max-width: 639px)');
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'navbtn'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'site-menu');
+      btn.setAttribute('aria-label', uk ? 'Меню' : 'Menu');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+      const panel = document.createElement('div'), inner = document.createElement('div');
+      panel.id = 'site-menu'; panel.className = 'site-menu'; panel.hidden = true; inner.className = 'wrap'; panel.append(inner);
+      const setOpen = (on) => { panel.hidden = !on; header.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); };
+      btn.addEventListener('click', () => setOpen(panel.hidden));
+      inner.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); } });
+      const apply = () => {
+        if (mq.matches) { inner.append(...links); nav.append(btn); header.append(panel); header.classList.add('has-menu'); }
+        else { setOpen(false); nav.prepend(...links); btn.remove(); panel.remove(); header.classList.remove('has-menu'); }
+      };
+      mq.addEventListener('change', apply); apply();
+    }
+  } catch (e) { /* without it the header wraps as before */ }
+
   // --- analytics ---
   if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
   // Only the production site counts: preview and deployment URLs (QA, tests) share the same database and analytics site.

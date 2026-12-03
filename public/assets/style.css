@@ -1321,3 +1321,28 @@ button.mx-scan-pill { cursor: pointer; }
 .mx-name-status:empty { display: none; }
 .mx-speed { margin: 10px 0; padding: 12px 14px; border-radius: 12px; background: rgba(139,92,246,.10); }
 .mx-start-note { margin-top: 6px; }
+
+/* M6.5b (owner's phone test, Anty entry 37) ------------------------------------------------------------------------- */
+/* phones: a one-row header (name, language, menu button); the links open in a panel under it (site.js) */
+.navbtn { display: none; }
+@media (max-width: 639px) {
+  header.site.has-menu .wrap { flex-wrap: nowrap; gap: 12px; }
+  header.site.has-menu a.brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header.site.has-menu nav { flex-wrap: nowrap; align-items: center; gap: 0 4px; flex: 0 0 auto; }
+  header.site.has-menu nav a { margin: 0; padding: 6px 4px; }
+  header.site .navbtn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: -6px -8px -6px 0;
+    padding: 0; border: 0; border-radius: 10px; background: none; color: var(--head, #e6edf3); cursor: pointer; }
+  header.site .navbtn:focus-visible { outline: 2px solid #5b9bf8; outline-offset: 2px; }
+  header.site.open .navbtn { background: rgba(148,163,184,.14); }
+  header.site .site-menu .wrap { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-top: 8px; }
+  header.site .site-menu a { display: block; padding: 12px 2px; border-top: 1px solid var(--line, rgba(148,163,184,.2)); color: var(--head, #e6edf3); text-decoration: none; font-size: 1.05rem; }
+  header.site .site-menu a[aria-current="page"] { font-weight: 600; }
+}
+/* inside a question: no breadcrumb (it left the test) and no repeated page title (kept for screen readers) */
+main.mx.mx-in:has(.mx-q) > p.note:first-child { display: none; }
+main.mx.mx-in:has(.mx-q) #mx-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; }
+#mx { scroll-margin-top: 8px; }
+/* the small DNA helix in the scan pill and the praise callout */
+.mx-hx { display: inline-flex; vertical-align: -2px; margin-right: 5px; }
+.mx-hx svg { display: block; }
+.mx-thanks .mx-spark .mx-hx { margin: 2px 0 0; color: #fbbf24; }

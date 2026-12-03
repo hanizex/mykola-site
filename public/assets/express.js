@@ -309,6 +309,10 @@
     return order;
   }
   const TIER_STAGE = { scanning: 'coral', emerging: 'teal', unlocked: 'amber', ready: 'green', gold: 'gold', rare_zero: 'violet' };
+  // M6.5b: a small DNA helix instead of the ★ / ✦ marks in the scan pill and the praise callout
+  const HELIX = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 1.5c0 4.5 6 3.5 6 6.5s-6 2-6 6.5"/><path d="M11 1.5c0 4.5-6 3.5-6 6.5s6 2 6 6.5"/><path d="M6.2 4.2h3.6M6.2 11.8h3.6"/></svg>';
+  const helix = () => { const e = document.createElement('span'); e.className = 'mx-hx'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = HELIX; return e; };
+  const pillLabel = (text) => { const m = String(text).match(/^[✦★]\s*(.*)$/); return m ? [helix(), m[1]] : [text]; };
   const pillKey = (d) => (!d ? 't0' : d.tier === 'rare_zero' ? 'rare' : d.tier === 'gold' ? 't6' : d.confirmed_count >= 1 ? 't5'
     : d.strong_count >= 4 ? 't4' : d.strong_count === 3 ? 't3' : d.strong_count === 2 ? 't2' : d.strong_count === 1 ? 't1'
     : d.scanned_count >= 18 ? 'full' : d.card_possible ? 'peak' : d.secondary_hits > 0 ? 'aura' : 't0');
@@ -317,8 +321,8 @@
     const d = p.dna, ex = p.explored || [];
     const stage = d ? TIER_STAGE[d.tier] || 'coral' : pc >= 75 ? 'gold' : pc >= 50 ? 'green' : pc >= 25 ? 'amber' : 'coral';
     const key = pillKey(d), pillText = (T.dnaPill && T.dnaPill[key]) || fmt(T.scanPill, { x: ex.filter(Boolean).length, t: ex.length || 18 });
-    const pill = A && A.id && n < of ? h('button', { class: 'mx-scan-pill ' + stage, type: 'button', 'aria-expanded': 'false', onclick: () => scanHint(pill, p) }, pillText)
-      : h('span', { class: 'mx-scan-pill ' + stage }, pillText);
+    const pill = A && A.id && n < of ? h('button', { class: 'mx-scan-pill ' + stage, type: 'button', 'aria-expanded': 'false', onclick: () => scanHint(pill, p) }, ...pillLabel(pillText))
+      : h('span', { class: 'mx-scan-pill ' + stage }, ...pillLabel(pillText));
     let strip = '';
     if (d && d.nodes) {
       const same = lastDnaAttempt === A.id && lastDna ? lastDna : null, order = shuffled(d.nodes.length, A.id);
@@ -364,12 +368,15 @@
     const d = p && p.dna, a = (p && p.answered) || 0;
     const stage = d ? TIER_STAGE[d.tier] || 'coral' : 'coral';
     // M6.4: the praise sits in its own tinted callout, clearly apart from the next question
-    const callout = (text, gene) => h('div', { class: `mx-thanks ${stage}${gene ? ' gene' : ''}`, role: 'status' }, h('span', { class: 'mx-spark', 'aria-hidden': 'true' }, '✨'), h('span', {}, text));
+    const callout = (text, gene) => h('div', { class: `mx-thanks ${stage}${gene ? ' gene' : ''}`, role: 'status' }, h('span', { class: 'mx-spark' }, helix()), h('span', {}, text));
     if (geneHit) { const g = geneHit; geneHit = null; return callout(fmt(g.confirmed ? T.geneConfirmed : T.geneActivated, { gene: ukT(g.title.uk, g.title.en) }), true); }
     let key = pillKey(d);
     if (key === 't0' && a >= 6) key = 'mid';
-    const bank = (T.dnaPraise && T.dnaPraise[key]) || T.thanksEarly;
+    let bank = (T.dnaPraise && T.dnaPraise[key]) || T.thanksEarly;
     if (!bank || !bank.length) return '';
+    // M6.5b: before the first answer only the start line; after it "good start"; no pace praise before 2 answers
+    // (the t0 bank is ordered: start, good start, pace)
+    if (key === 't0') { if (a === 0) return callout(bank[0]); if (a === 1) return callout(bank[1] || bank[0]); bank = bank.slice(1); }
     const k = (parseInt(String(A.id).slice(0, 6), 16) + a) % bank.length;
     return callout(fmt(bank[k], { strong: d ? d.strong_count : 0, auras: d ? d.secondary_hits : 0, answered: a }));
   }
@@ -471,8 +478,10 @@
     show(progressBox(prog, q.seq), halfway(prog) || thanks(prog), form);
     debugLoad();
     if (rank) debugSelect(order.slice(0, sel.min));
-    // M6.5: every new question starts at the top (on a phone the counter and the scan stay in view)
-    window.scrollTo(0, 0);
+    // M6.5b: every new question starts at the scan block (counter, DNA strip, praise), just under the sticky header,
+    // not at the page top (the site header would need scrolling past on a phone)
+    const hdr = document.querySelector('header.site'), top = root.getBoundingClientRect().top + window.scrollY - (hdr ? hdr.offsetHeight : 0) - 8;
+    window.scrollTo({ top: Math.max(0, top), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     legend.focus({ preventScroll: true });
     sendEvents([{ type: 'display', display_id: q.display_id }].concat(document.visibilityState === 'visible' ? [{ type: 'visibility', visible: true }] : []));
     startBeat();
@@ -1018,8 +1027,15 @@
       const titleRows = Math.max(...r.map((i) => balancedPx(items[i].title, ts, 800, w - 2 * padX).slice(0, tr).length));
       return { r, w, titleRows, h: Math.max(...r.map((i) => hOf(items[i], w))) }; });
     let total = plan.reduce((a, p) => a + p.h, 0) + (plan.length - 1) * gap;
-    const k = total > area ? area / total : 1; total *= k;
-    let y = F.top + (area - total) / 2;
+    // M6.5b: the Speedrunner card gets a gold lightning bolt above its box, so the body is balanced, not half empty
+    const bolt = c.kind === 'speedrun' ? (square ? 190 : 104) : 0, boltGap = bolt ? (square ? 28 : 14) : 0;
+    const k = total + bolt + boltGap > area ? (area - bolt - boltGap) / total : 1; total *= k;
+    let y = F.top + (area - total - bolt - boltGap) / 2;
+    if (bolt) {
+      const bw = bolt * 0.6, bx = W / 2 - bw / 2, P = (px, py) => `${(bx + px * bw).toFixed(1)} ${(y + py * bolt).toFixed(1)}`;
+      svg.append(s('path', { d: `M${P(0.62, 0)} L${P(0.05, 0.58)} L${P(0.45, 0.58)} L${P(0.3, 1)} L${P(0.95, 0.38)} L${P(0.55, 0.38)} Z`, fill: '#fbbf24', stroke: '#fde68a', 'stroke-width': '2', 'stroke-linejoin': 'round' }));
+      y += bolt + boltGap;
+    }
     for (const p of plan) {
       const rowW = p.r.length * p.w + (p.r.length - 1) * gap, x0 = F.pad + (full - rowW) / 2;
       p.r.forEach((i, j) => box(x0 + j * (p.w + gap), y, p.w, p.h * k, items[i], p.r.length > 1 ? p.titleRows : 1));
