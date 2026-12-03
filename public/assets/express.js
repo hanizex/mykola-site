@@ -430,6 +430,7 @@
         selected = rank ? order.slice(0, sel.min) : [...choices.querySelectorAll('input:checked')].map((x) => x.value);
         const ok = selected.length === 0 ? unsure.checked || !!text : selected.length >= sel.min && selected.length <= sel.max;
         if (!ok) { msg.textContent = T.needSelection; msg.hidden = false; return; }
+        msg.hidden = true;
       }
       form.querySelectorAll('button').forEach((b) => { b.disabled = true; });
       if (!skip) { const sb = form.querySelector('button[type=submit]'); sb.classList.add('busy'); sb.setAttribute('aria-busy', 'true'); }   // M6.5: at once
@@ -934,7 +935,7 @@
   // Wide (link previews): 1 centred hero box, 2-3 columns, 4 in a 2x2 grid. Boxes are as tall as their content; type
   // grows when there are fewer traits. Every box is clipped (M5.2), so nothing can reach the next one.
   const CARD_TYPE = {   // [title, badge, praise, praise line height, title rows, praise rows]
-    square: { 1: [52, 28, 34, 44, 2, 3], 2: [46, 26, 30, 40, 2, 2], 3: [40, 24, 28, 36, 2, 2], 4: [34, 22, 24, 30, 2, 3] },
+    square: { 1: [52, 28, 34, 44, 2, 3], 2: [46, 26, 30, 40, 2, 2], 3: [36, 22, 24, 30, 2, 2], 4: [34, 22, 24, 30, 2, 3] },   // 3: smaller since the M6.5 framework strip
     wide: { 1: [46, 26, 30, 38, 2, 3], 2: [36, 24, 26, 34, 2, 3], 3: [30, 22, 22, 28, 3, 4], 4: [28, 20, 20, 26, 1, 2] },
   };
   // M6.5 (owner, with the correction of 3 Dec 2026): the framework behind the result, not a claim that 24 questions
@@ -967,7 +968,7 @@
   function cardSvg(c, tone, opts = {}) {
     const square = opts.layout === 'square', W = square ? 1080 : 1200, H = square ? 1080 : 630, name = opts.name || tx(c.name);
     const F = square
-      ? { pad: 60, brandY: 96, brand: 26, nameY: 172, name: 58, nameMin: 40, seal: { cx: W - 150, cy: 150, r: 74, m: 34 }, scopeY: 238, top: 330, bottom: 872,
+      ? { pad: 60, brandY: 96, brand: 26, nameY: 172, name: 58, nameMin: 40, seal: { cx: W - 150, cy: 150, r: 74, m: 34 }, scopeY: 238, top: 322, bottom: 872,
           rule: 886, bar: 898, barW: 840, ctxY: 940, ctx: 24, dateY: 976, date: 22, signY: 1012, sign: 20, qr: [906, 902, 124] }
       : { pad: 44, brandY: 70, brand: 20, nameY: 122, name: 46, nameMin: 30, seal: { cx: W - 112, cy: 104, r: 60, m: 24, arm: 36 }, top: 148, bottom: 474,
           rule: 486, bar: 496, barW: 660, ctxY: 536, ctx: 20, dateY: 564, date: 17, signY: 592, sign: 16, qr: [1066, 490, 94] };
@@ -1005,7 +1006,7 @@
       sub.forEach((line, j) => gr.append(s('text', { x: x + padX, y: top + 10 + sl * (j + 1) - (sl - ss), fill: '#e6edf3', 'font-family': FONT, 'font-size': ss }, line)));
     };
     // cells: rows of boxes; each row as tall as its tallest box; the block is centred in the body
-    const full = W - 2 * F.pad, gap = 20, area = F.bottom - F.top;
+    const full = W - 2 * F.pad, gap = square && n === 3 ? 14 : 20, area = F.bottom - F.top;
     const rowsOf = square ? (n === 4 ? [[0, 1], [2, 3]] : items.slice(0, n).map((_, i) => [i])) : (n === 4 ? [[0, 1], [2, 3]] : [items.slice(0, n).map((_, i) => i)]);
     const plan = rowsOf.map((r) => { const w = r.length === 1 && !square && n === 1 ? Math.min(full, 860) : (full - (r.length - 1) * gap) / r.length;
       const titleRows = Math.max(...r.map((i) => balancedPx(items[i].title, ts, 800, w - 2 * padX).slice(0, tr).length));

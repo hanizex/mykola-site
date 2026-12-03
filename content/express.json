@@ -463,7 +463,7 @@
     "speedrunAgain": "Try again for real",
     "openReportElsewhere": "Open report on another device",
     "openReportText": "Save this private link to open this report on your phone or another computer in one click. Anyone with the link can open it, so keep it to yourself.",
-    "startNote": "No sign-up. Your answers stay private, and you decide later whether to share your result.",
+    "startNote": "Your answers stay private, and you decide later whether to share your result.",
     "privacyShort": "Privacy"
   },
   "uk": {
@@ -930,7 +930,7 @@
     "speedrunAgain": "Пройти по-справжньому",
     "openReportElsewhere": "Відкрити звіт на іншому пристрої",
     "openReportText": "Збережіть це приватне посилання, щоб відкрити цей звіт на телефоні чи іншому комп'ютері в один клік. Хто має посилання, може його відкрити, тож не діліться ним.",
-    "startNote": "Без реєстрації. Ваші відповіді приватні, а ділитися результатом чи ні, вирішуєте ви.",
+    "startNote": "Ваші відповіді приватні, а ділитися результатом чи ні, вирішуєте ви.",
     "privacyShort": "Конфіденційність"
   }
 }
