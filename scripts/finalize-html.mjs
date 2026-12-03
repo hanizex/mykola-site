@@ -9,6 +9,7 @@
 import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const META = '<meta name="color-scheme" content="dark">\n  <meta name="theme-color" content="#0a0d12">\n  <meta name="text-scale" content="scale">';
@@ -48,6 +49,7 @@ function* walk(dir) {
   }
 }
 
+const SITE_JS_V = createHash('sha256').update(readFileSync(join(PUBLIC, 'assets/site.js'))).digest('hex').slice(0, 10);
 let changed = 0;
 for (const f of walk(PUBLIC)) {
   const html = readFileSync(f, 'utf8');
@@ -63,6 +65,7 @@ for (const f of walk(PUBLIC)) {
     const id = (out.match(/<main[^>]*\bid="([^"]+)"/i) || [])[1] || 'main';
     out = out.replace(/(<body[^>]*>)/i, `$1\n  <a class="skip" href="#${id}">${SKIP[lang]}</a>`);
   }
+  out = out.replace(/\/assets\/site\.js(\?v=[0-9a-f]+)?"/g, `/assets/site.js?v=${SITE_JS_V}"`);
   if (out !== html) { writeFileSync(f, out); changed++; }
 }
 console.log(`finalize-html: ${changed} pages updated`);
