@@ -1350,9 +1350,9 @@ main.mx.mx-in:has(.mx-q) #mx-title { position: absolute; width: 1px; height: 1px
 /* M6.6 (owner review, Anty entry 38) ------------------------------------------------------------------------------- */
 html.mk-in .anon-only { display: none; }
 header.site a.acct.in::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #10b981; vertical-align: 1px; }
-.acc-status { display: inline-block; margin: 0 0 14px; padding: 6px 12px; border-radius: 999px; background: rgba(16,185,129,.12); color: #059669; font-weight: 600; }
+.acc-status { display: inline-block; margin: 0 0 14px; padding: 6px 12px; border-radius: 999px; background: rgba(16,185,129,.14); color: #34d399; font-weight: 600; }
 .acc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line, rgba(148,163,184,.25)); }
-.acc-actions .acc-del { margin-left: auto; color: #dc2626; opacity: .8; }
+.acc-actions .acc-del { margin-left: auto; color: #f87171; opacity: .8; }
 .acc-actions .acc-del:hover { opacity: 1; }
-.mx-saved-mini { color: #059669; font-size: .85rem; }
+.mx-saved-mini { color: #34d399; font-size: .85rem; }
 .mx-saved a { margin-left: 8px; }
