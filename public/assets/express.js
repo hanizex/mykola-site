@@ -439,18 +439,21 @@
     const unsure = h('input', { type: 'checkbox', id: 'mx-unsure', name: 'unsure' });
     const msg = h('p', { class: 'mx-err', role: 'alert', hidden: true });
     // optional written answer (releases that accept it; never on ranking): explain the choice or answer in your own words
-    const own = q.written ? h('textarea', { id: 'mx-own', name: 'own', rows: 3, maxlength: 2000, lang: 'en', 'aria-describedby': 'mx-own-hint' }) : null;
+    // written_locale (Worker): the language written answers are scored in; 'uk' only after Che's confirmed parity run
+    const native = q.written_locale && q.written_locale !== 'en' && q.written_locale === L;
+    const own = q.written ? h('textarea', { id: 'mx-own', name: 'own', rows: 3, maxlength: 2000, lang: native ? L : 'en', 'aria-describedby': 'mx-own-hint' }) : null;
+    const wHint = native ? T.writtenHintNative : T.writtenHint, wOpen = native ? T.writtenLabelOpenNative : T.writtenLabelOpen;
     // M5.7: the optional text box is folded behind one line, so the question and Answer fit on the screen
     // M6.2: a visible one-line box that grows as the person types, where written answers are accepted in this language
     // (English for now: Ukrainian written scoring waits for Che's EN/UK parity check, so Ukrainian keeps the folded form)
-    if (own && !openOnly && L === 'en') {
+    if (own && !openOnly && (L === 'en' || native)) {
       own.setAttribute('rows', '1'); own.setAttribute('placeholder', T.ownPlaceholder); own.setAttribute('aria-label', T.writtenLabel);
       own.addEventListener('input', () => { own.style.height = 'auto'; own.style.height = Math.min(own.scrollHeight, 240) + 'px'; });
     }
     const ownBox = !own ? '' : openOnly
-      ? h('div', { class: 'mx-own' }, h('label', { for: 'mx-own' }, T.writtenLabelOpen), own, h('p', { class: 'note', id: 'mx-own-hint' }, T.writtenHint))
+      ? h('div', { class: 'mx-own' }, h('label', { for: 'mx-own' }, wOpen), own, h('p', { class: 'note', id: 'mx-own-hint' }, wHint))
       // the privacy note (sent to Gemini, no real names) appears as soon as the person starts on the box
-      : L === 'en' ? (() => { const note = h('p', { class: 'note', id: 'mx-own-hint', hidden: '' }, T.writtenHint);
+      : L === 'en' || native ? (() => { const note = h('p', { class: 'note', id: 'mx-own-hint', hidden: '' }, wHint);
           own.addEventListener('focus', () => { note.hidden = false; }); return h('div', { class: 'mx-own mx-own-inline' }, own, note); })()
       : h('details', { class: 'mx-own' }, h('summary', {}, T.addOwn), h('label', { for: 'mx-own' }, T.writtenLabel), own, h('p', { class: 'note', id: 'mx-own-hint' }, T.writtenHint));
     const send = async (skip) => {
