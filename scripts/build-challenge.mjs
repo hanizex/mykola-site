@@ -100,7 +100,7 @@ function page(k) {
       <h2 id="dna-h">${esc(u.dnaTitle)}</h2>
       <p>${esc(u.dnaText)}</p>
       <p><a class="btn" href="${u.pre}/challenge/express/">${esc(u.dnaCta)}</a></p>
-      <p class="note">${esc(u.dnaNote)}</p>
+      <p class="note anon-only">${esc(u.dnaNote)}</p>
     </section>
     <div id="qz" class="quiz tool-card" data-lang="${k}">
       <div id="qz-intro">

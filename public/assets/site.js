@@ -23,7 +23,8 @@
       const signed = /(?:^|;\s*)mk_in=1(?:;|$)/.test(document.cookie);
       const onAccount = /^\/(uk\/)?account\/$/.test(location.pathname);
       const a = document.createElement('a');
-      a.className = 'acct';
+      a.className = signed ? 'acct in' : 'acct';
+      if (signed) document.documentElement.classList.add('mk-in');   // M6.6: pages hide signed-out-only lines (.anon-only)
       a.href = (uk ? '/uk' : '') + '/account/' + (onAccount ? '' : '?return=' + encodeURIComponent(location.pathname + location.hash));
       a.textContent = signed ? (uk ? 'Акаунт' : 'Account') : (uk ? 'Увійти' : 'Sign in');
       if (onAccount) a.setAttribute('aria-current', 'page');

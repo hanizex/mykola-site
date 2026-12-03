@@ -143,7 +143,8 @@
     // M6.4 (owner, with the correction of 3 Dec 2026): a calm line under Start instead of a consent wall at the finish;
     // nothing is agreed here (the name is stored only when typed, a public page only on Share)
     const startNote = T.startNote ? h('p', { class: 'note mx-start-note' }, T.startNote, ' ', cfg.privacy ? h('a', { href: cfg.privacy }, T.privacyShort) : '') : '';
-    show(h('h2', {}, T.accessOpenTitle), say(T.accessOpenText), errorMsg ? h('p', { class: 'mx-err', id: 'mx-err', role: 'alert' }, errorMsg) : '', h('p', { class: 'mx-start' }, go), startNote);
+    const signed = LINKED.length > 0;   // M6.6: a signed-in person never sees "without signing up" or "tied to this browser"
+    show(h('h2', {}, signed ? T.accessOpenTitleIn : T.accessOpenTitle), say(signed ? T.accessOpenTextIn : T.accessOpenText), errorMsg ? h('p', { class: 'mx-err', id: 'mx-err', role: 'alert' }, errorMsg) : '', h('p', { class: 'mx-start' }, go), startNote);
     // M5.7: the secondary links (owner code, recovery, privacy) go below the benefit pills
     // M6.3: no code boxes for visitors: the owner signs in at #owner; the old recovery form stays reachable at #recover
     const showOwner = location.hash === '#owner' || errorFrom === 'code', showRec = location.hash === '#recover' || errorFrom === 'recovery';
@@ -174,7 +175,12 @@
   const authHref = (provider) => `/api/auth/${provider}/start?return=${encodeURIComponent(location.pathname + location.hash)}`;
   function saveBox(kind) {
     if (!authOn()) return '';
-    if (LINKED.length) return h('p', { class: 'note mx-saved' }, fmt(T.savedTo, { p: LINKED.map((x) => (x === 'google' ? 'Google' : 'Telegram')).join(', ') }));
+    // M6.6 (Anty entry 38): signed in, the sign-in box becomes one calm "saved" line (none on the start screen)
+    if (LINKED.length) {
+      if (kind === 'return') return '';
+      if (kind === 'progress') return say(T.pausedSaved, 'note mx-saved');
+      return h('p', { class: 'note mx-saved' }, T.reportSaved, ' ', h('a', { href: (L === 'uk' ? '/uk' : '') + '/account/' }, T.manageAccount));
+    }
     const inLinkedIn = /LinkedInApp/i.test(navigator.userAgent);
     const btns = [AUTH.google ? h('a', { class: 'btn', href: authHref('google') }, T.withGoogle) : '', AUTH.telegram ? h('a', { class: 'btn ghost', href: authHref('telegram') }, T.withTelegram) : ''];
     return h('section', { class: 'mx-save' }, h('h4', {}, kind === 'result' ? T.saveResultH : kind === 'return' ? T.signInReturnH : T.saveProgressH), say(kind === 'return' ? T.signInReturnText : T.saveBenefit),
@@ -186,6 +192,7 @@
   // cookie) and offered on Pause and in the report under "continue on another device".
   function keepCode(d) { try { localStorage.setItem('mx-rec-' + d.attempt_id, d.recovery_code); } catch (e) { /* storage off: not shown later */ } }
   function codeBox(id, finished) {   // finished: on a report the link opens the report (M6.5 wording)
+    if (LINKED.length) return '';   // M6.6: the account already opens it on any device
     let code = null; try { code = localStorage.getItem('mx-rec-' + id); } catch (e) { /* storage off */ }
     if (!code) return '';
     // M6.3: a one-click private resume link instead of the raw code
@@ -472,7 +479,7 @@
           authOn() && !LINKED.length && (prog.answered || 0) >= 3 ? h('button', { class: 'linkbtn', type: 'button', onclick: (ev) => {
             const side = ev.target.closest('.mx-side'), open = side.nextElementSibling?.classList.contains('mx-save');
             if (open) side.nextElementSibling.remove(); else side.after(saveBox('progress'));
-          } }, T.saveProgress) : '',
+          } }, T.saveProgress) : authOn() && LINKED.length && (prog.answered || 0) >= 3 ? h('span', { class: 'mx-saved-mini' }, T.savedMini) : '',
           h('button', { class: 'linkbtn', type: 'button', onclick: pause }, T.pause),
           h('button', { class: 'linkbtn mx-quiet', type: 'button', onclick: (ev) => finishBox(ev.target.closest('.mx-side'), prog) }, T.finishEarly))));
     show(progressBox(prog, q.seq), halfway(prog) || thanks(prog), form);
@@ -802,7 +809,8 @@
       // M6.3: the on-page preview is the square award (what most people share), with a Square | Wide toggle
       let layout = 'square';
       const named = () => IS_OWNER || !!tx(c.name).trim();
-      const draw = () => cardSvg(c, c.tone, { layout, ...(named() ? {} : { name: T.cardNamePh, placeholder: true }) });
+      let pubQr = null;   // M6.6: the preview shows the same QR code as the exports (start page, or the public page)
+      const draw = () => cardSvg(c, c.tone, { layout, ...(pubQr ? { qr: pubQr } : {}), ...(named() ? {} : { name: T.cardNamePh, placeholder: true }) });
       let svg = draw();
       const card = h('div', { class: 'mx-card' + (layout === 'square' ? ' sq' : '') }, svg);
       const redraw = () => { svg = draw(); card.replaceChildren(svg); };
@@ -812,7 +820,8 @@
       } }, l === 'square' ? T.layoutSquare : T.layoutWide)));
       let share = null;
       const nameBox = nameEditor(id, c, preview, redraw, () => share && share.refresh());
-      share = preview ? null : shareBlock(id, c, () => layout, nameBox);   // public link and share tools: plan V2 attempts only
+      share = preview ? null : shareBlock(id, c, () => layout, nameBox, (url) => { if (url !== pubQr) { pubQr = url; redraw(); } });
+      if (!window.qrcode) loadQr().then(redraw).catch(() => null);   // public link and share tools: plan V2 attempts only
       const tones = c.kind === 'speedrun' ? '' : h('fieldset', { class: 'mx-tones' }, h('legend', {}, T.toneLegend), h('div', { class: 'mx-tone-pills' }, c.tones.map((t) => h('label', {},
         h('input', { type: 'radio', name: 'mx-tone', value: t.id, checked: t.id === c.tone, onchange: async () => {
           c.tone = t.id; redraw();
@@ -821,6 +830,7 @@
         } }), ' ', T['tone_' + t.id] || t.label))));
       const dl = share ? share.el : h('p', {}, h('button', { class: 'btn', type: 'button', onclick: async () => {
         if (!(await nameBox.ensure())) return;
+        await loadQr().catch(() => null);
         pngOf(cardSvg(c, c.tone, { layout }), layout === 'square' ? 1080 : 1200, layout === 'square' ? 1080 : 630).then((b) => saveBlob(b, `managerial-dna-${c.date.slice(0, 10)}-${layout}.png`));
       } }, T.downloadPng || T.download));
       // M6.5 #10: the Speedrunner card says why and offers a real round
@@ -896,7 +906,8 @@
   let clipSeq = 0;
   const LEVEL = { confirmed: 'levelConfirmed', observed: 'levelObserved', supporting: 'levelSupporting', peak: 'levelPeak' };
   const FONT = 'Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
-  const SHORT_URL = L === 'uk' ? 'mykola.pages.dev/uk/challenge/express' : 'mykola.pages.dev/challenge/express';   // M6.5: the card's own language
+  const SHORT_URL = L === 'uk' ? 'mykola.pages.dev/uk/challenge/express' : 'mykola.pages.dev/challenge/express';
+  const START_QR = 'https://' + SHORT_URL + '/?src=qr';   // M6.6: the production start page, also on previews and local PNGs   // M6.5: the card's own language
   // card labels: the short card form (cardLevel*, Anty M5.2) or the report label without '· Express' (the header says Express)
   const short = (key) => T['card' + key[0].toUpperCase() + key.slice(1)] || String(T[key]).replace(/\s*·\s*(Express|Експрес)$/, '');
   // M5.3: on the Ukrainian page the card is Ukrainian (titles_uk from the Worker; English when a title is missing)
@@ -906,9 +917,11 @@
     // M5.5: the praise line under the title (the title already names the domain); older cards without it show the domain
     : c.domains.map((d) => ({ title: ukT(d.titles_uk?.[tone], d.titles[tone]), level: short(LEVEL[d.level]), sub: (d.praise && ukT(d.praise.uk, d.praise.en)) || domainName(d), domain: domainName(d) })));
   function qrNode(text, x, y, size) {   // white tile with the QR code (quiet zone of 4 modules)
-    const q = window.qrcode(0, 'M'); q.addData(text); q.make();
-    const n = q.getModuleCount(), cell = size / (n + 8), g = s('g', {});
+    const g = s('g', {});
     g.append(s('rect', { x, y, width: size, height: size, rx: 8, fill: '#ffffff' }));
+    if (!window.qrcode) return g;   // M6.6: the library is still loading: the tile keeps its place, the code follows on redraw
+    const q = window.qrcode(0, 'M'); q.addData(text); q.make();
+    const n = q.getModuleCount(), cell = size / (n + 8);
     for (let r = 0; r < n; r++) for (let c0 = 0; c0 < n; c0++) {
       if (!q.isDark(r, c0)) continue;
       let c1 = c0; while (c1 + 1 < n && q.isDark(r, c1 + 1)) c1++;
@@ -1051,7 +1064,9 @@
     svg.append(s('text', { x: F.pad, y: F.ctxY, fill: '#cbd5e1', 'font-family': FONT, 'font-size': F.ctx }, fmt(T.certContext, { q: c.context.questions, d: c.context.domains_sampled, t: c.context.domains_total })));
     svg.append(s('text', { x: F.pad, y: F.dateY, fill: '#94a3b8', 'font-family': FONT, 'font-size': F.date }, `${date} · ${SHORT_URL}`));
     svg.append(s('text', { x: F.pad, y: F.signY, fill: '#fbbf24', 'fill-opacity': '.85', 'font-family': FONT, 'font-size': F.sign, 'font-style': 'italic' }, T.cardSignature || ''));
-    if (opts.qr) svg.append(qrNode(opts.qr, F.qr[0], F.qr[1], F.qr[2]));
+    // M6.6 (owner review, Anty entry 38): every card carries a QR code in the same place (no layout jump): the Express
+    // start page until the person creates a public link, then their public page
+    if (opts.qr !== false) svg.append(qrNode(opts.qr || START_QR, F.qr[0], F.qr[1], F.qr[2]));
     return svg;
   }
   // M6.3: a sample award on the start screen, so visitors see what they are playing for (example data, page language)
@@ -1069,6 +1084,7 @@
     } }, l === 'square' ? T.layoutSquare : T.layoutWide)));
     draw('square');
     el.replaceChildren(lay, holder, h('figcaption', { class: 'note' }, T.sampleCaption)); el.hidden = false;
+    if (!window.qrcode) loadQr().then(() => draw(el.classList.contains('wide') ? 'wide' : 'square')).catch(() => null);
   }
   if (location.hostname === 'localhost') window.__mxCard = { cardSvg, cardItems };   // local tests only
   // type: 'image/png' (downloads) or 'image/jpeg' (the stored images of a public page: about a tenth of the size)
@@ -1081,7 +1097,7 @@
     });
   }
   function saveBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
-  let qrLoading = null;   // the QR library is loaded only when a person uses a public link
+  let qrLoading = null;   // the QR library loads when a card is shown (M6.6: every card has a QR code)
   const loadQr = () => (window.qrcode ? Promise.resolve() : (qrLoading ||= new Promise((ok, fail) => {
     const el = document.createElement('script'); el.src = '/assets/vendor/qrcode-1.4.4.js'; el.onload = ok; el.onerror = () => { qrLoading = null; fail(new Error('qr')); }; document.head.append(el);
   })));
@@ -1091,7 +1107,7 @@
   // Off by default. The person turns the public page on (initials unless they choose the full name), can change the name
   // style or the title style (the page and its images follow), and can turn it off (the server deletes it).
   // getLayout: the layout the toggle above the card shows (one Download button follows it, M6.5); nameBox: the name field
-  function shareBlock(id, c, getLayout = () => 'square', nameBox = { ensure: async () => true }) {
+  function shareBlock(id, c, getLayout = () => 'square', nameBox = { ensure: async () => true }, onPublic = () => {}) {
     const el = h('section', { class: 'mx-share', 'aria-labelledby': 'mx-share-h' });
     let pub = null, busy = false, pending = Promise.resolve();
     const pageUrl = (src) => `${location.origin}${L === 'uk' ? '/uk' : ''}${pub.path}${src ? '?src=' + src : ''}`;   // M5.3: /uk/r/ on the Ukrainian page
@@ -1131,8 +1147,8 @@
     }
     const download = async (layout) => {
       if (!(await nameBox.ensure())) return;
-      if (pub) await loadQr().catch(() => null);
-      const opts = pub && window.qrcode ? { name: pub.snapshot.display_name, qr: pageUrl('png') } : {};
+      await loadQr().catch(() => null);
+      const opts = pub ? { name: pub.snapshot.display_name, qr: pageUrl('png') } : {};
       const [w, hgt] = layout === 'square' ? [1080, 1080] : [1200, 630];
       saveBlob(await pngOf(cardSvg(c, c.tone, { ...opts, layout }), w, hgt), `managerial-dna-${c.date.slice(0, 10)}-${layout}.png`);
       counted(layout === 'square' ? 'png_square' : 'png_wide');
@@ -1145,7 +1161,7 @@
       if (!(await nameBox.ensure())) return;
       try {
         const layout = getLayout(), sq = layout === 'square';
-        const opts = pub && window.qrcode ? { name: pub.snapshot.display_name, qr: pageUrl('png') } : {};
+        const opts = pub ? { name: pub.snapshot.display_name, qr: pageUrl('png') } : {};
         // the image promise is handed to the clipboard at once (Safari needs that inside the click)
         await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': pngOf(cardSvg(c, c.tone, { ...opts, layout }), sq ? 1080 : 1200, sq ? 1080 : 630) })]);
         copyImg.textContent = T.imageCopied; counted(sq ? 'png_square' : 'png_wide');
@@ -1165,6 +1181,7 @@
       return panel;
     }
     function draw() {
+      onPublic(pub ? pageUrl('qr') : null);
       const name = tx(c.name);
       // M5.7 (owner, 30 Nov 2026): full name by default; while it is shown, search starts unticked (the person can tick it)
       const full = h('input', { type: 'checkbox', id: 'mx-fullname', checked: pub ? !!pub.show_name : true });

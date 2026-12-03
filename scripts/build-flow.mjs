@@ -140,7 +140,7 @@ const L = {
   },
 };
 
-const shell = (c, { title, desc, canonical, noindex, noScript, step, body, script, alts, footerHome }) => `<!doctype html>
+const shell = (c, { title, desc, canonical, noindex, noScript, step, nav, body, script, alts, footerHome }) => `<!doctype html>
 <html lang="${c.lang}">
 <head>
   <meta charset="utf-8">
@@ -154,7 +154,7 @@ const shell = (c, { title, desc, canonical, noindex, noScript, step, body, scrip
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
-  <header class="site"><div class="wrap"><a class="brand" href="${c.home}">${esc(c.name)}</a>${step ? `<nav><span class="muted">${esc(step)}</span></nav>` : ''}</div></header>
+  <header class="site"><div class="wrap"><a class="brand" href="${c.home}">${esc(c.name)}</a>${nav ? `<nav>${nav}</nav>` : step ? `<nav><span class="muted">${esc(step)}</span></nav>` : ''}</div></header>
   <main class="wrap">
 ${body}
   </main>
@@ -353,18 +353,21 @@ const ACC = {
   en: { title: 'Your account', h1: 'Your account', lead: 'One sign-in for the whole site. Your Managerial DNA results and the tools that come later are saved to it, so you can open them on any device. No password.',
     google: 'Continue with Google', telegram: 'Continue with Telegram', privacy: 'We store only a scrambled form of your Google or Telegram account id: no email, name or photo. See the <a href="/privacy/#account">privacy page</a>.',
     linkedIn: 'Google sign-in is blocked inside the LinkedIn app. Tap "..." and choose "Open in browser", or continue with Telegram.',
-    signedWith: 'You are signed in with: {p}.', addOther: 'You can also link {p}, to sign in with either one.', back: 'Continue where you were', toExpress: 'Open Managerial DNA',
+    signedWith: '✓ Signed in with {p}', addOther: 'You can also link {p}, to sign in with either one.', back: 'Continue where you were', toExpress: 'Open Managerial DNA', toSite: '← Back to site', link: 'Link {p}', nav: { dna: 'Managerial DNA', blog: 'Blog', tools: 'Tools' },
     out: 'Sign out', outAll: 'Sign out on all devices', del: 'Delete account', delAsk: 'Delete your account? This removes your sign-in. Results saved to it can then be opened only with their private resume links. To delete the results themselves, delete them in each tool first.',
     delYes: 'Yes, delete', cancel: 'Cancel', ok: 'Signed in.', failed: 'Sign-in did not finish. Please try again.', off: 'Sign-in is not available yet.', err: 'Something went wrong. Please try again.', done: 'Signed out.' },
   uk: { title: 'Ваш акаунт', h1: 'Ваш акаунт', lead: 'Один вхід для всього сайту. Ваші результати Менеджерської ДНК і майбутні інструменти зберігаються в ньому, тож ви відкриєте їх на будь-якому пристрої. Без пароля.',
     google: 'Продовжити з Google', telegram: 'Продовжити з Telegram', privacy: 'Ми зберігаємо лише зашифрований відбиток ідентифікатора вашого облікового запису Google чи Telegram: без пошти, імені чи фото. Див. <a href="/uk/privacy/#account">сторінку конфіденційності</a>.',
     linkedIn: 'У застосунку LinkedIn вхід через Google заблоковано. Натисніть «...» і виберіть «Відкрити в браузері» або продовжте з Telegram.',
-    signedWith: 'Ви увійшли через: {p}.', addOther: 'Можна також під\'єднати {p}, щоб входити будь-яким способом.', back: 'Повернутися, де ви були', toExpress: 'Відкрити Менеджерську ДНК',
+    signedWith: '✓ Увійшли через {p}', addOther: 'Можна також під\'єднати {p}, щоб входити будь-яким способом.', back: 'Повернутися, де ви були', toExpress: 'Відкрити Менеджерську ДНК', toSite: '← Повернутися на сайт', link: 'Підключити {p}', nav: { dna: 'Менеджерська ДНК', blog: 'Блог', tools: 'Інструменти' },
     out: 'Вийти', outAll: 'Вийти на всіх пристроях', del: 'Видалити акаунт', delAsk: 'Видалити акаунт? Це прибирає ваш вхід. Збережені в ньому результати можна буде відкрити лише за їхніми приватними посиланнями. Щоб видалити самі результати, спершу видаліть їх у кожному інструменті.',
     delYes: 'Так, видалити', cancel: 'Скасувати', ok: 'Ви увійшли.', failed: 'Вхід не завершено. Спробуйте ще раз.', off: 'Вхід поки недоступний.', err: 'Щось пішло не так. Спробуйте ще раз.', done: 'Ви вийшли.' },
 };
+// M6.6 (owner review, Anty entry 38): the full site header (menu button on phones), so the page is never a dead end
+const accountNav = (c) => { const a = ACC[c.lang], uk = c.lang === 'uk', other = uk ? '/account/' : '/uk/account/';
+  return `<a href="${c.pre}/challenge/">${esc(a.nav.dna)}</a><a href="${c.pre}/blog/">${esc(a.nav.blog)}</a><a href="${c.pre}/tools/">${esc(a.nav.tools)}</a><a href="${other}" hreflang="${uk ? 'en' : 'uk'}" lang="${uk ? 'en' : 'uk'}">${uk ? 'EN' : 'UA'}</a>`; };
 const accountPage = (c) => { const a = ACC[c.lang]; return shell(c, {
-  title: a.title, desc: a.lead, noindex: true,
+  title: a.title, desc: a.lead, noindex: true, nav: accountNav(c),
   body: `    <h1 style="font-size:2rem">${esc(a.h1)}</h1>
     <p class="lead">${esc(a.lead)}</p>
     <div id="acc" class="panel" aria-live="polite"></div>`,
@@ -393,16 +396,18 @@ const accountPage = (c) => { const a = ACC[c.lang]; return shell(c, {
         if (/LinkedInApp/i.test(navigator.userAgent) && me.available.google) box.append(el('p', { class: 'note' }, T.linkedIn));
         return box.append(el('p', { class: 'note', html: T.privacy }));
       }
-      box.append(el('p', {}, T.signedWith.replace('{p}', me.linked.map((p) => NAME[p] || p).join(', '))));
+      // M6.6: one status badge (the flash "Signed in." is not repeated above it)
+      box.replaceChildren(el('p', { class: 'acc-status' }, T.signedWith.replace('{p}', me.linked.map((p) => NAME[p] || p).join(' + '))));
+      if (note && note !== T.ok) box.prepend(el('p', { class: 'note' }, note));
       const more = av.filter((p) => !me.linked.includes(p));
-      if (more.length) box.append(el('p', { class: 'note' }, T.addOther.replace('{p}', more.map((p) => NAME[p]).join(', '))), el('p', { class: 'cta-row' }, ...more.map((p) => start(p, 'btn ghost'))));
-      box.append(el('p', { class: 'cta-row' }, el('a', { class: 'btn', href: ret || PRE + '/challenge/express/' }, ret ? T.back : T.toExpress)));
+      if (more.length) box.append(el('p', { class: 'cta-row' }, ...more.map((p) => { const a = start(p, 'btn ghost'); a.textContent = T.link.replace('{p}', NAME[p]); return a; })));
+      box.append(el('p', { class: 'cta-row' }, el('a', { class: 'btn', href: ret || PRE + '/challenge/express/' }, ret ? T.back : T.toExpress), el('a', { class: 'btn ghost', href: PRE + '/' }, T.toSite)));
       const ask = el('p', { class: 'note', hidden: '' });
       const out = (path) => async () => { const ok = await post(path); draw(ok ? T.done : T.err); };
-      box.append(el('p', { class: 'cta-row' },
+      box.append(el('div', { class: 'acc-actions' },
         el('button', { class: 'linkbtn', type: 'button', onclick: out('logout') }, T.out),
         el('button', { class: 'linkbtn', type: 'button', onclick: out('logout-all') }, T.outAll),
-        el('button', { class: 'linkbtn', type: 'button', onclick: () => { ask.hidden = false; } }, T.del)), ask);
+        el('button', { class: 'linkbtn acc-del', type: 'button', onclick: () => { ask.hidden = false; } }, T.del)), ask);
       ask.append(T.delAsk, ' ', el('button', { class: 'btn ghost', type: 'button', onclick: out('delete') }, T.delYes), ' ', el('button', { class: 'linkbtn', type: 'button', onclick: () => { ask.hidden = true; } }, T.cancel));
       box.append(el('p', { class: 'note', html: T.privacy }));
     }
