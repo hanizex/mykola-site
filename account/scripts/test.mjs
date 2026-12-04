@@ -5,6 +5,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { createServer as createHttpServer } from 'node:http';
+import { createHmac } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,7 +33,9 @@ const stub = createHttpServer((req, res) => {
 }).listen(0, '127.0.0.1');
 await new Promise((ok) => stub.on('listening', ok));
 const vars = ['ACCOUNT_PEPPER:test-pepper', 'GOOGLE_CLIENT_ID:test-client', 'GOOGLE_CLIENT_SECRET:test-secret', 'GOOGLE_AUTH_BASE:https://accounts.example',
-  `GOOGLE_TOKEN_BASE:http://127.0.0.1:${stub.address().port}`, 'TELEGRAM_BOT_USERNAME:TestLoginBot', 'TELEGRAM_BOT_TOKEN:local-test-bot-token'].flatMap((v) => ['--var', v]);
+  `GOOGLE_TOKEN_BASE:http://127.0.0.1:${stub.address().port}`, 'TELEGRAM_BOT_USERNAME:TestLoginBot', 'TELEGRAM_BOT_TOKEN:local-test-bot-token',
+  // the owner's Google identity in the tests: Google account id "g-owner"
+  'OWNER_GOOGLE_HASH:' + createHmac('sha256', 'test-pepper').update('google|g-owner').digest('hex')].flatMap((v) => ['--var', v]);
 const dev = spawn(wrangler[0], [...wrangler.slice(1), 'dev', '-c', 'wrangler.toml', '--env', 'preview', '--port', String(port), '--ip', '127.0.0.1', ...persist, ...vars],
   { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
 let log = ''; dev.stdout.on('data', (d) => { log += d; }); dev.stderr.on('data', (d) => { log += d; });

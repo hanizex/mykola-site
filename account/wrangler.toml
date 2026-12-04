@@ -4,6 +4,8 @@
 # as ACCOUNT too and call /internal/session.
 # Secrets (set by the owner with `wrangler secret put`, never in this file): GOOGLE_CLIENT_SECRET, TELEGRAM_BOT_TOKEN,
 # ACCOUNT_PEPPER (random key for the provider-id hashes; without it sign-in stays off).
+# OWNER_GOOGLE_HASH (the owner's Google identity hash from the identities table, per environment: it opens the owner's
+# admin functions in the products; without it nobody is the owner).
 name = "mykola-account"
 main = "src/index.js"
 compatibility_date = "2025-01-01"

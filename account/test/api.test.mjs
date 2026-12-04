@@ -126,3 +126,14 @@ test('sign out here, sign out everywhere, delete the account', async () => {
   const stale = await req('GET', '/api/auth/me', { cookie: 'mk_in=1; ' + d.session });
   assert.equal(stale.body.signed_in, false); assert.ok(cookies(stale.headers).includes('mk_in=0'), 'a stale hint is cleared');
 });
+
+test('owner flag: only the account with the owner\'s Google identity, also after Telegram is added; nobody else', async () => {
+  const flag = async (session) => (await req('GET', '/internal/session', { 'x-session': session.split('=')[1] })).body.owner;
+  const o = await signIn('google', 'g-owner');
+  assert.equal(await flag(o.session), true);
+  const t = await signIn('telegram', 7007, { session: o.session });
+  assert.equal(await flag(t.session), true, 'same account, another provider');
+  assert.equal(await flag((await signIn('google', 'g-someone')).session), false);
+  assert.equal(await flag((await signIn('telegram', 7008)).session), false);
+  assert.equal((await me(o.session)).owner, undefined, 'the public /me does not say who the owner is');
+});

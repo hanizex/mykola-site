@@ -8,7 +8,9 @@
 //   GET  /api/auth/<provider>/callback    (the provider sends the person back here)
 //   POST /api/auth/logout | /api/auth/logout-all | /api/auth/delete
 // Internal route (service binding only; the site never forwards it): any product asks "which account is this?"
-//   GET  https://account/internal/session  with header x-session: <the mk_s cookie value>  -> { account_id } or 401
+//   GET  https://account/internal/session  with header x-session: <the mk_s cookie value>  -> { account_id, owner } or 401
+// owner: true only for the account that holds the site owner's Google identity (secret OWNER_GOOGLE_HASH: the keyed hash
+// of that identity as stored in identities; owner, 4 Dec 2026). Products open their admin functions only on this flag.
 import { safeReturn, providersOn, pkcePair, googleAuthUrl, googleExchange, telegramSubject, telegramPage } from './providers.mjs';
 
 const SESSION_COOKIE = 'mk_s';     // HttpOnly session for the whole site
@@ -57,6 +59,11 @@ async function accountOf(env, token) {
   if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
   const s = await env.DB.prepare('SELECT account_id, expires_at, revoked_at FROM sessions WHERE token_hash = ?').bind(await sha256(token)).first();
   return s && !s.revoked_at && s.expires_at > now() ? s.account_id : null;
+}
+// The site owner: the account linked to the owner's Google identity. Without the secret nobody is the owner.
+async function isOwnerAccount(env, id) {
+  if (!/^[0-9a-f]{64}$/.test(env.OWNER_GOOGLE_HASH || '')) return false;
+  return !!(await env.DB.prepare("SELECT 1 FROM identities WHERE account_id = ? AND provider = 'google' AND subject_hash = ?").bind(id, env.OWNER_GOOGLE_HASH).first());
 }
 async function newSession(env, accountId) {
   const token = randomHex(32), t = Date.now();
@@ -161,7 +168,7 @@ export default {
       // internal: only through a service binding (the site's Pages function forwards /api/auth/* only)
       if (url.pathname === '/internal/session' && req.method === 'GET') {
         const id = on(env) ? await accountOf(env, req.headers.get('x-session')) : null;
-        return id ? json({ account_id: id }) : json({ error: 'no_session' }, 401);
+        return id ? json({ account_id: id, owner: await isOwnerAccount(env, id) }) : json({ error: 'no_session' }, 401);
       }
       const path = url.pathname.startsWith('/api/auth/') ? url.pathname.slice('/api/auth'.length).replace(/\/+$/, '') : null;
       if (!path) return json({ error: 'not_found' }, 404);

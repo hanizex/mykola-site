@@ -1,5 +1,6 @@
-/* Managerial DNA (Express) UI. Talks to /api/challenge/express/* (private Worker; session cookie). The owner signs in
-   with the access code; when the Worker is open (EXPRESS_OPEN), anyone else starts in a private anonymous account of their own.
+/* Managerial DNA (Express) UI. Talks to /api/challenge/express/* (private Worker; session cookie). The owner is recognised
+   by the owner's Google sign-in on the site account (no password; owner, 4 Dec 2026); when the Worker is open
+   (EXPRESS_OPEN), anyone else starts in a private anonymous account of their own.
    No answer keys, rubrics or scoring here. DOM is built from text nodes only (no innerHTML).
    Views (location.hash): none = sign-in or attempt list, #a=<id> = an attempt, #r=<id> = its report. */
 (() => {
@@ -111,7 +112,6 @@
     OPEN = !!me.data.open; IS_OWNER = !!me.data.owner;
     AUTH = (acc && acc.available) || { google: false, telegram: false }; LINKED = acc && acc.signed_in ? acc.linked : [];
     if (!me.data.authenticated) return access();
-    if (location.hash === '#owner' && !me.data.owner) return access();   // M6.3: owner sign-in only at #owner
     if (m && m[1] === 'a') return attempt(m[2]);
     if (m && m[1] === 'r') return report(m[2]);
     return dashboard(me.data);
@@ -122,13 +122,13 @@
     show(say(T.unavailable), h('p', {}, h('a', { href: cfg.hub }, T.toHub)));
   }
 
-  // ---------------------------------------------------------------- access (open start, owner password) and recovery
-  // errorFrom: 'code' or 'recovery' reopens that folded form under the error message
+  // ---------------------------------------------------------------- access (open start, site sign-in) and recovery
+  // errorFrom: 'recovery' reopens that folded form under the error message
   function access(errorMsg, errorFrom) {
     if (OPEN) return openAccess(errorMsg, errorFrom);
-    codeAccess(errorMsg, errorFrom);
+    closedAccess(errorMsg, errorFrom);
   }
-  // Open mode: one button starts a private anonymous account; the owner's code and recovery stay below.
+  // Open mode: one button starts a private anonymous account; sign-in and recovery stay below.
   function openAccess(errorMsg, errorFrom) {
     const go = h('button', { class: 'btn', type: 'button', onclick: async () => {
       go.disabled = true;
@@ -139,36 +139,21 @@
       if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }
       route();
     } }, T.startOpen);
-    const code = codeForm(errorFrom === 'code' ? errorMsg : null);
-    const owner = h('details', { class: 'mx-rec', open: errorFrom === 'code' }, h('summary', {}, T.ownerToggle), code.form);
     // M6.4 (owner, with the correction of 3 Dec 2026): a calm line under Start instead of a consent wall at the finish;
     // nothing is agreed here (the name is stored only when typed, a public page only on Share)
     const startNote = T.startNote ? h('p', { class: 'note mx-start-note' }, T.startNote, ' ', cfg.privacy ? h('a', { href: cfg.privacy }, T.privacyShort) : '') : '';
     const signed = LINKED.length > 0;   // M6.6: a signed-in person never sees "without signing up" or "tied to this browser"
     show(h('h2', {}, signed ? T.accessOpenTitleIn : T.accessOpenTitle), say(signed ? T.accessOpenTextIn : T.accessOpenText), errorMsg ? h('p', { class: 'mx-err', id: 'mx-err', role: 'alert' }, errorMsg) : '', h('p', { class: 'mx-start' }, go), startNote);
-    // M5.7: the secondary links (owner code, recovery, privacy) go below the benefit pills
-    // M6.3: no code boxes for visitors: the owner signs in at #owner; the old recovery form stays reachable at #recover
-    const showOwner = location.hash === '#owner' || errorFrom === 'code', showRec = location.hash === '#recover' || errorFrom === 'recovery';
-    more(saveBox('return'), showRec ? recoveryForm(errorFrom === 'recovery') : '', privacyLink(), h('p', {}, h('a', { href: cfg.hub }, T.toHub)), showOwner ? owner : '');
-    if (showOwner && !errorFrom) owner.open = true;
-    if (errorFrom === 'code') code.input.focus(); else if (errorMsg) go.focus();   // no focus ring on a fresh page
+    // M5.7: the secondary links (sign-in, recovery, privacy) go below the benefit pills
+    // M6.3: the old recovery form stays reachable at #recover; the owner signs in with Google like anyone (no code box)
+    const showRec = location.hash === '#recover' || errorFrom === 'recovery';
+    more(saveBox('return'), showRec ? recoveryForm(errorFrom === 'recovery') : '', privacyLink(), h('p', {}, h('a', { href: cfg.hub }, T.toHub)));
+    if (errorMsg) go.focus();   // no focus ring on a fresh page
   }
-  function codeAccess(errorMsg, errorFrom) {
-    const code = codeForm(errorMsg);
-    show(h('h2', {}, T.accessTitle), say(T.accessText), errorMsg ? h('p', { class: 'mx-err', id: 'mx-err', role: 'alert' }, errorMsg) : '', code.form, recoveryForm(errorFrom === 'recovery'),
-      privacyLink(), h('p', {}, h('a', { href: cfg.hub }, T.toHub)));
-    code.input.focus();
-  }
-  function codeForm(errorMsg) {
-    const input = h('input', { type: 'password', id: 'mx-code', name: 'code', autocomplete: 'current-password', required: true, 'aria-describedby': errorMsg ? 'mx-err' : null });
-    const form = h('form', { class: 'mx-form', onsubmit: async (ev) => {
-      ev.preventDefault();
-      const r = await api('POST', '/login', { password: input.value });
-      if (r.status === 200) return route();
-      access(r.status === 429 ? T.tooMany : T.wrongCode, 'code');
-    } },
-      h('label', { for: 'mx-code' }, T.codeLabel), input, h('button', { class: 'btn', type: 'submit' }, T.signIn));
-    return { form, input };
+  // Closed mode (EXPRESS_OPEN off): only the owner's Google sign-in opens Express; recovery codes still work.
+  function closedAccess(errorMsg, errorFrom) {
+    show(h('h2', {}, T.accessTitle), say(T.accessText), errorMsg ? h('p', { class: 'mx-err', id: 'mx-err', role: 'alert' }, errorMsg) : '', saveBox('return'),
+      recoveryForm(errorFrom === 'recovery'), privacyLink(), h('p', {}, h('a', { href: cfg.hub }, T.toHub)));
   }
   // Sign-in (owner, 3 Dec 2026; Anty's design): never before question 1; offered after 3 answers, on Pause and under the
   // final result, and on the start screen for a returning person on a new device. Google or Telegram, no passwords.
