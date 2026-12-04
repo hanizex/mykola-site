@@ -56,17 +56,46 @@ for (const f of walk(PUBLIC)) {
   const html = readFileSync(f, 'utf8');
   if (!/<head[\s>]/i.test(html)) continue; // fragments and verification files
   let out = html;
-  if (!out.includes('name="color-scheme"')) out = out.replace(/(<meta name="viewport"[^>]*>)/i, `$1\n  ${META}`);
+  if (!out.includes('name="color-scheme"')) out = out.replace(/(<meta name="viewport"[^>]*>)/i, (m, v) => `${v}\n  ${META}`);
   const lang0 = /<html[^>]*lang="uk"/i.test(out) ? 'uk' : 'en';
-  if (!f.endsWith('404.html')) { const tags = previewTags(out, relative(PUBLIC, f), lang0); if (tags.length) out = out.replace(/<\/head>/i, `  ${tags.join('\n  ')}\n</head>`); }
-  if (!out.includes('type="speculationrules"')) out = out.replace(/<\/head>/i, `  ${RULES}\n</head>`);
+  if (!f.endsWith('404.html')) { const tags = previewTags(out, relative(PUBLIC, f), lang0); if (tags.length) out = out.replace(/<\/head>/i, () => `  ${tags.join('\n  ')}\n</head>`); }
+  if (!out.includes('type="speculationrules"')) out = out.replace(/<\/head>/i, () => `  ${RULES}\n</head>`);
   if (/<main[\s>]/i.test(out) && !out.includes('class="skip"')) {
     const lang = /<html[^>]*lang="uk"/i.test(out) ? 'uk' : 'en';
     out = out.replace(/<main(?![^>]*\bid=)([\s>])/i, '<main id="main"$1');
     const id = (out.match(/<main[^>]*\bid="([^"]+)"/i) || [])[1] || 'main';
-    out = out.replace(/(<body[^>]*>)/i, `$1\n  <a class="skip" href="#${id}">${SKIP[lang]}</a>`);
+    out = out.replace(/(<body[^>]*>)/i, (m, b) => `${b}\n  <a class="skip" href="#${id}">${SKIP[lang]}</a>`);
   }
   out = out.replace(/\/assets\/site\.js(\?v=[0-9a-f]+)?"/g, `/assets/site.js?v=${SITE_JS_V}"`).replace(/\/assets\/style\.css(\?v=[0-9a-f]+)?"/g, `/assets/style.css?v=${STYLE_V}"`);
   if (out !== html) { writeFileSync(f, out); changed++; }
 }
 console.log(`finalize-html: ${changed} pages updated`);
+
+// Content-Security-Policy (owner, 4 Dec 2026), written into public/_headers (the /* rules) on every build.
+//   - enforced now: the directives that cannot break a page (no plugins, no <base> tricks, no framing, forms post here)
+//   - Report-Only: the full policy; the browser only reports what it would block (DevTools console), nothing breaks.
+//     Inline scripts are allowed by their SHA-256 hash, collected here from the built pages, so each build stays exact.
+//     When the console stays clean on every page type, the Report-Only line becomes the enforced one.
+const inline = new Set();
+for (const f of walk(PUBLIC)) {
+  for (const m of readFileSync(f, 'utf8').matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)) {
+    const attrs = m[1] || '', type = (attrs.match(/\btype="([^"]*)"/i) || [])[1] || '';
+    if (/\bsrc=/i.test(attrs) || !m[2].trim()) continue;
+    if (type && !/^(text\/javascript|module|speculationrules)$/i.test(type)) continue;   // data blocks (ld+json, config JSON)
+    inline.add(`'sha256-${createHash('sha256').update(m[2]).digest('base64')}'`);
+  }
+}
+const GA = 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com';
+const SAFE = "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
+const ENFORCED = `${SAFE}; upgrade-insecure-requests`;   // ignored in a Report-Only policy, so it lives here
+const FULL = ["default-src 'self'", `script-src 'self' 'inline-speculation-rules' https://www.googletagmanager.com https://static.cloudflareinsights.com ${[...inline].sort().join(' ')}`,
+  "style-src 'self' 'unsafe-inline'", `img-src 'self' data: blob: ${GA}`, `connect-src 'self' ${GA} https://cloudflareinsights.com`,
+  "font-src 'self'", "frame-src 'none'", "worker-src 'self'", "manifest-src 'self'", SAFE].join('; ');
+const HEADERS = join(PUBLIC, '_headers');
+const hdr = readFileSync(HEADERS, 'utf8');
+const block = `  Content-Security-Policy: ${ENFORCED}\n  Content-Security-Policy-Report-Only: ${FULL}\n`;
+// the two CSP lines are replaced in place (no comments inside a header block); first build: added after the /* rules
+const bare = hdr.replace(/^  Content-Security-Policy(-Report-Only)?: .*\n/gm, '');
+const nextHdr = bare.replace(/(\/\*\n(?:  .*\n)*)/, (m) => m + block);
+if (nextHdr !== hdr) writeFileSync(HEADERS, nextHdr);
+console.log(`finalize-html: CSP with ${inline.size} inline script hashes`);

@@ -40,7 +40,7 @@ function icon(text) {
     if (d < 4) { const a = r() * 6.283; vx = Math.cos(a); vy = Math.sin(a); } else { vx /= d; vy /= d; }
     const mag = 5 + r() * 4;
     const st = `--dx:${(vx * mag).toFixed(1)};--dy:${(vy * mag).toFixed(1)};--r:${Math.round((r() - 0.5) * 150)}deg;--s:${(0.78 + r() * 0.55).toFixed(2)};--i:${n++}`;
-    return svg.replace(/^<(\w+)/, `<$1 class="p" style="${st}"`);
+    return svg.replace(/^<(\w+)/, (m, tag) => `<${tag} class="p" style="${st}"`);
   };
   let body = '';
   if (kind === 0) { // bauhaus 2x2

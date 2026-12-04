@@ -108,6 +108,6 @@ ${explore}
   const robots = d && d.searchable === true ? 'index, follow, max-image-preview:large' : 'noindex, nofollow';
   fill.ROBOTS = robots;
   const sw = other ? `<a href="${esc(other)}" hreflang="${lang === 'uk' ? 'en' : 'uk'}" lang="${lang === 'uk' ? 'en' : 'uk'}">${esc(P.switchLabel)}</a>` : '';
-  const html = tpl.replace(/\{\{(TITLE|DESC|URL|OG_IMAGE|ROBOTS)\}\}/g, (m, k) => esc(fill[k])).replace('{{SWITCH}}', sw).replace('{{MAIN}}', fill.MAIN);
+  const html = tpl.replace(/\{\{(TITLE|DESC|URL|OG_IMAGE|ROBOTS)\}\}/g, (m, k) => esc(fill[k])).replace('{{SWITCH}}', () => sw).replace('{{MAIN}}', () => fill.MAIN);   // functions: a "$" in a name is never a pattern
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store', 'x-robots-tag': robots } });
 }

@@ -73,11 +73,11 @@
       `<p style="margin-top:22px"><button type="button" class="btn ghost" id="qz-share" style="margin-left:0">${esc(C.ui.shareCopy)}</button> <button type="button" class="linkbtn" id="qz-again">${esc(C.ui.again)}</button></p>`;
     const sendBtn = $('qz-send');
     if (sendBtn) sendBtn.addEventListener('click', () => {
-      const text = C.ui.prefill.replace('{verdict}', b.title).replace('{signals}', v.signals.map((x) => x.replace(/[.;]+$/, '')).join('; '));
+      const text = C.ui.prefill.replace('{verdict}', () => b.title).replace('{signals}', () => v.signals.map((x) => x.replace(/[.;]+$/, '')).join('; '));
       try { sessionStorage.setItem('qz_result', text); } catch (e) { /* ignore */ }
     });
     $('qz-copy').addEventListener('click', (e) => copy(prompt, e.currentTarget, C.ui.copied));
-    $('qz-share').addEventListener('click', (e) => copy(C.share.replace('{{verdict}}', b.title) + ' ' + C.url, e.currentTarget, C.ui.copied));
+    $('qz-share').addEventListener('click', (e) => copy(C.share.replace('{{verdict}}', () => b.title) + ' ' + C.url, e.currentTarget, C.ui.copied));
     $('qz-again').addEventListener('click', () => { answers = []; idx = 0; rBox.hidden = true; intro.hidden = false; scrollTo(0, 0); });
     $('qz-rh').focus({ preventScroll: true }); scrollTo(0, 0);
   }

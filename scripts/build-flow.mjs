@@ -412,7 +412,7 @@ const accountPage = (c) => { const a = ACC[c.lang]; return shell(c, {
       box.replaceChildren(el('p', { class: 'acc-status' }, T.signedWith.replace('{p}', me.linked.map((p) => NAME[p] || p).join(' + '))));
       if (note && note !== T.ok) box.prepend(el('p', { class: 'note' }, note));
       const more = av.filter((p) => !me.linked.includes(p));
-      if (more.length) box.append(el('p', { class: 'cta-row' }, ...more.map((p) => { const a = start(p, 'btn ghost'); a.textContent = T.link.replace('{p}', NAME[p]); return a; })));
+      if (more.length) box.append(el('p', { class: 'cta-row' }, ...more.map((p) => { const a = start(p, 'btn ghost'); a.textContent = T.link.replace('{p}', () => NAME[p]); return a; })));
       box.append(el('p', { class: 'cta-row' }, el('a', { class: 'btn', href: ret || PRE + '/challenge/express/' }, ret ? T.back : T.toExpress), el('a', { class: 'btn ghost', href: PRE + '/' }, T.toSite)));
       const ask = el('p', { class: 'note', hidden: '' });
       const out = (path) => async () => { const ok = await post(path); draw(ok ? T.done : T.err); };

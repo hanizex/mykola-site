@@ -189,7 +189,7 @@ function body(p) {
   const t = T[p.lang];
   const box = p.summary ? `<p class="lead tldr"><strong>${t.short}</strong> ${esc(p.summary)}</p>` : '';
   const html = gateLinks(p);
-  return html.startsWith('<p>') ? html.replace('</p>', '</p>\n' + box) : box + html;
+  return html.startsWith('<p>') ? html.replace('</p>', () => '</p>\n' + box) : box + html;
 }
 
 // In-text links to a post that comes out later than this one: until that day the gate shows the link text only.
