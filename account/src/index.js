@@ -9,7 +9,7 @@
 //   POST /api/auth/logout | /api/auth/logout-all | /api/auth/delete
 //   POST /api/auth/service  with header authorization: Bearer <token>   (service accounts, only where SERVICE_SIGNIN="true")
 // Internal route (service binding only; the site never forwards it): any product asks "which account is this?"
-//   GET  https://account/internal/session  with header x-session: <the mk_s cookie value>  -> { account_id, owner, role } or 401
+//   GET  https://account/internal/session  with header x-session: <the mk_s cookie value>  -> { account_id, owner, role, service } or 401
 // owner: true only for the account that holds the site owner's Google identity (secret OWNER_GOOGLE_HASH: the keyed hash
 // of that identity as stored in identities; owner, 4 Dec 2026). role: 'superadmin' for that account; 'tester' or 'admin'
 // for a service account (scripts/service-account.mjs); null for everyone else. The superadmin comes from the secret, so
@@ -66,11 +66,12 @@ async function accountOf(env, token) {
   return s && !s.revoked_at && !s.disabled_at && s.expires_at > now() ? s.account_id : null;
 }
 const serviceOf = (env, id) => env.DB.prepare('SELECT name, role, disabled_at FROM service_accounts WHERE account_id = ?').bind(id).first();
-// superadmin (the owner's Google identity, from the secret) wins over anything stored
+// superadmin (the owner's Google identity, from the secret) wins over anything stored. service: the service account's
+// name (for the products' test-activity log), null for people.
 async function roleOf(env, id) {
-  if (await isOwnerAccount(env, id)) return 'superadmin';
+  if (await isOwnerAccount(env, id)) return { role: 'superadmin', service: null };
   const v = await serviceOf(env, id);
-  return v && !v.disabled_at ? v.role : null;
+  return v && !v.disabled_at ? { role: v.role, service: v.name } : { role: null, service: null };
 }
 // The site owner: the account linked to the owner's Google identity. Without the secret nobody is the owner.
 async function isOwnerAccount(env, id) {
@@ -196,8 +197,8 @@ export default {
       if (url.pathname === '/internal/session' && req.method === 'GET') {
         const id = on(env) ? await accountOf(env, req.headers.get('x-session')) : null;
         if (!id) return json({ error: 'no_session' }, 401);
-        const role = await roleOf(env, id);
-        return json({ account_id: id, owner: role === 'superadmin', role });
+        const { role, service } = await roleOf(env, id);
+        return json({ account_id: id, owner: role === 'superadmin', role, service });
       }
       const path = url.pathname.startsWith('/api/auth/') ? url.pathname.slice('/api/auth'.length).replace(/\/+$/, '') : null;
       if (!path) return json({ error: 'not_found' }, 404);

@@ -148,13 +148,13 @@ test('service accounts: token sign-in, roles, disabled, never the owner, never l
   assert.equal(t.status, 200); assert.equal(t.body.role, 'tester');
   const ts = cookieVal(t.headers, 'mk_s');
   assert.match(t.headers.get('set-cookie'), /Max-Age=86400/, 'a one-day session');
-  assert.deepEqual(await info(ts), { account_id: '1'.repeat(32), owner: false, role: 'tester' });
+  assert.deepEqual(await info(ts), { account_id: '1'.repeat(32), owner: false, role: 'tester', service: 'test-tester' });
   const a = await svcIn(process.env.SVC_ADMIN);
-  assert.deepEqual(await info(cookieVal(a.headers, 'mk_s')), { account_id: '2'.repeat(32), owner: false, role: 'admin' });
+  assert.deepEqual(await info(cookieVal(a.headers, 'mk_s')), { account_id: '2'.repeat(32), owner: false, role: 'admin', service: 'test-admin' });
   // signed in as a service account, a Google sign-in (even the owner's) makes a separate person account
   const o = await signIn('google', 'g-owner', { session: ts });
   const oi = await info(o.session);
-  assert.equal(oi.role, 'superadmin'); assert.equal(oi.owner, true);
+  assert.equal(oi.role, 'superadmin'); assert.equal(oi.owner, true); assert.equal(oi.service, null);
   assert.notEqual(oi.account_id, '1'.repeat(32), 'the owner identity never joins a service account');
   const fresh = await svcIn(process.env.SVC_TESTER);
   assert.equal((await info(cookieVal(fresh.headers, 'mk_s'))).role, 'tester', 'the service account is unchanged');
