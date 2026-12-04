@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0d12">
   <meta name="text-scale" content="scale">
+  <meta http-equiv="origin-trial" content="AtDa/s1kRA3qx0sKVzR9WQLx4cvzbSiKoKCLUqJoWZR1sL7PqcVyD3YZOFTeYx+vSuCAaHzq+TP6GqDVTL9ZHgwAAABQeyJvcmlnaW4iOiJodHRwczovL215a29sYS5wYWdlcy5kZXY6NDQzIiwiZmVhdHVyZSI6IldlYk1DUCIsImV4cGlyeSI6MTgwNjM2NDgwMH0=">
   <title>Запит на консультацію – Микола Калакуцький</title>
   <meta name="description" content="Одна година, онлайн, €50. Коротко опишіть свою ситуацію. Я відповім особисто протягом 1-2 робочих днів з посиланням на оплату та вільними слотами. Наперед нічого платити не потрібно.">
   
@@ -38,21 +39,21 @@
   <main id="main" class="wrap">
     <h1 style="font-size:2rem">Запит на консультацію</h1>
     <p class="lead">Одна година, онлайн, €50. Коротко опишіть свою ситуацію. Я відповім особисто протягом 1-2 робочих днів з посиланням на оплату та вільними слотами. Наперед нічого платити не потрібно.</p>
-    <form id="rq" class="panel" autocomplete="on" novalidate>
+    <form id="rq" class="panel" autocomplete="on" novalidate toolname="request_consultation" tooldescription="Попросити Миколу Калакуцького про консультацію або вступний дзвінок щодо ІТ-проєкту, поставки, команди чи карʼєри. Людина перевіряє й надсилає форму сама.">
       <p style="margin:0 0 6px"><label for="n"><strong>Ваше ім'я</strong></label></p>
-      <input id="n" type="text" maxlength="80" autocomplete="name" required>
+      <input id="n" name="name" toolparamdescription="Імʼя людини, яка звертається" type="text" maxlength="80" autocomplete="name" required>
       <p style="margin:16px 0 6px"><label for="c"><strong>Email або Telegram</strong></label></p>
-      <input id="c" type="text" maxlength="120" autocomplete="email" placeholder="you@example.com або @username">
+      <input id="c" name="contact" toolparamdescription="Email або Telegram (@імʼя чи посилання t.me) для відповіді; обовʼязково, якщо не вказано LinkedIn" type="text" maxlength="120" autocomplete="email" placeholder="you@example.com або @username">
       <p style="margin:16px 0 6px"><label for="l"><strong>Профіль у LinkedIn</strong> <span class="muted">(необов'язково, якщо вказали email або Telegram)</span></label></p>
-      <input id="l" type="text" inputmode="url" maxlength="200" placeholder="https://www.linkedin.com/in/your-name">
+      <input id="l" name="linkedin" toolparamdescription="Посилання на профіль LinkedIn; обовʼязково лише без email чи Telegram" type="text" inputmode="url" maxlength="200" placeholder="https://www.linkedin.com/in/your-name">
       <p style="margin:16px 0 6px"><label for="m"><strong>Кілька слів про проблему</strong></label></p>
-      <textarea id="m" rows="5" maxlength="1000" placeholder="Що відбувається, що ви вже пробували, який результат потрібен." required></textarea>
+      <textarea id="m" name="message" toolparamdescription="Ситуація до 1000 символів: що відбувається, що вже пробували, який результат потрібен" rows="5" maxlength="1000" placeholder="Що відбувається, що ви вже пробували, який результат потрібен." required></textarea>
       <p class="note" id="pf" hidden>Заповнено з вашого результату в тесті. Редагуйте що завгодно. Нічого не надсилається, доки ви не натиснете «Надіслати».</p>
-      <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website <input id="hp" type="text" tabindex="-1" autocomplete="off"></label></div>
       <p class="note" id="err" role="alert" hidden></p>
       <p style="margin-top:18px"><button class="btn" type="submit" id="go">Надіслати запит</button></p>
       <p class="note">Ці дані потрібні лише для відповіді вам. Див. <a href="/uk/privacy/">конфіденційність</a> та <a href="/uk/terms/">умови</a>.</p>
     </form>
+    <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website <input id="hp" type="text" tabindex="-1" autocomplete="off"></label></div>
     <div class="panel" id="nx" style="margin-top:18px"><h2 style="font-size:1.1rem">Що буде далі</h2><ol class="steps"><li>Я читаю ваш запит і відповідаю особисто протягом 1-2 робочих днів.</li><li>Надсилаю посилання на оплату та кілька слотів, або уточнююче запитання, або пропоную безкоштовне знайомство, якщо ми ще не підходимо одне одному.</li><li>Ви сплачуєте, обираєте час і надсилаєте контекст. Потім зустрічаємося онлайн.</li></ol></div>
     <div id="ok" class="panel" hidden><h2>Дякую</h2><p>Я отримав ваш запит і напишу вам особисто протягом 1-2 робочих днів. Якщо відповіді не буде, напишіть на hanizex@gmail.com.</p></div>
   </main>
@@ -78,7 +79,7 @@
         go.disabled = true; go.textContent = CFG.sending;
         let ok = false;
         try {
-          const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, li, contact, msg, hp: f.hp.value, ms: Date.now() - t0, l: CFG.lang, t: window.__touch || {} }) });
+          const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, li, contact, msg, hp: document.getElementById('hp').value, ms: Date.now() - t0, l: CFG.lang, t: window.__touch || {} }) });
           ok = r.ok && (await r.json()).ok === true;
         } catch (x) { ok = false; }
         if (ok) { try { sessionStorage.removeItem('qz_result'); } catch (x) { /* ignore */ } f.hidden = true; document.getElementById('nx').hidden = true; document.getElementById('ok').hidden = false; if (window.__send) window.__send('request_sent'); scrollTo(0, 0); }

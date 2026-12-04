@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0d12">
   <meta name="text-scale" content="scale">
+  <meta http-equiv="origin-trial" content="AtDa/s1kRA3qx0sKVzR9WQLx4cvzbSiKoKCLUqJoWZR1sL7PqcVyD3YZOFTeYx+vSuCAaHzq+TP6GqDVTL9ZHgwAAABQeyJvcmlnaW4iOiJodHRwczovL215a29sYS5wYWdlcy5kZXY6NDQzIiwiZmVhdHVyZSI6IldlYk1DUCIsImV4cGlyeSI6MTgwNjM2NDgwMH0=">
   <title>Request a consultation – Mykola Kalakutskyi</title>
   <meta name="description" content="One hour, online, €50. Tell me briefly about your situation. I will reply personally within 1 to 2 working days with a payment link and available time slots. Nothing is paid in advance.">
   
@@ -38,21 +39,21 @@
   <main id="main" class="wrap">
     <h1 style="font-size:2rem">Request a consultation</h1>
     <p class="lead">One hour, online, €50. Tell me briefly about your situation. I will reply personally within 1 to 2 working days with a payment link and available time slots. Nothing is paid in advance.</p>
-    <form id="rq" class="panel" autocomplete="on" novalidate>
+    <form id="rq" class="panel" autocomplete="on" novalidate toolname="request_consultation" tooldescription="Ask Mykola Kalakutskyi for a consultation or an intro call about an IT project, delivery, team or career problem. The person reviews and sends the form.">
       <p style="margin:0 0 6px"><label for="n"><strong>Your name</strong></label></p>
-      <input id="n" type="text" maxlength="80" autocomplete="name" required>
+      <input id="n" name="name" toolparamdescription="Name of the person asking" type="text" maxlength="80" autocomplete="name" required>
       <p style="margin:16px 0 6px"><label for="c"><strong>Email or Telegram</strong></label></p>
-      <input id="c" type="text" maxlength="120" autocomplete="email" placeholder="you@example.com or @username">
+      <input id="c" name="contact" toolparamdescription="Email address or Telegram username (@name or t.me link) for the reply; required unless a LinkedIn profile is given" type="text" maxlength="120" autocomplete="email" placeholder="you@example.com or @username">
       <p style="margin:16px 0 6px"><label for="l"><strong>LinkedIn profile</strong> <span class="muted">(optional if you gave an email or Telegram)</span></label></p>
-      <input id="l" type="text" inputmode="url" maxlength="200" placeholder="https://www.linkedin.com/in/your-name">
+      <input id="l" name="linkedin" toolparamdescription="LinkedIn profile URL; required only if no email or Telegram is given" type="text" inputmode="url" maxlength="200" placeholder="https://www.linkedin.com/in/your-name">
       <p style="margin:16px 0 6px"><label for="m"><strong>A few words about the problem</strong></label></p>
-      <textarea id="m" rows="5" maxlength="1000" placeholder="What is happening, what you have already tried, what result you need." required></textarea>
+      <textarea id="m" name="message" toolparamdescription="The situation in up to 1000 characters: what is happening, what was tried, what result is needed" rows="5" maxlength="1000" placeholder="What is happening, what you have already tried, what result you need." required></textarea>
       <p class="note" id="pf" hidden>Filled in from your quiz result. Edit anything you like. Nothing is sent until you press Send.</p>
-      <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website <input id="hp" type="text" tabindex="-1" autocomplete="off"></label></div>
       <p class="note" id="err" role="alert" hidden></p>
       <p style="margin-top:18px"><button class="btn" type="submit" id="go">Send request</button></p>
       <p class="note">I use these details only to reply to you. See the <a href="/privacy/">privacy page</a> and the <a href="/terms/">terms</a>.</p>
     </form>
+    <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website <input id="hp" type="text" tabindex="-1" autocomplete="off"></label></div>
     <div class="panel" id="nx" style="margin-top:18px"><h2 style="font-size:1.1rem">What happens next</h2><ol class="steps"><li>I read your request and reply personally within 1 to 2 working days.</li><li>I send a payment link and a few time slots, or ask a clarifying question, or suggest a free intro call if we are not a fit yet.</li><li>You pay, pick a time and send any context. Then we meet online.</li></ol></div>
     <div id="ok" class="panel" hidden><h2>Thank you</h2><p>I got your request and will write to you personally within 1 to 2 working days. If you do not hear from me, write to hanizex@gmail.com.</p></div>
   </main>
@@ -78,7 +79,7 @@
         go.disabled = true; go.textContent = CFG.sending;
         let ok = false;
         try {
-          const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, li, contact, msg, hp: f.hp.value, ms: Date.now() - t0, l: CFG.lang, t: window.__touch || {} }) });
+          const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, li, contact, msg, hp: document.getElementById('hp').value, ms: Date.now() - t0, l: CFG.lang, t: window.__touch || {} }) });
           ok = r.ok && (await r.json()).ok === true;
         } catch (x) { ok = false; }
         if (ok) { try { sessionStorage.removeItem('qz_result'); } catch (x) { /* ignore */ } f.hidden = true; document.getElementById('nx').hidden = true; document.getElementById('ok').hidden = false; if (window.__send) window.__send('request_sent'); scrollTo(0, 0); }

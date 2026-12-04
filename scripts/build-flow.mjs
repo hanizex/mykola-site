@@ -140,12 +140,12 @@ const L = {
   },
 };
 
-const shell = (c, { title, desc, canonical, noindex, noScript, step, nav, body, script, alts, footerHome }) => `<!doctype html>
+const shell = (c, { title, desc, canonical, noindex, noScript, step, nav, body, script, alts, footerHome, originTrials }) => `<!doctype html>
 <html lang="${c.lang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(title)} – ${esc(c.name)}</title>
+${(originTrials || []).map((t) => `  <meta http-equiv="origin-trial" content="${t}">\n`).join('')}  <title>${esc(title)} – ${esc(c.name)}</title>
   ${desc ? `<meta name="description" content="${esc(desc)}">` : ''}
   ${noindex ? '<meta name="robots" content="noindex">' : ''}
   ${canonical ? `<link rel="canonical" href="${SITE}${canonical}">` : ''}
@@ -295,26 +295,38 @@ ${t.sections.map((s) => `
     <p>${s[1]}</p>`).join('\n')}`,
 }); };
 
-const requestPage = (c) => { const r = REQ[c.lang]; return shell(c, {
-  title: r.title, desc: r.lead, canonical: `${c.pre}/request/`,
+// WebMCP origin trial token for https://mykola.pages.dev (public by design, sits in the page HTML); expires 2027-03-30.
+const WEBMCP_OT = 'AtDa/s1kRA3qx0sKVzR9WQLx4cvzbSiKoKCLUqJoWZR1sL7PqcVyD3YZOFTeYx+vSuCAaHzq+TP6GqDVTL9ZHgwAAABQeyJvcmlnaW4iOiJodHRwczovL215a29sYS5wYWdlcy5kZXY6NDQzIiwiZmVhdHVyZSI6IldlYk1DUCIsImV4cGlyeSI6MTgwNjM2NDgwMH0=';
+// WebMCP (declarative): describes the form to browser agents. No toolautosubmit: an agent may fill it, a person sends it.
+// The honeypot stays without a name so agents never treat it as a parameter.
+const WEBMCP = {
+  en: { tool: 'Ask Mykola Kalakutskyi for a consultation or an intro call about an IT project, delivery, team or career problem. The person reviews and sends the form.',
+    name: 'Name of the person asking', contact: 'Email address or Telegram username (@name or t.me link) for the reply; required unless a LinkedIn profile is given',
+    li: 'LinkedIn profile URL; required only if no email or Telegram is given', msg: 'The situation in up to 1000 characters: what is happening, what was tried, what result is needed' },
+  uk: { tool: 'Попросити Миколу Калакуцького про консультацію або вступний дзвінок щодо ІТ-проєкту, поставки, команди чи карʼєри. Людина перевіряє й надсилає форму сама.',
+    name: 'Імʼя людини, яка звертається', contact: 'Email або Telegram (@імʼя чи посилання t.me) для відповіді; обовʼязково, якщо не вказано LinkedIn',
+    li: 'Посилання на профіль LinkedIn; обовʼязково лише без email чи Telegram', msg: 'Ситуація до 1000 символів: що відбувається, що вже пробували, який результат потрібен' },
+};
+const requestPage = (c) => { const r = REQ[c.lang], w = WEBMCP[c.lang]; return shell(c, {
+  title: r.title, desc: r.lead, canonical: `${c.pre}/request/`, originTrials: [WEBMCP_OT],
   alts: [{ l: 'en', h: '/request/' }, { l: 'uk', h: '/uk/request/' }, { l: 'x-default', h: '/request/' }],
   body: `    <h1 style="font-size:2rem">${esc(r.h1)}</h1>
     <p class="lead">${esc(r.lead)}</p>
-    <form id="rq" class="panel" autocomplete="on" novalidate>
+    <form id="rq" class="panel" autocomplete="on" novalidate toolname="request_consultation" tooldescription="${esc(w.tool)}">
       <p style="margin:0 0 6px"><label for="n"><strong>${esc(r.name)}</strong></label></p>
-      <input id="n" type="text" maxlength="80" autocomplete="name" required>
+      <input id="n" name="name" toolparamdescription="${esc(w.name)}" type="text" maxlength="80" autocomplete="name" required>
       <p style="margin:16px 0 6px"><label for="c"><strong>${esc(r.contact)}</strong></label></p>
-      <input id="c" type="text" maxlength="120" autocomplete="email" placeholder="${esc(r.contactPh)}">
+      <input id="c" name="contact" toolparamdescription="${esc(w.contact)}" type="text" maxlength="120" autocomplete="email" placeholder="${esc(r.contactPh)}">
       <p style="margin:16px 0 6px"><label for="l"><strong>${esc(r.li)}</strong> <span class="muted">${esc(r.liOpt)}</span></label></p>
-      <input id="l" type="text" inputmode="url" maxlength="200" placeholder="${esc(r.liPh)}">
+      <input id="l" name="linkedin" toolparamdescription="${esc(w.li)}" type="text" inputmode="url" maxlength="200" placeholder="${esc(r.liPh)}">
       <p style="margin:16px 0 6px"><label for="m"><strong>${esc(r.msg)}</strong></label></p>
-      <textarea id="m" rows="5" maxlength="1000" placeholder="${esc(r.msgPh)}" required></textarea>
+      <textarea id="m" name="message" toolparamdescription="${esc(w.msg)}" rows="5" maxlength="1000" placeholder="${esc(r.msgPh)}" required></textarea>
       <p class="note" id="pf" hidden>${esc(r.prefillNote)}</p>
-      <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website <input id="hp" type="text" tabindex="-1" autocomplete="off"></label></div>
       <p class="note" id="err" role="alert" hidden></p>
       <p style="margin-top:18px"><button class="btn" type="submit" id="go">${esc(r.send)}</button></p>
       <p class="note">${r.note}</p>
     </form>
+    <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website <input id="hp" type="text" tabindex="-1" autocomplete="off"></label></div>
     <div class="panel" id="nx" style="margin-top:18px"><h2 style="font-size:1.1rem">${esc(r.next)}</h2><ol class="steps">${r.nextList.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>
     <div id="ok" class="panel" hidden><h2>${esc(r.thanksH)}</h2><p>${esc(r.thanks)}</p></div>`,
   script: `  <script>
@@ -337,7 +349,7 @@ const requestPage = (c) => { const r = REQ[c.lang]; return shell(c, {
         go.disabled = true; go.textContent = CFG.sending;
         let ok = false;
         try {
-          const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, li, contact, msg, hp: f.hp.value, ms: Date.now() - t0, l: CFG.lang, t: window.__touch || {} }) });
+          const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, li, contact, msg, hp: document.getElementById('hp').value, ms: Date.now() - t0, l: CFG.lang, t: window.__touch || {} }) });
           ok = r.ok && (await r.json()).ok === true;
         } catch (x) { ok = false; }
         if (ok) { try { sessionStorage.removeItem('qz_result'); } catch (x) { /* ignore */ } f.hidden = true; document.getElementById('nx').hidden = true; document.getElementById('ok').hidden = false; if (window.__send) window.__send('request_sent'); scrollTo(0, 0); }
