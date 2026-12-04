@@ -137,3 +137,27 @@ test('owner flag: only the account with the owner\'s Google identity, also after
   assert.equal(await flag((await signIn('telegram', 7008)).session), false);
   assert.equal((await me(o.session)).owner, undefined, 'the public /me does not say who the owner is');
 });
+
+test('service accounts: token sign-in, roles, disabled, never the owner, never linked to a provider', async () => {
+  const svcIn = (tok, extra = {}) => req('POST', '/api/auth/service', { authorization: 'Bearer ' + tok, 'cf-connecting-ip': ip(), ...extra });
+  const info = async (session) => (await req('GET', '/internal/session', { 'x-session': session.split('=')[1] })).body;
+  assert.equal((await svcIn('0'.repeat(64))).status, 401, 'unknown token');
+  assert.equal((await svcIn(process.env.SVC_OFF)).status, 401, 'disabled account');
+  assert.equal((await req('POST', '/api/auth/service', { authorization: 'Bearer short' })).status, 401);
+  const t = await svcIn(process.env.SVC_TESTER);
+  assert.equal(t.status, 200); assert.equal(t.body.role, 'tester');
+  const ts = cookieVal(t.headers, 'mk_s');
+  assert.match(t.headers.get('set-cookie'), /Max-Age=86400/, 'a one-day session');
+  assert.deepEqual(await info(ts), { account_id: '1'.repeat(32), owner: false, role: 'tester' });
+  const a = await svcIn(process.env.SVC_ADMIN);
+  assert.deepEqual(await info(cookieVal(a.headers, 'mk_s')), { account_id: '2'.repeat(32), owner: false, role: 'admin' });
+  // signed in as a service account, a Google sign-in (even the owner's) makes a separate person account
+  const o = await signIn('google', 'g-owner', { session: ts });
+  const oi = await info(o.session);
+  assert.equal(oi.role, 'superadmin'); assert.equal(oi.owner, true);
+  assert.notEqual(oi.account_id, '1'.repeat(32), 'the owner identity never joins a service account');
+  const fresh = await svcIn(process.env.SVC_TESTER);
+  assert.equal((await info(cookieVal(fresh.headers, 'mk_s'))).role, 'tester', 'the service account is unchanged');
+  // a person (not superadmin) has no role
+  assert.equal((await info((await signIn('google', 'g-plain')).session)).role, null);
+});

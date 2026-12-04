@@ -7,10 +7,13 @@
 //   GET  /api/auth/<provider>/start?return=<path on this site>
 //   GET  /api/auth/<provider>/callback    (the provider sends the person back here)
 //   POST /api/auth/logout | /api/auth/logout-all | /api/auth/delete
+//   POST /api/auth/service  with header authorization: Bearer <token>   (service accounts, only where SERVICE_SIGNIN="true")
 // Internal route (service binding only; the site never forwards it): any product asks "which account is this?"
-//   GET  https://account/internal/session  with header x-session: <the mk_s cookie value>  -> { account_id, owner } or 401
+//   GET  https://account/internal/session  with header x-session: <the mk_s cookie value>  -> { account_id, owner, role } or 401
 // owner: true only for the account that holds the site owner's Google identity (secret OWNER_GOOGLE_HASH: the keyed hash
-// of that identity as stored in identities; owner, 4 Dec 2026). Products open their admin functions only on this flag.
+// of that identity as stored in identities; owner, 4 Dec 2026). role: 'superadmin' for that account; 'tester' or 'admin'
+// for a service account (scripts/service-account.mjs); null for everyone else. The superadmin comes from the secret, so
+// nothing in the database (and no service account) can remove or reduce it; a service account never holds an identity.
 import { safeReturn, providersOn, pkcePair, googleAuthUrl, googleExchange, telegramSubject, telegramPage } from './providers.mjs';
 
 const SESSION_COOKIE = 'mk_s';     // HttpOnly session for the whole site
@@ -55,20 +58,29 @@ function back(url, to, cookies = []) {
 const withFlag = (to, flag) => (to.includes('#') ? to : `${to}#signin=${flag}`);
 
 // The account of a session token, or null (unknown, revoked, expired or deleted).
+// A disabled service account has no working session.
 async function accountOf(env, token) {
   if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
-  const s = await env.DB.prepare('SELECT account_id, expires_at, revoked_at FROM sessions WHERE token_hash = ?').bind(await sha256(token)).first();
-  return s && !s.revoked_at && s.expires_at > now() ? s.account_id : null;
+  const s = await env.DB.prepare(`SELECT s.account_id, s.expires_at, s.revoked_at, v.disabled_at FROM sessions s
+    LEFT JOIN service_accounts v ON v.account_id = s.account_id WHERE s.token_hash = ?`).bind(await sha256(token)).first();
+  return s && !s.revoked_at && !s.disabled_at && s.expires_at > now() ? s.account_id : null;
+}
+const serviceOf = (env, id) => env.DB.prepare('SELECT name, role, disabled_at FROM service_accounts WHERE account_id = ?').bind(id).first();
+// superadmin (the owner's Google identity, from the secret) wins over anything stored
+async function roleOf(env, id) {
+  if (await isOwnerAccount(env, id)) return 'superadmin';
+  const v = await serviceOf(env, id);
+  return v && !v.disabled_at ? v.role : null;
 }
 // The site owner: the account linked to the owner's Google identity. Without the secret nobody is the owner.
 async function isOwnerAccount(env, id) {
   if (!/^[0-9a-f]{64}$/.test(env.OWNER_GOOGLE_HASH || '')) return false;
   return !!(await env.DB.prepare("SELECT 1 FROM identities WHERE account_id = ? AND provider = 'google' AND subject_hash = ?").bind(id, env.OWNER_GOOGLE_HASH).first());
 }
-async function newSession(env, accountId) {
+async function newSession(env, accountId, days = SESSION_DAYS) {
   const token = randomHex(32), t = Date.now();
   await env.DB.prepare('INSERT INTO sessions (token_hash, account_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
-    .bind(await sha256(token), accountId, new Date(t).toISOString(), new Date(t + SESSION_DAYS * 86400e3).toISOString()).run();
+    .bind(await sha256(token), accountId, new Date(t).toISOString(), new Date(t + days * 86400e3).toISOString()).run();
   return token;
 }
 const linkedOf = async (env, accountId) => (await env.DB.prepare('SELECT provider FROM identities WHERE account_id = ? ORDER BY created_at').bind(accountId).all()).results.map((r) => r.provider);
@@ -86,7 +98,8 @@ async function start(env, req, url, provider) {
   const n = await env.DB.prepare('SELECT count(*) AS n FROM auth_states WHERE ip_hash = ?').bind(ip).first();
   if (n.n >= START_LIMIT) return json({ error: 'too_many_attempts' }, 429);
   const state = randomHex(32), returnTo = safeReturn(url.searchParams.get('return'));
-  const current = await accountOf(env, cookieOf(req, SESSION_COOKIE));   // signed in: the provider is added to this account
+  let current = await accountOf(env, cookieOf(req, SESSION_COOKIE));   // signed in: the provider is added to this account
+  if (current && await serviceOf(env, current)) current = null;          // never to a service account (a new person account)
   const pk = provider === 'google' ? await pkcePair() : null;
   await env.DB.prepare('INSERT INTO auth_states (state_hash, provider, account_id, return_to, verifier, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .bind(await sha256('a|' + state), provider, current, returnTo, pk ? pk.verifier : null, ip, now()).run();
@@ -145,6 +158,19 @@ async function linkIdentity(env, provider, subject, current) {
   return id;
 }
 
+// Service account sign-in (tests): the token from scripts/service-account.mjs, only where SERVICE_SIGNIN is "true".
+// A 1-day session; the hint cookie is set too, so pages behave as signed in.
+const SERVICE_DAYS = 1;
+async function serviceSignIn(env, req) {
+  if (env.SERVICE_SIGNIN !== 'true') return json({ error: 'not_found' }, 404);
+  const m = (req.headers.get('authorization') || '').match(/^Bearer ([0-9a-f]{64})$/);
+  const v = m ? await env.DB.prepare('SELECT account_id, role, disabled_at FROM service_accounts WHERE token_hash = ?').bind(await sha256('svc|' + m[1])).first() : null;
+  if (!v || v.disabled_at) return json({ error: 'unauthorized' }, 401);
+  await env.DB.prepare('UPDATE accounts SET last_seen_at = ? WHERE id = ?').bind(now(), v.account_id).run();
+  const token = await newSession(env, v.account_id, SERVICE_DAYS);
+  return json({ ok: true, role: v.role }, 200, [sessionCookie(token, SERVICE_DAYS * 86400), hintCookie(SERVICE_DAYS * 86400)]);
+}
+
 async function logout(env, req, scope) {
   const token = cookieOf(req, SESSION_COOKIE);
   const id = await accountOf(env, token);
@@ -155,6 +181,7 @@ async function logout(env, req, scope) {
       env.DB.prepare('DELETE FROM sessions WHERE account_id = ?').bind(id),
       env.DB.prepare('DELETE FROM identities WHERE account_id = ?').bind(id),
       env.DB.prepare('DELETE FROM auth_states WHERE account_id = ?').bind(id),
+      env.DB.prepare('DELETE FROM service_accounts WHERE account_id = ?').bind(id),
       env.DB.prepare('DELETE FROM accounts WHERE id = ?').bind(id),
     ]);
   }
@@ -168,7 +195,9 @@ export default {
       // internal: only through a service binding (the site's Pages function forwards /api/auth/* only)
       if (url.pathname === '/internal/session' && req.method === 'GET') {
         const id = on(env) ? await accountOf(env, req.headers.get('x-session')) : null;
-        return id ? json({ account_id: id, owner: await isOwnerAccount(env, id) }) : json({ error: 'no_session' }, 401);
+        if (!id) return json({ error: 'no_session' }, 401);
+        const role = await roleOf(env, id);
+        return json({ account_id: id, owner: role === 'superadmin', role });
       }
       const path = url.pathname.startsWith('/api/auth/') ? url.pathname.slice('/api/auth'.length).replace(/\/+$/, '') : null;
       if (!path) return json({ error: 'not_found' }, 404);
@@ -179,6 +208,7 @@ export default {
         if (path === '/logout') return await logout(env, req, 'this');
         if (path === '/logout-all') return await logout(env, req, 'all');
         if (path === '/delete') return await logout(env, req, 'delete');
+        if (path === '/service') return await serviceSignIn(env, req);
       }
       return json({ error: 'not_found' }, 404);
     } catch (e) {

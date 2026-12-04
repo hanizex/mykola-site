@@ -14,6 +14,7 @@ preview_urls = false
 
 [vars]
 ACCOUNT_ENABLED = "true"   # rollback switch: "false" -> sign-in off everywhere, /me says signed out
+SERVICE_SIGNIN = "false"   # service accounts (tests, scripts/service-account.mjs) sign in only where "true"
 GOOGLE_CLIENT_ID = "328683322427-e2dv07mifkbsiha36g2abm5nthd3v3al.apps.googleusercontent.com"
 TELEGRAM_BOT_USERNAME = ""
 
@@ -30,6 +31,7 @@ preview_urls = false
 
 [env.preview.vars]
 ACCOUNT_ENABLED = "true"
+SERVICE_SIGNIN = "true"    # Claude's test accounts (owner, 4 Dec 2026)
 GOOGLE_CLIENT_ID = "328683322427-e2dv07mifkbsiha36g2abm5nthd3v3al.apps.googleusercontent.com"
 TELEGRAM_BOT_USERNAME = ""
 

@@ -5,7 +5,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { createServer as createHttpServer } from 'node:http';
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +20,23 @@ const port = await new Promise((ok) => { const s = createServer().listen(0, '127
 const state = mkdtempSync(join(tmpdir(), 'mykola-account-test-'));
 const persist = ['--persist-to', state];
 if (run(wrangler[0], [...wrangler.slice(1), 'd1', 'migrations', 'apply', 'mykola-account-preview', '-c', 'wrangler.toml', '--local', '--env', 'preview', ...persist], { stdio: ['ignore', 'ignore', 'inherit'] })) process.exit(1);
+// service accounts for the tests: a tester, an admin and a disabled one (tokens only in this process); then the triggers:
+// a person account can never become a service account, and a service account can never get a provider identity
+const svc = { tester: 'c'.repeat(64), admin: 'd'.repeat(64), off: 'b'.repeat(64) };
+const sh256 = (x) => createHash('sha256').update(x).digest('hex');
+const d1 = (sql, stdio = ['ignore', 'ignore', 'inherit']) => run(wrangler[0], [...wrangler.slice(1), 'd1', 'execute', 'mykola-account-preview', '-c', 'wrangler.toml', '--local', '--env', 'preview', ...persist, '--command', sql], { stdio });
+const t0 = new Date().toISOString();
+const rows = Object.entries(svc).map(([name, tok], i) => {
+  const id = String(i + 1).repeat(32);
+  return `INSERT INTO accounts (id, created_at) VALUES ('${id}', '${t0}'); INSERT INTO service_accounts (account_id, name, role, token_hash, created_at, updated_at, disabled_at) VALUES ('${id}', 'test-${name}', '${name === 'admin' ? 'admin' : 'tester'}', '${sh256('svc|' + tok)}', '${t0}', '${t0}', ${name === 'off' ? `'${t0}'` : 'NULL'});`;
+}).join(' ');
+if (d1(rows)) process.exit(1);
+const person = `INSERT INTO accounts (id, created_at) VALUES ('${'9'.repeat(32)}', '${t0}'); INSERT INTO identities (provider, subject_hash, account_id, created_at) VALUES ('google', '${'9'.repeat(64)}', '${'9'.repeat(32)}', '${t0}');`;
+if (d1(person)) process.exit(1);
+const quiet = ['ignore', 'ignore', 'ignore'];
+if (!d1(`INSERT INTO service_accounts (account_id, name, role, token_hash, created_at, updated_at) VALUES ('${'9'.repeat(32)}', 'test-person', 'admin', '${'e'.repeat(64)}', '${t0}', '${t0}')`, quiet)) { console.error('# trigger missing: a person account became a service account'); failed = 1; }
+if (!d1(`INSERT INTO identities (provider, subject_hash, account_id, created_at) VALUES ('google', '${'8'.repeat(64)}', '${'1'.repeat(32)}', '${t0}')`, quiet)) { console.error('# trigger missing: a service account got a provider identity'); failed = 1; }
+if (!d1(`UPDATE service_accounts SET account_id = '${'9'.repeat(32)}' WHERE name = 'test-admin'`, quiet)) { console.error('# trigger missing: a service account moved to a person account'); failed = 1; }
 // Google's token endpoint stand-in: the code is the Google account id; the id_token is for client "test-client"
 const stub = createHttpServer((req, res) => {
   let body = ''; req.on('data', (c) => { body += c; });
@@ -48,7 +65,7 @@ for (let i = 0; i < 120 && !up && dev.exitCode === null; i++) {
   if (!up) await new Promise((r) => setTimeout(r, 500));
 }
 if (!up) { console.error('# the local Worker did not start:\n' + log.slice(-3000)); stop(); process.exit(1); }
-failed |= await new Promise((ok) => spawn(process.execPath, ['--test', join(ROOT, 'test/api.test.mjs')], { stdio: 'inherit', cwd: ROOT, env: { ...process.env, ACCOUNT_BASE: base } }).on('exit', (c) => ok(c ?? 1)));
+failed |= await new Promise((ok) => spawn(process.execPath, ['--test', join(ROOT, 'test/api.test.mjs')], { stdio: 'inherit', cwd: ROOT, env: { ...process.env, ACCOUNT_BASE: base, SVC_TESTER: svc.tester, SVC_ADMIN: svc.admin, SVC_OFF: svc.off } }).on('exit', (c) => ok(c ?? 1)));
 stop();
 rmSync(state, { recursive: true, force: true });
 process.exit(failed ? 1 : 0);
