@@ -56,7 +56,8 @@ const shortName = (n) => (/^(\p{Lu}\.\s?)+$/u.test(n) ? n : String(n).trim().spl
 async function page(env, url, d, status, lang, src = 'direct') {
   const P = PAGE[lang], pre = lang === 'uk' ? '/uk' : '';
   const tpl = await (await env.ASSETS.fetch(new URL(`${pre}/challenge/express/result-template.html`, url.origin))).text();
-  const cta = `${pre}/challenge/express/?src=${src === 'qr' || src === 'png' ? src : 'result_cta'}`;
+  // M7.1 (5 Dec 2026): the start link keeps the network tag (li, fb, tg) or a copied link, so a referral start keeps its channel
+  const cta = `${pre}/challenge/express/?src=${['qr', 'png', 'li', 'fb', 'tg', 'link', 'social'].includes(src) ? src : 'result_cta'}`;
   const start = (h) => `      <section class="tool-card r-cta" aria-labelledby="r-cta-h">
         <h2 id="r-cta-h">${esc(h)}</h2>
         <ul>

@@ -48,13 +48,25 @@
 
   // Came from a shared final result (/r/<code> -> ?src=...): only the source is sent with the first new attempt, never the
   // code of the result, so the two people are not linked. Kept in this tab until then.
-  let SRC = null;
+  // M7.1: the utm_source the page was opened with goes with the first new attempt too; the server keeps only a channel
+  // from a closed list (linkedin, telegram, facebook, peer_dm, direct, other), never the text itself.
+  let SRC = null, UTM = null;
   try {
-    const v = new URLSearchParams(location.search).get('src');
-    if (/^(result_cta|qr|png|link|social)$/.test(v || '')) sessionStorage.setItem('mx-src', v);
+    const q = new URLSearchParams(location.search), v = q.get('src'), u = q.get('utm_source');
+    if (/^(result_cta|qr|png|link|social|li|fb|tg)$/.test(v || '')) sessionStorage.setItem('mx-src', v);
+    if (/^[\w.-]{1,40}$/.test(u || '')) sessionStorage.setItem('mx-utm', u);
     SRC = sessionStorage.getItem('mx-src');
+    UTM = sessionStorage.getItem('mx-utm');
   } catch (e) { /* storage blocked: no source */ }
-  const takeSrc = () => { const v = SRC; SRC = null; try { sessionStorage.removeItem('mx-src'); } catch (e) { /* empty */ } return v; };
+  // the source tags of the first new attempt in this tab (then cleared)
+  const takeSrc = () => {
+    const o = {};
+    if (SRC) o.src = SRC;
+    if (UTM) o.utm_source = UTM;
+    SRC = UTM = null;
+    try { sessionStorage.removeItem('mx-src'); sessionStorage.removeItem('mx-utm'); } catch (e) { /* empty */ }
+    return o;
+  };
 
   // ---------------------------------------------------------------- timing events (estimates; the server stamps time)
   let cur = null;          // { attempt, display_id }
@@ -135,7 +147,7 @@
       const r = await api('POST', '/visitor', {});
       if (r.status !== 200) return access(r.status === 429 ? T.tooMany : T.error);
       // M5.7: one click opens question 1 (the default round); the recovery code is kept for Pause and the report
-      const s = await api('POST', '/attempts', SRC ? { locale: L, src: takeSrc() } : { locale: L });
+      const s = await api('POST', '/attempts', { locale: L, ...takeSrc() });
       if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }
       route();
     } }, T.startOpen);
@@ -219,7 +231,7 @@
       if (p.mode === 'standard' && p.sign_in) return h('a', { class: 'btn ghost', href: `${L === 'uk' ? '/uk' : ''}/account/?return=${encodeURIComponent(location.pathname)}` }, fmt(T.startStandardSignIn || T.startStandard, { n: p.items, m: p.minutes }));
       const b = h('button', { class: p.default ? 'btn' : 'btn ghost', type: 'button', onclick: async () => {
         b.disabled = true;
-        const src = SRC ? { src: takeSrc() } : {};
+        const src = takeSrc();
         const r = await api('POST', '/attempts', p.version ? { locale: L, plan: p.version, ...src } : { locale: L, ...src });
         if (r.status !== 200) { b.disabled = false; return root.prepend(say(T.error, 'note mx-err')); }
         keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;   // M5.7: straight to the first question
