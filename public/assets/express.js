@@ -354,7 +354,7 @@
     A.revision = n.data.revision;
     domainNow = n.data.domain_now ?? -1;   // M6.0b: the answer's progress was computed before this question existed
     if (n.data.done) { planReached(n.data.progress || prog, n.data.reason); return debugLoad(); }
-    const p = prog || (await api('GET', `/attempts/${A.id}`)).data.progress;
+    const p = n.data.progress || prog || (await api('GET', `/attempts/${A.id}`)).data.progress;   // progress comes with the question
     question(n.data.current, p);
   }
 
