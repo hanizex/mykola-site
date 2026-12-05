@@ -252,8 +252,54 @@
     };
     const out = h('button', { class: 'linkbtn', type: 'button', onclick: () => (me.owner || LINKED.length ? signOut() : confirmBox(outP, T.signOutVisitor, T.confirmSignOut, signOut)) }, T.signOut);
     const outP = h('p', {}, out);
-    show(say(fmt(T.dashIntro, { n: me.plan.items, m: me.plan.minutes })), h('p', { class: 'mx-start' }, start), stdBox, h('h2', {}, T.attemptsH), list, outP, ...(me.owner ? [campaignLinks()] : []), privacyLink());
+    show(say(fmt(T.dashIntro, { n: me.plan.items, m: me.plan.minutes })), h('p', { class: 'mx-start' }, start), stdBox, me.custom ? customBox(me.custom) : '', h('h2', {}, T.attemptsH), list, outP, ...(me.owner ? [campaignLinks()] : []), privacyLink());
   }
+
+  // Private Custom preview (Che's Custom handoff, Anty's brief, 5 Dec 2026): presets, a domain grid with plain-language names
+  // and the length; the server returns the focus's independent scenarios as a count only. The preset groups are a proposal
+  // for Anty's review (the brief names the presets, not their domains).
+  const CU_PRESETS = { all: null, people: ['PTM', 'LI', 'STM', 'CN'], strategy: ['SM', 'FCM', 'PVM', 'IE'], delivery: ['PRM', 'EDM', 'POM', 'QM', 'RIM'] };
+  function customBox(cu) {
+    const all = cu.domains.map((d) => d.id), sel = new Set(all);
+    let plan = 'custom-30-v1', supplyN = null, ask = 0;
+    const chip = (label, on, onclick) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(on), onclick }, label);
+    const chips = h('div', { class: 'chips mx-cu-row', role: 'group', 'aria-label': T.cuH });
+    const grid = h('div', { class: 'chips mx-cu-row', role: 'group', 'aria-labelledby': 'mx-cu-dl' });
+    const lens = h('div', { class: 'chips mx-cu-row', role: 'group', 'aria-labelledby': 'mx-cu-ll' });
+    const info = h('p', { class: 'note', 'aria-live': 'polite' });
+    const go = h('button', { class: 'btn', type: 'button' }, T.cuStart);
+    const picked = () => all.filter((x) => sel.has(x));
+    const budget = () => (cu.plans.find((p) => p.version === plan) || {}).items;
+    const tell = () => {
+      info.textContent = !sel.size ? T.cuNone : supplyN === 0 ? T.cuNoSupply : supplyN === null ? '' : fmt(T.cuSupply, { f: supplyN }) + (budget() && supplyN < budget() ? ' ' + T.cuSupplyShort : '');
+      go.disabled = !sel.size || supplyN === 0;
+    };
+    const count = async () => {
+      const n = ++ask; supplyN = null; tell();
+      if (!sel.size) return;
+      const r = await api('GET', `/custom/supply?domains=${picked().join(',')}&locale=${L}`);
+      if (n === ask) { supplyN = r.status === 200 ? r.data.families : null; tell(); }
+    };
+    const set = (ids) => { sel.clear(); ids.forEach((x) => sel.add(x)); draw(); count(); };
+    const draw = () => {
+      const same = (ids) => ids.length === sel.size && ids.every((x) => sel.has(x));
+      chips.replaceChildren(...Object.entries(CU_PRESETS).map(([k, ids]) => chip(T.cuPresets[k], same(ids || all), () => set(ids || all))),
+        chip(T.cuPresets.manual, false, () => { set([]); grid.querySelector('button')?.focus(); }));
+      grid.replaceChildren(...cu.domains.map((d) => chip(d.name[L] || d.name.en, sel.has(d.id), () => { if (sel.has(d.id)) sel.delete(d.id); else sel.add(d.id); draw(); count(); })));
+      lens.replaceChildren(...cu.plans.map((p) => chip(T.cuLengths[p.version] || p.version, p.version === plan, () => { plan = p.version; draw(); tell(); })));
+    };
+    go.addEventListener('click', async () => {
+      go.disabled = true;
+      const r = await api('POST', '/attempts', { locale: L, plan, domains: picked(), ...takeSrc() });
+      if (r.status !== 200) { go.disabled = false; info.textContent = r.data.error === 'no_supply' ? T.cuNoSupply : T.error; return; }
+      keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;
+    });
+    draw(); count();
+    return h('section', { class: 'mx-std mx-cu', 'aria-labelledby': 'mx-cu-h' }, h('p', { class: 'mx-std-tag' }, T.cuTag), h('h3', { id: 'mx-cu-h' }, T.cuH), say(T.cuText),
+      chips, h('p', { class: 'mx-cu-label', id: 'mx-cu-dl' }, T.cuDomainsLabel), grid, h('p', { class: 'mx-cu-label', id: 'mx-cu-ll' }, T.cuLengthLabel), lens, info, h('p', { class: 'mx-start' }, go));
+  }
+  // the selected scope in words (never framework ids): one domain by name, otherwise "k of 18 domains"
+  const scopeLine = (sc) => (sc.k === 1 ? fmt(T.cuScopeOne, { d: sc.domains[0].name }) : fmt(T.cuScope, { k: sc.k, t: sc.total }));
 
   // M7.2: owner only. Ready campaign links to the start page, copied with one click (no hand-made UTMs). English: owner tool.
   function campaignLinks() {
@@ -287,8 +333,9 @@
     const s = await api('GET', `/attempts/${id}`);
     if (s.status === 404) { location.hash = ''; return; }
     if (s.status !== 200) return show(say(T.error, 'note mx-err'));
-    A = { id, revision: s.data.revision, status: s.data.status };
+    A = { id, revision: s.data.revision, status: s.data.status, scope: s.data.scope || null };
     if (/^standard-/.test(s.data.progress?.plan_version || '')) title.textContent = T.standardTitle || T.expressTitle;   // S1
+    if (A.scope) title.textContent = T.cuTitle;   // Custom: the scope line stays above every question
     if (s.data.status === 'finished') { location.hash = '#r=' + id; return; }
     let current = s.data.current;
     if (s.data.locale !== L) {   // the attempt was last used in the other language: follow this page
@@ -306,7 +353,7 @@
     if (n.status !== 200) return show(say(T.error, 'note mx-err'));
     A.revision = n.data.revision;
     domainNow = n.data.domain_now ?? -1;   // M6.0b: the answer's progress was computed before this question existed
-    if (n.data.done) { planReached(n.data.progress || prog); return debugLoad(); }
+    if (n.data.done) { planReached(n.data.progress || prog, n.data.reason); return debugLoad(); }
     const p = prog || (await api('GET', `/attempts/${A.id}`)).data.progress;
     question(n.data.current, p);
   }
@@ -332,10 +379,13 @@
     : d.scanned_count >= 18 ? 'full' : d.card_possible ? 'peak' : d.secondary_hits > 0 ? 'aura' : 't0');
   function progressBox(p, seq) {
     const n = seq || p.shown, of = Math.max(p.plan || 1, n), pc = Math.min(100, Math.round((n / of) * 100));
-    const d = p.dna, ex = p.explored || [];
+    const d = p.dna, sc = A && A.scope;
+    // Custom: the strip and the count cover the selected domains only (a narrow focus never looks like an unfinished full scan)
+    const ex = sc ? sc.domains.map((x) => (p.explored || [])[x.idx] || 0) : p.explored || [];
+    const nowAt = sc ? sc.domains.findIndex((x) => x.idx === p.domain_now) : p.domain_now;
     const stage = d ? TIER_STAGE[d.tier] || 'coral' : pc >= 75 ? 'gold' : pc >= 50 ? 'green' : pc >= 25 ? 'amber' : 'coral';
     const key = pillKey(d), pillText = (T.dnaPill && T.dnaPill[key]) || fmt(T.scanPill, { x: ex.filter(Boolean).length, t: ex.length || 18 });
-    const pill = A && A.id && n < of ? h('button', { class: 'mx-scan-pill ' + stage, type: 'button', 'aria-expanded': 'false', onclick: () => scanHint(pill, p) }, ...pillLabel(pillText))
+    const pill = A && A.id && n < of && !sc ? h('button', { class: 'mx-scan-pill ' + stage, type: 'button', 'aria-expanded': 'false', onclick: () => scanHint(pill, p) }, ...pillLabel(pillText))
       : h('span', { class: 'mx-scan-pill ' + stage }, ...pillLabel(pillText));
     let strip = '';
     if (d && d.nodes) {
@@ -352,7 +402,7 @@
       strip = h('div', { class: 'mx-strip' + (ripple ? ' ripple' : ''), role: 'img', 'aria-label': pillText }, cells);
       lastDna = { nodes: d.nodes, answered: p.answered || 0 }; lastDnaAttempt = A.id;
     } else if (ex.length) {
-      strip = h('div', { class: 'mx-strip' }, ex.map((v, i) => h('span', { class: 'mx-node' + (v ? ' scanned' : '') + (i === p.domain_now ? ' now' : '') })));
+      strip = h('div', { class: 'mx-strip' }, ex.map((v, i) => h('span', { class: 'mx-node' + (v ? ' scanned' : '') + (i === nowAt ? ' now' : '') })));
     }
     return h('div', { class: 'mx-progress' },
       h('p', { class: 'mx-qof' }, fmt(T.qOf, { n, p: p.plan }), ' ', pill),
@@ -492,7 +542,7 @@
           } }, T.saveProgress) : authOn() && LINKED.length && (prog.answered || 0) >= 3 ? h('span', { class: 'mx-saved-mini' }, T.savedMini) : '',
           h('button', { class: 'linkbtn', type: 'button', onclick: pause }, T.pause),
           h('button', { class: 'linkbtn mx-quiet', type: 'button', onclick: (ev) => finishBox(ev.target.closest('.mx-side'), prog) }, T.finishEarly))));
-    show(progressBox(prog, q.seq), halfway(prog) || thanks(prog), form);
+    show(A.scope ? say(scopeLine(A.scope), 'note mx-cu-scope') : '', progressBox(prog, q.seq), halfway(prog) || thanks(prog), form);
     debugLoad();
     if (rank) debugSelect(order.slice(0, sel.min));
     // M6.5b: every new question starts at the scan block (counter, DNA strip, praise), just under the sticky header,
@@ -507,7 +557,7 @@
   // M5.8: one note when the scored answers reach what a final result needs (half the plan), once per attempt
   function halfway(p) {
     const needed = Math.ceil((p && p.plan ? p.plan : 24) / 2), key = 'mx-half-' + A.id;
-    if (!p || p.scored === undefined || p.scored < needed) return '';
+    if (A.scope || !p || p.scored === undefined || p.scored < needed) return '';
     try { if (sessionStorage.getItem(key)) return ''; sessionStorage.setItem(key, '1'); } catch (e) { return ''; }
     return h('p', { class: 'mx-half', role: 'status' }, T.halfway);
   }
@@ -525,6 +575,7 @@
   }
   // M5.7: finishing early with fewer answers than a final result needs (half the plan) says so before finishing
   function finishText(p) {
+    if (A.scope) return T.finishConfirm;   // Custom has no card threshold: the report shows what the answers support
     const needed = Math.ceil((p && p.plan ? p.plan : 24) / 2), got = p && p.scored !== undefined ? p.scored : p && p.answered !== undefined ? p.answered : needed;
     return got < needed ? fmt(T.finishFewConfirm, { q: got, n: needed }) : T.finishConfirm;
   }
@@ -544,9 +595,9 @@
     show(prog ? progressBox(prog) : '', say(T.pausedText), h('p', {}, btn), saveBox('progress'), code, h('p', {}, h('a', { href: location.pathname }, T.backToList)));
     btn.focus();
   }
-  function planReached(prog) {
+  function planReached(prog, reason) {
     const btn = h('button', { class: 'btn', type: 'button', onclick: finish }, T.finishBtn);
-    show(progressBox(prog), say(T.planReached), h('p', {}, btn));
+    show(A.scope ? say(scopeLine(A.scope), 'note mx-cu-scope') : '', progressBox(prog), say(A.scope && reason === 'inventory_exhausted' ? T.cuExhausted : T.planReached), h('p', {}, btn));
     btn.focus();
   }
   async function finish() {
@@ -570,6 +621,7 @@
     const d = r.data;
     if (d.status !== 'ready') return show(say(T.partialNote));
     MODE = d.mode || 'express';
+    if (MODE === 'custom') return customReport(id, d);
     if (MODE === 'standard') title.textContent = T.standardTitle || T.expressTitle;
     if (d.v2 && !d.v2.preview) {
       show(...renderV2(id, d), h('p', {}, h('a', { href: location.pathname }, T.backToList)));
@@ -618,6 +670,61 @@
       cert,
       say(fmt(T.versions, { p: d.versions.policy, f: d.versions.framework, r: d.versions.registry })),
       standard ? '' : v2Slot(id),
+      h('p', {}, h('a', { href: location.pathname }, T.backToList)));
+    document.getElementById('mx-rep').focus();
+  }
+
+  // Private Custom report (Che's claim rules, docs/custom-preview-report-claims.md): the selected scope and its measures,
+  // apart from full-framework coverage; the private card with qualified strengths only (none: no card); observations with
+  // their scenarios; follow-ups as questions with a check; limited evidence per selected domain. Never public.
+  function customReport(id, d) {
+    title.textContent = T.cuTitle;
+    const c = d.custom;
+    if (!c) return show(say(T.partialNote), h('p', {}, h('a', { href: location.pathname }, T.backToList)));
+    const pill = () => h('p', { class: 'mx-cu-pill' }, `${scopeLine(c.scope)} · ${fmt(T.cuAnswersN, { n: c.answers.evaluated })}`);
+    const lang = langOf(d.content_locale);
+    const exLine = (e) => h('li', {}, T.cuBand[e.band] + (e.secondary ? ` (${T.cuSecondary})` : ''),
+      ...e.scenarios.map((s) => [h('br', {}), h('span', { class: 'note', lang }, `${fmt(T.cuScenario, { n: s.seq })}: ${s.excerpt}`)]));
+    const claim = (x, extra, head) => h('li', {}, head || '', h('strong', { lang: 'en' }, x.statement), h('span', { class: 'note' }, ` · ${x.domain}${extra ? ' · ' + extra : ''}`),
+      h('ul', { class: 'mx-cu-ex' }, x.examples.map(exLine)));
+    const card = c.card ? h('section', { class: 'mx-std mx-cu-card', 'aria-labelledby': 'mx-cu-card-h' },
+      h('p', { class: 'mx-std-tag' }, T.cuCardEyebrow), h('h3', { id: 'mx-cu-card-h' }, T.cuCardH), pill(),
+      h('ul', { class: 'mx-find' }, c.card.strengths.map((s) => h('li', {}, h('strong', { lang: 'en' }, s.statement), h('span', { class: 'note' }, ` · ${s.domain} · ${fmt(T.cuFamilies, { n: s.families })}`)))),
+      say(T.cuCardPrivate, 'note')) : '';
+    const m = c.metrics.scope;
+    const table = h('div', { class: 'mx-table' }, h('table', {}, h('caption', {}, T.domainsH),
+      h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, T.domainCol), h('th', { scope: 'col' }, T.observedCol), h('th', { scope: 'col' }, T.coverageCol), h('th', { scope: 'col' }, T.confidenceCol))),
+      h('tbody', {}, c.metrics.domains.map((x) => h('tr', { class: x.measured ? '' : 'off' }, h('th', { scope: 'row' }, x.name),
+        x.measured ? [h('td', {}, pct(x.observed)), h('td', {}, pct(x.coverage)), h('td', {}, pct(x.confidence))] : h('td', { colspan: '3' }, T.notMeasured))))));
+    const contBtn = h('button', { class: 'btn', type: 'button', onclick: async () => {
+      contBtn.disabled = true;
+      const r = await api('POST', `/attempts/${id}/reopen`, {});
+      if (r.status === 200) { location.hash = '#a=' + id; return; }
+      contBtn.disabled = false; contBtn.after(say(T.error, 'note mx-err'));
+    } }, T.cuContinue);
+    show(
+      h('h2', { id: 'mx-rep', tabindex: '-1' }, T.reportTitle), pill(), say(T.cuReportNote), enNote(d.content_locale),
+      c.exhausted ? say(T.cuExhausted, 'mx-half') : '',
+      h('h3', {}, T.cuScopeMeasures),
+      h('dl', { class: 'mx-head' },
+        h('div', {}, h('dt', {}, T.observed), h('dd', {}, pct(m.observed))),
+        h('div', {}, h('dt', {}, T.coverageM), h('dd', {}, pct(m.coverage))),
+        h('div', {}, h('dt', {}, T.confidenceM), h('dd', {}, pct(m.confidence)))),
+      say(fmt(T.cuFullCoverage, { c: pct(d.headline.coverage) }), 'note'),
+      say(fmt(T.cuAnswers, { shown: c.answers.shown, e: c.answers.evaluated, s: c.answers.skipped, u: c.answers.not_sure, p: c.answers.pending })),
+      card,
+      h('h3', {}, T.cuStrengthsH), c.strengths.length ? h('div', {}, say(T.cuStrengthsText, 'note'), h('ul', { class: 'mx-find' }, c.strengths.map((x) => claim(x, fmt(T.cuFamilies, { n: x.families }))))) : say(T.cuStrengthsNone),
+      h('h3', {}, T.cuObsH), c.observations.length ? h('div', {}, say(T.cuObsText, 'note'), h('ul', { class: 'mx-find' }, c.observations.map((x) => claim(x)))) : say(T.none),
+      // follow-ups grouped by kind: the question and its check once, then the criteria it applies to
+      h('h3', {}, T.cuFollowH), c.follow_ups.length ? h('div', {}, ['cross_check', 'recurring_gap', 'check_judgment'].filter((k) => c.follow_ups.some((f) => f.kind === k)).map((k) =>
+        h('div', { class: 'mx-cu-follow' }, h('h4', {}, T.cuFollow[k].h), say(T.cuFollow[k].t, 'note'), h('ul', { class: 'mx-find' }, c.follow_ups.filter((f) => f.kind === k).map((f) => claim(f)))))) : say(T.cuFollowNone),
+      consultBlock(id, d, null),
+      h('h3', {}, T.cuLimitedH), say(T.cuLimitedText, 'note'),
+      h('ul', { class: 'mx-find' }, c.limited.map((l) => h('li', {}, l.unmeasured ? fmt(T.cuUnmeasured, { d: l.name }) : fmt(T.cuLimitedLine, { d: l.name, o: l.observed, c: l.criteria })))),
+      L === 'uk' ? say(T.statementsEn) : '',
+      table,
+      d.continuable ? h('section', { class: 'mx-cert-block' }, say(T.cuContinueText), h('p', {}, contBtn)) : '',
+      say(fmt(T.versions, { p: d.versions.policy, f: d.versions.framework, r: d.versions.registry })),
       h('p', {}, h('a', { href: location.pathname }, T.backToList)));
     document.getElementById('mx-rep').focus();
   }

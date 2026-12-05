@@ -479,7 +479,77 @@
     "openReportElsewhere": "Open report on another device",
     "openReportText": "Save this private link to open this report on your phone or another computer in one click. Anyone with the link can open it, so keep it to yourself.",
     "startNote": "Your answers stay private, and you decide later whether to share your result.",
-    "privacyShort": "Privacy"
+    "privacyShort": "Privacy",
+    "cuTag": "NEW · PRIVATE PREVIEW",
+    "cuH": "Custom: your own focus",
+    "cuText": "Choose the domains you want to check and how many questions. At your own pace: pause or finish anytime.",
+    "cuPresets": {
+      "all": "All 18 domains",
+      "people": "People & Leadership",
+      "strategy": "Strategy & Finance",
+      "delivery": "Delivery & Risk",
+      "manual": "Pick manually"
+    },
+    "cuDomainsLabel": "Domains",
+    "cuLengthLabel": "Length",
+    "cuLengths": {
+      "custom-15-v1": "Focused (15 Q)",
+      "custom-30-v1": "Balanced (30 Q)",
+      "custom-60-v1": "Thorough (60 Q)",
+      "custom-open-v1": "Open-ended (stop anytime)"
+    },
+    "cuSupply": "{f} independent scenarios available for this focus.",
+    "cuSupplyShort": "That is fewer than the questions you chose, so the session ends when they run out.",
+    "cuNone": "Choose at least one domain.",
+    "cuStart": "Start Custom",
+    "cuTitle": "Managerial DNA (Custom)",
+    "cuScope": "Focus: {k} of {t} domains",
+    "cuScopeOne": "Focus: {d}",
+    "cuAnswersN": "{n} answers",
+    "cuExhausted": "You completed every available scenario for your selected scope. Your report is ready.",
+    "cuReportNote": "Custom (preview): a private report for your chosen domains only. It is not a full 18-domain profile.",
+    "cuScopeMeasures": "Your selected scope",
+    "cuFullCoverage": "Across the full 18-domain framework, these answers cover {c}.",
+    "cuAnswers": "Questions shown: {shown}. Evaluated answers: {e}. Skipped: {s}. Not sure only: {u}. Waiting for scoring: {p}.",
+    "cuCardEyebrow": "MANAGERIAL DNA · CUSTOM",
+    "cuCardH": "Your result card (private)",
+    "cuCardPrivate": "Private in this preview: Custom results have no public link.",
+    "cuStrengthsH": "Demonstrated strengths",
+    "cuStrengthsText": "Each one rests on at least two independent scenarios on the same criterion under comparable conditions.",
+    "cuStrengthsNone": "No demonstrated strength yet. A strength needs strong answers in two independent scenarios on the same criterion.",
+    "cuObsH": "Observations",
+    "cuObsText": "What single scenarios show. More answers from the same scenario family count as one example.",
+    "cuFollowH": "Follow-ups",
+    "cuFollow": {
+      "check_judgment": {
+        "h": "Worth a check",
+        "t": "One answer here scored low. A question for you: what would you check before acting in a similar case? This is one scenario, not a verdict. One more comparable scenario would confirm or rule it out."
+      },
+      "cross_check": {
+        "h": "Mixed signals",
+        "t": "Comparable scenarios point in different directions here, so no strength is claimed yet. A question for you: what was different between these situations? One more comparable scenario would settle it."
+      },
+      "recurring_gap": {
+        "h": "A recurring pattern",
+        "t": "Two or more independent comparable scenarios scored low here. A question for you: which step do you usually skip in such cases? A possible cause is a habit in this context; a short debrief or another scenario can test that."
+      }
+    },
+    "cuFollowNone": "Nothing here needs a follow-up yet.",
+    "cuLimitedH": "Limited evidence",
+    "cuLimitedText": "Coverage counts every criterion in your selected domains, including ones these questions could not reach.",
+    "cuLimitedLine": "{d}: {o} of {c} criteria observed",
+    "cuUnmeasured": "{d}: no evidence yet",
+    "cuBand": {
+      "strong": "strong answer",
+      "partial": "partial answer",
+      "weak": "weak answer"
+    },
+    "cuSecondary": "supporting signal",
+    "cuScenario": "Question {n}",
+    "cuFamilies": "{n} independent scenarios",
+    "cuContinue": "Continue this session",
+    "cuContinueText": "Questions are left in your plan. Your current report stays saved as it is; the next finish makes a new one.",
+    "cuNoSupply": "No questions are available for this focus in this language yet. Choose other domains."
   },
   "uk": {
     "pageTitle": "Менеджерська ДНК (Експрес)",
@@ -961,6 +1031,76 @@
     "openReportElsewhere": "Відкрити звіт на іншому пристрої",
     "openReportText": "Збережіть це приватне посилання, щоб відкрити цей звіт на телефоні чи іншому комп'ютері в один клік. Хто має посилання, може його відкрити, тож не діліться ним.",
     "startNote": "Ваші відповіді приватні, а ділитися результатом чи ні, вирішуєте ви.",
-    "privacyShort": "Конфіденційність"
+    "privacyShort": "Конфіденційність",
+    "cuTag": "НОВЕ · ПРИВАТНИЙ ПЕРЕГЛЯД",
+    "cuH": "Кастомний: ваш власний фокус",
+    "cuText": "Оберіть домени, які хочете перевірити, і кількість запитань. У своєму темпі: зупиняйтеся або завершуйте будь-коли.",
+    "cuPresets": {
+      "all": "Усі 18 доменів",
+      "people": "Люди та лідерство",
+      "strategy": "Стратегія і фінанси",
+      "delivery": "Доставка і ризики",
+      "manual": "Обрати вручну"
+    },
+    "cuDomainsLabel": "Домени",
+    "cuLengthLabel": "Тривалість",
+    "cuLengths": {
+      "custom-15-v1": "Фокус (15)",
+      "custom-30-v1": "Баланс (30)",
+      "custom-60-v1": "Глибоко (60)",
+      "custom-open-v1": "Без ліміту (стоп будь-коли)"
+    },
+    "cuSupply": "Для цього фокусу доступно незалежних сценаріїв: {f}.",
+    "cuSupplyShort": "Це менше, ніж обрана кількість запитань, тож сесія завершиться, коли сценарії закінчаться.",
+    "cuNone": "Оберіть хоча б один домен.",
+    "cuStart": "Почати Кастомний",
+    "cuTitle": "Менеджерська ДНК (Кастомний)",
+    "cuScope": "Фокус: {k} з {t} доменів",
+    "cuScopeOne": "Фокус: {d}",
+    "cuAnswersN": "відповідей: {n}",
+    "cuExhausted": "Ви пройшли всі доступні сценарії для обраного фокусу. Ваш звіт готовий.",
+    "cuReportNote": "Кастомний (попередній перегляд): приватний звіт лише за обраними доменами. Це не повний профіль за 18 доменами.",
+    "cuScopeMeasures": "Ваш обраний фокус",
+    "cuFullCoverage": "У межах повної рамки з 18 доменів ці відповіді покривають {c}.",
+    "cuAnswers": "Показано запитань: {shown}. Оцінених відповідей: {e}. Пропущено: {s}. Лише «Не впевнений»: {u}. Очікують оцінювання: {p}.",
+    "cuCardEyebrow": "МЕНЕДЖЕРСЬКА ДНК · КАСТОМНИЙ",
+    "cuCardH": "Ваша картка результату (приватна)",
+    "cuCardPrivate": "Приватно в цьому перегляді: для кастомних результатів немає публічного посилання.",
+    "cuStrengthsH": "Підтверджені сильні сторони",
+    "cuStrengthsText": "Кожна спирається щонайменше на два незалежні сценарії з того самого критерію в порівнянних умовах.",
+    "cuStrengthsNone": "Підтверджених сильних сторін поки немає. Для цього потрібні сильні відповіді у двох незалежних сценаріях з того самого критерію.",
+    "cuObsH": "Спостереження",
+    "cuObsText": "Що показують окремі сценарії. Кілька відповідей з однієї родини сценаріїв рахуються як один приклад.",
+    "cuFollowH": "Що перевірити далі",
+    "cuFollow": {
+      "check_judgment": {
+        "h": "Варто перевірити",
+        "t": "Одна відповідь тут отримала низьку оцінку. Питання до вас: що б ви перевірили, перш ніж діяти в схожій ситуації? Це один сценарій, а не вирок. Ще один порівнянний сценарій підтвердить це або спростує."
+      },
+      "cross_check": {
+        "h": "Різні сигнали",
+        "t": "Порівнянні сценарії тут показують різне, тому сильну сторону поки не заявляємо. Питання до вас: чим відрізнялися ці ситуації? Ще один порівнянний сценарій це прояснить."
+      },
+      "recurring_gap": {
+        "h": "Повторюваний патерн",
+        "t": "Два або більше незалежні порівнянні сценарії тут отримали низьку оцінку. Питання до вас: який крок ви зазвичай пропускаєте в таких випадках? Можлива причина в звичці саме в цьому контексті; коротка розмова або ще один сценарій це перевірять."
+      }
+    },
+    "cuFollowNone": "Поки що тут нічого не потребує перевірки.",
+    "cuLimitedH": "Обмежені докази",
+    "cuLimitedText": "Покриття враховує всі критерії обраних доменів, зокрема ті, яких ці запитання не могли торкнутися.",
+    "cuLimitedLine": "{d}: спостережено {o} з {c} критеріїв",
+    "cuUnmeasured": "{d}: доказів поки немає",
+    "cuBand": {
+      "strong": "сильна відповідь",
+      "partial": "часткова відповідь",
+      "weak": "слабка відповідь"
+    },
+    "cuSecondary": "допоміжний сигнал",
+    "cuScenario": "Запитання {n}",
+    "cuFamilies": "незалежних сценаріїв: {n}",
+    "cuContinue": "Продовжити цю сесію",
+    "cuContinueText": "У вашому плані ще є запитання. Поточний звіт збережеться як є; наступне завершення створить новий.",
+    "cuNoSupply": "Для цього фокусу цією мовою поки немає запитань. Оберіть інші домени."
   }
 }
