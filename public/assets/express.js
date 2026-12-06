@@ -595,16 +595,25 @@
     show(prog ? progressBox(prog) : '', say(T.pausedText), h('p', {}, btn), saveBox('progress'), code, h('p', {}, h('a', { href: location.pathname }, T.backToList)));
     btn.focus();
   }
+  // M6.8: at the end of a planned run (budget reached or the eligible questions ran out) the report opens at once, with
+  // the celebration; only open-ended Custom keeps the Finish button here. If the automatic finish fails, the button shows.
   function planReached(prog, reason) {
-    const btn = h('button', { class: 'btn', type: 'button', onclick: finish }, T.finishBtn);
-    show(A.scope ? say(scopeLine(A.scope), 'note mx-cu-scope') : '', progressBox(prog), say(A.scope && reason === 'inventory_exhausted' ? T.cuExhausted : T.planReached), h('p', {}, btn));
-    btn.focus();
+    const manual = () => {
+      const btn = h('button', { class: 'btn', type: 'button', onclick: finish }, T.finishBtn);
+      show(A.scope ? say(scopeLine(A.scope), 'note mx-cu-scope') : '', progressBox(prog), say(A.scope && reason === 'inventory_exhausted' ? T.cuExhausted : T.planReached), h('p', {}, btn));
+      btn.focus();
+    };
+    if ((prog && prog.plan_version) === 'custom-open-v1') return manual();
+    show(progressBox(prog), say((T.vis && T.vis.finishing) || T.loading, 'note mx-finishing'));
+    finish({ celebrate: true, fallback: manual });
   }
-  async function finish() {
+  async function finish(opts) {
+    const o = opts && !(opts instanceof Event) ? opts : {};
     stopBeat(); cur = null;
     const s = await api('GET', `/attempts/${A.id}`);
-    const r = await api('POST', `/attempts/${A.id}/finish`, { revision: s.data.revision });
-    if (r.status !== 200) return show(say(T.error, 'note mx-err'));
+    const r = s.status === 200 ? await api('POST', `/attempts/${A.id}/finish`, { revision: s.data.revision }) : s;
+    if (r.status !== 200) return o.fallback ? o.fallback() : show(say(T.error, 'note mx-err'));
+    if (o.celebrate) CELEBRATE = A.id;
     location.hash = '#r=' + A.id;
   }
 
@@ -621,8 +630,9 @@
     const d = r.data;
     if (d.status !== 'ready') return show(say(T.partialNote));
     MODE = d.mode || 'express';
-    if (MODE === 'custom') return customReport(id, d);
+    if (MODE === 'custom') { const celeb = CELEBRATE === id; CELEBRATE = null; customReport(id, d); if (celeb) celebrate(root.querySelector('.mx-cu-card') || root, 'custom'); return; }
     if (MODE === 'standard') title.textContent = T.standardTitle || T.expressTitle;
+    CELEB_NOW = CELEBRATE === id ? id : null; CELEBRATE = null;   // M6.8: only the report that the automatic finish opened
     if (d.v2 && !d.v2.preview) {
       show(...renderV2(id, d), h('p', {}, h('a', { href: location.pathname }, T.backToList)));
       if (d.v2.copy && d.v2.copy.pending) awaitCopy(id, root);
@@ -736,6 +746,180 @@
     return h('section', { class: 'mx-cert-block', 'aria-labelledby': 'mx-diff-h' }, h('h3', { id: 'mx-diff-h' }, T.difficultyH),
       moved.length ? h('ul', { class: 'mx-find' }, moved.map((x) => h('li', {}, `${domainName(x)}: 3 → ${r.levels[x.id]}`))) : say(T.difficultyNone),
       say(fmt(T.difficultyChanges, { n: r.changes.length })));
+  }
+
+  // ---------------------------------------------------------------- M6.8 visual-first report and finish celebration
+  // (Anty's brief BRIEF_M6_8_AUTO_FINISH_CELEBRATION_AND_VISUAL_REPORT.md, owner-approved 6 Dec 2026). Drawn from the report
+  // response only (the Worker's `visual` block, v2.technical, timing and difficulty): no extra request, no ids on screen.
+  const V = T.vis || {};
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function sv(tag, attrs, ...kids) {
+    const e = document.createElementNS(SVGNS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v);
+    for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false && c !== '') e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    return e;
+  }
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tone = (o) => (o === null || o === undefined ? 'none' : o >= 75 ? 'gold' : o >= 50 ? 'emerald' : 'slate');
+  let CELEB_NOW = null;   // set while that report is drawn (the card celebrates once it is ready)
+  let CELEBRATE = null;   // the attempt id whose report opens right after an automatic finish at the end of the plan
+
+  function ring(label, value, frac, sub, cls) {
+    const r = 26, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac || 0));
+    const g = sv('svg', { viewBox: '0 0 64 64', width: '64', height: '64', 'aria-hidden': 'true', class: 'mx-ring-svg' },
+      sv('circle', { cx: 32, cy: 32, r, class: 'mx-ring-bg' }),
+      sv('circle', { cx: 32, cy: 32, r, class: 'mx-ring-fg', 'stroke-dasharray': `${(f * c).toFixed(2)} ${c.toFixed(2)}`, transform: 'rotate(-90 32 32)' }));
+    return h('div', { class: 'mx-ring ' + cls }, g, h('div', {}, h('p', { class: 'mx-ring-l' }, label), h('p', { class: 'mx-ring-v' }, value), sub ? h('p', { class: 'mx-ring-s' }, sub) : ''));
+  }
+  function minutes(ms) { if (ms === null || ms === undefined) return '–'; const m = Math.round(ms / 60000); return m >= 1 ? `${m} ${L === 'uk' ? 'хв' : 'min'}` : dur(ms); }
+
+  function visualBlock(d) {
+    const v = d.visual;
+    if (!v || !d.v2) return '';
+    const tech = Object.fromEntries(d.v2.technical.domains.map((x) => [x.id, x]));
+    const name = (id) => domainName(tech[id] || { id, name: id });
+    const hd = v.headline, tm = d.v2.time || {}, med = d.timing && d.timing.answered_active ? d.timing.answered_active.median : undefined;
+    const br = d.v2.breadth || {};
+    const rings = h('div', { class: 'mx-rings' },
+      ring(V.ringObserved, pct(hd.observed), (hd.observed || 0) / 100, V.ringObservedSub, 'gold'),
+      ring(V.ringCoverage, pct(hd.coverage), (hd.coverage || 0) / 100, fmt(V.ringCoverageSub, { u: hd.units_observed, t: hd.units_total, k: hd.domains_sampled, n: hd.domains_total }), 'emerald'),
+      ring(V.ringConfidence, pct(hd.confidence), (hd.confidence || 0) / 100, fmt(hd.scenarios === 1 ? V.ringConfidenceSub1 : V.ringConfidenceSub, { n: hd.scenarios }), 'teal'),
+      ring(V.ringEffort, minutes(tm.active_ms), br.questions_shown ? (br.substantive || 0) / br.questions_shown : 0,
+        med >= 1000 ? fmt(V.ringEffortSub, { m: dur(med) }) : V.ringEffortNoMedian, 'slate'));
+
+    // difficulty pill per domain (Standard and Deep): the level the domain ended on, with the direction of the last move
+    const diff = d.difficulty && (d.mode === 'standard' || d.mode === 'deep') ? d.difficulty : null;
+    const level = (id) => {
+      if (!diff) return null;
+      const ch = (diff.changes || []).filter((c) => c.domain === id).pop();
+      const l = diff.levels && diff.levels[id] !== undefined ? diff.levels[id] : 3;
+      return { l, dir: ch ? (ch.to > ch.from ? '↑' : '↓') : '' };
+    };
+    const sampled = v.domains.filter((x) => x.sampled);
+    const dots = (n) => h('span', { class: 'mx-dots', 'aria-hidden': 'true' }, '●'.repeat(Math.min(5, n)) + '○'.repeat(Math.max(0, Math.min(5, 5 - n))));
+    const drawer = (x) => {
+      const ev = x.evidence;
+      const asp = x.aspects.length ? h('ul', { class: 'mx-asp' }, x.aspects.map((a) => h('li', {},
+        h('span', { class: 'mx-badge ' + a.outcome }, V.outcome[a.outcome]),
+        h('span', { lang: a.label[L] ? null : 'en' }, a.label[L] || a.label.en), a.core ? h('span', { class: 'note' }, ' · ' + V.core) : ''))) : '';
+      return h('div', { class: 'mx-drawer', hidden: '' },
+        h('p', { class: 'mx-drawer-h' }, V.drawerH),
+        say(fmt(x.scenarios === 1 ? V.evPrimary1 : V.evPrimary, { p: ev.primary, s: x.scenarios }) + (ev.secondary ? ' ' + fmt(V.evSecondary, { n: ev.secondary }) : '')),
+        say(fmt(V.evSource, { c: ev.closed, w: ev.written })),
+        say(fmt(V.weightsLine, { a: x.core.observed, b: x.core.total, w: x.core.weight, c: x.supporting.observed, d: x.supporting.total })),
+        say(fmt(V.metricsLine, { o: pct(x.observed), c: pct(x.coverage), e: pct(x.confidence) })),
+        asp ? [h('p', { class: 'mx-drawer-h' }, V.aspectsH), asp] : '');
+    };
+    const row = (x) => {
+      const lv = level(x.id), dr = drawer(x);
+      const btn = h('button', { class: 'mx-bar-row', type: 'button', 'aria-expanded': 'false', onclick: () => {
+        const open = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(open)); dr.hidden = !open;
+      } },
+        h('span', { class: 'mx-bar-name' }, name(x.id)),
+        h('span', { class: 'mx-bar-track' }, h('span', { class: 'mx-bar-fill ' + tone(x.observed), style: `width:${Math.max(2, Math.min(100, x.observed || 0))}%` })),
+        h('span', { class: 'mx-bar-meta' }, h('strong', {}, pct(x.observed)), dots(x.scenarios), h('span', { class: 'mx-bar-n', title: x.scenarios === 1 ? T.oneScenario : fmt(T.manyScenarios, { n: x.scenarios }) }, String(x.scenarios)),
+          lv ? h('span', { class: 'mx-pill-l', title: fmt(V.levelTitle, { l: lv.l }) }, `L${lv.l}${lv.dir ? ' ' + lv.dir : ''}`) : ''));
+      return h('li', {}, btn, dr);
+    };
+    const SORTS = { strong: (a, b) => (b.observed ?? -1) - (a.observed ?? -1) || b.scenarios - a.scenarios,
+      evidence: (a, b) => b.scenarios - a.scenarios || (b.observed ?? -1) - (a.observed ?? -1), framework: () => 0 };
+    const list = h('ol', { class: 'mx-bars' });
+    const sortPills = h('div', { class: 'mx-seg', role: 'group', 'aria-label': V.sortLabel });
+    const sortBy = (k) => {
+      list.replaceChildren(...[...sampled].sort(SORTS[k]).map(row));
+      for (const b of sortPills.children) b.setAttribute('aria-pressed', String(b.dataset.k === k));
+    };
+    for (const [k, label] of [['strong', V.sortStrong], ['evidence', V.sortEvidence], ['framework', V.sortFramework]])
+      sortPills.append(h('button', { type: 'button', class: 'mx-seg-b', 'data-k': k, 'aria-pressed': 'false', onclick: () => sortBy(k) }, label));
+    sortBy('strong');
+    const unmeasured = v.domains.filter((x) => !x.sampled);
+    const barsView = h('div', { class: 'mx-view' }, sortPills, list,
+      unmeasured.length ? say(fmt(V.notSampledLine, { d: unmeasured.map((x) => name(x.id)).join(', ') })) : '');
+
+    // radar: 18 spokes in framework order; the outer shape is the observed score, the inner dashed one the coverage
+    const N = v.domains.length, R = 120, C = 150;
+    const pt = (i, f) => { const a = -Math.PI / 2 + (2 * Math.PI * i) / N; return [C + R * f * Math.cos(a), C + R * f * Math.sin(a)]; };
+    const poly = (fn) => v.domains.map((x, i) => pt(i, fn(x)).map((n) => n.toFixed(1)).join(',')).join(' ');
+    const pick = h('p', { class: 'mx-radar-pick', 'aria-live': 'polite' }, V.radarHint);
+    const svg = sv('svg', { viewBox: '0 0 300 300', class: 'mx-radar-svg', role: 'img', 'aria-label': V.radarLabel },
+      [0.25, 0.5, 0.75, 1].map((f) => sv('polygon', { class: 'mx-radar-grid', points: v.domains.map((x, i) => pt(i, f).join(',')).join(' ') })),
+      v.domains.map((x, i) => { const [x2, y2] = pt(i, 1); return sv('line', { class: 'mx-radar-spoke', x1: C, y1: C, x2, y2 }); }),
+      sv('polygon', { class: 'mx-radar-cov', points: poly((x) => (x.coverage || 0) / 100) }),
+      sv('polygon', { class: 'mx-radar-obs', points: poly((x) => (x.sampled ? (x.observed || 0) / 100 : 0)) }),
+      v.domains.map((x, i) => {
+        const [cx, cy] = pt(i, x.sampled ? Math.max(0.04, (x.observed || 0) / 100) : 0.04);
+        const say1 = x.sampled ? fmt(V.radarPick, { d: name(x.id), o: pct(x.observed), c: pct(x.coverage) }) : `${name(x.id)}: ${V.notSampled}`;
+        const dot = sv('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: 7, class: 'mx-radar-pt ' + (x.sampled ? tone(x.observed) : 'none'), tabindex: '0', role: 'button', 'aria-label': say1 }, sv('title', {}, say1));
+        const sel = () => { pick.textContent = say1; for (const o of svg.querySelectorAll('.mx-radar-pt.on')) o.classList.remove('on'); dot.classList.add('on'); };
+        dot.addEventListener('click', sel); dot.addEventListener('focus', sel);
+        return dot;
+      }));
+    const radarView = h('div', { class: 'mx-view', hidden: '' }, h('div', { class: 'mx-radar' }, svg), pick);
+    const tabs = h('div', { class: 'mx-seg mx-tabs', role: 'group', 'aria-label': V.viewLabel });
+    const setView = (k) => { barsView.hidden = k !== 'bars'; radarView.hidden = k !== 'radar'; for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.dataset.k === k)); };
+    for (const [k, label] of [['bars', V.viewBars], ['radar', V.viewRadar]]) tabs.append(h('button', { type: 'button', class: 'mx-seg-b', 'data-k': k, 'aria-pressed': 'false', onclick: () => setView(k) }, label));
+    setView('bars');
+
+    const cc = v.capabilities.length ? [h('h4', {}, V.ccH), h('ul', { class: 'mx-cc' }, v.capabilities.map((c) => h('li', {},
+      h('span', { class: 'mx-bar-name', lang: c.name[L] ? null : 'en' }, c.name[L] || c.name.en),
+      h('span', { class: 'mx-bar-track' }, h('span', { class: 'mx-bar-fill ' + tone(c.observed), style: `width:${Math.max(2, Math.min(100, c.observed || 0))}%` })),
+      h('strong', {}, pct(c.observed)))))] : '';
+    const ms = v.style.length ? [h('h4', {}, V.msH), say(V.msNote), h('ul', { class: 'mx-ms' }, v.style.map((a) => h('li', {},
+      h('span', { class: 'mx-ms-l', lang: a.left[L] ? null : 'en' }, a.left[L] || a.left.en),
+      h('span', { class: 'mx-ms-track', role: 'img', 'aria-label': `${a.left[L] || a.left.en} ↔ ${a.right[L] || a.right.en}: ${Math.round(a.position)} / 100` },
+        h('span', { class: 'mx-ms-dot', style: `left:${Math.max(0, Math.min(100, a.position))}%` })),
+      h('span', { class: 'mx-ms-r', lang: a.right[L] ? null : 'en' }, a.right[L] || a.right.en))))] : '';
+
+    const table = h('details', { class: 'mx-tech' }, h('summary', {}, V.tableH),
+      h('div', { class: 'mx-table' }, h('table', {}, h('caption', {}, T.domainsH),
+        h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, T.domainCol), h('th', { scope: 'col' }, T.observedCol), h('th', { scope: 'col' }, T.coverageCol), h('th', { scope: 'col' }, T.confidenceCol))),
+        h('tbody', {}, v.domains.map((x) => h('tr', { class: x.sampled ? '' : 'off' }, h('th', { scope: 'row' }, name(x.id)),
+          x.sampled ? [h('td', {}, pct(x.observed)), h('td', {}, pct(x.coverage)), h('td', {}, pct(x.confidence))] : h('td', { colspan: '3' }, T.notMeasured)))))),
+      say(T.measuresExplain));
+    const fallback = L === 'uk' && v.domains.some((x) => x.aspects.some((a) => !a.label.uk));
+    return h('section', { class: 'mx-visual', 'aria-labelledby': 'mx-vis-h' },
+      h('h3', { id: 'mx-vis-h' }, V.ringsH), rings,
+      h('h3', {}, V.domainsH), tabs, barsView, radarView, say(V.drawerHint),
+      cc, ms, fallback ? say(T.statementsEn) : '', table);
+  }
+
+  // the celebration: a one-line banner above the card, a gold and emerald burst (canvas, never blocks a click, gone after
+  // about 2.8 s) and a pulse around the card; with reduced motion, a still gold border instead of any movement
+  function celebrate(box, mode) {
+    const line = mode === 'deep' ? V.celebrateDeep : mode === 'standard' ? V.celebrateStandard : mode === 'custom' ? V.celebrateCustom : V.celebrateExpress;
+    if (!line || !box) return;
+    box.prepend(h('p', { class: 'mx-celebrate-line', role: 'status' }, line));
+    box.classList.add('mx-celebrate');
+    if (reducedMotion()) { box.classList.add('mx-still'); return; }
+    const cv = h('canvas', { class: 'mx-burst', 'aria-hidden': 'true' });
+    document.body.append(cv);
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext('2d'); g.scale(dpr, dpr);
+    const COLORS = ['#EAB308', '#FACC15', '#F59E0B', '#10B981', '#34D399'];
+    const ox = W / 2, oy = Math.min(H * 0.38, 320);
+    const parts = Array.from({ length: W < 500 ? 90 : 150 }, (_, i) => {
+      const a = Math.random() * Math.PI * 2, s = 3 + Math.random() * 7;
+      return { x: ox, y: oy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 3, c: COLORS[i % COLORS.length], r: 2 + Math.random() * 3, helix: i % 6 === 0, ph: Math.random() * 6 };
+    });
+    const t0 = performance.now(), LIFE = 2800;
+    const frame = (t) => {
+      const k = (t - t0) / LIFE;
+      if (k >= 1) { cv.remove(); box.classList.remove('mx-celebrate'); return; }
+      g.clearRect(0, 0, W, H); g.globalAlpha = Math.max(0, 1 - k * k);
+      for (const p of parts) {
+        p.vy += 0.16; p.vx *= 0.985; p.x += p.vx; p.y += p.vy;
+        g.fillStyle = p.c;
+        if (p.helix) {   // a small turning base pair: two dots on a rung
+          const w = 7 * Math.cos(p.ph + k * 14);
+          g.strokeStyle = p.c; g.lineWidth = 1.2; g.beginPath(); g.moveTo(p.x - w, p.y - 4); g.lineTo(p.x + w, p.y + 4); g.stroke();
+          g.beginPath(); g.arc(p.x - w, p.y - 4, 2.2, 0, 7); g.arc(p.x + w, p.y + 4, 2.2, 0, 7); g.fill();
+        } else { g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
   }
 
   // M6: the consultation button in the private report (all modes), right after what to improve. The variant is fixed per
@@ -867,7 +1051,8 @@
       dev ? [h('h3', {}, T.devH), dev] : '',
       v.preview ? '' : consultBlock(id, d, v.development ? domainName(byId[v.development.domain]) : null),
       themes ? [h('h3', {}, IS_OWNER ? T.themesH : (T.themesUserH || T.themesH)), themes] : '',
-      d.mode === 'standard' ? difficultyBlock(d) : '',
+      // M6.8: the visual-first section (rings, domain bars and radar, capabilities, style, the numeric table on click)
+      !v.preview && d.visual ? visualBlock(d) : d.mode === 'standard' ? difficultyBlock(d) : '',
       h('h3', {}, T.timingH),
       h('ul', { class: 'mx-find' },
         h('li', {}, `${T.activeTime}: ${dur(tm.active_ms)}`), IS_OWNER ? h('li', {}, `${T.pausedTime}: ${dur(tm.paused_ms)}`) : '',
@@ -963,6 +1148,7 @@
       const ev = (c.domains || []).filter((d) => d.evidence_ids.length);
       box.replaceChildren(h('h3', {}, T.certV2H), lay, card, again, nameBox.el, tones, dl, saveBox('result'),
         IS_OWNER && ev.length ? h('details', { class: 'mx-tech' }, h('summary', {}, 'Owner audit IDs (card)'), h('ul', { class: 'mx-find' }, ev.map((d) => h('li', { class: 'note' }, `${domainName(d)} · ${T.evidence}: ${d.evidence_ids.join(', ')}`)))) : '');
+      if (CELEB_NOW === id && c.kind !== 'speedrun') { CELEB_NOW = null; celebrate(box, MODE); }   // M6.8
     };
     box.append(h('h3', {}, T.certV2H), say(T.loading));
     open();
