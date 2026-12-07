@@ -3,39 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0a0d12">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#05080F">
   <meta name="text-scale" content="scale">
+  <script>try{var t=localStorage.getItem('mk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   <title>Job Search Engine (JSE): автоматизований конвеєр пошуку роботи з трекером</title>
   <meta name="description" content="Як я веду пошук роботи як проєкт доставки: щоденний збір з кар'єрних систем компаній, фільтри, перевірка оголошень, дедуплікація, метод підготовки резюме з ATS-бар'єром і трекер. Схеми, код для особистого використання і живе демо з вигаданими даними.">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="canonical" href="https://mykola.pages.dev/uk/tools/job-search-engine/">
-  <link rel="alternate" hreflang="en" href="https://mykola.pages.dev/tools/job-search-engine/">
-  <link rel="alternate" hreflang="uk" href="https://mykola.pages.dev/uk/tools/job-search-engine/">
-  <link rel="alternate" hreflang="x-default" href="https://mykola.pages.dev/tools/job-search-engine/">
+  <link rel="canonical" href="https://mykola.pp.ua/uk/tools/job-search-engine/">
+  <link rel="alternate" hreflang="en" href="https://mykola.pp.ua/tools/job-search-engine/">
+  <link rel="alternate" hreflang="uk" href="https://mykola.pp.ua/uk/tools/job-search-engine/">
+  <link rel="alternate" hreflang="x-default" href="https://mykola.pp.ua/tools/job-search-engine/">
   <meta property="og:title" content="Job Search Engine (JSE): автоматизований конвеєр пошуку роботи з трекером">
   <meta property="og:description" content="Як я веду пошук роботи як проєкт доставки: щоденний збір з кар'єрних систем компаній, фільтри, перевірка оголошень, дедуплікація, метод підготовки резюме з ATS-бар'єром і трекер. Схеми, код для особистого використання і живе демо з вигаданими даними.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://mykola.pages.dev/uk/tools/job-search-engine/">
+  <meta property="og:url" content="https://mykola.pp.ua/uk/tools/job-search-engine/">
   <meta property="og:locale" content="uk_UA">
-  <meta property="og:image" content="https://mykola.pages.dev/assets/og/uk-tools-job-search-engine.png">
+  <meta property="og:image" content="https://mykola.pp.ua/assets/og/uk-tools-job-search-engine.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/style.css?v=03ea04bd90">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Микола Калакуцький","item":"https://mykola.pages.dev/uk/"},{"@type":"ListItem","position":2,"name":"Інструменти","item":"https://mykola.pages.dev/uk/tools/"},{"@type":"ListItem","position":3,"name":"Job Search Engine","item":"https://mykola.pages.dev/uk/tools/job-search-engine/"}]}</script>
+  <link rel="stylesheet" href="/assets/style.css?v=32d7d49e61">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Микола Калакуцький","item":"https://mykola.pp.ua/uk/"},{"@type":"ListItem","position":2,"name":"Інструменти","item":"https://mykola.pp.ua/uk/tools/"},{"@type":"ListItem","position":3,"name":"Job Search Engine","item":"https://mykola.pp.ua/uk/tools/job-search-engine/"}]}</script>
   <meta property="og:site_name" content="Микола Калакуцький">
   <meta property="og:image:alt" content="Job Search Engine (JSE): автоматизований конвеєр пошуку роботи з трекером">
   <meta property="og:image:type" content="image/png">
   <meta name="twitter:title" content="Job Search Engine (JSE): автоматизований конвеєр пошуку роботи з трекером">
   <meta name="twitter:description" content="Як я веду пошук роботи як проєкт доставки: щоденний збір з кар'єрних систем компаній, фільтри, перевірка оголошень, дедуплікація, метод підготовки резюме з ATS-бар'єром і трекер. Схеми, код для особистого використання і живе демо з вигаданими даними.">
-  <meta name="twitter:image" content="https://mykola.pages.dev/assets/og/uk-tools-job-search-engine.png">
+  <meta name="twitter:image" content="https://mykola.pp.ua/assets/og/uk-tools-job-search-engine.png">
   <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
   <a class="skip" href="#main">Перейти до змісту</a>
-  <header class="site"><div class="wrap"><a class="brand" href="/uk/">Микола Калакуцький</a><nav><a href="/uk/cv/">Резюме</a><a href="/uk/blog/">Блог</a><a href="/uk/tools/" aria-current="page">Інструменти</a><a href="/tools/job-search-engine/" hreflang="en" lang="en" title="Read in English">EN</a></nav></div></header>
+  <header class="site"><div class="wrap"><a class="brand" href="/uk/">Микола Калакуцький</a><nav><a href="/uk/cv/">Резюме</a><a href="/uk/#projects">Проєкти</a><a href="/uk/blog/">Блог</a><a href="/uk/challenge/">Менеджерська ДНК</a><a href="/uk/tools/" aria-current="page">Інструменти</a><a href="/uk/#consult">Консультація</a><a href="/tools/job-search-engine/" hreflang="en" lang="en" title="Read in English">EN</a></nav></div></header>
   <main id="main" class="wrap jse">
     <nav class="jse-crumb" aria-label="Breadcrumb"><a href="/uk/tools/">Інструменти</a> / Job Search Engine</nav>
     <h1 style="font-size:2.2rem">Job Search Engine (JSE)</h1>
@@ -99,10 +100,10 @@
       <h2>Хочете допомогу з налаштуванням власного пошуку?</h2>
       <p>Я проводжу консультації на годину й пробні співбесіди. Можемо разом зібрати ваш Банк Фактів, правила й рутину.</p>
       <p><a class="btn" href="/uk/request/" data-ev="cta_click">Запросити консультацію</a></p>
-      <p class="note"><a href="https://calendly.com/hanizex/free-intro?utm_source=mykola.pages.dev&utm_medium=site&utm_campaign=free-intro&utm_content=jse-uk" target="_blank" rel="noopener noreferrer" data-ev="intro_click">Або запишіться на безкоштовне знайомство на 20 хвилин</a></p>
+      <p class="note"><a href="https://calendly.com/hanizex/free-intro?utm_source=mykola.pp.ua&utm_medium=site&utm_campaign=free-intro&utm_content=jse-uk" target="_blank" rel="noopener noreferrer" data-ev="intro_click">Або запишіться на безкоштовне знайомство на 20 хвилин</a></p>
     </section>
   </main>
   <footer class="site"><div class="wrap">© 2026 Микола Калакуцький · <a href="/uk/cv/">Резюме</a> · <a href="/uk/blog/">Блог</a> · <a href="/uk/tools/">Інструменти</a> · <a href="https://t.me/outstanding_pm" rel="noopener">Telegram</a> · <a href="/uk/privacy/">Конфіденційність</a> · <a href="/uk/terms/">Умови</a> · <a href="/tools/job-search-engine/" hreflang="en" lang="en">English</a></div></footer>
-  <script src="/assets/site.js?v=9d3d7b32a8" defer></script>
+  <script src="/assets/site.js?v=2810e2e6b5" defer></script>
 </body>
 </html>

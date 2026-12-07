@@ -1687,18 +1687,18 @@ button.mx-scan-pill { cursor: pointer; }
 /* M6.5b (owner's phone test, Anty entry 37) ------------------------------------------------------------------------- */
 /* phones: a one-row header (name, language, menu button); the links open in a panel under it (site.js) */
 .navbtn { display: none; }
-@media (max-width: 639px) {
+@media (max-width: 960px) {
   header.site.has-menu .wrap { flex-wrap: nowrap; gap: 12px; }
   header.site.has-menu a.brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  header.site.has-menu nav { flex-wrap: nowrap; align-items: center; gap: 0 4px; flex: 0 0 auto; }
+  header.site.has-menu nav { flex-wrap: nowrap; align-items: center; gap: 0 8px; flex: 0 0 auto; }
   header.site.has-menu nav a { margin: 0; padding: 6px 4px; }
   header.site .navbtn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: -6px -8px -6px 0;
-    padding: 0; border: 0; border-radius: 10px; background: none; color: var(--head, #e6edf3); cursor: pointer; }
+    padding: 0; border: 0; border-radius: 10px; background: none; color: var(--text-primary, #e6edf3); cursor: pointer; }
   header.site .navbtn:focus-visible { outline: 2px solid #5b9bf8; outline-offset: 2px; }
   header.site.open .navbtn { background: rgba(148,163,184,.14); }
   header.site .site-menu .wrap { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-top: 8px; }
-  header.site .site-menu a { display: block; padding: 12px 2px; border-top: 1px solid var(--line, rgba(148,163,184,.2)); color: var(--head, #e6edf3); text-decoration: none; font-size: 1.05rem; }
-  header.site .site-menu a[aria-current="page"] { font-weight: 600; }
+  header.site .site-menu a { display: block; padding: 12px 2px; border-top: 1px solid var(--border-hairline, rgba(148,163,184,.2)); color: var(--text-primary, #e6edf3); text-decoration: none; font-size: 1.05rem; }
+  header.site .site-menu a[aria-current="page"] { font-weight: 600; color: var(--accent-primary, #00E5FF); }
 }
 /* inside a question: no breadcrumb (it left the test) and no repeated page title (kept for screen readers) */
 main.mx.mx-in:has(.mx-q) > p.note:first-child { display: none; }
@@ -2025,23 +2025,35 @@ html[data-theme="light"] {
     border-radius: 0px !important;
   }
 
-  /* Sticky HUD Header */
+  /* Sticky HUD Header — identical width and nav rhythm on every page */
   header.site {
     background: var(--bg-hud-header);
     border-bottom: 1px solid var(--border-hairline);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
+  header.site .wrap {
+    max-width: 1120px;
+    padding: 0 20px;
+    gap: 16px;
+  }
   header.site a.brand {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     font-size: 0.95rem;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   header.site nav {
+    display: flex;
     align-items: center;
+    gap: 16px;
+    flex-wrap: nowrap;
   }
   header.site nav a {
+    margin-left: 0;
+    white-space: nowrap;
     color: var(--text-secondary);
     font-family: var(--font-mono);
     font-size: 0.8rem;

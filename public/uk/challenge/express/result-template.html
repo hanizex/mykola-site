@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0a0d12">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#05080F">
   <meta name="text-scale" content="scale">
+  <script>try{var t=localStorage.getItem('mk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   <title>{{TITLE}}</title>
   <meta name="description" content="{{DESC}}">
   <meta name="robots" content="{{ROBOTS}}">
@@ -19,7 +20,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/style.css?v=03ea04bd90">
+  <link rel="stylesheet" href="/assets/style.css?v=32d7d49e61">
   <meta property="og:site_name" content="Микола Калакуцький">
   <meta property="og:image:alt" content="{{TITLE}}">
   <meta name="twitter:title" content="{{TITLE}}">
@@ -29,11 +30,11 @@
 </head>
 <body class="r-page">
   <a class="skip" href="#main">Перейти до змісту</a>
-  <header class="site"><div class="wrap"><a class="brand" href="/uk/">Микола Калакуцький</a><nav><a href="/uk/challenge/">Менеджерська ДНК</a><a href="/uk/blog/">Блог</a><a href="/uk/tools/">Інструменти</a>{{SWITCH}}</nav></div></header>
+  <header class="site"><div class="wrap"><a class="brand" href="/uk/">Микола Калакуцький</a><nav><a href="/uk/cv/">Резюме</a><a href="/uk/#projects">Проєкти</a><a href="/uk/blog/">Блог</a><a href="/uk/challenge/" aria-current="page">Менеджерська ДНК</a><a href="/uk/tools/">Інструменти</a><a href="/uk/#consult">Консультація</a>{{SWITCH}}</nav></div></header>
   <main id="main" class="wrap">
 {{MAIN}}
   </main>
   <footer class="site"><div class="wrap">© <span id="y">2026</span> Микола Калакуцький · <a href="/uk/challenge/">Менеджерська ДНК</a> · <a href="/uk/privacy/#express">Конфіденційність</a> · <a href="/uk/terms/">Умови</a></div></footer>
-  <script src="/assets/site.js?v=9d3d7b32a8" defer></script>
+  <script src="/assets/site.js?v=2810e2e6b5" defer></script>
 </body>
 </html>

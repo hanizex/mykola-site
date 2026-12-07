@@ -5,6 +5,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { siteHeader } from './config.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://mykola.pp.ua';
@@ -140,7 +141,7 @@ const L = {
   },
 };
 
-const shell = (c, { title, desc, canonical, noindex, noScript, step, nav, body, script, alts, footerHome, originTrials }) => `<!doctype html>
+const shell = (c, { title, desc, canonical, noindex, noScript, step, otherPath, body, script, alts, footerHome, originTrials }) => `<!doctype html>
 <html lang="${c.lang}">
 <head>
   <meta charset="utf-8">
@@ -154,7 +155,7 @@ ${(originTrials || []).map((t) => `  <meta http-equiv="origin-trial" content="${
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
-  <header class="site"><div class="wrap"><a class="brand" href="${c.home}">${esc(c.name)}</a>${nav ? `<nav>${nav}</nav>` : step ? `<nav><span class="muted">${esc(step)}</span></nav>` : ''}</div></header>
+  ${step ? `<header class="site"><div class="wrap"><a class="brand" href="${c.home}">${esc(c.name)}</a><nav><span class="muted">${esc(step)}</span></nav></div></header>` : siteHeader(c.lang, { otherPath: otherPath || '' })}
   <main class="wrap">
 ${body}
   </main>
@@ -274,8 +275,8 @@ const donePage = (c) => shell(c, {
 
 const privacyPage = (c) => shell(c, {
   title: c.priv.title, desc: c.priv.desc, canonical: `${c.pre}/privacy/`, footerHome: true,
+  otherPath: c.lang === 'uk' ? '/privacy/' : '/uk/privacy/',
   alts: [{ l: 'en', h: '/privacy/' }, { l: 'uk', h: '/uk/privacy/' }, { l: 'x-default', h: '/privacy/' }],
-  noScript: true,
   script: '<script src="/assets/consent.js" defer></script>',
   body: `    <h1 style="font-size:2rem">${esc(c.priv.h1)}</h1>
 ${c.priv.sections.map((s) => `
@@ -286,8 +287,8 @@ ${c.priv.sections.map((s) => `
 
 const termsPage = (c) => { const t = TERMS[c.lang]; return shell(c, {
   title: t.title, desc: t.desc, canonical: `${c.pre}/terms/`, footerHome: true,
+  otherPath: c.lang === 'uk' ? '/terms/' : '/uk/terms/',
   alts: [{ l: 'en', h: '/terms/' }, { l: 'uk', h: '/uk/terms/' }, { l: 'x-default', h: '/terms/' }],
-  noScript: true,
   body: `    <h1 style="font-size:2rem">${esc(t.h1)}</h1>
     <p class="note">${esc(t.updated)}</p>
 ${t.sections.map((s) => `
@@ -309,6 +310,7 @@ const WEBMCP = {
 };
 const requestPage = (c) => { const r = REQ[c.lang], w = WEBMCP[c.lang]; return shell(c, {
   title: r.title, desc: r.lead, canonical: `${c.pre}/request/`, originTrials: [WEBMCP_OT],
+  otherPath: c.lang === 'uk' ? '/request/' : '/uk/request/',
   alts: [{ l: 'en', h: '/request/' }, { l: 'uk', h: '/uk/request/' }, { l: 'x-default', h: '/request/' }],
   body: `    <h1 style="font-size:2rem">${esc(r.h1)}</h1>
     <p class="lead">${esc(r.lead)}</p>
@@ -375,11 +377,8 @@ const ACC = {
     out: 'Вийти', outAll: 'Вийти на всіх пристроях', del: 'Видалити акаунт', delAsk: 'Видалити акаунт? Це прибирає ваш вхід. Збережені в ньому результати можна буде відкрити лише за їхніми приватними посиланнями. Щоб видалити самі результати, спершу видаліть їх у кожному інструменті.',
     delYes: 'Так, видалити', cancel: 'Скасувати', ok: 'Ви увійшли.', failed: 'Вхід не завершено. Спробуйте ще раз.', off: 'Вхід поки недоступний.', err: 'Щось пішло не так. Спробуйте ще раз.', done: 'Ви вийшли.' },
 };
-// M6.6 (owner review, Anty entry 38): the full site header (menu button on phones), so the page is never a dead end
-const accountNav = (c) => { const a = ACC[c.lang], uk = c.lang === 'uk', other = uk ? '/account/' : '/uk/account/';
-  return `<a href="${c.pre}/challenge/">${esc(a.nav.dna)}</a><a href="${c.pre}/blog/">${esc(a.nav.blog)}</a><a href="${c.pre}/tools/">${esc(a.nav.tools)}</a><a href="${other}" hreflang="${uk ? 'en' : 'uk'}" lang="${uk ? 'en' : 'uk'}">${uk ? 'EN' : 'UA'}</a>`; };
 const accountPage = (c) => { const a = ACC[c.lang]; return shell(c, {
-  title: a.title, desc: a.lead, noindex: true, nav: accountNav(c),
+  title: a.title, desc: a.lead, noindex: true, otherPath: c.lang === 'uk' ? '/account/' : '/uk/account/',
   body: `    <h1 style="font-size:2rem">${esc(a.h1)}</h1>
     <p class="lead">${esc(a.lead)}</p>
     <div id="acc" class="panel" aria-live="polite"></div>`,

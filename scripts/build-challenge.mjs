@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { introLink, ogPath, CHANNEL, toolsLink } from './config.mjs';
+import { introLink, ogPath, CHANNEL, siteHeader } from './config.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://mykola.pp.ua';
@@ -92,7 +92,7 @@ function page(k) {
   <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
 <body>
-  <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.cvPath}">${u.cv}</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}<a href="${u.other}" hreflang="${u.otherHl}" lang="${u.otherHl}" title="${u.otherTitle}">${u.otherLabel}</a></nav></div></header>
+  ${siteHeader(k, { current: 'challenge', otherPath: u.other })}
   <main class="wrap hub">
     <h1>${u.hub}</h1>
     <p class="lead">${esc(u.hubLead)}</p>
@@ -157,7 +157,7 @@ function expressPage(k) {
   <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V}">
 </head>
 <body>
-  <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.pre}/challenge/">${u.hub}</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}<a href="${cfg.other}" hreflang="${u.otherHl}" lang="${u.otherHl}" title="${u.otherTitle}" id="mx-lang">${u.otherLabel}</a></nav></div></header>
+  ${siteHeader(k, { current: 'challenge', otherPath: cfg.other, otherId: 'mx-lang' })}
   <main class="wrap mx">
     <p class="note"><a href="${u.pre}/challenge/">${u.hub}</a></p>
     <h1 id="mx-title" tabindex="-1">${esc(t.heroTitle)}</h1>
@@ -209,7 +209,7 @@ function resultTemplate(k = 'en') {   // M5.3: one template per language (/r/<co
   <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V}">
 </head>
 <body class="r-page">
-  <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.pre}/challenge/">${u.hub}</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}{{SWITCH}}</nav></div></header>
+  ${siteHeader(k, { current: 'challenge', otherHtml: '{{SWITCH}}' })}
   <main class="wrap">
 {{MAIN}}
   </main>
@@ -266,7 +266,7 @@ function consultPage(k) {
   <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V}">
 </head>
 <body>
-  <header class="site"><div class="wrap"><a class="brand" href="${u.home}">${esc(u.name)}</a><nav><a href="${u.pre}/challenge/">${u.hub}</a><a href="${u.blogPath}">${u.blog}</a>${toolsLink(u.home)}<a href="${k === 'uk' ? '/consult/management-dna/' : '/uk/consult/management-dna/'}" hreflang="${u.otherHl}" lang="${u.otherHl}" title="${u.otherTitle}">${u.otherLabel}</a></nav></div></header>
+  ${siteHeader(k, { current: 'challenge', otherPath: k === 'uk' ? '/consult/management-dna/' : '/uk/consult/management-dna/' })}
   <main class="wrap">
     <h1 style="font-size:2rem">${esc(c.h1)}</h1>
     <p class="lead">${esc(c.lead)}</p>

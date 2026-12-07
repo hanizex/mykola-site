@@ -10,7 +10,7 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { introLink, ogPath, PREP, toolsLink } from './config.mjs';
+import { introLink, ogPath, PREP, siteHeader } from './config.mjs';
 import { marked } from 'marked';
 import { coverSvg, diagram } from './blog-visuals.mjs';
 import { visual } from './blog-infographics.mjs';
@@ -162,9 +162,7 @@ const head = ({ lang, title, description, path, type = 'website', extra = '', no
 </head>`;
 
 function header(lang, switchHref) {
-  const t = T[lang];
-  const sw = switchHref ? `<a href="${switchHref}" hreflang="${t.other.label === 'UA' ? 'uk' : 'en'}" lang="${t.other.label === 'UA' ? 'uk' : 'en'}" title="${t.other.title}">${t.other.label}</a>` : '';
-  return `<header class="site"><div class="wrap"><a class="brand" href="${lang === 'uk' ? '/uk/' : '/'}">${t.name}</a><nav><a href="${lang === 'uk' ? '/uk/cv/' : '/cv/'}">${lang === 'uk' ? 'Резюме' : 'CV'}</a><a href="${t.base}">${t.blog}</a>${toolsLink(lang === 'uk' ? '/uk/' : '/')}<a href="${lang === 'uk' ? '/uk/' : '/'}#consult">${t.consult}</a>${sw}</nav></div></header>`;
+  return siteHeader(lang, { current: 'blog', otherPath: switchHref || '' });
 }
 const footer = (lang) => `<footer class="site"><div class="wrap">© ${new Date().getFullYear()} ${T[lang].name} · <a href="${T[lang].base}">${T[lang].blog}</a> · <a href="${CHANNEL}" rel="noopener">Telegram</a> · <a href="${T[lang].privacy}">${T[lang].privacyLabel}</a> · <a href="${T[lang].terms}">${T[lang].termsLabel}</a> · <a href="${T[lang].base}rss.xml">RSS</a></div></footer>
   <script src="/assets/site.js" defer></script>`;

@@ -71,7 +71,7 @@
     const header = document.querySelector('header.site'), nav = header && header.querySelector('nav');
     const links = nav ? [...nav.querySelectorAll('a:not([hreflang])')] : [];
     if (links.length >= 2) {
-      const uk = document.documentElement.lang === 'uk', mq = matchMedia('(max-width: 639px)');
+      const uk = document.documentElement.lang === 'uk', mq = matchMedia('(max-width: 960px)');
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'navbtn'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'site-menu');
       btn.setAttribute('aria-label', uk ? 'Меню' : 'Menu');

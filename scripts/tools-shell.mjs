@@ -1,5 +1,5 @@
 // Shared page shell for the Tools section pages (hub, JSE story, demo, setup guide).
-import { ogPath, CHANNEL } from './config.mjs';
+import { ogPath, CHANNEL, siteHeader } from './config.mjs';
 
 export const SITE = 'https://mykola.pp.ua';
 export const REPO = 'https://github.com/hanizex/job-search-automation';
@@ -42,7 +42,7 @@ export function shell(k, { path, otherPath, title, desc, crumbs, body, script, h
   ${ld.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n  ')}
 </head>
 <body>
-  <header class="site"><div class="wrap"><a class="brand" href="${p.home}">${esc(p.name)}</a><nav><a href="${p.cvPath}">${p.cv}</a><a href="${p.blogPath}">${p.blog}</a><a href="${p.toolsPath}" aria-current="page">${p.tools}</a><a href="${otherPath}" hreflang="${p.otherHl}" lang="${p.otherHl}" title="${p.otherTitle}">${p.otherLabel}</a></nav></div></header>
+  ${siteHeader(k, { current: 'tools', otherPath })}
   <main class="wrap ${mainClass}">
     ${body}
   </main>
