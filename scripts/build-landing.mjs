@@ -74,7 +74,12 @@ const EN = {
   nav: { cv: 'CV', projects: 'Projects', blog: 'Blog', consult: 'Consultation', challenge: 'Managerial DNA' }, cvPath: '/cv/', photoAlt: 'Portrait of Mykola Kalakutskyi',
   eyebrow: 'IT project and delivery manager · consultant · mentor',
   h1: 'I help where your AI fails', h1class: '',
-  lead: 'You have tried every AI prompt, and you still do not like the result. The internet is full of methodologies, frameworks, and advice, but knowing is not enough. You need a person who understands cause and effect and can take ownership of the process.',
+  lead: [
+    'You tried everything with AI, and the result is still not OK.',
+    'The internet is full of frameworks and advice — but that is not enough.',
+    'You need a manager who understands cause and effect,',
+    'and takes full ownership of the process and the final result.',
+  ],
   book: 'Book a free intro call', projectsBtn: 'My projects',
   stats: [
     { n: '400+', t: 'consultations and mentorship sessions since June 2023' },
@@ -163,7 +168,12 @@ const UK = {
   nav: { cv: 'Резюме', projects: 'Проєкти', blog: 'Блог', consult: 'Консультація', challenge: 'Менеджерська ДНК' }, cvPath: '/uk/cv/', photoAlt: 'Портрет Миколи Калакуцького',
   eyebrow: 'IT-проєктний і delivery-менеджер · консультант · ментор',
   h1: 'Я вирішую ті проблеми, які ШІ не може', h1class: 'long',
-  lead: 'Ви вже використали всі можливі промпти з ШІ, а результат все одно не подобається. В мережі повно методологій, фреймворків, рекомендацій, але просто знати — недостатньо. Потрібна людина, яка розуміє причини й наслідки, та може нести відповідальність за процес.',
+  lead: [
+    'Вже спробували з ШІ все можливе, а результат все одно не ОК.',
+    'В мережі повно методологій і рекомендацій — але цього недостатньо.',
+    'Бо вам потрібен такий управлінець, який розуміє причини та наслідки,',
+    'і бере на себе повну відповідальність за процес і кінцевий результат.',
+  ],
   book: 'Записатися на безкоштовне знайомство', projectsBtn: 'Мої проєкти',
   stats: [
     { n: '400+', t: 'консультацій і менторських сесій від червня 2023' },
@@ -356,7 +366,7 @@ function page(L) {
           <h1${L.h1class ? ` class="${L.h1class}"` : ''}>${esc(L.h1)}</h1>
         </div>
       </div>
-      <p class="lead">${esc(L.lead)}</p>
+      <p class="lead hero-pitch">${(Array.isArray(L.lead) ? L.lead : [L.lead]).map((line, i, arr) => `<span class="lead-line${i === arr.length - 1 ? ' lead-punch' : ''}">${esc(line)}</span>`).join('')}</p>
       <p class="cta-row">
         <a class="btn" href="${introLink('hero')}" target="_blank" rel="noopener noreferrer" data-ev="intro_click">${esc(L.book)}</a>
         <a class="btn ghost" href="#projects">${esc(L.projectsBtn)}</a>

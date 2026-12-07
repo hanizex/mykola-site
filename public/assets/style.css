@@ -1955,17 +1955,47 @@ html[data-theme="light"] {
     color-scheme: light;
   }
 
-  /* Blueprint architectural 1px coordinate grid background */
+  /* Fixed still blueprint 1px coordinate grid (position: fixed works on desktop + iOS Safari) */
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: var(--font-sans);
+    background-image: none;
+    transition: background-color var(--transition-smooth), color var(--transition-smooth);
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image:
       linear-gradient(to right, var(--border-hairline) 1px, transparent 1px),
       linear-gradient(to bottom, var(--border-hairline) 1px, transparent 1px);
     background-size: 64px 64px;
-    background-attachment: scroll;
-    transition: background-color var(--transition-smooth), color var(--transition-smooth);
+    opacity: 0.7;
+  }
+
+  /* High-conversion hero sales pitch block (distinct from lower cards, preserves exact 4-line split) */
+  .landing .lead.hero-pitch {
+    max-width: 100%;
+    margin: 22px 0 28px;
+    padding: 18px 22px;
+    border-left: 4px solid var(--accent-primary);
+    background: linear-gradient(90deg, var(--accent-glow) 0%, transparent 100%);
+    font-size: clamp(1.04rem, 1.35vw, 1.2rem);
+    line-height: 1.55;
+  }
+  .landing .lead.hero-pitch .lead-line {
+    display: block;
+    color: var(--text-secondary);
+    margin: 0 0 6px;
+  }
+  .landing .lead.hero-pitch .lead-line.lead-punch {
+    color: var(--text-primary);
+    font-weight: 700;
+    margin: 4px 0 0;
+    font-size: 1.06em;
   }
 
   /* Typography: Exo 2 display + Inter sans + JetBrains Mono telemetry */
