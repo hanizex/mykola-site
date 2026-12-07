@@ -35,6 +35,36 @@
     }
   } catch (e) { /* the header link is a convenience */ }
 
+  // --- Oblivion HUD v5.0 theme toggle (Dark default <-> Oblivion Light Table, persisted in localStorage) ---
+  try {
+    const nav = document.querySelector('header.site nav');
+    if (nav && !nav.querySelector('.theme-btn')) {
+      const uk = document.documentElement.lang === 'uk';
+      const root = document.documentElement;
+      const getTheme = () => (root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'theme-btn';
+      const sync = () => {
+        const light = getTheme() === 'light';
+        btn.setAttribute('aria-pressed', String(light));
+        btn.setAttribute('aria-label', light ? (uk ? 'Увімкнути темну тему' : 'Switch to dark theme') : (uk ? 'Увімкнути світлу тему' : 'Switch to light theme'));
+        btn.textContent = light ? '☾ DARK' : '☀ LIGHT';
+        const tc = document.querySelector('meta[name="theme-color"]');
+        if (tc) tc.setAttribute('content', light ? '#F4F7FA' : '#05080F');
+      };
+      btn.addEventListener('click', () => {
+        const next = getTheme() === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('mk-theme', next); } catch (e) { /* ignore */ }
+        sync();
+      });
+      sync();
+      const lang = nav.querySelector('a[hreflang]');
+      nav.insertBefore(btn, lang || null);
+    }
+  } catch (e) { /* theme toggle is progressive enhancement */ }
+
   // --- phones (under 640 px): a one-row header (name, language, menu button); the links open in a panel below ---
   // (owner's phone test, Anty entry 37). Links are moved, not copied, and move back on a wider screen.
   try {

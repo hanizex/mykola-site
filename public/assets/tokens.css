@@ -1,0 +1,119 @@
+/* ==========================================================================
+   MYKOLA.SYS // OBLIVION HUD & TACTICAL TELEMETRY (v5.0)
+   LAYER 1: DESIGN TOKENS (Pure CSS Custom Properties, Strict CSP)
+   Default: Tactical HUD Dark (#05080F) | Switchable: Oblivion Light (#F4F7FA)
+   Self-hosted Cyrillic-complete fonts: Exo 2, Inter, JetBrains Mono
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-display: 'Exo 2', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+  /* Fluid clamp() Scale */
+  --text-h1: clamp(1.85rem, 3.2vw, 2.75rem);
+  --text-h2: clamp(1.45rem, 2.4vw, 2.05rem);
+  --text-h3: clamp(1.2rem, 1.8vw, 1.5rem);
+  --text-h4: clamp(1.02rem, 1.3vw, 1.2rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.75rem;
+  --text-2xs: 0.6875rem;
+
+  /* Layout & Rhythm (4px base, strict 0px radius mandate) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --measure-prose: 680px;
+  --measure-app: 1120px;
+  --radius-none: 0px;
+  --reticle-size: 10px;
+  --transition-fast: 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-smooth: 280ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* TACTICAL HUD DARK THEME (Default) */
+  --bg-canvas: #05080F;
+  --bg-surface-1: #0B111E;
+  --bg-surface-2: #111A2E;
+  --bg-surface-3: #1A2642;
+  --bg-hud-header: rgba(5, 8, 15, 0.92);
+
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-muted: #7C8EA6;
+  --text-inverse: #05080F;
+
+  --border-hairline: #1E293B;
+  --border-strong: #334155;
+  --border-focus: #00E5FF;
+
+  /* Brand & Tactical Laser Accents */
+  --accent-primary: #00E5FF;
+  --accent-secondary: #38BDF8;
+  --accent-glow: rgba(0, 229, 255, 0.14);
+  --accent-laser: rgba(0, 229, 255, 0.25);
+
+  /* Semantic Telemetry States (WCAG AA) */
+  --state-success: #10B981;
+  --state-success-bg: rgba(16, 185, 129, 0.15);
+  --state-warning: #F59E0B;
+  --state-warning-bg: rgba(245, 158, 11, 0.15);
+  --state-danger: #F43F5E;
+  --state-danger-bg: rgba(244, 63, 94, 0.15);
+  --state-info: #00E5FF;
+  --state-info-bg: rgba(0, 229, 255, 0.15);
+
+  /* 6-Color Shared Data-Viz Palette (MDNA + MoneyScan + Blog SVG) */
+  --viz-1-cobalt: #38BDF8;
+  --viz-2-cyan: #00E5FF;
+  --viz-3-emerald: #10B981;
+  --viz-4-amber: #F59E0B;
+  --viz-5-indigo: #818CF8;
+  --viz-6-crimson: #FB7185;
+}
+
+/* OBLIVION LIGHT TABLE THEME (User-Selectable Toggle) */
+html[data-theme="light"] {
+  --bg-canvas: #F4F7FA;
+  --bg-surface-1: #FFFFFF;
+  --bg-surface-2: #EBF1F6;
+  --bg-surface-3: #DCE5EE;
+  --bg-hud-header: rgba(244, 247, 250, 0.92);
+
+  --text-primary: #090D16;
+  --text-secondary: #334155;
+  --text-muted: #52637A;
+  --text-inverse: #FFFFFF;
+
+  --border-hairline: #CBD5E1;
+  --border-strong: #94A3B8;
+  --border-focus: #0284C7;
+
+  --accent-primary: #0284C7;
+  --accent-secondary: #00B4D8;
+  --accent-glow: rgba(2, 132, 199, 0.12);
+  --accent-laser: rgba(0, 180, 216, 0.22);
+
+  --state-success: #059669;
+  --state-success-bg: rgba(5, 150, 105, 0.12);
+  --state-warning: #D97706;
+  --state-warning-bg: rgba(217, 119, 6, 0.12);
+  --state-danger: #DC2626;
+  --state-danger-bg: rgba(220, 38, 38, 0.12);
+  --state-info: #0284C7;
+  --state-info-bg: rgba(2, 132, 199, 0.12);
+
+  --viz-1-cobalt: #0284C7;
+  --viz-2-cyan: #00B4D8;
+  --viz-3-emerald: #059669;
+  --viz-4-amber: #D97706;
+  --viz-5-indigo: #4F46E5;
+  --viz-6-crimson: #E11D48;
+}

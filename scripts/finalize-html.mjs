@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
-const META = '<meta name="color-scheme" content="dark">\n  <meta name="theme-color" content="#0a0d12">\n  <meta name="text-scale" content="scale">';
+const META = '<meta name="color-scheme" content="dark light">\n  <meta name="theme-color" content="#05080F">\n  <meta name="text-scale" content="scale">';
+const THEME_BOOT = "<script>try{var t=localStorage.getItem('mk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>";
 const RULES = '<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>';
 const SKIP = { uk: 'Перейти до змісту', en: 'Skip to content' };
 const SITE = 'https://mykola.pp.ua';
@@ -57,6 +58,8 @@ for (const f of walk(PUBLIC)) {
   if (!/<head[\s>]/i.test(html)) continue; // fragments and verification files
   let out = html;
   if (!out.includes('name="color-scheme"')) out = out.replace(/(<meta name="viewport"[^>]*>)/i, (m, v) => `${v}\n  ${META}`);
+  else out = out.replace(/<meta name="color-scheme" content="dark">/i, '<meta name="color-scheme" content="dark light">').replace(/<meta name="theme-color" content="#0a0d12">/i, '<meta name="theme-color" content="#05080F">');
+  if (!out.includes("localStorage.getItem('mk-theme')")) out = out.replace(/(<meta name="text-scale"[^>]*>)/i, (m, v) => `${v}\n  ${THEME_BOOT}`);
   const lang0 = /<html[^>]*lang="uk"/i.test(out) ? 'uk' : 'en';
   if (!f.endsWith('404.html')) { const tags = previewTags(out, relative(PUBLIC, f), lang0); if (tags.length) out = out.replace(/<\/head>/i, () => `  ${tags.join('\n  ')}\n</head>`); }
   if (!out.includes('type="speculationrules"')) out = out.replace(/<\/head>/i, () => `  ${RULES}\n</head>`);
