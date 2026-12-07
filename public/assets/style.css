@@ -2386,6 +2386,8 @@ html[data-theme="light"] {
   background: var(--bg-surface-2, rgba(255, 255, 255, 0.03));
   border-left: 3px solid var(--accent-primary, var(--accent));
 }
+.acc-gene.is-extraordinary { border-left-color: #c084fc; }
+.acc-gene.is-extraordinary .acc-gene-lvl { color: #c084fc; }
 .acc-gene.is-confirmed { border-left-color: #f5b700; }
 .acc-gene-lvl {
   margin: 0 0 6px;
@@ -2436,6 +2438,7 @@ html[data-theme="light"] {
 .dna-node-group { cursor: pointer; outline: none; }
 .dna-hit { fill: transparent; }
 .dna-dot { transition: r 0.15s ease; stroke: var(--bg-canvas, #05080f); stroke-width: 1.5; }
+.dna-dot.is-extraordinary { fill: #c084fc; }
 .dna-dot.is-confirmed { fill: #f5b700; }
 .dna-dot.is-strong { fill: #00e5ff; }
 .dna-dot.is-developing { fill: #60a5fa; }
@@ -2461,6 +2464,7 @@ html[data-theme="light"] {
 }
 .dna-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .dna-swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.dna-swatch.is-extraordinary { background: #c084fc; }
 .dna-swatch.is-confirmed { background: #f5b700; }
 .dna-swatch.is-strong { background: #00e5ff; }
 .dna-swatch.is-developing { background: #60a5fa; }

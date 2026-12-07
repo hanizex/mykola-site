@@ -52,7 +52,10 @@
   const modeLabel = (m) => T.modes[m] || m;
   const confLabel = (c) => T.conf[c] || c;
   const stateLabel = (s) => T.states[s] || s;
+  const bandLabel = (b) => (T.bands && T.bands[b]) || stateLabel(b);
   const levelLabel = (lvl) => T.geneLevels[lvl] || lvl;
+  const fmtScore = (v) => (v === null || v === undefined ? 'N/A' : `${Number(v).toFixed(1)} / 4`);
+  const scoreRatio = (v) => (v === null || v === undefined ? 0 : Math.max(0, Math.min(1, Number(v) / 4)));
 
   // Build interactive 18-domain polar/spider-web SVG chart
   function buildRadar(domains, onSelect, selectedId) {
@@ -72,19 +75,17 @@
       'aria-label': T.radarAria,
     });
 
-    // Concentric guide rings (25%, 50%, 75%, 100%)
+    // Concentric guide rings (1, 2, 3, 4 on Mastery Scale — no "100%" label)
     [0.25, 0.5, 0.75, 1].forEach((f, idx) => {
       svg.append(svgEl('circle', {
         cx, cy, r: (maxR * f).toFixed(1),
         class: idx === 2 ? 'dna-ring dna-ring-strong' : 'dna-ring',
       }));
-      if (idx === 1 || idx === 2 || idx === 3) {
-        svg.append(svgEl('text', {
-          x: cx + 4,
-          y: (cy - maxR * f + 11).toFixed(1),
-          class: 'dna-ring-label',
-        }, `${Math.round(f * 100)}%`));
-      }
+      svg.append(svgEl('text', {
+        x: cx + 4,
+        y: (cy - maxR * f + 11).toFixed(1),
+        class: 'dna-ring-label',
+      }, `${idx + 1}`));
     });
 
     // Radial spokes + coverage wedges
@@ -99,7 +100,7 @@
         class: d.id === selectedId ? 'dna-spoke is-active' : 'dna-spoke',
       }));
 
-      const scoreR = d.score !== null ? Math.max(14, (d.score / 100) * maxR) : 8;
+      const scoreR = d.score !== null ? Math.max(14, scoreRatio(d.score) * maxR) : 8;
       const covR = d.coverage > 0 ? Math.max(18, (Math.min(100, d.coverage * 2.5) / 100) * maxR) : 8;
       scorePoints.push(pt(scoreR, a));
       covPoints.push(pt(covR, a));
@@ -120,7 +121,7 @@
     // Interactive nodes & labels
     domains.forEach((d, i) => {
       const a = angleFor(i);
-      const scoreR = d.score !== null ? Math.max(14, (d.score / 100) * maxR) : 8;
+      const scoreR = d.score !== null ? Math.max(14, scoreRatio(d.score) * maxR) : 8;
       const [nx, ny] = pt(scoreR, a);
       const [lx, ly] = pt(labelR, a);
 
@@ -128,7 +129,7 @@
         class: `dna-node-group is-${d.state}${d.id === selectedId ? ' is-selected' : ''}`,
         tabindex: '0',
         role: 'button',
-        'aria-label': `${d.name[L] || d.name.en}: ${d.score !== null ? d.score + '%' : T.unexplored}`,
+        'aria-label': `${d.name[L] || d.name.en}: ${d.score !== null ? `${fmtScore(d.score)} (${bandLabel(d.band)})` : T.unexplored}`,
       });
       g.addEventListener('click', () => onSelect(d.id));
       g.addEventListener('keydown', (ev) => {
@@ -143,7 +144,7 @@
       g.append(svgEl('circle', {
         cx: nx.toFixed(1),
         cy: ny.toFixed(1),
-        r: d.id === selectedId ? 7.5 : d.state === 'confirmed' ? 6.5 : d.state === 'strong' ? 5.5 : 4.5,
+        r: d.id === selectedId ? 8 : d.state === 'extraordinary' ? 7 : d.state === 'confirmed' ? 6.5 : d.state === 'strong' ? 5.5 : 4.5,
         class: `dna-dot is-${d.state}`,
       }));
 
@@ -225,7 +226,7 @@
     ctx.beginPath();
     profile.domains.forEach((d, i) => {
       const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
-      const r = d.score !== null ? Math.max(12, (d.score / 100) * rMax) : 10;
+      const r = d.score !== null ? Math.max(12, scoreRatio(d.score) * rMax) : 10;
       const x = rx + r * Math.cos(a);
       const y = ry + r * Math.sin(a);
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
@@ -371,17 +372,17 @@
       if (!d) return;
       inspector.replaceChildren();
       const deltaBadge = d.delta !== null && d.delta !== 0
-        ? el('span', { class: `acc-delta ${d.delta > 0 ? 'is-up' : 'is-down'}` }, `${d.delta > 0 ? '+' : ''}${d.delta}%`)
+        ? el('span', { class: `acc-delta ${d.delta > 0 ? 'is-up' : 'is-down'}` }, `${d.delta > 0 ? '+' : ''}${Number(d.delta).toFixed(1)}`)
         : '';
 
       inspector.append(
-        el('p', { class: 'acc-gene-lvl' }, `${d.id} · ${stateLabel(d.state)}`),
+        el('p', { class: 'acc-gene-lvl' }, `${d.id} · ${bandLabel(d.band)}${d.confirmed && d.band === 'high' ? ' · ' + T.confirmedTag : ''}`),
         el('h3', {}, d.name?.[L] || d.id),
         el('p', { class: 'acc-insp-title' }, d.titles?.bold?.[L] || ''),
         el('div', { class: 'acc-insp-metrics' },
-          el('div', {}, el('span', {}, T.mScore), el('strong', {}, d.score !== null ? `${d.score}%` : '—', ' ', deltaBadge)),
+          el('div', {}, el('span', {}, T.mScore), el('strong', {}, fmtScore(d.score), ' ', deltaBadge)),
           el('div', {}, el('span', {}, T.mConf), el('strong', {}, confLabel(d.confidence))),
-          el('div', {}, el('span', {}, T.mCov), el('strong', {}, `${d.units_observed}/${d.units_total} (${d.coverage}%)`))
+          el('div', {}, el('span', {}, T.mCov), el('strong', {}, `${d.units_observed}/${d.units_total}`))
         )
       );
 
@@ -392,7 +393,7 @@
             ...d.top_units.map((u) =>
               el('li', {},
                 el('span', {}, u.label?.[L] || u.label?.en || u.id),
-                el('strong', {}, `${u.score}%`)
+                el('strong', {}, `${Number(u.score).toFixed(1)} · ${bandLabel(u.band)}`)
               )
             )
           )
@@ -408,7 +409,7 @@
             ...d.contributing_attempts.map((a) =>
               el('li', {},
                 el('a', { href: `${PRE}/challenge/express/#r=${a.id}` },
-                  `${modeLabel(a.mode)} · ${fmtDate(a.finished_at)} (${a.score}%) →`
+                  `${modeLabel(a.mode)} · ${fmtDate(a.finished_at)} (${fmtScore(a.score)}) →`
                 )
               )
             )
@@ -431,6 +432,7 @@
     selectDomain(activeId);
 
     const legend = el('div', { class: 'dna-legend' },
+      el('span', {}, el('i', { class: 'dna-swatch is-extraordinary' }), T.states.extraordinary),
       el('span', {}, el('i', { class: 'dna-swatch is-confirmed' }), T.states.confirmed),
       el('span', {}, el('i', { class: 'dna-swatch is-strong' }), T.states.strong),
       el('span', {}, el('i', { class: 'dna-swatch is-developing' }), T.states.developing),
@@ -462,7 +464,7 @@
           el('div', { class: 'acc-chips' },
             ...weakList.map((w) =>
               el('a', { class: 'acc-chip is-weak', href: `${PRE}/challenge/express/?domains=${encodeURIComponent(w.id)}#custom` },
-                `${w.name?.[L] || w.id} · ${w.score}%`
+                `${w.name?.[L] || w.id} · ${fmtScore(w.score)} (${bandLabel(w.band)})`
               )
             )
           )
