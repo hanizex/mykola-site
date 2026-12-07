@@ -26,10 +26,13 @@ export async function gated(context) {
     return new Response(head ? null : nf.body, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
   }
   const headers = new Headers(res.headers);
-  headers.delete('etag'); headers.delete('content-length');
-  headers.set('cache-control', 'public, max-age=0, must-revalidate');
+  headers.delete('etag');
+  const isXml = /xml/.test(type);
+  if (isXml) headers.set('content-type', 'application/xml; charset=utf-8');
+  headers.set('cache-control', isXml ? 'public, max-age=3600, must-revalidate' : 'public, max-age=0, must-revalidate');
   // The first two covers on a blog index are above the fold: load them right away (which ones depends on the day).
   let n = 0;
   const out = strip(text, day).replace(/(<a class="pcard" [^>]*><img [^>]*?) loading="lazy"/g, (m, a) => (n++ < 2 ? a + ' fetchpriority="high"' : m));
+  headers.set('content-length', String(new TextEncoder().encode(out).byteLength));
   return new Response(head ? null : out, { status: 200, headers });
 }
