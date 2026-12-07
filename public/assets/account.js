@@ -53,9 +53,52 @@
   const confLabel = (c) => T.conf[c] || c;
   const stateLabel = (s) => T.states[s] || s;
   const bandLabel = (b) => (T.bands && T.bands[b]) || stateLabel(b);
-  const levelLabel = (lvl) => T.geneLevels[lvl] || lvl;
+  const levelLabel = (lvl, idx = 0) => {
+    const list = T.geneSynonyms && T.geneSynonyms[lvl];
+    if (Array.isArray(list) && list.length) return list[idx % list.length];
+    return T.geneLevels[lvl] || lvl;
+  };
+  const unitLevelWord = (score) => {
+    const s = Number(score);
+    const u = T.unitLevels || {};
+    if (s >= 3.8) return { text: u.flawless || 'Flawless', cls: 'is-extraordinary' };
+    if (s >= 3.4) return { text: u.brilliant || 'Brilliant', cls: 'is-extraordinary' };
+    if (s >= 2.9) return { text: u.high || 'High', cls: 'is-confirmed' };
+    if (s >= 2.4) return { text: u.strong || 'Strong', cls: 'is-strong' };
+    if (s >= 1.9) return { text: u.solid || 'Solid', cls: 'is-developing' };
+    if (s >= 1.4) return { text: u.growing || 'Growing', cls: 'is-developing' };
+    if (s >= 0.9) return { text: u.starter || 'Starter', cls: 'is-weak' };
+    if (s >= 0.4) return { text: u.early || 'Early', cls: 'is-weak' };
+    return { text: u.unproven || 'Unproven', cls: 'is-idle' };
+  };
   const fmtScore = (v) => (v === null || v === undefined ? 'N/A' : `${Number(v).toFixed(1)} / 4`);
   const scoreRatio = (v) => (v === null || v === undefined ? 0 : Math.max(0, Math.min(1, Number(v) / 4)));
+
+  // Compact space-saving hint icon (hover, focus, or tap on mobile)
+  document.addEventListener('click', (ev) => {
+    if (!ev.target.closest('.acc-hint-wrap')) {
+      document.querySelectorAll('.acc-hint-wrap.is-open').forEach((n) => n.classList.remove('is-open'));
+    }
+  });
+  const hintIcon = (text) => {
+    if (!text) return '';
+    const wrap = el('span', { class: 'acc-hint-wrap' });
+    const btn = el('button', {
+      type: 'button',
+      class: 'acc-hint-btn',
+      'aria-label': text,
+      title: text,
+      onclick: (ev) => {
+        ev.stopPropagation();
+        const was = wrap.classList.contains('is-open');
+        document.querySelectorAll('.acc-hint-wrap.is-open').forEach((n) => n.classList.remove('is-open'));
+        if (!was) wrap.classList.add('is-open');
+      },
+    }, 'i');
+    const pop = el('span', { class: 'acc-hint-pop', role: 'tooltip' }, text);
+    wrap.append(btn, pop);
+    return wrap;
+  };
 
   // Build interactive 18-domain polar/spider-web SVG chart
   function buildRadar(domains, onSelect, selectedId) {
@@ -253,7 +296,7 @@
 
       ctx.fillStyle = g.level === 'confirmed' ? '#F5B700' : '#00E5FF';
       ctx.font = '600 12px "JetBrains Mono", monospace';
-      ctx.fillText(levelLabel(g.level).toUpperCase(), gx + 16, gy + 28);
+      ctx.fillText(levelLabel(g.level, idx).toUpperCase(), gx + 16, gy + 28);
 
       ctx.fillStyle = '#F2F6FC';
       ctx.font = '700 22px "Exo 2", sans-serif';
@@ -317,15 +360,18 @@
       el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.strong_domains_count)), el('span', {}, T.kpiStrong))
     );
 
+    const seenPerLevel = {};
     const genesGrid = el('div', { class: 'acc-genes' },
-      ...(profile.genes || []).map((g) =>
-        el('article', { class: `acc-gene is-${g.level}` },
-          el('p', { class: 'acc-gene-lvl' }, levelLabel(g.level)),
+      ...(profile.genes || []).map((g) => {
+        const idx = seenPerLevel[g.level] || 0;
+        seenPerLevel[g.level] = idx + 1;
+        return el('article', { class: `acc-gene is-${g.level}` },
+          el('p', { class: 'acc-gene-lvl' }, levelLabel(g.level, idx)),
           el('h3', {}, g.titles?.bold?.[L] || g.name?.[L] || g.id),
           el('p', { class: 'acc-gene-dom' }, g.name?.[L] || g.id),
           el('p', { class: 'note' }, g.praise?.[L] || '')
-        )
-      )
+        );
+      })
     );
 
     const nameInput = el('input', {
@@ -348,17 +394,20 @@
 
     wrap.append(
       el('section', { class: 'panel acc-hero' },
-        el('p', { class: 'eyebrow' }, T.dnaEyebrow),
-        el('h2', {}, T.genesH),
-        el('p', { class: 'note' }, T.genesLead),
+        el('div', { class: 'acc-head-row' },
+          el('div', {},
+            el('p', { class: 'eyebrow' }, T.dnaEyebrow),
+            el('h2', { class: 'acc-h2' }, T.genesH, ' ', hintIcon(T.genesLead))
+          )
+        ),
         kpis,
         profile.genes?.length ? genesGrid : '',
         el('div', { class: 'acc-cert-bar' },
           nameInput,
           certBtn,
-          el('a', { class: 'btn ghost', href: strengthenUrl }, T.strengthenCta)
-        ),
-        el('p', { class: 'note' }, T.certPrivacy)
+          el('a', { class: 'btn ghost', href: strengthenUrl }, T.strengthenCta),
+          hintIcon(T.certPrivacy)
+        )
       )
     );
 
@@ -390,12 +439,13 @@
         inspector.append(
           el('h4', { class: 'acc-sub-h' }, T.inspUnits),
           el('ul', { class: 'acc-unit-list' },
-            ...d.top_units.map((u) =>
-              el('li', {},
+            ...d.top_units.map((u) => {
+              const lv = unitLevelWord(u.score);
+              return el('li', {},
                 el('span', {}, u.label?.[L] || u.label?.en || u.id),
-                el('strong', {}, `${Number(u.score).toFixed(1)} · ${bandLabel(u.band)}`)
-              )
-            )
+                el('span', { class: `acc-unit-badge ${lv.cls}` }, lv.text)
+              );
+            })
           )
         );
       } else {
@@ -403,17 +453,22 @@
       }
 
       if (d.contributing_attempts?.length) {
+        const mkRow = (a) => el('li', {},
+          el('a', { href: `${PRE}/challenge/express/#r=${a.id}` },
+            `${modeLabel(a.mode)} · ${fmtDate(a.finished_at)} →`
+          )
+        );
+        const firstTwo = d.contributing_attempts.slice(0, 2);
+        const rest = d.contributing_attempts.slice(2);
         inspector.append(
           el('h4', { class: 'acc-sub-h' }, T.inspTests),
-          el('ul', { class: 'acc-mini-hist' },
-            ...d.contributing_attempts.map((a) =>
-              el('li', {},
-                el('a', { href: `${PRE}/challenge/express/#r=${a.id}` },
-                  `${modeLabel(a.mode)} · ${fmtDate(a.finished_at)} (${fmtScore(a.score)}) →`
-                )
+          el('ul', { class: 'acc-mini-hist' }, ...firstTwo.map(mkRow)),
+          rest.length
+            ? el('details', { class: 'acc-more-tests' },
+                el('summary', {}, fmt(T.moreTests, { n: rest.length })),
+                el('ul', { class: 'acc-mini-hist' }, ...rest.map(mkRow))
               )
-            )
-          )
+            : ''
         );
       }
 
@@ -442,8 +497,7 @@
 
     wrap.append(
       el('section', { class: 'panel acc-radar-section' },
-        el('h2', {}, T.radarH),
-        el('p', { class: 'note' }, T.radarLead),
+        el('h2', { class: 'acc-h2' }, T.radarH, ' ', hintIcon(T.radarLead)),
         el('div', { class: 'dna-radar-layout' },
           el('div', { class: 'dna-radar-col' }, radarSlot, legend),
           inspector
@@ -496,22 +550,37 @@
       );
     }
 
-    // 4. Completed Assessments History (Drill-down links to exact individual reports)
+    // 4. Completed Assessments History (Compact rows with certificate/publish/share icon badges + hints)
+    const certBadge = (icon, hint, href) => {
+      const attrs = { class: 'acc-cert-pill', title: hint, 'aria-label': hint };
+      if (href) {
+        return el('a', { ...attrs, href, target: '_blank', rel: 'noopener' }, icon);
+      }
+      return el('span', { ...attrs, tabindex: '0', role: 'img' }, icon);
+    };
+    const ch = T.certHints || {};
     wrap.append(
       el('section', { class: 'panel acc-history' },
-        el('h2', {}, fmt(T.histH, { n: profile.history.length })),
-        el('p', { class: 'note' }, T.histLead),
+        el('h2', { class: 'acc-h2' }, fmt(T.histH, { n: profile.history.length }), ' ', hintIcon(T.histLead)),
         el('ul', { class: 'acc-hist-list' },
-          ...profile.history.map((h) =>
-            el('li', { class: 'acc-hist-item' },
+          ...profile.history.map((h) => {
+            const c = h.cert || {};
+            const icons = [];
+            if (c.issued) icons.push(certBadge('🏅', ch.issued || 'Result card generated'));
+            if (c.public_code) icons.push(certBadge('🌐', fmt(ch.published || 'Published public page (/r/{code})', { code: c.public_code }), `${PRE}/r/${c.public_code}`));
+            if (c.has_image) icons.push(certBadge('🖼️', ch.image || 'Shareable image saved'));
+            if (c.searchable) icons.push(certBadge('🔍', ch.searchable || 'Indexed by search engines'));
+            if (!icons.length) icons.push(certBadge('🔒', ch.private || 'Private report only'));
+            return el('li', { class: 'acc-hist-item' },
               el('div', { class: 'acc-hist-meta' },
                 el('span', { class: `acc-mode is-${h.mode}` }, modeLabel(h.mode)),
                 el('strong', {}, fmtDate(h.finished_at)),
-                el('span', { class: 'note' }, fmt(T.histStats, { q: h.questions_answered, d: h.domains_sampled }))
+                el('span', { class: 'acc-hist-sub' }, fmt(T.histStats, { q: h.questions_answered, d: h.domains_sampled })),
+                el('span', { class: 'acc-cert-icons' }, ...icons)
               ),
-              el('a', { class: 'btn ghost', href: `${PRE}/challenge/express/#r=${h.id}` }, T.openReport)
-            )
-          )
+              el('a', { class: 'acc-open-link', href: `${PRE}/challenge/express/#r=${h.id}` }, T.openReport)
+            );
+          })
         )
       )
     );
