@@ -136,14 +136,21 @@
     "accessOpenTitle": "Start without signing up",
     "stdStart": "Start Standard",
     "stdSignIn": "Sign in and start",
-    "stdTag": "NEW · PREVIEW",
+    "stdTag": "LIVE · 90 QUESTIONS",
     "stdH": "Standard: the full Managerial DNA",
     "stdText": "{n} questions across all 18 domains, about {m} min. Questions get harder or easier per domain as you answer. You can pause and continue later.",
     "standardTitle": "Managerial DNA (Standard)",
     "certContextStd": "Standard · {d} management domains explored · {q} answers",
-    "standardV2Note": "Standard (preview): 90 questions across all 18 domains, with questions that get harder or easier per domain as you answer.",
+    "standardV2Note": "Standard: 90 questions across all 18 domains, with questions that get harder or easier per domain as you answer.",
     "cardEditionStd": "STANDARD",
     "startStandardSignIn": "Standard: {n} questions (sign in first)",
+    "deepTag": "LIVE · 180 QUESTIONS",
+    "deepH": "Deep: full 180-question analysis",
+    "deepText": "{n} questions across all 18 domains, about {m} min. High-depth diagnostic covering every domain in detail. Pause anytime and continue across devices.",
+    "deepStart": "Start Deep",
+    "deepSignIn": "Sign in and start Deep",
+    "deepTitle": "Managerial DNA (Deep)",
+    "startDeepSignIn": "Deep: {n} questions (sign in first)",
     "accessOpenTitleIn": "Your Managerial DNA",
     "accessOpenTextIn": "Real management dilemmas across 18 areas. Your progress and results are saved to your account automatically, so you can open them on any device.",
     "pausedSaved": "✓ Progress saved to your account. Open this site on any device and sign in to continue from this exact spot.",
@@ -179,19 +186,24 @@
     "teaserH": "Assessments",
     "teaser": [
       [
-        "Express-24",
-        "Live · free",
-        "A broad check across 18 decision domains, built for anyone."
+        "Express (24 / 30 questions)",
+        "Live · free · no sign-in",
+        "A fast check across all 18 management domains. Shareable result card."
       ],
       [
-        "Standard Assessment and Deep Analysis",
-        "Planned",
-        "Longer diagnostics with more scenarios, for professionals."
+        "Standard (90 questions)",
+        "Live · sign in",
+        "Adaptive 90-question diagnostic across all 18 domains. Difficulty adjusts per domain."
       ],
       [
-        "18 domain checks",
-        "Planned",
-        "Focused checks of one skill: planning, risk, people, finance, AI, leadership and 12 more."
+        "Deep (180 questions)",
+        "Live · sign in",
+        "Full 180-question deep analysis across all 18 domains. Pause and continue anytime."
+      ],
+      [
+        "Custom (1–18 domains)",
+        "Live · sign in",
+        "Pick the exact management domains and question count you want to focus on."
       ]
     ],
     "startStandard": "Standard: {n} questions, about {m} min",
@@ -480,7 +492,7 @@
     "openReportText": "Save this private link to open this report on your phone or another computer in one click. Anyone with the link can open it, so keep it to yourself.",
     "startNote": "Your answers stay private, and you decide later whether to share your result.",
     "privacyShort": "Privacy",
-    "cuTag": "NEW · PRIVATE PREVIEW",
+    "cuTag": "LIVE · 1–18 DOMAINS",
     "cuH": "Custom: your own focus",
     "cuText": "Choose the domains you want to check and how many questions. At your own pace: pause or finish anytime.",
     "cuPresets": {
@@ -507,7 +519,7 @@
     "cuScopeOne": "Focus: {d}",
     "cuAnswersN": "{n} answers",
     "cuExhausted": "You completed every available scenario for your selected scope. Your report is ready.",
-    "cuReportNote": "Custom (preview): a private report for your chosen domains only. It is not a full 18-domain profile.",
+    "cuReportNote": "Custom: a private report for your chosen domains only. It is not a full 18-domain profile.",
     "cuScopeMeasures": "Your selected scope",
     "cuFullCoverage": "Across the full 18-domain framework, these answers cover {c}.",
     "cuAnswers": "Questions shown: {shown}. Evaluated answers: {e}. Skipped: {s}. Not sure only: {u}. Waiting for scoring: {p}.",
@@ -740,14 +752,21 @@
     "accessOpenTitle": "Почніть без реєстрації",
     "stdStart": "Почати Стандарт",
     "stdSignIn": "Увійти й почати",
-    "stdTag": "НОВЕ · ПОПЕРЕДНІЙ ПЕРЕГЛЯД",
+    "stdTag": "ДОСТУПНО · 90 ПИТАНЬ",
     "stdH": "Стандарт: повна Менеджерська ДНК",
     "stdText": "{n} запитань у всіх 18 доменах, близько {m} хв. Складність у кожному домені змінюється за вашими відповідями. Можна поставити на паузу й продовжити пізніше.",
     "standardTitle": "Менеджерська ДНК (Стандарт)",
     "certContextStd": "Стандарт · {d} доменів менеджменту · відповідей: {q}",
-    "standardV2Note": "Стандарт (попередній перегляд): 90 запитань у всіх 18 доменах; складність запитань у кожному домені змінюється за вашими відповідями.",
+    "standardV2Note": "Стандарт: 90 запитань у всіх 18 доменах; складність запитань у кожному домені змінюється за вашими відповідями.",
     "cardEditionStd": "СТАНДАРТ",
     "startStandardSignIn": "Стандарт: {n} запитань (спершу увійдіть)",
+    "deepTag": "ДОСТУПНО · 180 ПИТАНЬ",
+    "deepH": "Глибокий аналіз: повні 180 запитань",
+    "deepText": "{n} запитань у всіх 18 доменах, близько {m} хв. Глибока діагностика з детальним покриттям кожного домену. Пауза будь-коли з продовженням на будь-якому пристрої.",
+    "deepStart": "Почати Глибокий",
+    "deepSignIn": "Увійти й почати Глибокий",
+    "deepTitle": "Менеджерська ДНК (Глибокий)",
+    "startDeepSignIn": "Глибокий: {n} запитань (спершу увійдіть)",
     "accessOpenTitleIn": "Ваша Менеджерська ДНК",
     "accessOpenTextIn": "Реальні управлінські дилеми у 18 сферах. Ваш прогрес і результати автоматично зберігаються у вашому акаунті, тож ви відкриєте їх з будь-якого пристрою.",
     "pausedSaved": "✓ Прогрес збережено у вашому акаунті. Відкрийте сайт на іншому пристрої й увійдіть, щоб продовжити саме з цього місця.",
@@ -783,19 +802,24 @@
     "teaserH": "Оцінювання",
     "teaser": [
       [
-        "Експрес-24",
-        "Доступно · безкоштовно",
-        "Зріз у 18 сферах управління. Підійде кожному, незалежно від професії."
+        "Експрес (24 / 30 запитань)",
+        "Доступно · безкоштовно · без входу",
+        "Швидкий зріз у всіх 18 сферах управління. Картка результату, якою можна поділитися."
       ],
       [
-        "Стандартна перевірка і Глибокий аналіз",
-        "Заплановано",
-        "Довша діагностика з більшою кількістю сценаріїв для професіоналів."
+        "Стандарт (90 запитань)",
+        "Доступно · потрібен вхід",
+        "Адаптивна діагностика на 90 запитань у всіх 18 доменах. Складність підлаштовується під ваші відповіді."
       ],
       [
-        "18 перевірок за доменами",
-        "Заплановано",
-        "Окремі перевірки однієї навички: планування, ризики, люди, фінанси, ШІ, лідерство й ще 12."
+        "Глибокий аналіз (180 запитань)",
+        "Доступно · потрібен вхід",
+        "Повна глибока діагностика на 180 запитань у всіх 18 доменах. Пауза й продовження будь-коли."
+      ],
+      [
+        "Кастомний (1–18 доменів)",
+        "Доступно · потрібен вхід",
+        "Оберіть конкретні управлінські домени та кількість запитань для вашого фокусу."
       ]
     ],
     "startStandard": "Стандарт: {n} запитань, близько {m} хв",
@@ -1083,7 +1107,7 @@
     "openReportText": "Збережіть це приватне посилання, щоб відкрити цей звіт на телефоні чи іншому комп'ютері в один клік. Хто має посилання, може його відкрити, тож не діліться ним.",
     "startNote": "Ваші відповіді приватні, а ділитися результатом чи ні, вирішуєте ви.",
     "privacyShort": "Конфіденційність",
-    "cuTag": "НОВЕ · ПРИВАТНИЙ ПЕРЕГЛЯД",
+    "cuTag": "ДОСТУПНО · 1–18 ДОМЕНІВ",
     "cuH": "Кастомний: ваш власний фокус",
     "cuText": "Оберіть домени, які хочете перевірити, і кількість запитань. У своєму темпі: зупиняйтеся або завершуйте будь-коли.",
     "cuPresets": {
@@ -1110,7 +1134,7 @@
     "cuScopeOne": "Фокус: {d}",
     "cuAnswersN": "відповідей: {n}",
     "cuExhausted": "Ви пройшли всі доступні сценарії для обраного фокусу. Ваш звіт готовий.",
-    "cuReportNote": "Кастомний (попередній перегляд): приватний звіт лише за обраними доменами. Це не повний профіль за 18 доменами.",
+    "cuReportNote": "Кастомний: приватний звіт лише за обраними доменами. Це не повний профіль за 18 доменами.",
     "cuScopeMeasures": "Ваш обраний фокус",
     "cuFullCoverage": "У межах повної рамки з 18 доменів ці відповіді покривають {c}.",
     "cuAnswers": "Показано запитань: {shown}. Оцінених відповідей: {e}. Пропущено: {s}. Лише «Не впевнений»: {u}. Очікують оцінювання: {p}.",

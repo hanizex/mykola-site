@@ -155,11 +155,18 @@
     // nothing is agreed here (the name is stored only when typed, a public page only on Share)
     const startNote = T.startNote ? h('p', { class: 'note mx-start-note' }, T.startNote, ' ', cfg.privacy ? h('a', { href: cfg.privacy }, T.privacyShort) : '') : '';
     const signed = LINKED.length > 0;   // M6.6: a signed-in person never sees "without signing up" or "tied to this browser"
+    const signHref = `${L === 'uk' ? '/uk' : ''}/account/?return=${encodeURIComponent(location.pathname)}`;
+    const stdCard = !signed ? h('section', { class: 'mx-std', 'aria-labelledby': 'mx-std-open-h' },
+      h('p', { class: 'mx-std-tag' }, T.stdTag), h('h3', { id: 'mx-std-open-h' }, T.stdH), say(fmt(T.stdText, { n: 90, m: 40 })),
+      h('p', { class: 'mx-start' }, h('a', { class: 'btn', href: signHref }, T.stdSignIn))) : '';
+    const deepCard = !signed ? h('section', { class: 'mx-std', 'aria-labelledby': 'mx-deep-open-h' },
+      h('p', { class: 'mx-std-tag' }, T.deepTag), h('h3', { id: 'mx-deep-open-h' }, T.deepH), say(fmt(T.deepText, { n: 180, m: 80 })),
+      h('p', { class: 'mx-start' }, h('a', { class: 'btn', href: signHref }, T.deepSignIn))) : '';
     show(h('h2', {}, signed ? T.accessOpenTitleIn : T.accessOpenTitle), say(signed ? T.accessOpenTextIn : T.accessOpenText), errorMsg ? h('p', { class: 'mx-err', id: 'mx-err', role: 'alert' }, errorMsg) : '', h('p', { class: 'mx-start' }, go), startNote);
     // M5.7: the secondary links (sign-in, recovery, privacy) go below the benefit pills
     // M6.3: the old recovery form stays reachable at #recover; the owner signs in with Google like anyone (no code box)
     const showRec = location.hash === '#recover' || errorFrom === 'recovery';
-    more(saveBox('return'), showRec ? recoveryForm(errorFrom === 'recovery') : '', privacyLink(), h('p', {}, h('a', { href: cfg.hub }, T.toHub)));
+    more(stdCard, deepCard, saveBox('return'), showRec ? recoveryForm(errorFrom === 'recovery') : '', privacyLink(), h('p', {}, h('a', { href: cfg.hub }, T.toHub)));
     if (errorMsg) go.focus();   // no focus ring on a fresh page
   }
   // Closed mode (EXPRESS_OPEN off): only the owner's Google sign-in opens Express; recovery codes still work.
@@ -226,24 +233,31 @@
     // One button per plan the server offers: the default (24 questions) first, then the longer 30-question round.
     const plans = me.plans && me.plans.length ? me.plans : [{ version: null, items: me.plan.items, minutes: me.plan.minutes, default: true }];
     const startBtn = (p) => {
-      // S1: Standard takes several sittings, so it needs the site account (the server says sign_in); the account page
+      // S1: Standard and Deep take several sittings, so they need the site account (the server says sign_in); the account page
       // brings the person back here
-      if (p.mode === 'standard' && p.sign_in) return h('a', { class: 'btn ghost', href: `${L === 'uk' ? '/uk' : ''}/account/?return=${encodeURIComponent(location.pathname)}` }, fmt(T.startStandardSignIn || T.startStandard, { n: p.items, m: p.minutes }));
+      if ((p.mode === 'standard' || p.mode === 'deep') && p.sign_in) {
+        const key = p.mode === 'deep' ? (T.startDeepSignIn || T.deepSignIn) : (T.startStandardSignIn || T.startStandard);
+        return h('a', { class: 'btn ghost', href: `${L === 'uk' ? '/uk' : ''}/account/?return=${encodeURIComponent(location.pathname)}` }, fmt(key, { n: p.items, m: p.minutes }));
+      }
       const b = h('button', { class: p.default ? 'btn' : 'btn ghost', type: 'button', onclick: async () => {
         b.disabled = true;
         const src = takeSrc();
         const r = await api('POST', '/attempts', p.version ? { locale: L, plan: p.version, ...src } : { locale: L, ...src });
         if (r.status !== 200) { b.disabled = false; return root.prepend(say(T.error, 'note mx-err')); }
         keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;   // M5.7: straight to the first question
-      } }, p.default ? T.start : fmt((p.mode === 'standard' ? T.startStandard : T.startPlan) || '{n} questions', { n: p.items, m: p.minutes }));
+      } }, p.default ? T.start : fmt((p.mode === 'standard' ? T.startStandard : p.mode === 'deep' ? T.deepStart : T.startPlan) || '{n} questions', { n: p.items, m: p.minutes }));
       return b;
     };
-    // owner (3 Dec 2026): Standard is easy to miss among the Express buttons, so it gets its own highlighted block
-    const start = plans.filter((p) => p.mode !== 'standard').map(startBtn);   // M5.8: laid out with a flex gap (no indent when the second button wraps)
+    // Separate Express, Standard (90 Q), Deep (180 Q), and Custom (1-18 domains) into clear blocks
+    const start = plans.filter((p) => p.mode !== 'standard' && p.mode !== 'deep').map(startBtn);
     const stdPlan = plans.find((p) => p.mode === 'standard');
     const stdBox = stdPlan ? h('section', { class: 'mx-std', 'aria-labelledby': 'mx-std-h' },
       h('p', { class: 'mx-std-tag' }, T.stdTag), h('h3', { id: 'mx-std-h' }, T.stdH), say(fmt(T.stdText, { n: stdPlan.items, m: stdPlan.minutes })),
       h('p', { class: 'mx-start' }, (() => { const b = startBtn(stdPlan); b.className = 'btn'; b.textContent = stdPlan.sign_in ? T.stdSignIn : T.stdStart; return b; })())) : '';
+    const deepPlan = plans.find((p) => p.mode === 'deep') || (!LINKED.length ? { mode: 'deep', items: 180, minutes: 80, sign_in: true } : null);
+    const deepBox = deepPlan ? h('section', { class: 'mx-std', 'aria-labelledby': 'mx-deep-h' },
+      h('p', { class: 'mx-std-tag' }, T.deepTag), h('h3', { id: 'mx-deep-h' }, T.deepH), say(fmt(T.deepText, { n: deepPlan.items, m: deepPlan.minutes })),
+      h('p', { class: 'mx-start' }, (() => { const b = startBtn(deepPlan); b.className = 'btn'; b.textContent = deepPlan.sign_in ? T.deepSignIn : T.deepStart; return b; })())) : '';
     // A visitor's account lives only in this browser's cookie, so signing out is confirmed first.
     // Signed in to the site account: sign out of it too (the attempts stay in the account). Anonymous: this browser forgets them.
     const signOut = async () => {
@@ -252,7 +266,7 @@
     };
     const out = h('button', { class: 'linkbtn', type: 'button', onclick: () => (me.owner || LINKED.length ? signOut() : confirmBox(outP, T.signOutVisitor, T.confirmSignOut, signOut)) }, T.signOut);
     const outP = h('p', {}, out);
-    show(say(fmt(T.dashIntro, { n: me.plan.items, m: me.plan.minutes })), h('p', { class: 'mx-start' }, start), stdBox, me.custom ? customBox(me.custom) : '', h('h2', {}, T.attemptsH), list, outP, ...(me.owner ? [campaignLinks()] : []), privacyLink());
+    show(say(fmt(T.dashIntro, { n: me.plan.items, m: me.plan.minutes })), h('p', { class: 'mx-start' }, start), stdBox, deepBox, me.custom ? customBox(me.custom) : '', h('h2', {}, T.attemptsH), list, outP, ...(me.owner ? [campaignLinks()] : []), privacyLink());
   }
 
   // Private Custom preview (Che's Custom handoff, Anty's brief, 5 Dec 2026): presets, a domain grid with plain-language names
@@ -335,6 +349,7 @@
     if (s.status !== 200) return show(say(T.error, 'note mx-err'));
     A = { id, revision: s.data.revision, status: s.data.status, scope: s.data.scope || null };
     if (/^standard-/.test(s.data.progress?.plan_version || '')) title.textContent = T.standardTitle || T.expressTitle;   // S1
+    if (/^deep-/.test(s.data.progress?.plan_version || '')) title.textContent = T.deepTitle || T.expressTitle;
     if (A.scope) title.textContent = T.cuTitle;   // Custom: the scope line stays above every question
     if (s.data.status === 'finished') { location.hash = '#r=' + id; return; }
     let current = s.data.current;
