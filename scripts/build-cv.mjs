@@ -389,7 +389,8 @@ function page(c) {
   <main class="wrap">
     <div class="cv-hero hero">
       <div class="hero-top">
-        <img class="photo" src="/assets/mykola-256.jpg" width="128" height="128" alt="${esc(c.name)}" fetchpriority="high">
+        <img class="photo theme-img-dark" src="/assets/mykola-hero-dark-512.jpg" width="144" height="144" alt="${esc(c.name)}" fetchpriority="high">
+        <img class="photo theme-img-light" src="/assets/mykola-hero-light-512.jpg" width="144" height="144" alt="${esc(c.name)}" decoding="async">
         <div class="hero-head">
           <p class="eyebrow">${esc(c.eyebrow)}</p>
           <h1>${esc(c.name)}</h1>

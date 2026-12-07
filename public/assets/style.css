@@ -2138,10 +2138,20 @@ html[data-theme="light"] {
     box-shadow: 0 0 0 2px var(--accent-glow);
   }
 
-  /* Hero avatar & glow */
+  /* Hero avatar & dual-theme portrait switching (Dark default <-> Light toggle) */
+  .theme-img-light { display: none !important; }
+  html[data-theme="light"] .theme-img-dark { display: none !important; }
+  html[data-theme="light"] .theme-img-light { display: block !important; }
   .landing .photo {
+    width: 160px;
+    height: 160px;
+    object-position: 50% 25%;
     border: 2px solid var(--accent-primary);
     box-shadow: 0 0 24px var(--accent-glow);
+  }
+  .author-box img {
+    border-radius: 0px !important;
+    border: 1px solid var(--accent-primary);
   }
   .landing .hero::before {
     background: radial-gradient(closest-side, var(--accent-glow), transparent);
@@ -2287,5 +2297,9 @@ html[data-theme="light"] {
   body, .btn, .card, .theme-btn, .mx-bar-row {
     transition: none !important;
   }
+}
+@media print {
+  .theme-img-dark { display: none !important; }
+  .theme-img-light { display: block !important; }
 }
 /* ===== MYKOLA.SYS // OBLIVION HUD v5.0 END ===== */

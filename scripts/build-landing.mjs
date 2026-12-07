@@ -349,7 +349,8 @@ function page(L) {
   <main class="wrap">
     <div class="hero">
       <div class="hero-top">
-        <img class="photo" src="/assets/mykola-256.jpg" width="128" height="128" alt="${esc(L.photoAlt)}" fetchpriority="high">
+        <img class="photo theme-img-dark" src="/assets/mykola-hero-dark-512.jpg" width="160" height="160" alt="${esc(L.photoAlt)}" fetchpriority="high">
+        <img class="photo theme-img-light" src="/assets/mykola-hero-light-512.jpg" width="160" height="160" alt="${esc(L.photoAlt)}" decoding="async">
         <div class="hero-head">
           <p class="eyebrow">${esc(L.eyebrow)}</p>
           <h1${L.h1class ? ` class="${L.h1class}"` : ''}>${esc(L.h1)}</h1>
