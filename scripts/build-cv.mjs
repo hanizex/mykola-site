@@ -9,7 +9,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = 'https://mykola.pages.dev';
+const SITE = 'https://mykola.pp.ua';
 const PHOTO = `${SITE}/assets/mykola.jpg`;
 const LINKEDIN = 'https://www.linkedin.com/in/hanizex/';
 const CHANNEL = 'https://t.me/outstanding_pm';
@@ -284,7 +284,7 @@ const L = {
     toolsH: 'Tools',
     tools: ['Jira, Confluence, Linear, MS Project, Asana, Trello, ClickUp', 'Miro, Figma, Notion, Slack, Google Workspace, Draw.io, Mermaid', 'Postman, Swagger/OpenAPI, GitHub, GitLab', 'Amplitude, Tableau, Google Analytics, Power BI or Grafana', 'HubSpot, Zendesk', 'Claude, Claude Code, ChatGPT and Codex, Gemini, Cursor, Perplexity'],
     ctaH: 'Let us talk', ctaP: 'Hiring for a delivery, project or program role? Write to me or download the CV. Looking for a one-hour consultation instead?', ctaLink: 'Book a consultation', footerBlog: 'Blog', footerOther: 'Українською',
-    printContact: `${EMAIL} · linkedin.com/in/hanizex · t.me/hanizex · mykola.pages.dev/cv/`,
+    printContact: `${EMAIL} · linkedin.com/in/hanizex · t.me/hanizex · mykola.pp.ua/cv/`,
     jobTitle: 'Project, Delivery and Program Manager', personDesc: 'Project, delivery and program manager with 12+ years in IT, managing delivery and teams. Built 18 teams from scratch, led a department of up to 45 people, delivered 400+ mentoring sessions and consultations.',
   },
   uk: {
@@ -322,7 +322,7 @@ const L = {
     toolsH: 'Інструменти',
     tools: ['Jira, Confluence, Linear, MS Project, Asana, Trello, ClickUp', 'Miro, Figma, Notion, Slack, Google Workspace, Draw.io, Mermaid', 'Postman, Swagger/OpenAPI, GitHub, GitLab', 'Amplitude, Tableau, Google Analytics, Power BI або Grafana', 'HubSpot, Zendesk', 'Claude, Claude Code, ChatGPT і Codex, Gemini, Cursor, Perplexity'],
     ctaH: 'Давайте поговоримо', ctaP: 'Шукаєте delivery-, проєктного чи програмного менеджера? Напишіть мені або завантажте резюме. Потрібна година консультації?', ctaLink: 'Забронювати консультацію', footerBlog: 'Блог', footerOther: 'English',
-    printContact: `${EMAIL} · linkedin.com/in/hanizex · t.me/hanizex · mykola.pages.dev/uk/cv/`,
+    printContact: `${EMAIL} · linkedin.com/in/hanizex · t.me/hanizex · mykola.pp.ua/uk/cv/`,
     jobTitle: 'Проєктний, delivery- і програмний менеджер', personDesc: 'Проєктний, delivery- і програмний менеджер із 12+ роками в IT, керує delivery і командами. Створив 18 команд з нуля, очолював підрозділ до 45 людей, провів 400+ менторських сесій і консультацій.',
   },
 };

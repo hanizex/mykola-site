@@ -16,7 +16,7 @@ const META = '<meta name="color-scheme" content="dark light">\n  <meta name="the
 const THEME_BOOT = "<script>try{var t=localStorage.getItem('mk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>";
 const RULES = '<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>';
 const SKIP = { uk: 'Перейти до змісту', en: 'Skip to content' };
-const SITE = 'https://mykola.pages.dev';
+const SITE = 'https://mykola.pp.ua';
 const NAME = { uk: 'Микола Калакуцький', en: 'Mykola Kalakutskyi' };
 const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const unattr = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&amp;/g, '&');

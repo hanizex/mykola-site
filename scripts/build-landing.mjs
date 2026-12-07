@@ -8,7 +8,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = 'https://mykola.pages.dev';
+const SITE = 'https://mykola.pp.ua';
 const PHOTO = `${SITE}/assets/mykola.jpg`;
 const LINKEDIN = 'https://www.linkedin.com/in/hanizex/';
 const CHANNEL = 'https://t.me/outstanding_pm';

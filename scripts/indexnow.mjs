@@ -6,7 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const HOST = 'mykola.pages.dev';
+const HOST = 'mykola.pp.ua';
 const KEY = '15add7d17e7ed0f308b04b9f7a63b92f';
 const xml = await readFile(join(ROOT, 'public', 'sitemap.xml'), 'utf8');
 const urls = [...new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]))];

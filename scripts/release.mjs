@@ -1,6 +1,6 @@
 // Release the site from a clean checkout of one commit. Only after the owner approves.
 //   node scripts/release.mjs preview                  # https://express-debug-v2.mykola.pages.dev from origin/main
-//   node scripts/release.mjs production --ref <sha>   # https://mykola.pages.dev from that commit
+//   node scripts/release.mjs production --ref <sha>   # https://mykola.pp.ua from that commit
 // Steps: temporary git worktree (never the working folder) -> full build (production also renders the social images)
 // -> wrangler pages deploy -> key pages answer 200 and the Express pages load the current assets -> remove the worktree.
 // Options: --ref <git ref> (default origin/main), --dry-run (build only). The JSE guide text comes from
@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const TARGETS = { preview: { branch: 'express-debug-v2', url: 'https://express-debug-v2.mykola.pages.dev' }, production: { branch: 'main', url: 'https://mykola.pages.dev' } };
+const TARGETS = { preview: { branch: 'express-debug-v2', url: 'https://express-debug-v2.mykola.pages.dev' }, production: { branch: 'main', url: 'https://mykola.pp.ua' } };
 const PAGES = ['/', '/uk/', '/challenge/', '/uk/challenge/', '/challenge/express/', '/uk/challenge/express/', '/cv/', '/uk/cv/', '/tools/', '/uk/tools/', '/blog/', '/uk/blog/'];
 const argv = process.argv.slice(2);
 const opt = (name, dflt) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : dflt; };

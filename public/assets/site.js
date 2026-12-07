@@ -95,7 +95,7 @@
   // Skip analytics/geo/beacon requests for search crawlers (avoids blocked /api/* and beacon errors in GSC URL Inspection).
   if (/bot|crawl|spider|googlebot|google-inspectiontool|bingbot|yandex|duckduckbot|baiduspider|slurp|facebot|lighthouse/i.test(navigator.userAgent || '')) return;
   // Only the production site counts: preview and deployment URLs (QA, tests) share the same database and analytics site.
-  if (location.hostname !== 'mykola.pages.dev') return;
+  if (location.hostname !== 'mykola.pp.ua') return;
 
   const q = new URLSearchParams(location.search);
 

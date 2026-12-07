@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { introLink, ogPath, CHANNEL, toolsLink } from './config.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = 'https://mykola.pages.dev';
+const SITE = 'https://mykola.pp.ua';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const Q = JSON.parse(readFileSync(join(ROOT, 'content', 'challenge.json'), 'utf8'));
 
