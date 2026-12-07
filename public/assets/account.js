@@ -1,0 +1,594 @@
+/* Account & Cumulative Managerial DNA Dashboard (Phase 1, 7 Dec 2026) */
+(() => {
+  const cfgEl = document.getElementById('acc-cfg');
+  const box = document.getElementById('acc');
+  if (!cfgEl || !box) return;
+  const CFG = JSON.parse(cfgEl.textContent);
+  const T = CFG.t;
+  const L = CFG.lang === 'uk' ? 'uk' : 'en';
+  const PRE = CFG.pre || '';
+  const q = new URLSearchParams(location.search);
+  const ret = q.get('return') && /^\/(?!\/)/.test(q.get('return')) && !/^\/(uk\/)?account\//.test(q.get('return')) ? q.get('return') : '';
+  const flash = (location.hash.match(/^#signin=(ok|failed)$/) || [])[1];
+  if (flash) history.replaceState(null, '', location.pathname + location.search);
+
+  const el = (tag, attrs, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'html') e.innerHTML = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const kid of kids.flat()) {
+      if (kid !== null && kid !== undefined && kid !== false) e.append(kid);
+    }
+    return e;
+  };
+
+  const svgEl = (tag, attrs, ...kids) => {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v !== null && v !== undefined) e.setAttribute(k, String(v));
+    }
+    for (const kid of kids.flat()) {
+      if (kid !== null && kid !== undefined) e.append(kid);
+    }
+    return e;
+  };
+
+  const NAME = { google: 'Google', telegram: 'Telegram' };
+  const startAuth = (p, cls) => el('a', { class: cls, href: `/api/auth/${p}/start?return=${encodeURIComponent(ret || location.pathname)}` }, T[p]);
+  const postAuth = (path) => fetch('/api/auth/' + path, { method: 'POST', credentials: 'same-origin' }).then((r) => r.ok);
+  const fmt = (s, map) => String(s || '').replace(/\{(\w+)\}/g, (_, k) => (map[k] ?? ''));
+  const fmtDate = (iso) => {
+    if (!iso) return '';
+    try {
+      return new Date(iso).toLocaleDateString(L === 'uk' ? 'uk-UA' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    } catch (e) {
+      return String(iso).slice(0, 10);
+    }
+  };
+  const modeLabel = (m) => T.modes[m] || m;
+  const confLabel = (c) => T.conf[c] || c;
+  const stateLabel = (s) => T.states[s] || s;
+  const levelLabel = (lvl) => T.geneLevels[lvl] || lvl;
+
+  // Build interactive 18-domain polar/spider-web SVG chart
+  function buildRadar(domains, onSelect, selectedId) {
+    const size = 540;
+    const cx = size / 2;
+    const cy = size / 2;
+    const maxR = 178;
+    const labelR = 212;
+    const n = domains.length || 18;
+    const angleFor = (i) => (-Math.PI / 2) + (i * 2 * Math.PI) / n;
+    const pt = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+
+    const svg = svgEl('svg', {
+      viewBox: `0 0 ${size} ${size}`,
+      class: 'dna-radar-svg',
+      role: 'img',
+      'aria-label': T.radarAria,
+    });
+
+    // Concentric guide rings (25%, 50%, 75%, 100%)
+    [0.25, 0.5, 0.75, 1].forEach((f, idx) => {
+      svg.append(svgEl('circle', {
+        cx, cy, r: (maxR * f).toFixed(1),
+        class: idx === 2 ? 'dna-ring dna-ring-strong' : 'dna-ring',
+      }));
+      if (idx === 1 || idx === 2 || idx === 3) {
+        svg.append(svgEl('text', {
+          x: cx + 4,
+          y: (cy - maxR * f + 11).toFixed(1),
+          class: 'dna-ring-label',
+        }, `${Math.round(f * 100)}%`));
+      }
+    });
+
+    // Radial spokes + coverage wedges
+    const scorePoints = [];
+    const covPoints = [];
+
+    domains.forEach((d, i) => {
+      const a = angleFor(i);
+      const [x2, y2] = pt(maxR, a);
+      svg.append(svgEl('line', {
+        x1: cx, y1: cy, x2: x2.toFixed(1), y2: y2.toFixed(1),
+        class: d.id === selectedId ? 'dna-spoke is-active' : 'dna-spoke',
+      }));
+
+      const scoreR = d.score !== null ? Math.max(14, (d.score / 100) * maxR) : 8;
+      const covR = d.coverage > 0 ? Math.max(18, (Math.min(100, d.coverage * 2.5) / 100) * maxR) : 8;
+      scorePoints.push(pt(scoreR, a));
+      covPoints.push(pt(covR, a));
+    });
+
+    // Coverage polygon (subtle outer aura)
+    svg.append(svgEl('polygon', {
+      points: covPoints.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' '),
+      class: 'dna-poly-cov',
+    }));
+
+    // Score polygon (main Managerial DNA web)
+    svg.append(svgEl('polygon', {
+      points: scorePoints.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' '),
+      class: 'dna-poly-score',
+    }));
+
+    // Interactive nodes & labels
+    domains.forEach((d, i) => {
+      const a = angleFor(i);
+      const scoreR = d.score !== null ? Math.max(14, (d.score / 100) * maxR) : 8;
+      const [nx, ny] = pt(scoreR, a);
+      const [lx, ly] = pt(labelR, a);
+
+      const g = svgEl('g', {
+        class: `dna-node-group is-${d.state}${d.id === selectedId ? ' is-selected' : ''}`,
+        tabindex: '0',
+        role: 'button',
+        'aria-label': `${d.name[L] || d.name.en}: ${d.score !== null ? d.score + '%' : T.unexplored}`,
+      });
+      g.addEventListener('click', () => onSelect(d.id));
+      g.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          onSelect(d.id);
+        }
+      });
+
+      // Larger invisible hit target
+      g.append(svgEl('circle', { cx: nx.toFixed(1), cy: ny.toFixed(1), r: 14, class: 'dna-hit' }));
+      g.append(svgEl('circle', {
+        cx: nx.toFixed(1),
+        cy: ny.toFixed(1),
+        r: d.id === selectedId ? 7.5 : d.state === 'confirmed' ? 6.5 : d.state === 'strong' ? 5.5 : 4.5,
+        class: `dna-dot is-${d.state}`,
+      }));
+
+      // Short code label around perimeter
+      const cos = Math.cos(a);
+      const anchor = Math.abs(cos) < 0.18 ? 'middle' : cos > 0 ? 'start' : 'end';
+      const txt = svgEl('text', {
+        x: lx.toFixed(1),
+        y: (ly + 4).toFixed(1),
+        'text-anchor': anchor,
+        class: `dna-axis-label${d.id === selectedId ? ' is-selected' : ''}`,
+      }, d.id);
+      g.append(txt);
+      svg.append(g);
+    });
+
+    return svg;
+  }
+
+  // Generate downloadable cumulative DNA card PNG (praise-first: strengths only, never weaknesses)
+  function downloadCumulativeCard(profile, displayName) {
+    const W = 1200;
+    const H = 630;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Background gradient (Oblivion HUD dark theme)
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#05080F');
+    bg.addColorStop(1, '#0C1628');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle HUD grid
+    ctx.strokeStyle = 'rgba(0, 229, 255, 0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    // Frame border
+    ctx.strokeStyle = 'rgba(0, 229, 255, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 24, W - 48, H - 48);
+
+    // Header
+    ctx.fillStyle = '#00E5FF';
+    ctx.font = '600 16px "JetBrains Mono", monospace';
+    ctx.fillText(L === 'uk' ? 'МЕНЕДЖЕРСЬКА ДНК · КУМУЛЯТИВНИЙ ПРОФІЛЬ' : 'MANAGERIAL DNA · CUMULATIVE PROFILE', 56, 74);
+
+    ctx.fillStyle = '#F2F6FC';
+    ctx.font = '700 40px "Exo 2", sans-serif';
+    const titleName = (displayName || '').trim() || (L === 'uk' ? 'Мій профіль управлінця' : 'My Managerial Profile');
+    ctx.fillText(titleName.slice(0, 40), 56, 126);
+
+    // Summary counters
+    const s = profile.summary;
+    ctx.fillStyle = '#9BB0CC';
+    ctx.font = '500 18px Inter, sans-serif';
+    const metaLine = L === 'uk'
+      ? `${s.domains_explored}/${s.domains_total} доменів досліджено  ·  ${s.attempts_count} тестів  ·  ${s.unique_items_answered} унікальних рішень`
+      : `${s.domains_explored}/${s.domains_total} domains explored  ·  ${s.attempts_count} assessments  ·  ${s.unique_items_answered} unique decisions`;
+    ctx.fillText(metaLine, 56, 162);
+
+    // Mini radar on the right
+    const rx = 955;
+    const ry = 315;
+    const rMax = 155;
+    const n = profile.domains.length || 18;
+    [0.33, 0.66, 1].forEach((f) => {
+      ctx.beginPath();
+      ctx.arc(rx, ry, rMax * f, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(155, 176, 204, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+    ctx.beginPath();
+    profile.domains.forEach((d, i) => {
+      const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+      const r = d.score !== null ? Math.max(12, (d.score / 100) * rMax) : 10;
+      const x = rx + r * Math.cos(a);
+      const y = ry + r * Math.sin(a);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(0, 229, 255, 0.22)';
+    ctx.fill();
+    ctx.strokeStyle = '#00E5FF';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Top 4 Genes on the left (Strengths ONLY — never weaknesses)
+    const genes = (profile.genes || []).slice(0, 4);
+    genes.forEach((g, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const gx = 56 + col * 340;
+      const gy = 205 + row * 155;
+      ctx.fillStyle = 'rgba(16, 28, 48, 0.9)';
+      ctx.fillRect(gx, gy, 320, 134);
+      ctx.strokeStyle = g.level === 'confirmed' ? '#F5B700' : 'rgba(0, 229, 255, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(gx, gy, 320, 134);
+
+      ctx.fillStyle = g.level === 'confirmed' ? '#F5B700' : '#00E5FF';
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.fillText(levelLabel(g.level).toUpperCase(), gx + 16, gy + 28);
+
+      ctx.fillStyle = '#F2F6FC';
+      ctx.font = '700 22px "Exo 2", sans-serif';
+      const gTitle = g.titles?.bold?.[L] || g.name?.[L] || g.id;
+      ctx.fillText(gTitle.slice(0, 26), gx + 16, gy + 58);
+
+      ctx.fillStyle = '#B7C8E0';
+      ctx.font = '400 14px Inter, sans-serif';
+      const praise = g.praise?.[L] || '';
+      const words = praise.split(' ');
+      let line = '';
+      let ly = gy + 86;
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > 286 && line) {
+          ctx.fillText(line, gx + 16, ly);
+          line = w;
+          ly += 20;
+        } else {
+          line = test;
+        }
+      }
+      if (line) ctx.fillText(line, gx + 16, ly);
+    });
+
+    // Footer
+    ctx.fillStyle = '#6D85A8';
+    ctx.font = '500 15px "JetBrains Mono", monospace';
+    ctx.fillText(`mykola.pp.ua/challenge/express/  ·  ${fmtDate(new Date().toISOString())}`, 56, H - 48);
+
+    const a = document.createElement('a');
+    a.download = 'managerial-dna-profile.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  }
+
+  function renderProfile(profile) {
+    const wrap = el('div', { class: 'acc-dna' });
+    const s = profile.summary;
+
+    // Empty state: signed in, 0 finished tests yet
+    if (!s.attempts_count) {
+      wrap.append(
+        el('section', { class: 'panel acc-empty' },
+          el('p', { class: 'eyebrow' }, T.dnaEyebrow),
+          el('h2', {}, T.emptyH),
+          el('p', { class: 'note' }, T.emptyText),
+          el('p', { class: 'cta-row' },
+            el('a', { class: 'btn', href: `${PRE}/challenge/express/` }, T.startFirst)
+          )
+        )
+      );
+      return wrap;
+    }
+
+    // 1. Praise-first Top Hero + KPI strip + Cumulative Certificate Card download
+    const kpis = el('div', { class: 'acc-kpis' },
+      el('div', { class: 'acc-kpi' }, el('strong', {}, `${s.domains_explored}/${s.domains_total}`), el('span', {}, T.kpiDomains)),
+      el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.attempts_count)), el('span', {}, T.kpiTests)),
+      el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.unique_items_answered)), el('span', {}, T.kpiQuestions)),
+      el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.strong_domains_count)), el('span', {}, T.kpiStrong))
+    );
+
+    const genesGrid = el('div', { class: 'acc-genes' },
+      ...(profile.genes || []).map((g) =>
+        el('article', { class: `acc-gene is-${g.level}` },
+          el('p', { class: 'acc-gene-lvl' }, levelLabel(g.level)),
+          el('h3', {}, g.titles?.bold?.[L] || g.name?.[L] || g.id),
+          el('p', { class: 'acc-gene-dom' }, g.name?.[L] || g.id),
+          el('p', { class: 'note' }, g.praise?.[L] || '')
+        )
+      )
+    );
+
+    const nameInput = el('input', {
+      type: 'text',
+      class: 'acc-cert-input',
+      maxlength: '40',
+      placeholder: T.certNamePh,
+      'aria-label': T.certNamePh,
+    });
+    const certBtn = el('button', {
+      type: 'button',
+      class: 'btn',
+      onclick: () => downloadCumulativeCard(profile, nameInput.value),
+    }, T.certDownload);
+
+    const weakIds = profile.growth?.recommended_focus || [];
+    const strengthenUrl = weakIds.length
+      ? `${PRE}/challenge/express/?domains=${encodeURIComponent(weakIds.join(','))}#custom`
+      : `${PRE}/challenge/express/`;
+
+    wrap.append(
+      el('section', { class: 'panel acc-hero' },
+        el('p', { class: 'eyebrow' }, T.dnaEyebrow),
+        el('h2', {}, T.genesH),
+        el('p', { class: 'note' }, T.genesLead),
+        kpis,
+        profile.genes?.length ? genesGrid : '',
+        el('div', { class: 'acc-cert-bar' },
+          nameInput,
+          certBtn,
+          el('a', { class: 'btn ghost', href: strengthenUrl }, T.strengthenCta)
+        ),
+        el('p', { class: 'note' }, T.certPrivacy)
+      )
+    );
+
+    // 2. Interactive 18-Domain Radial DNA Map + Domain Inspector
+    let activeId = (profile.genes?.[0]?.id) || (profile.domains.find((d) => d.score !== null)?.id) || profile.domains[0]?.id;
+    const radarSlot = el('div', { class: 'dna-radar-slot' });
+    const inspector = el('div', { class: 'dna-inspector', 'aria-live': 'polite' });
+
+    const drawInspector = (domId) => {
+      const d = profile.domains.find((x) => x.id === domId);
+      if (!d) return;
+      inspector.replaceChildren();
+      const deltaBadge = d.delta !== null && d.delta !== 0
+        ? el('span', { class: `acc-delta ${d.delta > 0 ? 'is-up' : 'is-down'}` }, `${d.delta > 0 ? '+' : ''}${d.delta}%`)
+        : '';
+
+      inspector.append(
+        el('p', { class: 'acc-gene-lvl' }, `${d.id} · ${stateLabel(d.state)}`),
+        el('h3', {}, d.name?.[L] || d.id),
+        el('p', { class: 'acc-insp-title' }, d.titles?.bold?.[L] || ''),
+        el('div', { class: 'acc-insp-metrics' },
+          el('div', {}, el('span', {}, T.mScore), el('strong', {}, d.score !== null ? `${d.score}%` : '—', ' ', deltaBadge)),
+          el('div', {}, el('span', {}, T.mConf), el('strong', {}, confLabel(d.confidence))),
+          el('div', {}, el('span', {}, T.mCov), el('strong', {}, `${d.units_observed}/${d.units_total} (${d.coverage}%)`))
+        )
+      );
+
+      if (d.top_units?.length) {
+        inspector.append(
+          el('h4', { class: 'acc-sub-h' }, T.inspUnits),
+          el('ul', { class: 'acc-unit-list' },
+            ...d.top_units.map((u) =>
+              el('li', {},
+                el('span', {}, u.label?.[L] || u.label?.en || u.id),
+                el('strong', {}, `${u.score}%`)
+              )
+            )
+          )
+        );
+      } else {
+        inspector.append(el('p', { class: 'note' }, T.inspEmpty));
+      }
+
+      if (d.contributing_attempts?.length) {
+        inspector.append(
+          el('h4', { class: 'acc-sub-h' }, T.inspTests),
+          el('ul', { class: 'acc-mini-hist' },
+            ...d.contributing_attempts.map((a) =>
+              el('li', {},
+                el('a', { href: `${PRE}/challenge/express/#r=${a.id}` },
+                  `${modeLabel(a.mode)} · ${fmtDate(a.finished_at)} (${a.score}%) →`
+                )
+              )
+            )
+          )
+        );
+      }
+
+      inspector.append(
+        el('p', { class: 'cta-row', style: 'margin-top:14px' },
+          el('a', { class: 'btn ghost', href: `${PRE}/challenge/express/?domains=${encodeURIComponent(d.id)}#custom` }, fmt(T.trainDomain, { d: d.name?.[L] || d.id }))
+        )
+      );
+    };
+
+    const selectDomain = (id) => {
+      activeId = id;
+      radarSlot.replaceChildren(buildRadar(profile.domains, selectDomain, activeId));
+      drawInspector(activeId);
+    };
+    selectDomain(activeId);
+
+    const legend = el('div', { class: 'dna-legend' },
+      el('span', {}, el('i', { class: 'dna-swatch is-confirmed' }), T.states.confirmed),
+      el('span', {}, el('i', { class: 'dna-swatch is-strong' }), T.states.strong),
+      el('span', {}, el('i', { class: 'dna-swatch is-developing' }), T.states.developing),
+      el('span', {}, el('i', { class: 'dna-swatch is-weak' }), T.states.weak),
+      el('span', {}, el('i', { class: 'dna-swatch is-idle' }), T.states.idle)
+    );
+
+    wrap.append(
+      el('section', { class: 'panel acc-radar-section' },
+        el('h2', {}, T.radarH),
+        el('p', { class: 'note' }, T.radarLead),
+        el('div', { class: 'dna-radar-layout' },
+          el('div', { class: 'dna-radar-col' }, radarSlot, legend),
+          inspector
+        )
+      )
+    );
+
+    // 3. Private Growth / Weak Zones (Collapsible — visible only to user, never in certificates)
+    const weakList = profile.growth?.weak_domains || [];
+    const unexpList = profile.growth?.unexplored_domains || [];
+    if (weakList.length || unexpList.length) {
+      const growthBody = el('div', { class: 'acc-growth-body' },
+        el('p', { class: 'note' }, T.growthNote)
+      );
+      if (weakList.length) {
+        growthBody.append(
+          el('h3', { class: 'acc-sub-h' }, T.weakH),
+          el('div', { class: 'acc-chips' },
+            ...weakList.map((w) =>
+              el('a', { class: 'acc-chip is-weak', href: `${PRE}/challenge/express/?domains=${encodeURIComponent(w.id)}#custom` },
+                `${w.name?.[L] || w.id} · ${w.score}%`
+              )
+            )
+          )
+        );
+      }
+      if (unexpList.length) {
+        growthBody.append(
+          el('h3', { class: 'acc-sub-h' }, T.unexpH),
+          el('div', { class: 'acc-chips' },
+            ...unexpList.map((u) =>
+              el('a', { class: 'acc-chip', href: `${PRE}/challenge/express/?domains=${encodeURIComponent(u.id)}#custom` },
+                u.name?.[L] || u.id
+              )
+            )
+          )
+        );
+      }
+      growthBody.append(
+        el('p', { class: 'cta-row', style: 'margin-top:16px' },
+          el('a', { class: 'btn', href: strengthenUrl }, T.strengthenCta)
+        )
+      );
+
+      wrap.append(
+        el('details', { class: 'panel acc-growth' },
+          el('summary', {}, T.growthSummary),
+          growthBody
+        )
+      );
+    }
+
+    // 4. Completed Assessments History (Drill-down links to exact individual reports)
+    wrap.append(
+      el('section', { class: 'panel acc-history' },
+        el('h2', {}, fmt(T.histH, { n: profile.history.length })),
+        el('p', { class: 'note' }, T.histLead),
+        el('ul', { class: 'acc-hist-list' },
+          ...profile.history.map((h) =>
+            el('li', { class: 'acc-hist-item' },
+              el('div', { class: 'acc-hist-meta' },
+                el('span', { class: `acc-mode is-${h.mode}` }, modeLabel(h.mode)),
+                el('strong', {}, fmtDate(h.finished_at)),
+                el('span', { class: 'note' }, fmt(T.histStats, { q: h.questions_answered, d: h.domains_sampled }))
+              ),
+              el('a', { class: 'btn ghost', href: `${PRE}/challenge/express/#r=${h.id}` }, T.openReport)
+            )
+          )
+        )
+      )
+    );
+
+    return wrap;
+  }
+
+  async function draw(note) {
+    let me = null;
+    try {
+      me = await (await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' })).json();
+    } catch (e) { /* offline */ }
+    box.replaceChildren();
+    if (note) box.append(el('p', { class: 'note' }, note));
+    if (!me) return box.append(el('p', {}, T.err));
+    const av = Object.keys(me.available || {}).filter((p) => me.available[p]);
+    if (!me.signed_in) {
+      if (!av.length) return box.append(el('p', {}, T.off));
+      box.append(el('div', { class: 'panel' },
+        el('p', { class: 'cta-row' }, ...av.map((p, i) => startAuth(p, i ? 'btn ghost' : 'btn'))),
+        /LinkedInApp/i.test(navigator.userAgent) && me.available.google ? el('p', { class: 'note' }, T.linkedIn) : '',
+        el('p', { class: 'note', html: T.privacy })
+      ));
+      return;
+    }
+
+    // Signed in: immediately load and render cumulative Managerial DNA dashboard
+    const dnaSlot = el('div', { class: 'acc-dna-slot' }, el('p', { class: 'note panel' }, T.loadingProfile));
+    box.append(dnaSlot);
+
+    // Account settings block below dashboard
+    const settings = el('section', { class: 'panel acc-settings' });
+    settings.append(el('p', { class: 'acc-status' }, T.signedWith.replace('{p}', me.linked.map((p) => NAME[p] || p).join(' + '))));
+    if (note && note !== T.ok) settings.prepend(el('p', { class: 'note' }, note));
+    const more = av.filter((p) => !me.linked.includes(p));
+    if (more.length) {
+      settings.append(el('p', { class: 'cta-row' }, ...more.map((p) => {
+        const a = startAuth(p, 'btn ghost');
+        a.textContent = T.link.replace('{p}', () => NAME[p]);
+        return a;
+      })));
+    }
+    settings.append(el('p', { class: 'cta-row' },
+      el('a', { class: 'btn', href: ret || `${PRE}/challenge/express/` }, ret ? T.back : T.toExpress),
+      el('a', { class: 'btn ghost', href: `${PRE}/` }, T.toSite)
+    ));
+    const ask = el('p', { class: 'note', hidden: '' });
+    const out = (path) => async () => { const ok = await postAuth(path); draw(ok ? T.done : T.err); };
+    settings.append(
+      el('div', { class: 'acc-actions' },
+        el('button', { class: 'linkbtn', type: 'button', onclick: out('logout') }, T.out),
+        el('button', { class: 'linkbtn', type: 'button', onclick: out('logout-all') }, T.outAll),
+        el('button', { class: 'linkbtn acc-del', type: 'button', onclick: () => { ask.hidden = false; } }, T.del)
+      ),
+      ask,
+      el('p', { class: 'note', html: T.privacy })
+    );
+    ask.append(
+      T.delAsk, ' ',
+      el('button', { class: 'btn ghost', type: 'button', onclick: out('delete') }, T.delYes), ' ',
+      el('button', { class: 'linkbtn', type: 'button', onclick: () => { ask.hidden = true; } }, T.cancel)
+    );
+    box.append(settings);
+
+    // Fetch cumulative profile
+    try {
+      const res = await fetch('/api/challenge/express/profile', { credentials: 'same-origin', cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.profile) {
+          dnaSlot.replaceChildren(renderProfile(data.profile));
+          return;
+        }
+      }
+      dnaSlot.replaceChildren(el('p', { class: 'note panel' }, T.profileErr));
+    } catch (e) {
+      dnaSlot.replaceChildren(el('p', { class: 'note panel' }, T.profileErr));
+    }
+  }
+
+  draw(flash === 'ok' ? T.ok : flash === 'failed' ? T.failed : null);
+})();

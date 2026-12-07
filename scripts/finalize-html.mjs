@@ -51,7 +51,7 @@ function* walk(dir) {
 }
 
 const hashOf = (f) => createHash('sha256').update(readFileSync(join(PUBLIC, 'assets', f))).digest('hex').slice(0, 10);
-const SITE_JS_V = hashOf('site.js'), STYLE_V = hashOf('style.css');
+const SITE_JS_V = hashOf('site.js'), STYLE_V = hashOf('style.css'), ACCOUNT_JS_V = hashOf('account.js');
 let changed = 0;
 for (const f of walk(PUBLIC)) {
   const html = readFileSync(f, 'utf8');
@@ -69,7 +69,7 @@ for (const f of walk(PUBLIC)) {
     const id = (out.match(/<main[^>]*\bid="([^"]+)"/i) || [])[1] || 'main';
     out = out.replace(/(<body[^>]*>)/i, (m, b) => `${b}\n  <a class="skip" href="#${id}">${SKIP[lang]}</a>`);
   }
-  out = out.replace(/\/assets\/site\.js(\?v=[0-9a-f]+)?"/g, `/assets/site.js?v=${SITE_JS_V}"`).replace(/\/assets\/style\.css(\?v=[0-9a-f]+)?"/g, `/assets/style.css?v=${STYLE_V}"`);
+  out = out.replace(/\/assets\/site\.js(\?v=[0-9a-f]+)?"/g, `/assets/site.js?v=${SITE_JS_V}"`).replace(/\/assets\/style\.css(\?v=[0-9a-f]+)?"/g, `/assets/style.css?v=${STYLE_V}"`).replace(/\/assets\/account\.js(\?v=[0-9a-f]+)?"/g, `/assets/account.js?v=${ACCOUNT_JS_V}"`);
   if (out !== html) { writeFileSync(f, out); changed++; }
 }
 console.log(`finalize-html: ${changed} pages updated`);

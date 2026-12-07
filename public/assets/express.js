@@ -274,7 +274,9 @@
   // for Anty's review (the brief names the presets, not their domains).
   const CU_PRESETS = { all: null, people: ['PTM', 'LI', 'STM', 'CN'], strategy: ['SM', 'FCM', 'PVM', 'IE'], delivery: ['PRM', 'EDM', 'POM', 'QM', 'RIM'] };
   function customBox(cu) {
-    const all = cu.domains.map((d) => d.id), sel = new Set(all);
+    const all = cu.domains.map((d) => d.id);
+    const qDoms = (new URLSearchParams(location.search).get('domains') || '').split(',').map((s) => s.trim()).filter((id) => all.includes(id));
+    const sel = new Set(qDoms.length ? qDoms : all);
     let plan = 'custom-30-v1', supplyN = null, ask = 0;
     const chip = (label, on, onclick) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(on), onclick }, label);
     const chips = h('div', { class: 'chips mx-cu-row', role: 'group', 'aria-label': T.cuH });
@@ -309,8 +311,10 @@
       keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;
     });
     draw(); count();
-    return h('section', { class: 'mx-std mx-cu', 'aria-labelledby': 'mx-cu-h' }, h('p', { class: 'mx-std-tag' }, T.cuTag), h('h3', { id: 'mx-cu-h' }, T.cuH), say(T.cuText),
+    const sec = h('section', { class: 'mx-std mx-cu', id: 'custom', 'aria-labelledby': 'mx-cu-h' }, h('p', { class: 'mx-std-tag' }, T.cuTag), h('h3', { id: 'mx-cu-h' }, T.cuH), say(T.cuText),
       chips, h('p', { class: 'mx-cu-label', id: 'mx-cu-dl' }, T.cuDomainsLabel), grid, h('p', { class: 'mx-cu-label', id: 'mx-cu-ll' }, T.cuLengthLabel), lens, info, h('p', { class: 'mx-start' }, go));
+    if (location.hash === '#custom' || qDoms.length) setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+    return sec;
   }
   // the selected scope in words (never framework ids): one domain by name, otherwise "k of 18 domains"
   const scopeLine = (sc) => (sc.k === 1 ? fmt(T.cuScopeOne, { d: sc.domains[0].name }) : fmt(T.cuScope, { k: sc.k, t: sc.total }));

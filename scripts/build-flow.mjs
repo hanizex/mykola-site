@@ -364,67 +364,58 @@ const requestPage = (c) => { const r = REQ[c.lang], w = WEBMCP[c.lang]; return s
 // Site-wide account (owner, 3 Dec 2026): one sign-in (Google or Telegram) for every feature of the site. The page reads
 // /api/auth/me and shows either the sign-in buttons or the linked providers with sign-out and delete.
 const ACC = {
-  en: { title: 'Your account', h1: 'Your account', lead: 'One sign-in for the whole site. Your Managerial DNA results and the tools that come later are saved to it, so you can open them on any device. No password.',
+  en: {
+    title: 'Your account & Managerial DNA', h1: 'Your Managerial DNA', lead: 'Your cumulative Managerial DNA profile across all completed assessments. Click any domain or past test to inspect the details.',
     google: 'Continue with Google', telegram: 'Continue with Telegram', privacy: 'We store only a scrambled form of your Google or Telegram account id: no email, name or photo. See the <a href="/privacy/#account">privacy page</a>.',
     linkedIn: 'Google sign-in is blocked inside the LinkedIn app. Tap "..." and choose "Open in browser", or continue with Telegram.',
     signedWith: '✓ Signed in with {p}', addOther: 'You can also link {p}, to sign in with either one.', back: 'Continue where you were', toExpress: 'Open Managerial DNA', toSite: '← Back to site', link: 'Link {p}', nav: { dna: 'Managerial DNA', blog: 'Blog', tools: 'Tools' },
     out: 'Sign out', outAll: 'Sign out on all devices', del: 'Delete account', delAsk: 'Delete your account? This removes your sign-in. Results saved to it can then be opened only with their private resume links. To delete the results themselves, delete them in each tool first.',
-    delYes: 'Yes, delete', cancel: 'Cancel', ok: 'Signed in.', failed: 'Sign-in did not finish. Please try again.', off: 'Sign-in is not available yet.', err: 'Something went wrong. Please try again.', done: 'Signed out.' },
-  uk: { title: 'Ваш акаунт', h1: 'Ваш акаунт', lead: 'Один вхід для всього сайту. Ваші результати Менеджерської ДНК і майбутні інструменти зберігаються в ньому, тож ви відкриєте їх на будь-якому пристрої. Без пароля.',
+    delYes: 'Yes, delete', cancel: 'Cancel', ok: 'Signed in.', failed: 'Sign-in did not finish. Please try again.', off: 'Sign-in is not available yet.', err: 'Something went wrong. Please try again.', done: 'Signed out.',
+    loadingProfile: 'Loading your cumulative Managerial DNA profile...', profileErr: 'Could not load your Managerial DNA profile right now. Open Managerial DNA to view your attempts.',
+    dnaEyebrow: 'CUMULATIVE MANAGERIAL DNA', emptyH: 'No completed assessments yet', emptyText: 'Complete your first Managerial DNA assessment to build your cumulative profile and radial map.', startFirst: 'Discover your Managerial DNA',
+    genesH: 'Your strongest managerial genes', genesLead: 'Combined from all your completed assessments. Newer results carry more weight as you grow.',
+    kpiDomains: 'Domains explored', kpiTests: 'Completed tests', kpiQuestions: 'Unique decisions', kpiStrong: 'Strong domains',
+    certNamePh: 'Your name for the DNA card (optional)', certDownload: 'Download DNA card (PNG)', certPrivacy: 'The downloadable DNA card shows only your top strengths and exploration progress. Growth zones stay private.',
+    strengthenCta: 'Strengthen weak zones', radarH: '18-Domain Managerial DNA Map', radarLead: 'Outer glow shows exploration depth. Bright nodes show your strongest genes. Click any domain code to inspect its competencies and source tests.', radarAria: '18-domain Managerial DNA radial chart',
+    unexplored: 'Not explored yet', mScore: 'Score', mConf: 'Confidence', mCov: 'Coverage', inspUnits: 'Observed competencies', inspEmpty: 'No primary answers in this domain yet.', inspTests: 'Source assessments', trainDomain: 'Practice {d}',
+    growthSummary: 'Growth & weak zones (private — visible only to you)', growthNote: 'These zones are never shown on your shareable DNA card. Click any domain or the button below to launch a focused Custom assessment.',
+    weakH: 'Domains to strengthen', unexpH: 'Unexplored domains', histH: 'Completed assessments ({n})', histLead: 'Each session keeps its original immutable report. Open any test below to inspect its exact answers and scores.',
+    histStats: '{q} questions · {d} domains', openReport: 'Open report →',
+    modes: { express: 'Express', standard: 'Standard', deep: 'Deep', custom: 'Custom' },
+    conf: { none: 'None', low: 'Low', medium: 'Medium', high: 'High' },
+    states: { confirmed: 'Confirmed gene', strong: 'Strong gene', developing: 'Developing', weak: 'Growth zone', idle: 'Unexplored' },
+    geneLevels: { confirmed: 'Confirmed superpower', observed: 'Standout edge', supporting: 'Supporting talent', peak: 'Personal peak' },
+  },
+  uk: {
+    title: 'Ваш акаунт і Менеджерська ДНК', h1: 'Ваша Менеджерська ДНК', lead: 'Ваш кумулятивний профіль Менеджерської ДНК за всіма пройденими атестаціями. Натисніть на будь-який домен або тест, щоб побачити деталі.',
     google: 'Продовжити з Google', telegram: 'Продовжити з Telegram', privacy: 'Ми зберігаємо лише зашифрований відбиток ідентифікатора вашого облікового запису Google чи Telegram: без пошти, імені чи фото. Див. <a href="/uk/privacy/#account">сторінку конфіденційності</a>.',
     linkedIn: 'У застосунку LinkedIn вхід через Google заблоковано. Натисніть «...» і виберіть «Відкрити в браузері» або продовжте з Telegram.',
     signedWith: '✓ Увійшли через {p}', addOther: 'Можна також під\'єднати {p}, щоб входити будь-яким способом.', back: 'Повернутися, де ви були', toExpress: 'Відкрити Менеджерську ДНК', toSite: '← Повернутися на сайт', link: 'Підключити {p}', nav: { dna: 'Менеджерська ДНК', blog: 'Блог', tools: 'Інструменти' },
     out: 'Вийти', outAll: 'Вийти на всіх пристроях', del: 'Видалити акаунт', delAsk: 'Видалити акаунт? Це прибирає ваш вхід. Збережені в ньому результати можна буде відкрити лише за їхніми приватними посиланнями. Щоб видалити самі результати, спершу видаліть їх у кожному інструменті.',
-    delYes: 'Так, видалити', cancel: 'Скасувати', ok: 'Ви увійшли.', failed: 'Вхід не завершено. Спробуйте ще раз.', off: 'Вхід поки недоступний.', err: 'Щось пішло не так. Спробуйте ще раз.', done: 'Ви вийшли.' },
+    delYes: 'Так, видалити', cancel: 'Скасувати', ok: 'Ви увійшли.', failed: 'Вхід не завершено. Спробуйте ще раз.', off: 'Вхід поки недоступний.', err: 'Щось пішло не так. Спробуйте ще раз.', done: 'Ви вийшли.',
+    loadingProfile: 'Завантажую ваш кумулятивний профіль Менеджерської ДНК...', profileErr: 'Не вдалося завантажити профіль прямо зараз. Відкрийте Менеджерську ДНК, щоб переглянути ваші спроби.',
+    dnaEyebrow: 'КУМУЛЯТИВНА МЕНЕДЖЕРСЬКА ДНК', emptyH: 'Ще немає завершених тестів', emptyText: 'Пройдіть першу перевірку Менеджерської ДНК, щоб зібрати ваш кумулятивний профіль і радіальну карту.', startFirst: 'Дослідити Менеджерську ДНК',
+    genesH: 'Ваші найсильніші управлінські гени', genesLead: 'Сформовано на основі всіх ваших пройдених тестів. Новіші результати мають більшу вагу, щоб відображати ваш ріст.',
+    kpiDomains: 'Доменів досліджено', kpiTests: 'Пройдено тестів', kpiQuestions: 'Унікальних рішень', kpiStrong: 'Сильних доменів',
+    certNamePh: 'Ваше імʼя для картки ДНК (необовʼязково)', certDownload: 'Завантажити картку ДНК (PNG)', certPrivacy: 'Картка ДНК показує лише ваші найсильніші гени та прогрес дослідження. Зони росту залишаються приватними.',
+    strengthenCta: 'Підсилити слабкі зони', radarH: 'Радіальна карта Менеджерської ДНК (18 доменів)', radarLead: 'Зовнішнє світіння показує глибину дослідження. Яскраві вузли — ваші найсильніші гени. Натисніть на код домену, щоб переглянути компетенції й вихідні тести.', radarAria: 'Радіальна діаграма Менеджерської ДНК по 18 доменах',
+    unexplored: 'Ще не досліджено', mScore: 'Оцінка', mConf: 'Впевненість', mCov: 'Покриття', inspUnits: 'Виявлені компетенції', inspEmpty: 'У цьому домені ще немає основних відповідей.', inspTests: 'Тести, що сформували оцінку', trainDomain: 'Прокачати «{d}»',
+    growthSummary: 'Зони росту та слабкі сторони (приватно — бачите лише ви)', growthNote: 'Ці зони ніколи не потрапляють у вашу публічну картку ДНК. Натисніть на будь-який домен або кнопку нижче, щоб запустити цільовий Кастомний тест.',
+    weakH: 'Домени для підсилення', unexpH: 'Недосліджені домени', histH: 'Пройдені атестації ({n})', histLead: 'Кожна сесія зберігає свій оригінальний звіт. Відкрийте будь-який тест нижче, щоб переглянути деталі.',
+    histStats: '{q} питань · {d} доменів', openReport: 'Відкрити звіт →',
+    modes: { express: 'Експрес', standard: 'Стандарт', deep: 'Глибокий', custom: 'Кастомний' },
+    conf: { none: 'Немає', low: 'Низька', medium: 'Середня', high: 'Висока' },
+    states: { confirmed: 'Підтверджений ген', strong: 'Сильний ген', developing: 'Розвивається', weak: 'Зона росту', idle: 'Не досліджено' },
+    geneLevels: { confirmed: 'Підтверджена суперсила', observed: 'Яскрава перевага', supporting: 'Підтримуючий талант', peak: 'Особистий пік' },
+  },
 };
 const accountPage = (c) => { const a = ACC[c.lang]; return shell(c, {
   title: a.title, desc: a.lead, noindex: true, otherPath: c.lang === 'uk' ? '/account/' : '/uk/account/',
   body: `    <h1 style="font-size:2rem">${esc(a.h1)}</h1>
     <p class="lead">${esc(a.lead)}</p>
-    <div id="acc" class="panel" aria-live="polite"></div>`,
-  script: `<script>
-  (() => {
-    const T = ${JSON.stringify(a)}, PRE = ${JSON.stringify(c.pre)};
-    const box = document.getElementById('acc');
-    const q = new URLSearchParams(location.search);
-    const ret = q.get('return') && /^\\/(?!\\/)/.test(q.get('return')) && !/^\\/(uk\\/)?account\\//.test(q.get('return')) ? q.get('return') : '';
-    const flash = (location.hash.match(/^#signin=(ok|failed)$/) || [])[1];
-    if (flash) history.replaceState(null, '', location.pathname + location.search);
-    const el = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } e.append(...kids); return e; };
-    const NAME = { google: 'Google', telegram: 'Telegram' };
-    const start = (p, cls) => el('a', { class: cls, href: '/api/auth/' + p + '/start?return=' + encodeURIComponent(ret || location.pathname) }, T[p]);
-    const post = (path) => fetch('/api/auth/' + path, { method: 'POST', credentials: 'same-origin' }).then((r) => r.ok);
-    async function draw(note) {
-      let me = null;
-      try { me = await (await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' })).json(); } catch (e) { /* offline */ }
-      box.replaceChildren();
-      if (note) box.append(el('p', { class: 'note' }, note));
-      if (!me) return box.append(el('p', {}, T.err));
-      const av = Object.keys(me.available || {}).filter((p) => me.available[p]);
-      if (!me.signed_in) {
-        if (!av.length) return box.append(el('p', {}, T.off));
-        box.append(el('p', { class: 'cta-row' }, ...av.map((p, i) => start(p, i ? 'btn ghost' : 'btn'))));
-        if (/LinkedInApp/i.test(navigator.userAgent) && me.available.google) box.append(el('p', { class: 'note' }, T.linkedIn));
-        return box.append(el('p', { class: 'note', html: T.privacy }));
-      }
-      // M6.6: one status badge (the flash "Signed in." is not repeated above it)
-      box.replaceChildren(el('p', { class: 'acc-status' }, T.signedWith.replace('{p}', me.linked.map((p) => NAME[p] || p).join(' + '))));
-      if (note && note !== T.ok) box.prepend(el('p', { class: 'note' }, note));
-      const more = av.filter((p) => !me.linked.includes(p));
-      if (more.length) box.append(el('p', { class: 'cta-row' }, ...more.map((p) => { const a = start(p, 'btn ghost'); a.textContent = T.link.replace('{p}', () => NAME[p]); return a; })));
-      box.append(el('p', { class: 'cta-row' }, el('a', { class: 'btn', href: ret || PRE + '/challenge/express/' }, ret ? T.back : T.toExpress), el('a', { class: 'btn ghost', href: PRE + '/' }, T.toSite)));
-      const ask = el('p', { class: 'note', hidden: '' });
-      const out = (path) => async () => { const ok = await post(path); draw(ok ? T.done : T.err); };
-      box.append(el('div', { class: 'acc-actions' },
-        el('button', { class: 'linkbtn', type: 'button', onclick: out('logout') }, T.out),
-        el('button', { class: 'linkbtn', type: 'button', onclick: out('logout-all') }, T.outAll),
-        el('button', { class: 'linkbtn acc-del', type: 'button', onclick: () => { ask.hidden = false; } }, T.del)), ask);
-      ask.append(T.delAsk, ' ', el('button', { class: 'btn ghost', type: 'button', onclick: out('delete') }, T.delYes), ' ', el('button', { class: 'linkbtn', type: 'button', onclick: () => { ask.hidden = true; } }, T.cancel));
-      box.append(el('p', { class: 'note', html: T.privacy }));
-    }
-    draw(flash === 'ok' ? T.ok : flash === 'failed' ? T.failed : null);
-  })();
-  </script>`,
+    <div id="acc" aria-live="polite"></div>`,
+  script: `<script type="application/json" id="acc-cfg">${JSON.stringify({ lang: c.lang, pre: c.pre, t: a }).replace(/</g, '\\u003c')}</script>
+  <script src="/assets/account.js" defer></script>`,
 }); };
 
 for (const k of ['en', 'uk']) {

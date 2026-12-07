@@ -2345,4 +2345,216 @@ html[data-theme="light"] {
   .theme-img-dark { display: none !important; }
   .theme-img-light { display: block !important; }
 }
+/* Cumulative Managerial DNA Account Dashboard (Phase 1, 7 Dec 2026) */
+.acc-dna { display: grid; gap: 20px; margin-bottom: 24px; }
+.acc-settings { margin-top: 20px; }
+.acc-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.acc-kpi {
+  padding: 14px 16px;
+  border: 1px solid var(--border-hairline, var(--line));
+  background: var(--bg-surface-2, rgba(255, 255, 255, 0.03));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.acc-kpi strong {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 1.55rem;
+  line-height: 1.1;
+  color: var(--accent-primary, var(--accent));
+}
+.acc-kpi span {
+  font-size: 0.78rem;
+  color: var(--text-muted, var(--muted));
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.acc-genes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.acc-gene {
+  padding: 16px 18px;
+  border: 1px solid var(--border-hairline, var(--line));
+  background: var(--bg-surface-2, rgba(255, 255, 255, 0.03));
+  border-left: 3px solid var(--accent-primary, var(--accent));
+}
+.acc-gene.is-confirmed { border-left-color: #f5b700; }
+.acc-gene-lvl {
+  margin: 0 0 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-primary, var(--accent));
+}
+.acc-gene.is-confirmed .acc-gene-lvl { color: #f5b700; }
+.acc-gene h3 { margin: 0 0 4px; font-size: 1.15rem; }
+.acc-gene-dom { margin: 0 0 8px; font-size: 0.85rem; color: var(--text-muted, var(--muted)); font-weight: 600; }
+.acc-cert-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 16px;
+}
+.acc-cert-input {
+  flex: 1 1 220px;
+  max-width: 320px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-hairline, var(--line));
+  background: var(--bg-surface-2, transparent);
+  color: var(--text-primary, var(--ink));
+  font: inherit;
+}
+
+/* 18-Domain Radial DNA Map */
+.dna-radar-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.15fr) minmax(260px, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 16px;
+}
+.dna-radar-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.dna-radar-slot { width: 100%; max-width: 520px; }
+.dna-radar-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.dna-ring { fill: none; stroke: var(--border-hairline, rgba(148, 163, 184, 0.25)); stroke-width: 1; }
+.dna-ring-strong { stroke: rgba(0, 229, 255, 0.35); stroke-dasharray: 4 4; }
+.dna-ring-label { font-family: 'JetBrains Mono', monospace; font-size: 9px; fill: var(--text-muted, #8ea0b8); }
+.dna-spoke { stroke: var(--border-hairline, rgba(148, 163, 184, 0.2)); stroke-width: 1; }
+.dna-spoke.is-active { stroke: var(--accent-primary, #00e5ff); stroke-width: 1.75; }
+.dna-poly-cov { fill: rgba(0, 229, 255, 0.08); stroke: rgba(0, 229, 255, 0.28); stroke-width: 1; stroke-dasharray: 3 3; }
+.dna-poly-score { fill: rgba(0, 229, 255, 0.22); stroke: var(--accent-primary, #00e5ff); stroke-width: 2; }
+.dna-node-group { cursor: pointer; outline: none; }
+.dna-hit { fill: transparent; }
+.dna-dot { transition: r 0.15s ease; stroke: var(--bg-canvas, #05080f); stroke-width: 1.5; }
+.dna-dot.is-confirmed { fill: #f5b700; }
+.dna-dot.is-strong { fill: #00e5ff; }
+.dna-dot.is-developing { fill: #60a5fa; }
+.dna-dot.is-weak { fill: #f97316; }
+.dna-dot.is-idle { fill: var(--bg-canvas, #05080f); stroke: var(--text-muted, #64748b); stroke-dasharray: 2 2; }
+.dna-axis-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--text-muted, #94a3b8);
+  transition: fill 0.15s ease;
+}
+.dna-node-group:hover .dna-axis-label,
+.dna-node-group:focus .dna-axis-label,
+.dna-axis-label.is-selected { fill: var(--accent-primary, #00e5ff); font-weight: 700; }
+.dna-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 14px;
+  font-size: 0.78rem;
+  color: var(--text-muted, var(--muted));
+}
+.dna-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dna-swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.dna-swatch.is-confirmed { background: #f5b700; }
+.dna-swatch.is-strong { background: #00e5ff; }
+.dna-swatch.is-developing { background: #60a5fa; }
+.dna-swatch.is-weak { background: #f97316; }
+.dna-swatch.is-idle { border: 1.5px dashed var(--text-muted, #64748b); }
+
+/* Domain Inspector */
+.dna-inspector {
+  padding: 18px;
+  border: 1px solid var(--border-hairline, var(--line));
+  background: var(--bg-surface-2, rgba(255, 255, 255, 0.02));
+}
+.dna-inspector h3 { margin: 0 0 4px; font-size: 1.2rem; }
+.acc-insp-title { margin: 0 0 14px; font-size: 0.9rem; color: var(--accent-primary, var(--accent)); font-weight: 600; }
+.acc-insp-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-hairline, var(--line));
+  border-bottom: 1px solid var(--border-hairline, var(--line));
+  margin-bottom: 14px;
+}
+.acc-insp-metrics span { display: block; font-size: 0.72rem; color: var(--text-muted, var(--muted)); text-transform: uppercase; }
+.acc-insp-metrics strong { font-size: 1rem; }
+.acc-delta { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700; }
+.acc-delta.is-up { color: #22c55e; }
+.acc-delta.is-down { color: #f97316; }
+.acc-sub-h { margin: 14px 0 8px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted, var(--muted)); }
+.acc-unit-list, .acc-mini-hist, .acc-hist-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.acc-unit-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.88rem;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--border-hairline, var(--line));
+}
+.acc-mini-hist a { font-size: 0.86rem; text-decoration: none; color: var(--accent-primary, var(--accent)); }
+.acc-mini-hist a:hover { text-decoration: underline; }
+
+/* Private Growth Zones */
+.acc-growth summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.acc-growth summary::after { content: '+'; font-family: 'JetBrains Mono', monospace; font-size: 1.2rem; color: var(--accent-primary, var(--accent)); }
+.acc-growth[open] summary::after { content: '−'; }
+.acc-growth-body { margin-top: 14px; }
+.acc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.acc-chip {
+  display: inline-block;
+  padding: 6px 12px;
+  font-size: 0.84rem;
+  text-decoration: none;
+  border: 1px solid var(--border-hairline, var(--line));
+  color: var(--text-primary, var(--ink));
+  background: var(--bg-surface-2, transparent);
+}
+.acc-chip.is-weak { border-color: rgba(249, 115, 22, 0.55); }
+.acc-chip:hover { border-color: var(--accent-primary, var(--accent)); }
+
+/* Completed Assessments History */
+.acc-hist-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-hairline, var(--line));
+  background: var(--bg-surface-2, rgba(255, 255, 255, 0.02));
+}
+.acc-hist-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.acc-mode {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 1px solid var(--accent-primary, var(--accent));
+  color: var(--accent-primary, var(--accent));
+}
+.acc-mode.is-deep { border-color: #f5b700; color: #f5b700; }
+.acc-mode.is-standard { border-color: #60a5fa; color: #60a5fa; }
+
+@media (max-width: 860px) {
+  .acc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .acc-genes { grid-template-columns: 1fr; }
+  .dna-radar-layout { grid-template-columns: 1fr; }
+}
 /* ===== MYKOLA.SYS // OBLIVION HUD v5.0 END ===== */
