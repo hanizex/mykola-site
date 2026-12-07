@@ -74,7 +74,7 @@ const EN = {
   nav: { cv: 'CV', projects: 'Projects', blog: 'Blog', consult: 'Consultation', challenge: 'Managerial DNA' }, cvPath: '/cv/', photoAlt: 'Portrait of Mykola Kalakutskyi',
   eyebrow: 'IT project and delivery manager · consultant · mentor',
   h1: 'I help where your AI fails', h1class: '',
-  lead: 'AI gave you advice. Reality said no. When the textbook has run out of scenarios and the chatbot has run out of useful answers, I look for the real cause and give you the full list of actions that fit your situation.',
+  lead: 'You have tried every AI prompt, and you still do not like the result. The internet is full of methodologies, frameworks, and advice, but knowing is not enough. You need a person who understands cause and effect and can take ownership of the process.',
   book: 'Book a free intro call', projectsBtn: 'My projects',
   stats: [
     { n: '400+', t: 'consultations and mentorship sessions since June 2023' },
@@ -163,7 +163,7 @@ const UK = {
   nav: { cv: 'Резюме', projects: 'Проєкти', blog: 'Блог', consult: 'Консультація', challenge: 'Менеджерська ДНК' }, cvPath: '/uk/cv/', photoAlt: 'Портрет Миколи Калакуцького',
   eyebrow: 'IT-проєктний і delivery-менеджер · консультант · ментор',
   h1: 'Я вирішую ті проблеми, які ШІ не може', h1class: 'long',
-  lead: 'ШІ дав вам пораду. Реальність сказала ні. Коли підручник вичерпав сценарії, а чатбот - корисні відповіді, я шукаю справжню причину й даю повний перелік дій, які підходять до вашої ситуації.',
+  lead: 'Ви вже використали всі можливі промпти з ШІ, а результат все одно не подобається. В мережі повно методологій, фреймворків, рекомендацій, але просто знати — недостатньо. Потрібна людина, яка розуміє причини й наслідки, та може нести відповідальність за процес.',
   book: 'Записатися на безкоштовне знайомство', projectsBtn: 'Мої проєкти',
   stats: [
     { n: '400+', t: 'консультацій і менторських сесій від червня 2023' },
