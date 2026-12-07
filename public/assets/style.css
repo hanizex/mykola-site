@@ -1985,7 +1985,8 @@ html[data-theme="light"] {
   /* Strict 0px border-radius mandate across all UI primitives */
   .btn, button, input, textarea, select, .card, .quote, .panel, details,
   .stat, .fact, .folder, .cbox, .chip, .tag, .pill, .badge, .acct,
-  .mx-start, .mx-card, .mx-ring, .mx-bar-track, .mx-bar-fill, .mx-drawer,
+  .mx-card, .mx-card svg, .mx-lay, .mx-benefits span, .mx-benefits li, .mx-save, .mx-sample,
+  .mx-ring, .mx-bar-track, .mx-bar-fill, .mx-drawer,
   .mx-bar-row, .mx-tab, .mx-sort-b, .mx-lay-b, .mx-node, .mx-bar, .mx-scan-pill,
   .mx-praise, .mx-tech, .mx-rec, .mx-own, .mx-cu-card, .mx-cu-pill, .mx-lvl,
   .mx-celebrate-line, .mx-speed, .mx-hint, .mx-tone-pills label, .site-menu,
@@ -2050,7 +2051,7 @@ html[data-theme="light"] {
   }
 
   /* 10px L-shaped optical corner reticle brackets (pure CSS, zero extra DOM, zero pseudo-element collision) */
-  .card, .mx-start, .mx-ring, .folder, .cbox, .fact, .stat, #why, #consult, .hud-reticle {
+  .card, .mx-save, .mx-ring, .folder, .cbox, .fact, .stat, #why, #consult, .hud-reticle {
     background-color: var(--bg-surface-1);
     border: 1px solid var(--border-hairline);
     background-image:

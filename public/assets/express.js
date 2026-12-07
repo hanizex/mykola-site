@@ -1213,7 +1213,7 @@
   let clipSeq = 0;
   const LEVEL = { confirmed: 'levelConfirmed', observed: 'levelObserved', supporting: 'levelSupporting', peak: 'levelPeak' };
   const FONT = 'Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
-  const SHORT_URL = L === 'uk' ? 'mykola.pages.dev/uk/challenge/express' : 'mykola.pages.dev/challenge/express';
+  const SHORT_URL = L === 'uk' ? 'mykola.pp.ua/uk/challenge/express' : 'mykola.pp.ua/challenge/express';
   const START_QR = 'https://' + SHORT_URL + '/?src=qr';   // M6.6: the production start page, also on previews and local PNGs   // M6.5: the card's own language
   // card labels: the short card form (cardLevel*, Anty M5.2) or the report label without '· Express' (the header says Express)
   const short = (key) => T['card' + key[0].toUpperCase() + key.slice(1)] || String(T[key]).replace(/\s*·\s*(Express|Експрес)$/, '');
