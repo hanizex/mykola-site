@@ -1309,11 +1309,19 @@
           rule: 486, bar: 496, barW: 660, ctxY: 536, ctx: 20, dateY: 564, date: 17, signY: 592, sign: 16, qr: [1066, 490, 94] };
     const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, width: String(W), height: String(H), role: 'img', 'aria-label': `${T.certTitle}: ${name}` });
     const g = s('linearGradient', { id: 'mxg', x1: '0', y1: '0', x2: '1', y2: '1' });
-    g.append(s('stop', { offset: '0', 'stop-color': '#0b1020' }), s('stop', { offset: '1', 'stop-color': '#16213d' }));
-    const defs = s('defs', {}); defs.append(g); svg.append(defs);
-    svg.append(s('rect', { width: W, height: H, fill: 'url(#mxg)' }), s('rect', { x: square ? 20 : 12, y: square ? 20 : 12, width: W - (square ? 40 : 24), height: H - (square ? 40 : 24), rx: '24', fill: 'none', stroke: '#5b9bf8', 'stroke-opacity': '.45', 'stroke-width': '2' }));
+    g.append(s('stop', { offset: '0', 'stop-color': '#05080F' }), s('stop', { offset: '1', 'stop-color': '#0B111E' }));
+    const grid = s('pattern', { id: 'mxgrid', width: '64', height: '64', patternUnits: 'userSpaceOnUse' });
+    grid.append(s('path', { d: 'M 64 0 L 0 0 0 64', fill: 'none', stroke: '#1E293B', 'stroke-width': '1', 'stroke-opacity': '.55' }));
+    const defs = s('defs', {}); defs.append(g, grid); svg.append(defs);
+    const ins = square ? 20 : 12, fw = W - 2 * ins, fh = H - 2 * ins, bk = 18;
+    svg.append(
+      s('rect', { width: W, height: H, fill: 'url(#mxg)' }),
+      s('rect', { width: W, height: H, fill: 'url(#mxgrid)' }),
+      s('rect', { x: ins, y: ins, width: fw, height: fh, fill: 'none', stroke: '#1E293B', 'stroke-width': '2' }),
+      s('path', { d: `M${ins} ${ins + bk} V${ins} H${ins + bk} M${ins + fw - bk} ${ins} H${ins + fw} V${ins + bk} M${ins} ${ins + fh - bk} V${ins + fh} H${ins + bk} M${ins + fw - bk} ${ins + fh} H${ins + fw} V${ins + fh - bk}`, fill: 'none', stroke: '#00E5FF', 'stroke-width': '3' }),
+    );
     prestige(svg, defs, W, H, F.seal);   // M6.2/M6.3: certificate-like frame, spotlight and gold seal on both formats
-    svg.append(s('text', { x: F.pad, y: F.brandY, fill: '#60a5fa', 'font-family': FONT, 'font-size': F.brand, 'font-weight': '800', 'letter-spacing': '1.5' }, `${T.cardBrand || 'MANAGERIAL DNA'} · ${(c.mode === 'standard' ? T.cardEditionStd : T.cardEdition) || 'EXPRESS'}`));
+    svg.append(s('text', { x: F.pad, y: F.brandY, fill: '#00E5FF', 'font-family': FONT, 'font-size': F.brand, 'font-weight': '800', 'letter-spacing': '1.8' }, `${T.cardBrand || 'MANAGERIAL DNA'} · ${(c.mode === 'standard' ? T.cardEditionStd : T.cardEdition) || 'EXPRESS'}`));
     let nameSize = F.name;   // a long name gets smaller, never cut off (M5.2); the seal sits at the top right
     const nameRoom = W - 2 * F.pad - (W - F.seal.cx + F.seal.r + 10) + F.pad;
     while (nameSize > F.nameMin && textW(name, nameSize, 800) > nameRoom) nameSize -= 2;
@@ -1327,9 +1335,9 @@
       return 20 + ts + (t - 1) * tl + ls + 12 + 10 + u * sl + 20; };
     const box = (x, y, w, hgt, it, rows) => {
       const id = 'mxc' + (++clipSeq), inner = w - 2 * padX;
-      const clip = s('clipPath', { id }); clip.append(s('rect', { x, y, width: w, height: hgt, rx: '16' })); defs.append(clip);
-      svg.append(s('rect', { x, y, width: w, height: hgt, rx: '16', fill: '#ffffff', 'fill-opacity': '.07', stroke: '#f59e0b', 'stroke-opacity': '.55' }));
-      svg.append(s('rect', { x: x + 1, y: y + 12, width: 5, height: Math.max(8, hgt - 24), rx: '2.5', fill: '#fbbf24' }));   // gold accent
+      const clip = s('clipPath', { id }); clip.append(s('rect', { x, y, width: w, height: hgt })); defs.append(clip);
+      svg.append(s('rect', { x, y, width: w, height: hgt, fill: '#0B111E', 'fill-opacity': '.92', stroke: '#1E293B', 'stroke-width': '1.5' }));
+      svg.append(s('rect', { x: x, y: y, width: 4, height: hgt, fill: '#F59E0B' }));   // crisp 0px gold accent bar
       const gr = s('g', { 'clip-path': `url(#${id})` }); svg.append(gr);
       const lines = balancedPx(it.title, ts, 800, inner).slice(0, tr);
       lines.forEach((line, j) => gr.append(s('text', { x: x + padX, y: y + 20 + ts + j * tl, fill: '#ffffff', 'font-family': FONT, 'font-size': ts, 'font-weight': '800' }, line)));

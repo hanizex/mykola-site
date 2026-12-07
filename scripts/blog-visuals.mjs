@@ -45,9 +45,16 @@ export const MOTIFS = {
   money: `<ellipse cx="40" cy="74" rx="28" ry="9" stroke="{M}"/><path d="M12 74 v-12 M68 74 v-12" stroke="{M}"/><ellipse cx="40" cy="62" rx="28" ry="9" stroke="{M}"/><path d="M12 62 v-12 M68 62 v-12" stroke="{M}"/><ellipse cx="40" cy="50" rx="28" ry="9" stroke="{A}"/><circle cx="76" cy="26" r="16" stroke="{B}"/><path d="M76 18 v16 M71 22 h8 q3 0 3 3 q0 3 -3 3 h-6" stroke="{B}"/>`,
 };
 
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const TOKENS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'assets', 'tokens.json'), 'utf8'));
+const VIZ = TOKENS.dataViz.dark;
+
 export const PALETTES = [
-  ['#5b9bf8', '#f59e0b'], ['#2dd4bf', '#a78bfa'], ['#f59e0b', '#fb7185'], ['#a78bfa', '#5b9bf8'],
-  ['#fb7185', '#2dd4bf'], ['#a3e635', '#5b9bf8'], ['#38bdf8', '#f472b6'], ['#facc15', '#60a5fa'],
+  [VIZ[1], VIZ[3]], [VIZ[0], VIZ[2]], [VIZ[3], VIZ[5]], [VIZ[4], VIZ[1]],
+  [VIZ[5], VIZ[2]], [VIZ[2], VIZ[0]], [VIZ[1], VIZ[4]], [VIZ[0], VIZ[3]],
 ];
 
 export function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -83,17 +90,20 @@ export function coverSvg(key, motifName) {
   if (name === 'question') for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i * 2 * Math.PI) / 9; ring += `<circle cx="${r1(50 + 42 * Math.cos(a))}" cy="${r1(50 + 42 * Math.sin(a))}" r="3.6" fill="{B}" stroke="none"/>`; }
   const motif = MOTIFS[name].replace('{RING}', ring).replace(/\{M\}/g, '#eef3ff').replace(/\{A\}/g, A).replace(/\{B\}/g, B);
   const id = 'c' + (hash(key) % 100000);
+  const D = TOKENS.dark;
+  const rx0 = cx - 205, ry0 = cy - 205, rw = 410, rh = 410, b = 18;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img">
 <defs>
-<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#151d33"/></linearGradient>
-<radialGradient id="${id}r" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${A}" stop-opacity=".5"/><stop offset="1" stop-color="${A}" stop-opacity="0"/></radialGradient>
-<pattern id="${id}d" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#ffffff" fill-opacity=".07"/></pattern>
+<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${D.bgCanvas}"/><stop offset="1" stop-color="${D.bgSurface1}"/></linearGradient>
+<radialGradient id="${id}r" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${A}" stop-opacity=".38"/><stop offset="1" stop-color="${A}" stop-opacity="0"/></radialGradient>
+<pattern id="${id}d" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M 64 0 L 0 0 0 64" fill="none" stroke="${D.borderHairline}" stroke-width="1"/></pattern>
 </defs>
 <rect width="${W}" height="${H}" fill="url(#${id}g)"/>
 <rect width="${W}" height="${H}" fill="url(#${id}d)"/>
 ${shapes.join('\n')}
 <circle cx="${cx}" cy="${cy}" r="330" fill="url(#${id}r)"/>
-<rect x="${cx - 205}" y="${cy - 205}" width="410" height="410" rx="56" fill="#0d1324" fill-opacity=".82" stroke="${A}" stroke-opacity=".45" stroke-width="3"/>
+<rect x="${rx0}" y="${ry0}" width="${rw}" height="${rh}" fill="${D.bgSurface1}" fill-opacity=".9" stroke="${D.borderHairline}" stroke-width="2"/>
+<path d="M${rx0} ${ry0 + b} V${ry0} H${rx0 + b} M${rx0 + rw - b} ${ry0} H${rx0 + rw} V${ry0 + b} M${rx0} ${ry0 + rh - b} V${ry0 + rh} H${rx0 + b} M${rx0 + rw - b} ${ry0 + rh} H${rx0 + rw} V${ry0 + rh - b}" fill="none" stroke="${A}" stroke-width="3"/>
 <g transform="translate(${cx - 160} ${cy - 160}) scale(3.2)" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${motif}</g>
 </svg>
 `;
