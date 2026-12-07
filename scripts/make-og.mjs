@@ -83,7 +83,7 @@ p{font-size:29px;line-height:1.35;color:#55605b;margin-top:24px}
 .u{position:absolute;left:72px;bottom:52px;font-size:25px;color:#7b857f}
 </style></head><body><div class="glow"></div><div class="glow2"></div><div class="bar"></div>
 <div class="txt"><div class="k">${esc(c.kicker)}</div><h1>${esc(c.title)}</h1><p>${esc(c.sub)}</p></div>
-<div class="ph"></div><div class="u">mykola.pages.dev</div></body></html>`;
+<div class="ph"></div><div class="u">mykola.pp.ua</div></body></html>`;
 
 const cards = await pages();
 const server = http.createServer(async (req, res) => {

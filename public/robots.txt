@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://mykola.pages.dev/sitemap.xml
+Sitemap: https://mykola.pp.ua/sitemap.xml

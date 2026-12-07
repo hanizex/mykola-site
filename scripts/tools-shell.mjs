@@ -1,7 +1,7 @@
 // Shared page shell for the Tools section pages (hub, JSE story, demo, setup guide).
 import { ogPath, CHANNEL } from './config.mjs';
 
-export const SITE = 'https://mykola.pages.dev';
+export const SITE = 'https://mykola.pp.ua';
 export const REPO = 'https://github.com/hanizex/job-search-automation';
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

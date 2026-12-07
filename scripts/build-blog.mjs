@@ -16,7 +16,7 @@ import { coverSvg, diagram } from './blog-visuals.mjs';
 import { visual } from './blog-infographics.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = 'https://mykola.pages.dev';
+const SITE = 'https://mykola.pp.ua';
 const NAME = 'Mykola Kalakutskyi';
 const NAME_UK = 'Микола Калакуцький';
 const CHANNEL = 'https://t.me/outstanding_pm';

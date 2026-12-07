@@ -8,7 +8,7 @@ import { introLink, ogPath, CHANNEL, toolsLink } from './config.mjs';
 import { cardsHtml, UI as EXUI } from './examples.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = 'https://mykola.pages.dev';
+const SITE = 'https://mykola.pp.ua';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const L = {

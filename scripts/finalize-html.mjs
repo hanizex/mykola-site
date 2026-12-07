@@ -15,7 +15,7 @@ const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const META = '<meta name="color-scheme" content="dark">\n  <meta name="theme-color" content="#0a0d12">\n  <meta name="text-scale" content="scale">';
 const RULES = '<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>';
 const SKIP = { uk: 'Перейти до змісту', en: 'Skip to content' };
-const SITE = 'https://mykola.pages.dev';
+const SITE = 'https://mykola.pp.ua';
 const NAME = { uk: 'Микола Калакуцький', en: 'Mykola Kalakutskyi' };
 const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const unattr = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
