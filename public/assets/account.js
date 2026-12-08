@@ -40,6 +40,23 @@
   const NAME = { google: 'Google', telegram: 'Telegram' };
   const startAuth = (p, cls) => el('a', { class: cls, href: `/api/auth/${p}/start?return=${encodeURIComponent(ret || location.pathname)}` }, T[p]);
   const postAuth = (path) => fetch('/api/auth/' + path, { method: 'POST', credentials: 'same-origin' }).then((r) => r.ok);
+  const readNameCookie = () => {
+    const m = document.cookie.match(/(?:^|;\s*)mdna_name=([^;]+)/);
+    try { return m ? decodeURIComponent(m[1]).trim() : ''; } catch (e) { return ''; }
+  };
+  const persistDisplayName = async (name) => {
+    const clean = String(name || '').trim().slice(0, 40);
+    document.cookie = `mdna_name=${encodeURIComponent(clean)}; path=/; max-age=31536000; SameSite=Lax`;
+    try {
+      await fetch('/api/challenge/express/profile/name', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name: clean }),
+      });
+    } catch (e) { /* cookie still saved */ }
+    return clean;
+  };
   const startQuickSession = async (btn, { domainId, difficulty }) => {
     if (!btn || btn.disabled) return;
     const orig = btn.textContent;
@@ -382,7 +399,7 @@
     a.click();
   }
 
-  function renderProfile(profile) {
+  function renderProfile(profile, savedName = '') {
     const wrap = el('div', { class: 'acc-dna' });
     const s = profile.summary;
 
@@ -423,17 +440,24 @@
       })
     );
 
+    const initialName = savedName || readNameCookie();
     const nameInput = el('input', {
       type: 'text',
       class: 'acc-cert-input',
       maxlength: '40',
+      value: initialName,
       placeholder: T.certNamePh,
       'aria-label': T.certNamePh,
     });
+    nameInput.value = initialName;
+    nameInput.addEventListener('change', () => persistDisplayName(nameInput.value));
     const certBtn = el('button', {
       type: 'button',
       class: 'btn',
-      onclick: () => downloadCumulativeCard(profile, nameInput.value),
+      onclick: () => {
+        if (nameInput.value.trim() !== initialName) persistDisplayName(nameInput.value);
+        downloadCumulativeCard(profile, nameInput.value);
+      },
     }, T.certDownload);
 
     const weakIds = profile.growth?.recommended_focus || [];
@@ -781,8 +805,38 @@
       const res = await fetch('/api/challenge/express/profile', { credentials: 'same-origin', cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
+        const savedName = data?.display_name || readNameCookie();
+        if (data?.display_name) {
+          document.cookie = `mdna_name=${encodeURIComponent(data.display_name)}; path=/; max-age=31536000; SameSite=Lax`;
+        }
+        // Add compact saved Display Name editor to Account Settings
+        const setNameIn = el('input', {
+          type: 'text',
+          class: 'acc-cert-input',
+          maxlength: '40',
+          value: savedName,
+          placeholder: L === 'uk' ? 'Ваше імʼя на картках і сертифікатах' : 'Your display name for cards',
+          'aria-label': L === 'uk' ? 'Ваше імʼя на картках' : 'Your display name for cards',
+        });
+        setNameIn.value = savedName;
+        const saveMsg = el('span', { class: 'note' });
+        const saveNameBtn = el('button', {
+          type: 'button',
+          class: 'btn ghost',
+          onclick: async () => {
+            saveNameBtn.disabled = true;
+            const saved = await persistDisplayName(setNameIn.value);
+            const heroIn = dnaSlot.querySelector('.acc-cert-input');
+            if (heroIn) heroIn.value = saved;
+            saveNameBtn.disabled = false;
+            saveMsg.textContent = L === 'uk' ? 'Збережено' : 'Saved';
+            setTimeout(() => { saveMsg.textContent = ''; }, 2000);
+          },
+        }, L === 'uk' ? 'Зберегти імʼя' : 'Save name');
+        settings.prepend(el('div', { class: 'acc-cert-bar', style: 'margin-bottom:12px' }, setNameIn, saveNameBtn, saveMsg));
+
         if (data?.profile) {
-          dnaSlot.replaceChildren(renderProfile(data.profile));
+          dnaSlot.replaceChildren(renderProfile(data.profile, savedName));
           return;
         }
       }

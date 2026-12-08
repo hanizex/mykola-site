@@ -94,7 +94,21 @@
 
   // ---------------------------------------------------------------- router
   let MODE = 'express';   // the mode of the report on screen (S1: Standard has the same report and card, no public page yet)
-  let OPEN = false, IS_OWNER = false, AUTH = { google: false, telegram: false }, LINKED = [], FLASH = null;   // from /me: visitors may start without the code; the owner's name is on certificates
+  let OPEN = false, IS_OWNER = false, AUTH = { google: false, telegram: false }, LINKED = [], FLASH = null, SAVED_NAME = '';   // from /me
+  const readNameCookie = () => {
+    const m = document.cookie.match(/(?:^|;\s*)mdna_name=([^;]+)/);
+    try { return m ? decodeURIComponent(m[1]).trim() : ''; } catch (e) { return ''; }
+  };
+  const writeNameCookie = (name) => {
+    const clean = String(name || '').trim().slice(0, 40);
+    document.cookie = `mdna_name=${encodeURIComponent(clean)}; path=/; max-age=31536000; SameSite=Lax`;
+    SAVED_NAME = clean;
+  };
+  const persistDisplayName = (name) => {
+    const clean = String(name || '').trim().slice(0, 40);
+    writeNameCookie(clean);
+    api('POST', '/profile/name', { name: clean }).catch(() => null);
+  };
   const privacyLink = () => (cfg.privacy ? h('p', { class: 'note' }, h('a', { href: cfg.privacy }, T.privacyLink)) : '');
   async function route() {
     stopBeat(); cur = null;
@@ -122,6 +136,8 @@
     const [me, acc] = await Promise.all([api('GET', '/me'), fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
     if (me.status === 503 || me.status === 0 || me.status >= 500) return unavailable();
     OPEN = !!me.data.open; IS_OWNER = !!me.data.owner;
+    if (me.data.display_name) writeNameCookie(me.data.display_name);
+    else SAVED_NAME = readNameCookie();
     AUTH = (acc && acc.available) || { google: false, telegram: false }; LINKED = acc && acc.signed_in ? acc.linked : [];
     if (!me.data.authenticated) return access();
     if (m && m[1] === 'a') return attempt(m[2]);
@@ -747,19 +763,26 @@
     g.fillStyle = '#9BB0CC'; g.font = '500 18px Inter, sans-serif';
     const scopeTxt = sc.scope_k === 1 ? (sc.domains[0] || '') : sc.domains.slice(0, 4).join(' · ');
     const statTxt = L === 'uk'
-      ? `${scopeTxt}  ·  ${sc.strong_count} сильних із ${sc.answered}  ·  ${sc.competencies_explored} компетенцій`
-      : `${scopeTxt}  ·  ${sc.strong_count} of ${sc.answered} strong  ·  ${sc.competencies_explored} competencies`;
+      ? `${scopeTxt}  ·  ${sc.strong_count} сильних відповідей  ·  ${sc.competencies_explored} компетенцій`
+      : `${scopeTxt}  ·  ${sc.strong_count} strong answers  ·  ${sc.competencies_explored} competencies`;
     g.fillText(statTxt.slice(0, 92), 56, 162);
 
-    // Level badge top-right
+    // Level badge top-right (points + word band, no denominator comparison)
     if (sc.level !== null && sc.level !== undefined) {
-      g.fillStyle = 'rgba(16, 28, 48, 0.92)'; g.fillRect(940, 56, 204, 108);
+      const bandWord = (L === 'uk'
+        ? { extraordinary: 'ЕКСТРАОРДИНАРНИЙ', high: 'ВИСОКИЙ', developing: 'РОЗВИВАЄТЬСЯ', starter: 'БАЗОВИЙ', unproven: 'ПОЧАТКОВИЙ' }
+        : { extraordinary: 'EXTRAORDINARY', high: 'HIGH', developing: 'DEVELOPING', starter: 'STARTER', unproven: 'EARLY' }
+      )[sc.band] || '';
+      g.fillStyle = 'rgba(16, 28, 48, 0.92)'; g.fillRect(928, 56, 216, 110);
       g.strokeStyle = sc.level >= 3.5 ? '#a855f7' : sc.level >= 2.5 ? '#f5b700' : '#00E5FF';
-      g.lineWidth = 2; g.strokeRect(940, 56, 204, 108);
-      g.fillStyle = '#9BB0CC'; g.font = '600 13px "JetBrains Mono", monospace';
-      g.fillText(L === 'uk' ? 'РІВЕНЬ РАУНДУ' : 'SESSION LEVEL', 964, 88);
-      g.fillStyle = '#F2F6FC'; g.font = '700 38px "Exo 2", sans-serif';
-      g.fillText(`${Number(sc.level).toFixed(1)} / 4`, 964, 138);
+      g.lineWidth = 2; g.strokeRect(928, 56, 216, 110);
+      g.fillStyle = '#9BB0CC'; g.font = '600 12px "JetBrains Mono", monospace';
+      g.fillText(L === 'uk' ? 'РІВЕНЬ РАУНДУ' : 'SESSION LEVEL', 950, 84);
+      g.fillStyle = '#F2F6FC'; g.font = '700 36px "Exo 2", sans-serif';
+      g.fillText(`${Number(sc.level).toFixed(1)}`, 950, 126);
+      g.fillStyle = sc.level >= 3.5 ? '#c084fc' : sc.level >= 2.5 ? '#f5b700' : '#00E5FF';
+      g.font = '600 13px "JetBrains Mono", monospace';
+      g.fillText(bandWord, 950, 150);
     }
 
     // Top 3-4 highlighted strengths (strengths only, never weaknesses)
@@ -802,14 +825,14 @@
 
     const rs = c.round_summary || {};
     const diffNames = L === 'uk'
-      ? { challenge: 'Виклик L4–L5', warmup: 'Розминка L1–L2', retry: 'Повтор помилок', balanced: 'Збалансовано' }
-      : { challenge: 'Challenge L4–L5', warmup: 'Warm-up L1–L2', retry: 'Retry missed', balanced: 'Balanced' };
+      ? { challenge: 'Найвища складність', warmup: 'Розминка', retry: 'Фокусний повтор', balanced: 'Збалансовано' }
+      : { challenge: 'Highest difficulty', warmup: 'Warm-up', retry: 'Focused review', balanced: 'Balanced' };
     const bandNames = L === 'uk'
       ? { extraordinary: 'Екстраординарний', high: 'Високий', developing: 'Розвивається', starter: 'Базовий', unproven: 'Початковий', idle: 'Н/Д' }
       : { extraordinary: 'Extraordinary', high: 'High', developing: 'Developing', starter: 'Starter', unproven: 'Early', idle: 'N/A' };
     const tierNames = L === 'uk'
-      ? { confirmed: 'Підтверджена сила', strong: 'Сильний сигнал', solid: 'Впевнений сигнал', revisit: 'Перспективний сигнал' }
-      : { confirmed: 'Confirmed strength', strong: 'Strong signal', solid: 'Solid signal', revisit: 'Emerging signal' };
+      ? { confirmed: 'Підтверджено', strong: 'Сильний', solid: 'Впевнений', revisit: 'Перспективний' }
+      : { confirmed: 'Confirmed', strong: 'Strong', solid: 'Solid', revisit: 'Emerging' };
     const unitWord = (s) => {
       const v = Number(s);
       if (L === 'uk') {
@@ -833,26 +856,37 @@
     const diffTag = rs.difficulty && diffNames[rs.difficulty] ? ` · ${diffNames[rs.difficulty]}` : '';
     const pill = h('p', { class: 'mx-cu-pill' }, `${scopeLine(c.scope)} · ${fmt(T.cuAnswersN, { n: rs.answered ?? c.answers.evaluated })}${diffTag}`);
 
-    // Round-relative 0-4 KPI tiles (never 6% confidence or 1.1% full-framework)
+    // Round-relative KPI tiles without discouraging denominators (details on hover only)
+    const lvlHint = rs.level !== null && rs.level !== undefined
+      ? (L === 'uk' ? `${Number(rs.level).toFixed(1)} балів за шкалою майстерності 0–4` : `${Number(rs.level).toFixed(1)} points on the 0–4 mastery scale`)
+      : '';
+    const strongHint = L === 'uk'
+      ? `${rs.strong_count ?? 0} сильних відповідей у цьому раунді (${rs.answered ?? c.answers.evaluated} сценаріїв)`
+      : `${rs.strong_count ?? 0} strong answers in this session (${rs.answered ?? c.answers.evaluated} scenarios)`;
     const kpis = h('dl', { class: 'mx-head' },
-      h('div', {},
+      h('div', { title: lvlHint },
         h('dt', {}, L === 'uk' ? 'Рівень раунду' : 'Session level'),
-        h('dd', {}, rs.level !== null && rs.level !== undefined ? `${Number(rs.level).toFixed(1)} / 4` : 'N/A',
+        h('dd', {}, rs.level !== null && rs.level !== undefined ? `${Number(rs.level).toFixed(1)}` : 'N/A',
           rs.band && rs.band !== 'idle' ? h('span', { class: 'mx-kpi-sub' }, ` · ${bandNames[rs.band] || rs.band}`) : '')),
-      h('div', {},
+      h('div', { title: strongHint },
         h('dt', {}, L === 'uk' ? 'Сильних відповідей' : 'Strong answers'),
-        h('dd', {}, `${rs.strong_count ?? 0} / ${rs.answered ?? c.answers.evaluated}`)),
+        h('dd', {}, `${rs.strong_count ?? 0}`, h('span', { class: 'mx-kpi-sub' }, L === 'uk' ? ' сильних' : ' strong'))),
       h('div', {},
         h('dt', {}, L === 'uk' ? 'Перевірено компетенцій' : 'Competencies explored'),
         h('dd', {}, String(rs.competencies_explored ?? (c.competencies || []).length))));
 
-    // Visual Praise-First Shareable Card + PNG download
+    // Visual Praise-First Shareable Card + PNG download (auto-filled from saved account/cookie name)
     let shareBox = '';
     const sc = c.share_card;
     if (sc && (sc.highlights?.length || sc.answered > 0)) {
-      const nameIn = h('input', { type: 'text', class: 'acc-cert-input', maxlength: '40', placeholder: L === 'uk' ? 'Ваше імʼя на картці (необовʼязково)' : 'Your name on the card (optional)' });
-      const dlBtn = h('button', { type: 'button', class: 'btn', onclick: () => downloadCustomCardPng(sc, nameIn.value) },
-        L === 'uk' ? 'Завантажити картку (PNG)' : 'Download DNA card (PNG)');
+      const initialName = SAVED_NAME || readNameCookie();
+      const nameIn = h('input', { type: 'text', class: 'acc-cert-input', maxlength: '40', value: initialName, placeholder: L === 'uk' ? 'Ваше імʼя на картці (зберігається)' : 'Your name on the card (saved)' });
+      nameIn.value = initialName;
+      nameIn.addEventListener('change', () => persistDisplayName(nameIn.value));
+      const dlBtn = h('button', { type: 'button', class: 'btn', onclick: () => {
+        if (nameIn.value.trim() !== initialName) persistDisplayName(nameIn.value);
+        downloadCustomCardPng(sc, nameIn.value);
+      } }, L === 'uk' ? 'Завантажити картку (PNG)' : 'Download DNA card (PNG)');
       const cardEyebrow = sc.scope_k === 1
         ? (L === 'uk' ? 'КАРТКА СПЕЦІАЛІСТА ДОМЕНУ' : 'DOMAIN SPECIALIST CARD')
         : (L === 'uk' ? `ФОКУСОВАНА ДНК · ${sc.scope_k} ДОМЕНІВ` : `FOCUSED DNA · ${sc.scope_k} DOMAINS`);
@@ -865,16 +899,21 @@
         h('div', { class: 'acc-cert-bar' }, nameIn, dlBtn));
     }
 
-    // Flexible Top 3-4 Highlighted Strengths (always praise-first)
+    // Flexible Top 3-4 Highlighted Strengths (clean, no repetitive domain name on 1-domain runs)
+    const multiDom = c.scope.k > 1;
     const hlList = c.highlights || [];
     const hlSection = h('section', { class: 'mx-cu-block' },
       h('h3', {}, L === 'uk' ? 'Найсильніші сторони цього раунду' : 'Top strengths in this session'),
       hlList.length
-        ? h('ul', { class: 'mx-find' }, hlList.map((x) =>
-            h('li', {},
+        ? h('ul', { class: 'mx-find' }, hlList.map((x) => {
+            const metaParts = [];
+            if (multiDom) metaParts.push(x.domain);
+            if (x.tier === 'confirmed') metaParts.push(tierNames.confirmed);
+            return h('li', {},
               h('strong', {}, x.statement),
-              h('span', { class: 'note' }, ` · ${x.domain} · ${tierNames[x.tier] || tierNames.strong}`),
-              x.items && x.items[0] ? [h('br', {}), h('span', { class: 'note' }, `${fmt(T.cuScenario, { n: x.items[0].seq })}: ${x.items[0].excerpt}`)] : '')))
+              metaParts.length ? h('span', { class: 'note' }, ` · ${metaParts.join(' · ')}`) : '',
+              x.items && x.items[0] ? [h('br', {}), h('span', { class: 'note' }, `${fmt(T.cuScenario, { n: x.items[0].seq })}: ${x.items[0].excerpt}`)] : '');
+          }))
         : say(L === 'uk'
             ? 'Ви завершили раунд і зібрали перші дані для карти. Продовжте практику, щоб закріпити сильні сторони.'
             : 'You completed this session and mapped initial signals. Continue practicing to confirm your strengths.'));
@@ -887,12 +926,12 @@
           h('ul', { class: 'acc-unit-list' }, compList.map((u) => {
             const [wText, wCls] = unitWord(u.score);
             return h('li', {},
-              h('span', {}, u.statement, c.scope.k > 1 ? h('span', { class: 'note' }, ` · ${u.domain}`) : ''),
+              h('span', {}, u.statement, multiDom ? h('span', { class: 'note' }, ` · ${u.domain}`) : ''),
               h('span', { class: `acc-unit-badge ${wCls}` }, wText));
           })))
       : '';
 
-    // Opt-in constructive Growth Opportunities drawer (hidden by default; zero "weak answer" labels)
+    // Opt-in constructive Growth Opportunities drawer (hidden by default; zero repetitive labels)
     const growthList = c.growth_areas || [];
     const growthDrawer = growthList.length
       ? h('details', { class: 'mx-growth-drawer' },
@@ -902,12 +941,12 @@
               ? 'Тут зібрано сценарії, де можна посилити точність рішень. Це можливості для росту, а не помилки.'
               : 'These scenarios show where sharper judgment can raise your level. Treat them as opportunities to learn and grow.', 'note'),
             h('ul', { class: 'mx-find' }, growthList.map((g) => {
-              const gLbl = g.kind === 'partial'
-                ? (L === 'uk' ? 'Частково точно' : 'Partially aligned')
-                : (L === 'uk' ? 'Можливість для росту' : 'Growth opportunity');
+              const gMeta = [];
+              if (multiDom) gMeta.push(g.domain);
+              if (g.kind === 'partial') gMeta.push(L === 'uk' ? 'Частково точно' : 'Partially aligned');
               return h('li', {},
                 h('strong', {}, g.statement),
-                h('span', { class: 'note' }, ` · ${g.domain} · ${gLbl}`),
+                gMeta.length ? h('span', { class: 'note' }, ` · ${gMeta.join(' · ')}`) : '',
                 ...(g.scenarios_list || []).slice(0, 1).map((s) => [h('br', {}), h('span', { class: 'note' }, `${fmt(T.cuScenario, { n: s.seq })}: ${s.excerpt}`)]));
             }))))
       : '';
