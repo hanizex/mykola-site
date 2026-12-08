@@ -30,7 +30,7 @@ async function signIn(provider, id, { session, ret = '/challenge/express/' } = {
     assert.equal(st.status, 302);
     const u = new URL(st.location);
     assert.equal(u.origin, 'https://accounts.example');
-    assert.equal(u.searchParams.get('scope'), 'openid');
+    assert.equal(u.searchParams.get('scope'), 'openid profile');
     assert.equal(u.searchParams.get('redirect_uri'), `${BASE}/api/auth/google/callback`);
     cb = await req('GET', `/api/auth/google/callback?code=${id}&state=${u.searchParams.get('state')}`, { cookie });
   } else {
@@ -148,9 +148,9 @@ test('service accounts: token sign-in, roles, disabled, never the owner, never l
   assert.equal(t.status, 200); assert.equal(t.body.role, 'tester');
   const ts = cookieVal(t.headers, 'mk_s');
   assert.match(t.headers.get('set-cookie'), /Max-Age=86400/, 'a one-day session');
-  assert.deepEqual(await info(ts), { account_id: '1'.repeat(32), owner: false, role: 'tester', service: 'test-tester' });
+  assert.deepEqual(await info(ts), { account_id: '1'.repeat(32), owner: false, role: 'tester', service: 'test-tester', display_name: null, avatar_url: null });
   const a = await svcIn(process.env.SVC_ADMIN);
-  assert.deepEqual(await info(cookieVal(a.headers, 'mk_s')), { account_id: '2'.repeat(32), owner: false, role: 'admin', service: 'test-admin' });
+  assert.deepEqual(await info(cookieVal(a.headers, 'mk_s')), { account_id: '2'.repeat(32), owner: false, role: 'admin', service: 'test-admin', display_name: null, avatar_url: null });
   // signed in as a service account, a Google sign-in (even the owner's) makes a separate person account
   const o = await signIn('google', 'g-owner', { session: ts });
   const oi = await info(o.session);

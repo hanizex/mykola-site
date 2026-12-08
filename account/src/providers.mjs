@@ -23,24 +23,31 @@ export async function pkcePair() {
   return { verifier, challenge };
 }
 
-// Google: the authorization URL (openid only: a stable account id, no email or profile) and the id_token checks.
+// Google: the authorization URL (openid profile: stable account id + display name + avatar; no email) and id_token checks.
 export function googleAuthUrl(env, { redirectUri, state, challenge }) {
-  const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirectUri, response_type: 'code', scope: 'openid',
+  const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirectUri, response_type: 'code', scope: 'openid profile',
     state, code_challenge: challenge, code_challenge_method: 'S256', prompt: 'select_account' });
   return `${env.GOOGLE_AUTH_BASE || 'https://accounts.google.com'}/o/oauth2/v2/auth?${q}`;
 }
+const cleanName = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 60) : null);
+const cleanAvatar = (v) => (typeof v === 'string' && /^https:\/\/[^\s"'<>]{8,500}$/.test(v.trim()) ? v.trim() : null);
 // The id_token comes straight from Google's token endpoint over TLS (code flow), so its claims are checked, not its
 // signature (OpenID Connect Core 3.1.3.7, point 6).
-export function googleSubject(idToken, clientId, nowSec = Math.floor(Date.now() / 1000)) {
+export function googleProfile(idToken, clientId, nowSec = Math.floor(Date.now() / 1000)) {
   const part = String(idToken || '').split('.')[1];
   if (!part) return null;
   let c;
   try { c = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))); } catch { return null; }
   const issOk = c.iss === 'https://accounts.google.com' || c.iss === 'accounts.google.com';
   const audOk = c.aud === clientId || (Array.isArray(c.aud) && c.aud.includes(clientId));
-  return issOk && audOk && typeof c.exp === 'number' && c.exp > nowSec && typeof c.sub === 'string' && c.sub ? c.sub : null;
+  if (!(issOk && audOk && typeof c.exp === 'number' && c.exp > nowSec && typeof c.sub === 'string' && c.sub)) return null;
+  return { sub: c.sub, name: cleanName(c.name || [c.given_name, c.family_name].filter(Boolean).join(' ')), picture: cleanAvatar(c.picture) };
 }
-export async function googleExchange(env, { code, verifier, redirectUri }, fetcher = fetch) {
+export function googleSubject(idToken, clientId, nowSec = Math.floor(Date.now() / 1000)) {
+  const p = googleProfile(idToken, clientId, nowSec);
+  return p ? p.sub : null;
+}
+export async function googleExchangeProfile(env, { code, verifier, redirectUri }, fetcher = fetch) {
   const r = await fetcher(`${env.GOOGLE_TOKEN_BASE || 'https://oauth2.googleapis.com'}/token`, {
     method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, signal: AbortSignal.timeout(15000),
     body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: redirectUri,
@@ -48,12 +55,16 @@ export async function googleExchange(env, { code, verifier, redirectUri }, fetch
   });
   if (!r.ok) return null;
   const d = await r.json();
-  return googleSubject(d.id_token, env.GOOGLE_CLIENT_ID);
+  return googleProfile(d.id_token, env.GOOGLE_CLIENT_ID);
+}
+export async function googleExchange(env, opts, fetcher = fetch) {
+  const p = await googleExchangeProfile(env, opts, fetcher);
+  return p ? p.sub : null;
 }
 
 // Telegram Login: the fields Telegram signs, the check string and the HMAC with SHA-256(bot token) as the key.
 const TG_FIELDS = ['auth_date', 'first_name', 'id', 'last_name', 'photo_url', 'username'];
-export async function telegramSubject(params, botToken, nowSec = Math.floor(Date.now() / 1000)) {
+export async function telegramProfile(params, botToken, nowSec = Math.floor(Date.now() / 1000)) {
   const hash = params.get('hash');
   if (!hash || !/^[0-9a-f]{64}$/.test(hash) || !botToken) return null;
   const check = TG_FIELDS.filter((k) => params.has(k)).map((k) => `${k}=${params.get(k)}`).join('\n');
@@ -61,7 +72,13 @@ export async function telegramSubject(params, botToken, nowSec = Math.floor(Date
   const mine = hex(await crypto.subtle.sign('HMAC', key, enc.encode(check)));
   let d = mine.length ^ hash.length; for (let i = 0; i < mine.length; i++) d |= mine.charCodeAt(i) ^ hash.charCodeAt(i);
   const age = nowSec - Number(params.get('auth_date'));
-  return d === 0 && age >= 0 && age < 86400 && /^\d+$/.test(params.get('id') || '') ? params.get('id') : null;
+  if (!(d === 0 && age >= 0 && age < 86400 && /^\d+$/.test(params.get('id') || ''))) return null;
+  const full = [params.get('first_name'), params.get('last_name')].filter(Boolean).join(' ').trim();
+  return { sub: params.get('id'), name: cleanName(full || params.get('username')), picture: cleanAvatar(params.get('photo_url')) };
+}
+export async function telegramSubject(params, botToken, nowSec = Math.floor(Date.now() / 1000)) {
+  const p = await telegramProfile(params, botToken, nowSec);
+  return p ? p.sub : null;
 }
 
 // The page that shows Telegram's own login button (it must be served from the domain set with /setdomain).

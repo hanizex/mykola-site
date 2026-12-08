@@ -14,7 +14,7 @@
 // of that identity as stored in identities; owner, 4 Dec 2026). role: 'superadmin' for that account; 'tester' or 'admin'
 // for a service account (scripts/service-account.mjs); null for everyone else. The superadmin comes from the secret, so
 // nothing in the database (and no service account) can remove or reduce it; a service account never holds an identity.
-import { safeReturn, providersOn, pkcePair, googleAuthUrl, googleExchange, telegramSubject, telegramPage } from './providers.mjs';
+import { safeReturn, providersOn, pkcePair, googleAuthUrl, googleExchangeProfile, telegramProfile, telegramPage } from './providers.mjs';
 
 const SESSION_COOKIE = 'mk_s';     // HttpOnly session for the whole site
 const HINT_COOKIE = 'mk_in';       // readable "signed in" flag: pages ask /me only when it is set (no call per page view)
@@ -85,11 +85,20 @@ async function newSession(env, accountId, days = SESSION_DAYS) {
   return token;
 }
 const linkedOf = async (env, accountId) => (await env.DB.prepare('SELECT provider FROM identities WHERE account_id = ? ORDER BY created_at').bind(accountId).all()).results.map((r) => r.provider);
+async function profileOf(env, accountId) {
+  try {
+    const r = await env.DB.prepare('SELECT display_name, avatar_url FROM accounts WHERE id = ?').bind(accountId).first();
+    return { display_name: r?.display_name || null, avatar_url: r?.avatar_url || null };
+  } catch (_) {
+    return { display_name: null, avatar_url: null };
+  }
+}
 
 async function me(env, req) {
   const id = await accountOf(env, cookieOf(req, SESSION_COOKIE));
   if (!id) return json({ signed_in: false, linked: [], available: available(env) }, 200, req.headers.get('cookie')?.includes(`${HINT_COOKIE}=1`) ? [hintCookie(0)] : []);
-  return json({ signed_in: true, linked: await linkedOf(env, id), available: available(env) });
+  const [{ role }, prof] = await Promise.all([roleOf(env, id), profileOf(env, id)]);
+  return json({ signed_in: true, owner: role === 'superadmin', linked: await linkedOf(env, id), display_name: prof.display_name, avatar_url: prof.avatar_url, available: available(env) });
 }
 
 async function start(env, req, url, provider) {
@@ -122,14 +131,14 @@ async function callback(env, req, url, provider) {
   const st = await env.DB.prepare('SELECT * FROM auth_states WHERE state_hash = ? AND provider = ?').bind(key, provider).first();
   await env.DB.prepare('DELETE FROM auth_states WHERE state_hash = ?').bind(key).run();   // one use
   if (!st || Date.parse(st.created_at) < Date.now() - AUTH_TTL_MS) return fail(st ? st.return_to : '/');
-  let subject = null;
+  let prof = null;
   try {
-    subject = provider === 'google'
-      ? (url.searchParams.get('code') ? await googleExchange(env, { code: url.searchParams.get('code'), verifier: st.verifier, redirectUri: `${url.origin}/api/auth/google/callback` }) : null)
-      : await telegramSubject(url.searchParams, env.TELEGRAM_BOT_TOKEN);
-  } catch (e) { subject = null; }
-  if (!subject) return fail(st.return_to);
-  const accountId = await linkIdentity(env, provider, subject, st.account_id);
+    prof = provider === 'google'
+      ? (url.searchParams.get('code') ? await googleExchangeProfile(env, { code: url.searchParams.get('code'), verifier: st.verifier, redirectUri: `${url.origin}/api/auth/google/callback` }) : null)
+      : await telegramProfile(url.searchParams, env.TELEGRAM_BOT_TOKEN);
+  } catch (e) { prof = null; }
+  if (!prof || !prof.sub) return fail(st.return_to);
+  const accountId = await linkIdentity(env, provider, prof.sub, st.account_id, { name: prof.name, picture: prof.picture });
   // a new session on every sign-in; the session this browser had before ends
   const old = cookieOf(req, SESSION_COOKIE);
   if (old) await env.DB.prepare('UPDATE sessions SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL').bind(now(), await sha256(old)).run();
@@ -140,21 +149,23 @@ async function callback(env, req, url, provider) {
 
 // The identity's own account wins (a returning person gets their account). A new identity joins the account this browser
 // is signed in to (a second provider for the same person), or a new account.
-async function linkIdentity(env, provider, subject, current) {
+async function linkIdentity(env, provider, subject, current, prof = {}) {
   const h = await hmac(env.ACCOUNT_PEPPER, `${provider}|${subject}`), t = now();
+  const dn = prof.name || null, av = prof.picture || null;
   const row = await env.DB.prepare('SELECT account_id FROM identities WHERE provider = ? AND subject_hash = ?').bind(provider, h).first();
   if (row) {
     await env.DB.batch([
       env.DB.prepare('UPDATE identities SET last_used_at = ? WHERE provider = ? AND subject_hash = ?').bind(t, provider, h),
-      env.DB.prepare('UPDATE accounts SET last_seen_at = ? WHERE id = ?').bind(t, row.account_id),
+      env.DB.prepare("UPDATE accounts SET last_seen_at = ?, display_name = COALESCE(NULLIF(display_name, ''), ?), avatar_url = COALESCE(?, avatar_url) WHERE id = ?").bind(t, dn, av, row.account_id),
     ]);
     return row.account_id;
   }
   const exists = current ? await env.DB.prepare('SELECT 1 FROM accounts WHERE id = ?').bind(current).first() : null;
   const id = exists ? current : randomHex(16);
   const ops = [env.DB.prepare('INSERT INTO identities (provider, subject_hash, account_id, created_at, last_used_at) VALUES (?, ?, ?, ?, ?)').bind(provider, h, id, t, t)];
-  ops.unshift(exists ? env.DB.prepare('UPDATE accounts SET last_seen_at = ? WHERE id = ?').bind(t, id)
-    : env.DB.prepare('INSERT INTO accounts (id, created_at, last_seen_at) VALUES (?, ?, ?)').bind(id, t, t));
+  ops.unshift(exists
+    ? env.DB.prepare("UPDATE accounts SET last_seen_at = ?, display_name = COALESCE(NULLIF(display_name, ''), ?), avatar_url = COALESCE(?, avatar_url) WHERE id = ?").bind(t, dn, av, id)
+    : env.DB.prepare('INSERT INTO accounts (id, created_at, last_seen_at, display_name, avatar_url) VALUES (?, ?, ?, ?, ?)').bind(id, t, t, dn, av));
   await env.DB.batch(ops);
   return id;
 }
@@ -197,8 +208,8 @@ export default {
       if (url.pathname === '/internal/session' && req.method === 'GET') {
         const id = on(env) ? await accountOf(env, req.headers.get('x-session')) : null;
         if (!id) return json({ error: 'no_session' }, 401);
-        const { role, service } = await roleOf(env, id);
-        return json({ account_id: id, owner: role === 'superadmin', role, service });
+        const [{ role, service }, prof] = await Promise.all([roleOf(env, id), profileOf(env, id)]);
+        return json({ account_id: id, owner: role === 'superadmin', role, service, display_name: prof.display_name, avatar_url: prof.avatar_url });
       }
       const path = url.pathname.startsWith('/api/auth/') ? url.pathname.slice('/api/auth'.length).replace(/\/+$/, '') : null;
       if (!path) return json({ error: 'not_found' }, 404);

@@ -20,7 +20,7 @@ test('Google: the id_token must come from Google, for this client, unexpired; on
   assert.equal(A.googleSubject(tok({ iss: 'accounts.google.com', aud: 'cid', exp: now - 1, sub: '123' }), 'cid', now), null);
   assert.equal(A.googleSubject('garbage', 'cid', now), null);
   const u = new URL(A.googleAuthUrl({ GOOGLE_CLIENT_ID: 'cid' }, { redirectUri: 'https://x/cb', state: 's', challenge: 'c' }));
-  assert.equal(u.searchParams.get('scope'), 'openid', 'no email or profile');
+  assert.equal(u.searchParams.get('scope'), 'openid profile', 'no email');
   assert.equal(u.searchParams.get('code_challenge_method'), 'S256');
 });
 

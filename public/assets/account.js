@@ -768,7 +768,19 @@
 
     // Account settings block below dashboard
     const settings = el('section', { class: 'panel acc-settings' });
-    settings.append(el('p', { class: 'acc-status' }, T.signedWith.replace('{p}', me.linked.map((p) => NAME[p] || p).join(' + '))));
+    const statusRow = el('p', { class: 'acc-status', style: 'display:flex;align-items:center;gap:10px;' });
+    if (me.avatar_url) {
+      statusRow.append(el('img', {
+        src: me.avatar_url,
+        alt: '',
+        width: '36',
+        height: '36',
+        referrerpolicy: 'no-referrer',
+        style: 'width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid var(--line);flex-shrink:0;',
+      }));
+    }
+    statusRow.append(el('span', {}, T.signedWith.replace('{p}', me.linked.map((p) => NAME[p] || p).join(' + '))));
+    settings.append(statusRow);
     if (note && note !== T.ok) settings.prepend(el('p', { class: 'note' }, note));
     const more = av.filter((p) => !me.linked.includes(p));
     if (more.length) {
@@ -806,9 +818,9 @@
       const res = await fetch('/api/challenge/express/profile', { credentials: 'same-origin', cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
-        const savedName = data?.display_name || readNameCookie();
-        if (data?.display_name) {
-          document.cookie = `mdna_name=${encodeURIComponent(data.display_name)}; path=/; max-age=31536000; SameSite=Lax`;
+        const savedName = data?.display_name || me.display_name || readNameCookie();
+        if (savedName) {
+          document.cookie = `mdna_name=${encodeURIComponent(savedName)}; path=/; max-age=31536000; SameSite=Lax`;
         }
         // Add compact saved Display Name editor to Account Settings
         const setNameIn = el('input', {
