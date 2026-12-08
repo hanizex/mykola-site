@@ -25,6 +25,8 @@ export const PAGE = {
     desc: 'Which title would you get: Grand Strategist, Crisis Tamer, or AI Vanguard? Real-life decision dilemmas, free.',   // M6.4 hook, variant 1 (Anty)
     alt: (n, s, c) => `Managerial DNA final result of ${n}: ${s}. ${c}.`,
     context: (q, d, t, date) => `${q} answered questions across ${d} of ${t} management domains, ${date}`,
+    customHeading: (n, k, dom) => (k === 1 ? `${n} · Domain Specialist: ${dom}` : `${n} · Focused Managerial DNA`),
+    customContext: (strong, comp, date) => `Focused session · ${strong} strong answers · ${comp} competencies · ${date}`,
     goneTitle: 'Result not available | Managerial DNA', goneDesc: 'This final result is not public, or its owner turned the link off.',
     goneH: 'This result is not available', goneLead: 'It is not public, or its owner turned the link off.',
     switchLabel: 'Українською', dateLocale: 'en-GB', brand: 'Managerial DNA', hub: 'Managerial DNA',
@@ -40,6 +42,8 @@ export const PAGE = {
     desc: 'А який титул випаде вам: «Гранд-стратег», «Приборкувач криз» чи «ШІ-авангард»? Реальні життєві дилеми, безкоштовно.',   // M6.4 hook, variant 1 (Anty)
     alt: (n, s, c) => `Фінальний результат Менеджерської ДНК: ${n}: ${s}. ${c}.`,
     context: (q, d, t, date) => `На основі ${q} відповідей у ${d} з ${t} доменів менеджменту, ${date}`,
+    customHeading: (n, k, dom) => (k === 1 ? `${n} · Спеціаліст домену: ${dom}` : `${n} · Фокусована Менеджерська ДНК`),
+    customContext: (strong, comp, date) => `Фокусний раунд · ${strong} сильних відповідей · ${comp} компетенцій · ${date}`,
     goneTitle: 'Результат недоступний | Менеджерська ДНК', goneDesc: 'Цей фінальний результат не публічний, або власник вимкнув посилання.',
     goneH: 'Цей результат недоступний', goneLead: 'Він не публічний, або власник вимкнув посилання.',
     switchLabel: 'English', dateLocale: 'uk-UA', brand: 'Менеджерська ДНК', hub: 'Менеджерська ДНК',

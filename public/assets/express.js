@@ -419,12 +419,12 @@
     for (let i = n - 1; i > 0; i--) { x = (x * 1103515245 + 12345) >>> 0; const j = x % (i + 1); [order[i], order[j]] = [order[j], order[i]]; }
     return order;
   }
-  const TIER_STAGE = { scanning: 'coral', emerging: 'teal', unlocked: 'amber', ready: 'green', gold: 'gold', rare_zero: 'violet' };
+  const TIER_STAGE = { scanning: 'coral', emerging: 'teal', unlocked: 'amber', ready: 'green', gold: 'gold', cosmic: 'cosmic', rare_zero: 'violet' };
   // M6.5b: a small DNA helix instead of the ★ / ✦ marks in the scan pill and the praise callout
   const HELIX = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 1.5c0 4.5 6 3.5 6 6.5s-6 2-6 6.5"/><path d="M11 1.5c0 4.5-6 3.5-6 6.5s6 2 6 6.5"/><path d="M6.2 4.2h3.6M6.2 11.8h3.6"/></svg>';
   const helix = () => { const e = document.createElement('span'); e.className = 'mx-hx'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = HELIX; return e; };
   const pillLabel = (text) => { const m = String(text).match(/^[✦★]\s*(.*)$/); return m ? [helix(), m[1]] : [text]; };
-  const pillKey = (d) => (!d ? 't0' : d.tier === 'rare_zero' ? 'rare' : d.tier === 'gold' ? 't6' : d.confirmed_count >= 1 ? 't5'
+  const pillKey = (d) => (!d ? 't0' : d.tier === 'rare_zero' ? 'rare' : (d.tier === 'gold' || d.tier === 'cosmic') ? 't6' : d.confirmed_count >= 1 ? 't5'
     : d.strong_count >= 4 ? 't4' : d.strong_count === 3 ? 't3' : d.strong_count === 2 ? 't2' : d.strong_count === 1 ? 't1'
     : d.scanned_count >= 18 ? 'full' : d.card_possible ? 'peak' : d.secondary_hits > 0 ? 'aura' : 't0');
   function progressBox(p, seq) {
@@ -442,7 +442,7 @@
     const pillText = (d && d.long_rank && longRankLabel(d.long_rank))
       || (T.dnaPill && T.dnaPill[key])
       || fmt(T.scanPill, { x: ex.filter(Boolean).length, t: ex.length || 18 });
-    const stageCls = d && d.long_rank === 'cosmic' ? 'gold is-cosmic' : d && d.long_rank === 'elite' ? 'gold' : stage;
+    const stageCls = (d && (d.long_rank === 'cosmic' || d.tier === 'cosmic')) ? 'cosmic is-cosmic' : d && d.long_rank === 'elite' ? 'gold' : stage;
     const pill = A && A.id && n < of && !sc ? h('button', { class: 'mx-scan-pill ' + stageCls, type: 'button', 'aria-expanded': 'false', onclick: () => scanHint(pill, p) }, ...pillLabel(pillText))
       : h('span', { class: 'mx-scan-pill ' + stageCls }, ...pillLabel(pillText));
     const sprintPill = d && d.sprint
@@ -450,26 +450,53 @@
       : '';
     let strip = '';
     if (d && d.nodes) {
-      const same = lastDnaAttempt === A.id && lastDna ? lastDna : null, order = shuffled(d.nodes.length, A.id);
+      const same = lastDnaAttempt === A.id && lastDna && lastDna.nodes.length === d.nodes.length ? lastDna : null;
+      const order = d.nodes.length > 1 ? shuffled(d.nodes.length, A.id) : [0];
+      const STRONG_ST = new Set(['strong', 'confirmed', 'mastered', 'apex']);
+      const CALM_ST = new Set(['skipped', 'unsure', 'probed', 'partial', 'mixed']);
+      const nodeAnim = (i) => {
+        if (!same) return '';
+        const prev = same.nodes[i], cur = d.nodes[i];
+        if (!prev) return '';
+        if (prev.state !== cur.state) {
+          if (CALM_ST.has(prev.state) && STRONG_ST.has(cur.state)) return ' rebound';
+          if (STRONG_ST.has(cur.state)) return ' pop';
+          return ' calm-shift';
+        }
+        return prev.aura !== cur.aura ? ' pop' : '';
+      };
       const changed = new Set(d.nodes.map((x, i) => (same && (same.nodes[i].state !== x.state || same.nodes[i].aura !== x.aura) ? i : -1)).filter((i) => i >= 0));
-      // M6.5 #9: a node that just turned strong (or confirmed) names its gene in the praise line under the bar
-      const lit = same ? d.nodes.findIndex((x, i) => x.title && x.state !== same.nodes[i].state && (x.state === 'confirmed' || same.nodes[i].state !== 'strong')) : -1;
-      geneHit = lit >= 0 ? { title: d.nodes[lit].title, confirmed: d.nodes[lit].state === 'confirmed' } : null;
-      const now = p.domain_now >= 0 ? p.domain_now : domainNow;
+      // M6.5 #9: a node that just turned strong/confirmed/mastered/apex names its gene in the praise line under the bar
+      const lit = same ? d.nodes.findIndex((x, i) => x.title && x.state !== same.nodes[i].state && STRONG_ST.has(x.state)) : -1;
+      geneHit = lit >= 0 ? { title: d.nodes[lit].title, confirmed: d.nodes[lit].state === 'confirmed' || d.nodes[lit].state === 'mastered' || d.nodes[lit].state === 'apex' } : null;
+      const now = sc && d.nodes.length === sc.domains.length ? nowAt : (p.domain_now >= 0 ? p.domain_now : domainNow);
       // nothing visibly changed after an answer (a follow-up, a skip), or now and then anyway: the whole chain ripples
       const ripple = same && (p.answered || 0) > (same.answered || 0) && (!changed.size || ((parseInt(String(A.id).slice(-4), 16) + (p.answered || 0)) % 4 === 0));
-      const cells = order.map((i) => { const x = d.nodes[i];
-        return h('span', { class: `mx-node ${x.state}${x.aura ? ' aura' + x.aura : ''}${changed.has(i) ? ' pop' : ''}${i === now ? ' now' : ''}` }, x.state === 'confirmed' ? '★' : ''); });
+      const symOf = (st) => (st === 'apex' ? '✦' : st === 'mastered' ? '★★' : st === 'confirmed' ? '★' : st === 'mixed' ? '~' : st === 'unsure' ? '?' : st === 'skipped' ? '›' : '');
+      const cells = order.map((i) => {
+        const x = d.nodes[i];
+        const cls = `mx-node ${x.state}${x.aura ? ' aura' + x.aura : ''}${x.hard ? ' has-hard' : ''}${x.written ? ' has-written' : ''}${nodeAnim(i)}${i === now ? ' now' : ''}`;
+        return h('span', { class: cls }, symOf(x.state));
+      });
       strip = h('div', { class: 'mx-strip' + (ripple ? ' ripple' : ''), role: 'img', 'aria-label': pillText }, cells);
       lastDna = { nodes: d.nodes, answered: p.answered || 0 }; lastDnaAttempt = A.id;
     } else if (ex.length) {
       strip = h('div', { class: 'mx-strip' }, ex.map((v, i) => h('span', { class: 'mx-node' + (v ? ' scanned' : '') + (i === nowAt ? ' now' : '') })));
     }
+    const barNotches = [];
+    if (d && d.sprint && d.sprint.total > 1) {
+      for (let s = 1; s < d.sprint.total; s++) {
+        const leftPct = Math.min(98, Math.round(((s * d.sprint.size) / of) * 1000) / 10);
+        barNotches.push(h('i', { class: 'mx-bar-notch', style: `left:${leftPct}%`, 'aria-hidden': 'true' }));
+      }
+    }
+    const barCls = `mx-bar ${stage}${d && d.streak >= 3 ? ' is-streak' : ''}`;
     return h('div', { class: 'mx-progress' },
       h('p', { class: 'mx-qof' }, fmt(T.qOf, { n, p: p.plan }), ' ', pill, ' ', sprintPill),
       strip,
-      h('div', { class: 'mx-bar ' + stage, role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(of), 'aria-valuenow': String(n), 'aria-label': fmt(T.qOf, { n, p: p.plan }) },
-        h('span', { style: `width:${pc}%` })));
+      h('div', { class: barCls, role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(of), 'aria-valuenow': String(n), 'aria-label': fmt(T.qOf, { n, p: p.plan }) },
+        h('span', { style: `width:${pc}%` }),
+        ...barNotches));
   }
   // the pill's choice: keep scanning first; "generate as is" is never the headline while no strong signal exists
   function scanHint(pill, p) {
@@ -496,6 +523,18 @@
     const callout = (text, extraCls = '') => h('div', { class: `mx-thanks ${stage}${extraCls ? ' ' + extraCls : ''}`, role: 'status' }, h('span', { class: 'mx-spark' }, helix()), h('span', {}, text));
     if (d && d.event) {
       const ev = d.event;
+      if (ev.type === 'unsure_noted') {
+        const msg = L === 'uk'
+          ? `Позначено як «Не впевнений» — чесне калібрування робить вашу карту ДНК точнішою.`
+          : `Marked as uncertain — honest calibration makes your Managerial DNA map more accurate.`;
+        return callout(msg, 'is-event-calm');
+      }
+      if (ev.type === 'skipped_noted') {
+        const msg = L === 'uk'
+          ? `Сценарій пропущено — рухаємося далі до наступної сильної сторони.`
+          : `Scenario skipped — moving forward to map your next strength.`;
+        return callout(msg, 'is-event-calm');
+      }
       if (ev.type === 'sprint_complete') {
         const msg = L === 'uk'
           ? `Спринт ${ev.n} з ${ev.total} завершено! Чудовий темп — можете зробити паузу або перейти до наступного спринту.`
@@ -824,12 +863,12 @@
 
   // Praise-first Custom report (round-relative 0-4 metrics, visual DNA card + PNG download, top 3-4 strengths,
   // observed competencies list, and opt-in "Want to see areas to grow?" drawer). Fully localized in current UI language L.
-  function downloadCustomCardPng(sc, displayName) {
+  function renderCustomCardCanvas(sc, displayName) {
     const W = 1200, H = 630;
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
-    if (!g) return;
+    if (!g) return null;
     const bg = g.createLinearGradient(0, 0, W, H);
     bg.addColorStop(0, '#05080F'); bg.addColorStop(1, '#0C1628');
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
@@ -933,10 +972,24 @@
 
     g.fillStyle = '#6B82A1'; g.font = '500 14px "JetBrains Mono", monospace';
     g.fillText('mykola.pp.ua/challenge/express/', 56, H - 46);
+    return cv;
+  }
+
+  function downloadCustomCardPng(sc, displayName) {
+    const cv = renderCustomCardCanvas(sc, displayName);
+    if (!cv) return;
     const a = document.createElement('a');
     a.download = `managerial-dna-${sc.scope_k === 1 ? 'specialist' : 'focused'}.png`;
     a.href = cv.toDataURL('image/png');
     a.click();
+  }
+
+  async function uploadCustomCardJpeg(id, sc, displayName) {
+    const cv = renderCustomCardCanvas(sc, displayName);
+    if (!cv) return;
+    const blob = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.9));
+    if (!blob) return;
+    await fetch(`${API}/attempts/${id}/image?size=wide`, { method: 'POST', credentials: 'include', headers: { 'content-type': 'image/jpeg' }, body: blob }).catch(() => {});
   }
 
   function customReport(id, d) {
@@ -996,7 +1049,7 @@
         h('dt', {}, L === 'uk' ? 'Перевірено компетенцій' : 'Competencies explored'),
         h('dd', {}, String(rs.competencies_explored ?? (c.competencies || []).length))));
 
-    // Visual Praise-First Shareable Card + PNG download (auto-filled from saved account/cookie name)
+    // Visual Praise-First Shareable Card + PNG download + Public /r/<code> certificate link
     let shareBox = '';
     const sc = c.share_card;
     if (sc && (sc.highlights?.length || sc.answered > 0)) {
@@ -1008,6 +1061,67 @@
         if (nameIn.value.trim() !== initialName) persistDisplayName(nameIn.value);
         downloadCustomCardPng(sc, nameIn.value);
       } }, L === 'uk' ? 'Завантажити картку (PNG)' : 'Download DNA card (PNG)');
+
+      const pubSlot = h('div', { class: 'mx-cu-pub' });
+      const pubMsg = h('p', { class: 'note', style: 'margin:6px 0 0;' });
+      let pubState = null;
+      const drawPub = () => {
+        pubSlot.textContent = '';
+        if (!pubState) {
+          const pubBtn = h('button', { type: 'button', class: 'btn ghost', onclick: async () => {
+            const nm = nameIn.value.trim();
+            if (!nm) {
+              pubMsg.textContent = L === 'uk' ? 'Спочатку введіть імʼя для публічного сертифіката.' : 'Enter your name first to publish a public link.';
+              nameIn.focus();
+              return;
+            }
+            pubBtn.disabled = true;
+            pubMsg.textContent = L === 'uk' ? 'Публікуємо посилання...' : 'Publishing public link...';
+            persistDisplayName(nm);
+            const r = await api('POST', `/attempts/${id}/public`, { name: nm, show_name: true, searchable: true, locale: L });
+            if (r.status === 200 && r.data.public) {
+              pubState = r.data.public;
+              await uploadCustomCardJpeg(id, sc, nm);
+              pubMsg.textContent = L === 'uk' ? 'Публічне посилання активовано.' : 'Public link is live.';
+              drawPub();
+            } else {
+              pubBtn.disabled = false;
+              pubMsg.textContent = L === 'uk' ? 'Не вдалося опублікувати посилання.' : 'Could not publish public link.';
+            }
+          } }, L === 'uk' ? 'Створити публічне посилання' : 'Publish public link');
+          pubSlot.append(pubBtn);
+          return;
+        }
+        const fullUrl = `${location.origin}${L === 'uk' ? '/uk' : ''}${pubState.path}`;
+        const linkEl = h('a', { href: fullUrl, target: '_blank', rel: 'noopener', class: 'mono-num' }, fullUrl);
+        const copyBtn = h('button', { type: 'button', class: 'btn ghost', onclick: async () => {
+          try { await navigator.clipboard.writeText(fullUrl + '?src=link'); } catch (_) {}
+          pubMsg.textContent = L === 'uk' ? 'Посилання скопійовано.' : 'Link copied.';
+        } }, L === 'uk' ? 'Копіювати посилання' : 'Copy link');
+        const searchChk = h('input', { type: 'checkbox', checked: pubState.searchable ? 'checked' : null });
+        searchChk.checked = !!pubState.searchable;
+        searchChk.onchange = async () => {
+          const r = await api('POST', `/attempts/${id}/public`, { searchable: searchChk.checked });
+          if (r.status === 200 && r.data.public) pubState = r.data.public;
+        };
+        const offBtn = h('button', { type: 'button', class: 'linkbtn mx-quiet', onclick: async () => {
+          const r = await api('DELETE', `/attempts/${id}/public`);
+          if (r.status === 200) {
+            pubState = null;
+            pubMsg.textContent = L === 'uk' ? 'Публічне посилання вимкнено.' : 'Public link turned off.';
+            drawPub();
+          }
+        } }, L === 'uk' ? 'Вимкнути посилання' : 'Turn off link');
+        pubSlot.append(
+          h('div', { class: 'mx-share-row', style: 'margin-top:8px;' }, linkEl, copyBtn, offBtn),
+          h('label', { class: 'note', style: 'display:inline-flex;gap:6px;align-items:center;margin-top:6px;' },
+            searchChk, L === 'uk' ? 'Дозволити пошуковим системам індексувати цю сторінку' : 'Allow search engines to index this page'));
+      };
+      drawPub();
+      api('GET', `/attempts/${id}/public`).then((r) => {
+        if (r.status === 200 && r.data && r.data.public) { pubState = r.data.public; drawPub(); }
+      });
+
       const cardEyebrow = sc.scope_k === 1
         ? (L === 'uk' ? 'КАРТКА СПЕЦІАЛІСТА ДОМЕНУ' : 'DOMAIN SPECIALIST CARD')
         : (L === 'uk' ? `ФОКУСОВАНА ДНК · ${sc.scope_k} ДОМЕНІВ` : `FOCUSED DNA · ${sc.scope_k} DOMAINS`);
@@ -1017,7 +1131,9 @@
         h('p', { class: 'note' }, L === 'uk'
           ? 'Картка показує лише ваші сильні сторони та прогрес. Зони для росту лишаються приватними.'
           : 'This card highlights your strengths and progress only. Growth opportunities stay private.'),
-        h('div', { class: 'acc-cert-bar' }, nameIn, dlBtn));
+        h('div', { class: 'acc-cert-bar' }, nameIn, dlBtn),
+        pubSlot,
+        pubMsg);
     }
 
     // Flexible Top 3-4 Highlighted Strengths (clean, no repetitive domain name on 1-domain runs)
