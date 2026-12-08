@@ -40,6 +40,29 @@
   const NAME = { google: 'Google', telegram: 'Telegram' };
   const startAuth = (p, cls) => el('a', { class: cls, href: `/api/auth/${p}/start?return=${encodeURIComponent(ret || location.pathname)}` }, T[p]);
   const postAuth = (path) => fetch('/api/auth/' + path, { method: 'POST', credentials: 'same-origin' }).then((r) => r.ok);
+  const startQuickSession = async (btn, { domainId, difficulty }) => {
+    if (!btn || btn.disabled) return;
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = L === 'uk' ? 'Запуск…' : 'Starting…';
+    try {
+      const r = await fetch('/api/challenge/express/attempts', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ locale: L, plan: 'custom-10-v1', domains: [domainId], difficulty }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok && data.attempt_id) {
+        location.href = `${PRE}/challenge/express/#a=${data.attempt_id}`;
+        return;
+      }
+    } catch (e) { /* fallback below */ }
+    btn.disabled = false;
+    btn.textContent = orig;
+    const fallbackDiff = difficulty === 'retry' ? 'balanced' : difficulty;
+    location.href = `${PRE}/challenge/express/?domains=${encodeURIComponent(domainId)}&difficulty=${encodeURIComponent(fallbackDiff)}#custom`;
+  };
   const fmt = (s, map) => String(s || '').replace(/\{(\w+)\}/g, (_, k) => (map[k] ?? ''));
   const fmtDate = (iso) => {
     if (!iso) return '';
@@ -476,8 +499,13 @@
       const d = profile.domains.find((x) => x.id === domId);
       if (!d) return;
       inspector.replaceChildren();
+      const deltaTitle = d.delta !== null && d.delta < 0
+        ? (L === 'uk'
+            ? 'Уточнено після складніших сценаріїв — повторіть помилки, щоб повернути зростання.'
+            : 'Calibrated after harder scenarios — retry missed scenarios to raise your level.')
+        : null;
       const deltaBadge = d.delta !== null && d.delta !== 0
-        ? el('span', { class: `acc-delta ${d.delta > 0 ? 'is-up' : 'is-down'}` }, `${d.delta > 0 ? '+' : ''}${Number(d.delta).toFixed(1)}`)
+        ? el('span', { class: `acc-delta ${d.delta > 0 ? 'is-up' : 'is-down'}`, title: deltaTitle }, `${d.delta > 0 ? '+' : ''}${Number(d.delta).toFixed(1)}`)
         : '';
 
       const sealTag = d.depth_seal && SEAL_LABELS[d.depth_seal]
@@ -498,17 +526,44 @@
         )
       );
 
-      if (d.ceiling_reason === 'easy_only') {
-        const msg = L === 'uk'
-          ? 'Розминка (L1–L2) підіймає рівень до Середнього (2.4). Пройдіть збалансовані або складні сценарії, щоб відкрити Високий (2.5+).'
-          : 'Warm-up (L1–L2) builds up to Mid (2.4). Answer Balanced or Challenge scenarios to unlock High (2.5+).';
-        inspector.append(el('p', { class: 'acc-unlock-hint is-warmup' }, msg));
-      } else if (d.ceiling_reason === 'needs_hard') {
+      if (d.ceiling_reason === 'easy_only' || d.ceiling_reason === 'needs_hard') {
+        const isWarmup = d.ceiling_reason === 'easy_only';
         const need = Math.max(1, 2 - (d.hard_strong_families || 0));
-        const msg = L === 'uk'
-          ? `Пройдіть ще ${need} складних (L4–L5) або 1 письмовий сценарій, щоб відкрити Екстраординарний рівень (3.5–4.0).`
-          : `Pass ${need} more Hard (L4–L5) or 1 written scenario to unlock Extraordinary (3.5–4.0).`;
-        inspector.append(el('p', { class: 'acc-unlock-hint is-hard' }, msg));
+        const msg = isWarmup
+          ? (L === 'uk'
+              ? 'Розминка (L1–L2) підіймає рівень до Середнього (2.4). Пройдіть складніші сценарії, щоб відкрити Високий (2.5+).'
+              : 'Warm-up (L1–L2) builds up to Mid (2.4). Answer harder scenarios to unlock High (2.5+).')
+          : (L === 'uk'
+              ? `Пройдіть ще ${need} складних (L4–L5) або 1 письмовий сценарій, щоб відкрити Екстраординарний рівень (3.5–4.0).`
+              : `Pass ${need} more Hard (L4–L5) or 1 written scenario to unlock Extraordinary (3.5–4.0).`);
+        const chBtn = el('button', {
+          type: 'button',
+          class: 'btn acc-inline-btn',
+          onclick: () => startQuickSession(chBtn, { domainId: d.id, difficulty: 'challenge' }),
+        }, L === 'uk' ? 'Швидкий виклик L4–L5 (до 10)' : 'Try quick challenge L4–L5');
+        inspector.append(
+          el('div', { class: `acc-unlock-hint ${isWarmup ? 'is-warmup' : 'is-hard'}` },
+            el('span', {}, msg),
+            chBtn
+          )
+        );
+      }
+
+      if (d.delta !== null && d.delta < 0) {
+        const calibMsg = L === 'uk'
+          ? `Уточнено на ${Number(d.delta).toFixed(1)} після складніших сценаріїв — точніші дані зміцнюють карту.`
+          : `Calibrated by ${Number(d.delta).toFixed(1)} after harder scenarios — sharper data strengthens your map.`;
+        const retryBtn = el('button', {
+          type: 'button',
+          class: 'btn ghost acc-inline-btn',
+          onclick: () => startQuickSession(retryBtn, { domainId: d.id, difficulty: 'retry' }),
+        }, L === 'uk' ? 'Повторити помилки (до 10)' : 'Retry missed scenarios');
+        inspector.append(
+          el('div', { class: 'acc-calib-hint' },
+            el('span', {}, calibMsg),
+            retryBtn
+          )
+        );
       }
 
       if (d.top_units?.length) {
@@ -548,18 +603,10 @@
         );
       }
 
-      const ctaButtons = [
-        el('a', { class: 'btn ghost', href: `${PRE}/challenge/express/?domains=${encodeURIComponent(d.id)}#custom` }, fmt(T.trainDomain, { d: d.name?.[L] || d.id })),
-      ];
-      if (d.ceiling_reason === 'needs_hard' || d.ceiling_reason === 'easy_only') {
-        const chLabel = L === 'uk' ? 'Виклик L4–L5' : 'Challenge L4–L5';
-        ctaButtons.unshift(
-          el('a', { class: 'btn', href: `${PRE}/challenge/express/?domains=${encodeURIComponent(d.id)}&difficulty=challenge#custom` }, chLabel)
-        );
-      }
-
       inspector.append(
-        el('p', { class: 'cta-row', style: 'margin-top:14px' }, ...ctaButtons)
+        el('div', { class: 'acc-insp-foot' },
+          el('a', { class: 'btn ghost', href: `${PRE}/challenge/express/?domains=${encodeURIComponent(d.id)}#custom` }, fmt(T.trainDomain, { d: d.name?.[L] || d.id }))
+        )
       );
     };
 
