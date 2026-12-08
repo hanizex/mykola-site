@@ -780,7 +780,8 @@
     }
     settings.append(el('p', { class: 'cta-row' },
       el('a', { class: 'btn', href: ret || `${PRE}/challenge/express/` }, ret ? T.back : T.toExpress),
-      el('a', { class: 'btn ghost', href: `${PRE}/` }, T.toSite)
+      el('a', { class: 'btn ghost', href: `${PRE}/` }, T.toSite),
+      me.owner ? el('a', { class: 'btn ghost', href: '/admin/item-stats/' }, 'Item Stats (Admin)') : null
     ));
     const ask = el('p', { class: 'note', hidden: '' });
     const out = (path) => async () => { const ok = await postAuth(path); draw(ok ? T.done : T.err); };
