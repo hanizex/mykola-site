@@ -277,24 +277,36 @@
     const all = cu.domains.map((d) => d.id);
     const qDoms = (new URLSearchParams(location.search).get('domains') || '').split(',').map((s) => s.trim()).filter((id) => all.includes(id));
     const sel = new Set(qDoms.length ? qDoms : all);
-    let plan = 'custom-30-v1', supplyN = null, ask = 0;
+    let plan = 'custom-30-v1', difficulty = 'balanced', supplyN = null, matchN = null, ask = 0;
+    const DIFFS = L === 'uk'
+      ? [['balanced', 'Збалансовано (L1–L5)'], ['warmup', 'Розминка (L1–L2)'], ['challenge', 'Виклик (L4–L5)']]
+      : [['balanced', 'Balanced (L1–L5)'], ['warmup', 'Warm-up (L1–L2)'], ['challenge', 'Challenge (L4–L5)']];
+    const diffLabel = L === 'uk' ? 'Складність' : 'Difficulty';
     const chip = (label, on, onclick) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(on), onclick }, label);
     const chips = h('div', { class: 'chips mx-cu-row', role: 'group', 'aria-label': T.cuH });
     const grid = h('div', { class: 'chips mx-cu-row', role: 'group', 'aria-labelledby': 'mx-cu-dl' });
     const lens = h('div', { class: 'chips mx-cu-row', role: 'group', 'aria-labelledby': 'mx-cu-ll' });
+    const diffs = h('div', { class: 'chips mx-cu-row', role: 'group', 'aria-labelledby': 'mx-cu-diffl' });
     const info = h('p', { class: 'note', 'aria-live': 'polite' });
     const go = h('button', { class: 'btn', type: 'button' }, T.cuStart);
     const picked = () => all.filter((x) => sel.has(x));
     const budget = () => (cu.plans.find((p) => p.version === plan) || {}).items;
     const tell = () => {
-      info.textContent = !sel.size ? T.cuNone : supplyN === 0 ? T.cuNoSupply : supplyN === null ? '' : fmt(T.cuSupply, { f: supplyN }) + (budget() && supplyN < budget() ? ' ' + T.cuSupplyShort : '');
+      const extraDiff = difficulty !== 'balanced' && matchN !== null
+        ? (L === 'uk' ? ` (${matchN} на цьому рівні)` : ` (${matchN} at this level)`)
+        : '';
+      info.textContent = !sel.size ? T.cuNone : supplyN === 0 ? T.cuNoSupply : supplyN === null ? '' : fmt(T.cuSupply, { f: supplyN }) + extraDiff + (budget() && supplyN < budget() ? ' ' + T.cuSupplyShort : '');
       go.disabled = !sel.size || supplyN === 0;
     };
     const count = async () => {
-      const n = ++ask; supplyN = null; tell();
+      const n = ++ask; supplyN = null; matchN = null; tell();
       if (!sel.size) return;
-      const r = await api('GET', `/custom/supply?domains=${picked().join(',')}&locale=${L}`);
-      if (n === ask) { supplyN = r.status === 200 ? r.data.families : null; tell(); }
+      const r = await api('GET', `/custom/supply?domains=${picked().join(',')}&locale=${L}&difficulty=${difficulty}`);
+      if (n === ask) {
+        supplyN = r.status === 200 ? r.data.families : null;
+        matchN = r.status === 200 && r.data.matching_families !== undefined ? r.data.matching_families : null;
+        tell();
+      }
     };
     const set = (ids) => { sel.clear(); ids.forEach((x) => sel.add(x)); draw(); count(); };
     const draw = () => {
@@ -303,16 +315,17 @@
         chip(T.cuPresets.manual, false, () => { set([]); grid.querySelector('button')?.focus(); }));
       grid.replaceChildren(...cu.domains.map((d) => chip(d.name[L] || d.name.en, sel.has(d.id), () => { if (sel.has(d.id)) sel.delete(d.id); else sel.add(d.id); draw(); count(); })));
       lens.replaceChildren(...cu.plans.map((p) => chip(T.cuLengths[p.version] || p.version, p.version === plan, () => { plan = p.version; draw(); tell(); })));
+      diffs.replaceChildren(...DIFFS.map(([k, label]) => chip(label, difficulty === k, () => { difficulty = k; draw(); count(); })));
     };
     go.addEventListener('click', async () => {
       go.disabled = true;
-      const r = await api('POST', '/attempts', { locale: L, plan, domains: picked(), ...takeSrc() });
+      const r = await api('POST', '/attempts', { locale: L, plan, domains: picked(), difficulty, ...takeSrc() });
       if (r.status !== 200) { go.disabled = false; info.textContent = r.data.error === 'no_supply' ? T.cuNoSupply : T.error; return; }
       keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;
     });
     draw(); count();
     const sec = h('section', { class: 'mx-std mx-cu', id: 'custom', 'aria-labelledby': 'mx-cu-h' }, h('p', { class: 'mx-std-tag' }, T.cuTag), h('h3', { id: 'mx-cu-h' }, T.cuH), say(T.cuText),
-      chips, h('p', { class: 'mx-cu-label', id: 'mx-cu-dl' }, T.cuDomainsLabel), grid, h('p', { class: 'mx-cu-label', id: 'mx-cu-ll' }, T.cuLengthLabel), lens, info, h('p', { class: 'mx-start' }, go));
+      chips, h('p', { class: 'mx-cu-label', id: 'mx-cu-dl' }, T.cuDomainsLabel), grid, h('p', { class: 'mx-cu-label', id: 'mx-cu-ll' }, T.cuLengthLabel), lens, h('p', { class: 'mx-cu-label', id: 'mx-cu-diffl' }, diffLabel), diffs, info, h('p', { class: 'mx-start' }, go));
     if (location.hash === '#custom' || qDoms.length) setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
     return sec;
   }
