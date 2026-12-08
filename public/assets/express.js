@@ -750,40 +750,73 @@
     for (let y = 0; y < H; y += 48) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
     g.strokeStyle = 'rgba(0, 229, 255, 0.4)'; g.lineWidth = 2; g.strokeRect(24, 24, W - 48, H - 48);
 
-    const eyebrow = sc.scope_k === 1
-      ? (L === 'uk' ? `МЕНЕДЖЕРСЬКА ДНК · СПЕЦІАЛІСТ ДОМЕНУ` : `MANAGERIAL DNA · DOMAIN SPECIALIST`)
-      : (L === 'uk' ? `МЕНЕДЖЕРСЬКА ДНК · ФОКУСОВАНИЙ ПРОФІЛЬ (${sc.scope_k} ДОМЕНІВ)` : `MANAGERIAL DNA · FOCUSED PROFILE (${sc.scope_k} DOMAINS)`);
+    const singleDom = sc.scope_k === 1 && sc.domains && sc.domains[0];
+    const eyebrow = singleDom
+      ? (L === 'uk'
+          ? `МЕНЕДЖЕРСЬКА ДНК · СПЕЦІАЛІСТ ДОМЕНУ · ${String(sc.domains[0]).toUpperCase()}`
+          : `MANAGERIAL DNA · DOMAIN SPECIALIST · ${String(sc.domains[0]).toUpperCase()}`)
+      : (L === 'uk'
+          ? `МЕНЕДЖЕРСЬКА ДНК · ФОКУСОВАНИЙ ПРОФІЛЬ (${sc.scope_k} ДОМЕНІВ)`
+          : `MANAGERIAL DNA · FOCUSED PROFILE (${sc.scope_k} DOMAINS)`);
     g.fillStyle = '#00E5FF'; g.font = '600 15px "JetBrains Mono", monospace';
-    g.fillText(eyebrow, 56, 74);
+    g.fillText(eyebrow.slice(0, 74), 56, 74);
 
     g.fillStyle = '#F2F6FC'; g.font = '700 40px "Exo 2", sans-serif';
     const heading = (displayName || '').trim() || sc.bold_title || (sc.domains && sc.domains[0]) || 'Managerial DNA';
     g.fillText(heading.slice(0, 42), 56, 126);
 
     g.fillStyle = '#9BB0CC'; g.font = '500 18px Inter, sans-serif';
-    const scopeTxt = sc.scope_k === 1 ? (sc.domains[0] || '') : sc.domains.slice(0, 4).join(' · ');
+    const ansN = sc.answered || 0;
+    const strN = sc.strong_count || 0;
+    const cmpN = sc.competencies_explored || 0;
+    const diffIntroUk = sc.difficulty === 'challenge'
+      ? `Челендж із ${ansN} найскладніших питань.`
+      : sc.difficulty === 'warmup'
+        ? `Розминка з ${ansN} питань.`
+        : sc.difficulty === 'retry'
+          ? `Фокусний повтор ${ansN} питань.`
+          : `Фокусна сесія з ${ansN} питань.`;
+    const diffIntroEn = sc.difficulty === 'challenge'
+      ? `Highest-difficulty challenge (${ansN} scenarios).`
+      : sc.difficulty === 'warmup'
+        ? `Warm-up session (${ansN} scenarios).`
+        : sc.difficulty === 'retry'
+          ? `Focused review (${ansN} scenarios).`
+          : `Focused session (${ansN} scenarios).`;
     const statTxt = L === 'uk'
-      ? `${scopeTxt}  ·  ${sc.strong_count} сильних відповідей  ·  ${sc.competencies_explored} компетенцій`
-      : `${scopeTxt}  ·  ${sc.strong_count} strong answers  ·  ${sc.competencies_explored} competencies`;
+      ? `${diffIntroUk} Виявлено ${strN} сильних відповідей та ${cmpN} компетенцій`
+      : `${diffIntroEn} ${strN} strong answers & ${cmpN} competencies identified`;
     g.fillText(statTxt.slice(0, 92), 56, 162);
 
-    // Level badge top-right (points + word band, no denominator comparison)
+    // Level badge top-right (centered text, points + word band, no denominator comparison)
     if (sc.level !== null && sc.level !== undefined) {
       const bandWord = (L === 'uk'
         ? { extraordinary: 'ЕКСТРАОРДИНАРНИЙ', high: 'ВИСОКИЙ', developing: 'РОЗВИВАЄТЬСЯ', starter: 'БАЗОВИЙ', unproven: 'ПОЧАТКОВИЙ' }
         : { extraordinary: 'EXTRAORDINARY', high: 'HIGH', developing: 'DEVELOPING', starter: 'STARTER', unproven: 'EARLY' }
       )[sc.band] || '';
-      g.fillStyle = 'rgba(16, 28, 48, 0.92)'; g.fillRect(928, 56, 216, 110);
+      const bx = 928, by = 56, bw = 216, bh = 110, bcx = bx + bw / 2;
+      g.fillStyle = 'rgba(16, 28, 48, 0.92)'; g.fillRect(bx, by, bw, bh);
       g.strokeStyle = sc.level >= 3.5 ? '#a855f7' : sc.level >= 2.5 ? '#f5b700' : '#00E5FF';
-      g.lineWidth = 2; g.strokeRect(928, 56, 216, 110);
+      g.lineWidth = 2; g.strokeRect(bx, by, bw, bh);
+      g.textAlign = 'center';
       g.fillStyle = '#9BB0CC'; g.font = '600 12px "JetBrains Mono", monospace';
-      g.fillText(L === 'uk' ? 'РІВЕНЬ РАУНДУ' : 'SESSION LEVEL', 950, 84);
+      g.fillText(L === 'uk' ? 'РІВЕНЬ РАУНДУ' : 'SESSION LEVEL', bcx, 84);
       g.fillStyle = '#F2F6FC'; g.font = '700 36px "Exo 2", sans-serif';
-      g.fillText(`${Number(sc.level).toFixed(1)}`, 950, 126);
+      g.fillText(`${Number(sc.level).toFixed(1)}`, bcx, 126);
       g.fillStyle = sc.level >= 3.5 ? '#c084fc' : sc.level >= 2.5 ? '#f5b700' : '#00E5FF';
       g.font = '600 13px "JetBrains Mono", monospace';
-      g.fillText(bandWord, 950, 150);
+      g.fillText(bandWord, bcx, 150);
+      g.textAlign = 'left';
     }
+
+    // Helper: turn Ukrainian infinitive ("Порівнювати...") into "Вміє порівнювати..." for natural certificate phrasing
+    const phraseUk = (s) => {
+      const txt = String(s || '').trim();
+      if (L !== 'uk' || !txt || /^Вміє\s/i.test(txt)) return txt;
+      const m = txt.match(/^([А-ЯІЇЄҐ][а-яіїєґ']+(?:ти|тися|тись))(\s|,|$)/);
+      if (!m) return txt;
+      return 'Вміє ' + txt[0].toLowerCase() + txt.slice(1);
+    };
 
     // Top 3-4 highlighted strengths (strengths only, never weaknesses)
     const items = (sc.highlights || []).slice(0, 4);
@@ -800,7 +833,7 @@
       g.font = '600 12px "JetBrains Mono", monospace';
       g.fillText(badge, x + 18, y + 30);
       g.fillStyle = '#F2F6FC'; g.font = '600 18px Inter, sans-serif';
-      const words = String(it.statement || '').split(' ');
+      const words = phraseUk(it.statement).split(' ');
       let line = '', ly = y + 64;
       for (const w of words) {
         const test = line ? line + ' ' + w : w;
