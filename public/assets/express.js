@@ -275,9 +275,11 @@
   const CU_PRESETS = { all: null, people: ['PTM', 'LI', 'STM', 'CN'], strategy: ['SM', 'FCM', 'PVM', 'IE'], delivery: ['PRM', 'EDM', 'POM', 'QM', 'RIM'] };
   function customBox(cu) {
     const all = cu.domains.map((d) => d.id);
-    const qDoms = (new URLSearchParams(location.search).get('domains') || '').split(',').map((s) => s.trim()).filter((id) => all.includes(id));
+    const qParams = new URLSearchParams(location.search);
+    const qDoms = (qParams.get('domains') || '').split(',').map((s) => s.trim()).filter((id) => all.includes(id));
+    const qDiff = qParams.get('difficulty');
     const sel = new Set(qDoms.length ? qDoms : all);
-    let plan = 'custom-30-v1', difficulty = 'balanced', supplyN = null, matchN = null, ask = 0;
+    let plan = 'custom-30-v1', difficulty = ['balanced', 'warmup', 'challenge'].includes(qDiff) ? qDiff : 'balanced', supplyN = null, matchN = null, ask = 0;
     const DIFFS = L === 'uk'
       ? [['balanced', 'Збалансовано (L1–L5)'], ['warmup', 'Розминка (L1–L2)'], ['challenge', 'Виклик (L4–L5)']]
       : [['balanced', 'Balanced (L1–L5)'], ['warmup', 'Warm-up (L1–L2)'], ['challenge', 'Challenge (L4–L5)']];

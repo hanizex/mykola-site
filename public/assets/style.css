@@ -2705,6 +2705,19 @@ a.acc-cert-pill { cursor: pointer; border-color: var(--accent-primary, var(--acc
 .acc-seal.is-complete { border-color: #a855f7; color: #a855f7; font-weight: 700; }
 .acc-seal.is-deep { border-color: #f5b700; color: #f5b700; }
 .acc-seal.is-mapped { border-color: var(--accent-primary, var(--accent)); color: var(--accent-primary, var(--accent)); }
+.acc-unlock-hint {
+  margin: 0 0 12px;
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  border-left: 2px solid #a855f7;
+  background: rgba(168, 85, 247, 0.08);
+  color: var(--text-primary, var(--ink));
+}
+.acc-unlock-hint.is-warmup {
+  border-left-color: #f5b700;
+  background: rgba(245, 183, 0, 0.08);
+}
 
 @media (max-width: 860px) {
   .acc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
