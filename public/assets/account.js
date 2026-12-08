@@ -273,15 +273,15 @@
     return svg;
   }
 
-  // Generate downloadable cumulative DNA card PNG (praise-first: strengths only, never weaknesses)
-  function downloadCumulativeCard(profile, displayName) {
+  // Render cumulative DNA card canvas (1200x630, praise-first: strengths only, never weaknesses, no avatars)
+  function renderCumulativeCardCanvas(profile, displayName) {
     const W = 1200;
     const H = 630;
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) return null;
 
     // Background gradient (Oblivion HUD dark theme)
     const bg = ctx.createLinearGradient(0, 0, W, H);
@@ -392,11 +392,87 @@
     ctx.fillStyle = '#6D85A8';
     ctx.font = '500 15px "JetBrains Mono", monospace';
     ctx.fillText(`mykola.pp.ua/challenge/express/  ·  ${fmtDate(new Date().toISOString())}`, 56, H - 48);
+    return canvas;
+  }
 
+  function downloadCumulativeCard(profile, displayName) {
+    const canvas = renderCumulativeCardCanvas(profile, displayName);
+    if (!canvas) return;
     const a = document.createElement('a');
     a.download = 'managerial-dna-profile.png';
     a.href = canvas.toDataURL('image/png');
     a.click();
+  }
+
+  async function uploadCumulativeCardJpeg(profile, displayName) {
+    const canvas = renderCumulativeCardCanvas(profile, displayName);
+    if (!canvas) return;
+    const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.9));
+    if (!blob) return;
+    await fetch('/api/challenge/express/profile/image?size=wide', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'image/jpeg' },
+      body: blob,
+    }).catch(() => {});
+  }
+
+  function renderTimelineChart(timeline) {
+    const pts = (timeline || []).filter((p) => p && Number.isFinite(Number(p.score)));
+    if (pts.length < 2) return null;
+    const W = 320, H = 96, padL = 24, padR = 12, padT = 12, padB = 22;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const xAt = (i) => padL + (pts.length === 1 ? plotW / 2 : (i / (pts.length - 1)) * plotW);
+    const yAt = (v) => padT + plotH - (Math.max(0, Math.min(4, Number(v))) / 4) * plotH;
+
+    const svg = svgEl('svg', {
+      viewBox: `0 0 ${W} ${H}`,
+      style: 'width:100%;height:auto;display:block;overflow:visible;',
+      role: 'img',
+      'aria-label': L === 'uk' ? 'Динаміка зростання рівня домену' : 'Domain growth timeline chart',
+    });
+
+    // Horizontal scale guides (1, 2, 3, 4)
+    [1, 2, 3, 4].forEach((lv) => {
+      const y = yAt(lv).toFixed(1);
+      svg.append(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: 'rgba(148,163,184,0.22)', 'stroke-width': '1', 'stroke-dasharray': lv === 3 ? '3 2' : null }));
+      svg.append(svgEl('text', { x: padL - 6, y: (Number(y) + 3).toFixed(1), 'text-anchor': 'end', fill: 'var(--muted, #94a3b8)', 'font-size': '9', 'font-family': 'var(--mono, monospace)' }, String(lv)));
+    });
+
+    const coords = pts.map((p, i) => [xAt(i), yAt(p.score)]);
+    const linePath = coords.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+    const areaPath = `${linePath} L${coords[coords.length - 1][0].toFixed(1)},${(padT + plotH).toFixed(1)} L${coords[0][0].toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+
+    svg.append(svgEl('path', { d: areaPath, fill: 'rgba(56,189,248,0.14)' }));
+    svg.append(svgEl('path', { d: linePath, fill: 'none', stroke: '#38bdf8', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+
+    pts.forEach((p, i) => {
+      const [x, y] = coords[i];
+      const isLast = i === pts.length - 1;
+      const dot = svgEl('circle', {
+        cx: x.toFixed(1), cy: y.toFixed(1), r: isLast ? '4' : '3',
+        fill: isLast ? '#f59e0b' : '#38bdf8', stroke: '#0f172a', 'stroke-width': '1',
+      });
+      dot.append(svgEl('title', {}, `${p.date || ''} · ${T.modes?.[p.mode] || p.mode} · ${Number(p.score).toFixed(1)}`));
+      svg.append(dot);
+    });
+
+    // First & last date labels
+    const firstDate = pts[0].date ? pts[0].date.slice(5) : '';
+    const lastDate = pts[pts.length - 1].date ? pts[pts.length - 1].date.slice(5) : '';
+    svg.append(svgEl('text', { x: padL, y: H - 4, fill: 'var(--muted, #94a3b8)', 'font-size': '9', 'font-family': 'var(--mono, monospace)' }, firstDate));
+    svg.append(svgEl('text', { x: W - padR, y: H - 4, 'text-anchor': 'end', fill: 'var(--muted, #94a3b8)', 'font-size': '9', 'font-family': 'var(--mono, monospace)' }, lastDate));
+
+    const firstVal = Number(pts[0].score);
+    const lastVal = Number(pts[pts.length - 1].score);
+    const diff = Math.round((lastVal - firstVal) * 10) / 10;
+    const summaryTxt = L === 'uk'
+      ? `Динаміка (${pts.length} тестів): ${firstVal.toFixed(1)} → ${lastVal.toFixed(1)}${diff > 0 ? ` (+${diff.toFixed(1)})` : ''}`
+      : `Growth timeline (${pts.length} tests): ${firstVal.toFixed(1)} → ${lastVal.toFixed(1)}${diff > 0 ? ` (+${diff.toFixed(1)})` : ''}`;
+
+    return el('div', { class: 'acc-timeline', style: 'margin:12px 0 10px;padding:10px 12px;border:1px solid var(--line, rgba(148,163,184,.25));border-radius:10px;background:rgba(15,23,42,.04);' },
+      el('p', { class: 'note', style: 'margin:0 0 6px;font-size:.82rem;font-weight:600;' }, summaryTxt),
+      svg);
   }
 
   function renderProfile(profile, savedName = '') {
@@ -493,6 +569,114 @@
         )
       : '';
 
+    // Shareable public cumulative /account/ DNA URL controls
+    const pubBar = el('div', { class: 'acc-pub-bar', style: 'margin-top:10px;' });
+    const pubMsg = el('p', { class: 'note', style: 'margin:6px 0 0;' });
+    let pubState = null;
+    const drawPub = () => {
+      pubBar.replaceChildren();
+      if (!pubState) {
+        const pubBtn = el('button', {
+          type: 'button',
+          class: 'btn ghost',
+          onclick: async () => {
+            const nm = nameInput.value.trim();
+            if (!nm) {
+              pubMsg.textContent = L === 'uk' ? 'Спочатку введіть імʼя для публічного профілю.' : 'Enter your name first to publish your public DNA link.';
+              nameInput.focus();
+              return;
+            }
+            pubBtn.disabled = true;
+            pubMsg.textContent = L === 'uk' ? 'Публікуємо посилання...' : 'Publishing public DNA link...';
+            persistDisplayName(nm);
+            const r = await fetch('/api/challenge/express/profile/public', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ name: nm, show_name: true, searchable: true, locale: L }),
+            });
+            const d = r.ok ? await r.json() : null;
+            if (d?.public) {
+              pubState = d.public;
+              await uploadCumulativeCardJpeg(profile, nm);
+              pubMsg.textContent = L === 'uk' ? 'Публічний профіль ДНК активовано.' : 'Public Managerial DNA link is live.';
+              drawPub();
+            } else {
+              pubBtn.disabled = false;
+              pubMsg.textContent = L === 'uk' ? 'Не вдалося опублікувати посилання.' : 'Could not publish public link.';
+            }
+          },
+        }, L === 'uk' ? 'Опублікувати публічний профіль ДНК' : 'Publish public DNA profile');
+        pubBar.append(pubBtn);
+        return;
+      }
+      const fullUrl = `${location.origin}${L === 'uk' ? '/uk' : ''}${pubState.path}`;
+      const linkEl = el('a', { href: fullUrl, target: '_blank', rel: 'noopener', class: 'mono-num' }, fullUrl);
+      const copyBtn = el('button', {
+        type: 'button',
+        class: 'btn ghost',
+        onclick: async () => {
+          try { await navigator.clipboard.writeText(fullUrl + '?src=link'); } catch (_) {}
+          pubMsg.textContent = L === 'uk' ? 'Посилання скопійовано.' : 'Link copied.';
+        },
+      }, L === 'uk' ? 'Копіювати посилання' : 'Copy link');
+      const syncBtn = el('button', {
+        type: 'button',
+        class: 'btn ghost',
+        onclick: async () => {
+          syncBtn.disabled = true;
+          const nm = nameInput.value.trim() || savedName;
+          const r = await fetch('/api/challenge/express/profile/public', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ name: nm, show_name: true, searchable: !!pubState.searchable, locale: L }),
+          });
+          const d = r.ok ? await r.json() : null;
+          if (d?.public) {
+            pubState = d.public;
+            await uploadCumulativeCardJpeg(profile, nm);
+            pubMsg.textContent = L === 'uk' ? 'Публічну картку оновлено.' : 'Public DNA card refreshed.';
+          }
+          syncBtn.disabled = false;
+        },
+      }, L === 'uk' ? 'Оновити картку' : 'Refresh card');
+      const searchChk = el('input', { type: 'checkbox' });
+      searchChk.checked = !!pubState.searchable;
+      searchChk.onchange = async () => {
+        const r = await fetch('/api/challenge/express/profile/public', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ searchable: searchChk.checked }),
+        });
+        const d = r.ok ? await r.json() : null;
+        if (d?.public) pubState = d.public;
+      };
+      const offBtn = el('button', {
+        type: 'button',
+        class: 'linkbtn',
+        onclick: async () => {
+          const r = await fetch('/api/challenge/express/profile/public', { method: 'DELETE', credentials: 'same-origin' });
+          if (r.ok) {
+            pubState = null;
+            pubMsg.textContent = L === 'uk' ? 'Публічне посилання вимкнено.' : 'Public link turned off.';
+            drawPub();
+          }
+        },
+      }, L === 'uk' ? 'Вимкнути' : 'Turn off');
+      pubBar.append(
+        el('div', { class: 'cta-row', style: 'align-items:center;gap:10px;margin:0;' }, linkEl, copyBtn, syncBtn, offBtn),
+        el('label', { class: 'note', style: 'display:inline-flex;gap:6px;align-items:center;margin-top:6px;' },
+          searchChk, L === 'uk' ? 'Дозволити пошуковим системам індексувати цю сторінку' : 'Allow search engines to index this page')
+      );
+    };
+    drawPub();
+    fetch('/api/challenge/express/profile/public', { credentials: 'same-origin', cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d?.public) { pubState = d.public; drawPub(); } })
+      .catch(() => {});
+
     wrap.append(
       el('section', { class: 'panel acc-hero' },
         el('div', { class: 'acc-head-row' },
@@ -510,7 +694,9 @@
           certBtn,
           el('a', { class: 'btn ghost', href: strengthenUrl }, T.strengthenCta),
           hintIcon(T.certPrivacy)
-        )
+        ),
+        pubBar,
+        pubMsg
       )
     );
 
@@ -549,6 +735,9 @@
           el('div', {}, el('span', {}, T.mCov), el('strong', {}, `${d.units_observed}/${d.units_total}`))
         )
       );
+
+      const chart = renderTimelineChart(d.timeline);
+      if (chart) inspector.append(chart);
 
       if (d.ceiling_reason === 'easy_only' || d.ceiling_reason === 'needs_hard') {
         const isWarmup = d.ceiling_reason === 'easy_only';

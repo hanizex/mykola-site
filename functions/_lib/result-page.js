@@ -81,11 +81,14 @@ ${P.bullets.map((b) => `          <li>${esc(b)}</li>`).join('\n')}
     const first = items[0] || { title: '' };
     const date = new Date(d.date + 'T12:00:00Z').toLocaleDateString(P.dateLocale, { dateStyle: 'long', timeZone: 'UTC' });
     const isCu = d.mode === 'custom';
+    const isCum = d.mode === 'cumulative';
     const cuDom = isCu ? ((uk ? d.domain_label?.uk : d.domain_label?.en) || '') : '';
     const cuTitle = isCu ? ((uk ? d.scope_title?.uk : d.scope_title?.en) || cuDom || first.title) : first.title;
-    const context = isCu
-      ? P.customContext(d.context?.strong_count ?? 0, d.context?.competencies_explored ?? items.length, date)
-      : P.context(d.context.questions, d.context.domains_sampled, d.context.domains_total, date);
+    const context = isCum
+      ? P.cumContext(d.context?.completed_attempts ?? 1, d.context?.questions ?? 0, d.context?.strong_domains ?? items.length, date)
+      : isCu
+        ? P.customContext(d.context?.strong_count ?? 0, d.context?.competencies_explored ?? items.length, date)
+        : P.context(d.context.questions, d.context.domains_sampled, d.context.domains_total, date);
     const summary = items.map((i) => `${i.title} (${i.level}, ${i.sub})`).join('; ');
     // with the card image the card is the summary (its alt text carries it); without it, the list
     const left = d.images && d.images.wide
@@ -98,7 +101,7 @@ ${items.map((i) => `          <li><strong>${esc(i.title)}</strong><br><span clas
       </div>`;
     const self = `${pre}/r/${d.code}`;
     other = uk ? `/r/${d.code}?lang=en` : `/uk/r/${d.code}`;
-    const heading = isCu ? P.customHeading(d.display_name, d.scope_k || 1, cuDom) : P.heading(d.display_name);
+    const heading = isCum ? P.cumHeading(d.display_name) : isCu ? P.customHeading(d.display_name, d.scope_k || 1, cuDom) : P.heading(d.display_name);
     fill = { TITLE: `${d.display_name}: ${cuTitle} | ${P.brand}`, DESC: P.desc,
       URL: url.origin + self, OG_IMAGE: d.images && d.images.wide ? `${url.origin}/r/${d.code}/wide.jpg` : `${url.origin}/assets/og/challenge.png`,
       MAIN: `    <h1 class="r-h1">${esc(heading)}</h1>
