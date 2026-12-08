@@ -74,6 +74,32 @@
   const fmtScore = (v) => (v === null || v === undefined ? 'N/A' : `${Number(v).toFixed(1)} / 4`);
   const scoreRatio = (v) => (v === null || v === undefined ? 0 : Math.max(0, Math.min(1, Number(v) / 4)));
 
+  const SEAL_LABELS = L === 'uk'
+    ? { complete: '👑 Повна ДНК', deep: 'Глибока перевірка', mapped: 'Картовано', sampled: 'Перші сигнали' }
+    : { complete: '👑 Complete DNA', deep: 'Deeply Verified', mapped: 'Mapped', sampled: 'Sampled' };
+
+  const MILESTONE_META = L === 'uk'
+    ? {
+        all_18: ['🧭 18/18 доменів', 'Досліджено всі 18 управлінських доменів'],
+        decisions_50: ['⚡ 50+ рішень', 'Прийнято щонайменше 50 унікальних рішень'],
+        decisions_100: ['⚡ 100+ рішень', 'Прийнято щонайменше 100 унікальних рішень'],
+        decisions_250: ['⚡ 250+ рішень', 'Прийнято щонайменше 250 унікальних рішень'],
+        decisions_500: ['⚡ 500+ рішень', 'Прийнято щонайменше 500 унікальних рішень'],
+        hard_master: ['🔥 Складні L4–L5', 'Підтверджено 3+ сильних складних сценарії (L4–L5)'],
+        written_proof: ['✍️ Письмовий доказ', 'Отримано максимальний 4/4 письмовий бал'],
+        complete_domain: ['👑 Повний домен', '100% компетенцій + письмовий доказ 4/4 у домені'],
+      }
+    : {
+        all_18: ['🧭 All 18 Domains', 'Explored all 18 managerial domains'],
+        decisions_50: ['⚡ 50+ Decisions', 'Completed at least 50 unique scenarios'],
+        decisions_100: ['⚡ 100+ Decisions', 'Completed at least 100 unique scenarios'],
+        decisions_250: ['⚡ 250+ Decisions', 'Completed at least 250 unique scenarios'],
+        decisions_500: ['⚡ 500+ Decisions', 'Completed at least 500 unique scenarios'],
+        hard_master: ['🔥 Hard L4–L5 Proof', 'Passed 3+ strong Hard (L4–L5) scenarios'],
+        written_proof: ['✍️ Written Proof', 'Earned a 4/4 written evaluation'],
+        complete_domain: ['👑 Complete Domain', '100% competencies + 4/4 written proof in a domain'],
+      };
+
   // Compact space-saving hint icon (hover, focus, or tap on mobile)
   document.addEventListener('click', (ev) => {
     if (!ev.target.closest('.acc-hint-wrap')) {
@@ -392,6 +418,34 @@
       ? `${PRE}/challenge/express/?domains=${encodeURIComponent(weakIds.join(','))}#custom`
       : `${PRE}/challenge/express/`;
 
+    // Compact "Latest Run" progress strip (rewards new competencies & Hard proofs even when score holds steady)
+    let highlightsBar = '';
+    const hl = profile.latest_highlights;
+    if (hl) {
+      const parts = [];
+      if (hl.new_competencies > 0) parts.push(L === 'uk' ? `+${hl.new_competencies} нових компетенцій` : `+${hl.new_competencies} competencies confirmed`);
+      if (hl.new_hard_strong > 0) parts.push(L === 'uk' ? `+${hl.new_hard_strong} складних L4–L5` : `+${hl.new_hard_strong} Hard (L4–L5) passed`);
+      if (hl.new_written4 > 0) parts.push(L === 'uk' ? `+${hl.new_written4} письмових 4/4` : `+${hl.new_written4} written 4/4`);
+      if (hl.new_domains > 0) parts.push(L === 'uk' ? `+${hl.new_domains} нових доменів` : `+${hl.new_domains} new domains`);
+      if (hl.domains_leveled_up > 0) parts.push(L === 'uk' ? `${hl.domains_leveled_up} доменів зросли` : `${hl.domains_leveled_up} domains leveled up`);
+      if (parts.length) {
+        const prefix = L === 'uk' ? `Останній ${modeLabel(hl.mode)}:` : `Latest ${modeLabel(hl.mode)}:`;
+        highlightsBar = el('p', { class: 'acc-highlights' },
+          el('strong', {}, prefix),
+          ' ',
+          parts.join(' · ')
+        );
+      }
+    }
+
+    // Compact micro-milestones pill row
+    const msList = (profile.milestones || []).filter((k) => MILESTONE_META[k]);
+    const milestonesRow = msList.length
+      ? el('div', { class: 'acc-milestones' },
+          ...msList.map((k) => el('span', { class: `acc-ms-pill is-${k}`, title: MILESTONE_META[k][1] }, MILESTONE_META[k][0]))
+        )
+      : '';
+
     wrap.append(
       el('section', { class: 'panel acc-hero' },
         el('div', { class: 'acc-head-row' },
@@ -401,6 +455,8 @@
           )
         ),
         kpis,
+        highlightsBar,
+        milestonesRow,
         profile.genes?.length ? genesGrid : '',
         el('div', { class: 'acc-cert-bar' },
           nameInput,
@@ -424,8 +480,15 @@
         ? el('span', { class: `acc-delta ${d.delta > 0 ? 'is-up' : 'is-down'}` }, `${d.delta > 0 ? '+' : ''}${Number(d.delta).toFixed(1)}`)
         : '';
 
+      const sealTag = d.depth_seal && SEAL_LABELS[d.depth_seal]
+        ? el('span', { class: `acc-seal is-${d.depth_seal}` }, SEAL_LABELS[d.depth_seal])
+        : '';
+
       inspector.append(
-        el('p', { class: 'acc-gene-lvl' }, `${d.id} · ${bandLabel(d.band)}${d.confirmed && d.band === 'high' ? ' · ' + T.confirmedTag : ''}`),
+        el('p', { class: 'acc-gene-lvl acc-insp-top' },
+          el('span', {}, `${d.id} · ${bandLabel(d.band)}${d.confirmed && d.band === 'high' ? ' · ' + T.confirmedTag : ''}`),
+          sealTag
+        ),
         el('h3', {}, d.name?.[L] || d.id),
         el('p', { class: 'acc-insp-title' }, d.titles?.bold?.[L] || ''),
         el('div', { class: 'acc-insp-metrics' },
