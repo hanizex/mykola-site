@@ -19,7 +19,7 @@
 
   let data = null;
   let includeSyn = false;
-  const state = { bank: 'all', domain: 'all', diff: 'all', exposure: 'all', search: '', sortBy: 'shown', sortDir: -1 };
+  const state = { bank: 'all', domain: 'all', diff: 'all', exposure: 'all', search: '', sortBy: 'displays', sortDir: -1 };
 
   const fmtPct = (v) => (v === null || v === undefined ? '—' : `${Number(v).toFixed(1)}%`);
 
@@ -52,8 +52,8 @@
         if (state.bank !== 'all' && it.bank !== state.bank) return false;
         if (state.domain !== 'all' && it.domain !== state.domain) return false;
         if (state.diff !== 'all' && String(it.difficulty) !== state.diff) return false;
-        if (state.exposure === 'shown' && it.shown === 0) return false;
-        if (state.exposure === 'unshown' && it.shown > 0) return false;
+        if (state.exposure === 'shown' && it.displays === 0) return false;
+        if (state.exposure === 'unshown' && it.displays > 0) return false;
         if (q && !it.id.toLowerCase().includes(q) && !it.domain.toLowerCase().includes(q)) return false;
         return true;
       })
@@ -66,7 +66,7 @@
   }
 
   function exportCsv(rows) {
-    const cols = ['id', 'bank', 'domain', 'difficulty', 'format', 'layer', 'shown', 'answered', 'skipped', 'not_sure', 'evaluated', 'best', 'strong', 'best_rate', 'strong_rate', 'avg_pct'];
+    const cols = ['id', 'bank', 'domain', 'difficulty', 'format', 'layer', 'displays', 'perfect_rate', 'best_rate', 'strong_rate', 'avg_rate', 'weak_rate', 'skipped', 'not_sure', 'open'];
     const lines = [cols.join(','), ...rows.map((r) => cols.map((c) => JSON.stringify(r[c] ?? '')).join(','))];
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
@@ -81,47 +81,40 @@
     const shownPct = s.total_items ? Math.round((s.shown_items / s.total_items) * 1000) / 10 : 0;
 
     // 1. Top KPI strip
-    const kpis = h('dl', { class: 'mx-head', style: 'margin-bottom:20px;' },
+    const kpis = h('dl', { class: 'mx-head', style: 'margin-bottom:14px;' },
       h('div', {}, h('dt', {}, 'Total catalog items'), h('dd', {}, String(s.total_items))),
       h('div', {}, h('dt', {}, 'Shown / Unshown'), h('dd', {}, `${s.shown_items} / ${s.unshown_items}`, h('span', { class: 'mx-kpi-sub' }, ` (${shownPct}%)`))),
-      h('div', {}, h('dt', {}, 'Total displays'), h('dd', {}, String(s.total_displays))),
-      h('div', {}, h('dt', {}, 'Overall best-answer rate'), h('dd', {}, fmtPct(s.overall_best_rate), h('span', { class: 'mx-kpi-sub' }, ` · Strong ${fmtPct(s.overall_strong_rate)}`)))
+      h('div', {}, h('dt', {}, 'Total displays'), h('dd', {}, String(s.total_displays), h('span', { class: 'mx-kpi-sub' }, ` · Skip ${s.total_skipped} · Open ${s.total_open}`))),
+      h('div', {}, h('dt', {}, 'Perfect / Best (3/4)'), h('dd', {}, `${fmtPct(s.perfect_rate)} / ${fmtPct(s.best_rate)}`, h('span', { class: 'mx-kpi-sub' }, ` · Strong ${fmtPct(s.strong_rate)}`)))
     );
 
-    // 2. Bank + Difficulty summary tables
-    const bankRows = ['express', 'standard', 'deep'].filter((k) => data.by_bank[k]).map((k) => {
-      const b = data.by_bank[k];
-      return h('tr', {},
-        h('td', {}, h('strong', {}, k.toUpperCase())),
-        h('td', { class: 'mono-num' }, String(b.total)),
-        h('td', { class: 'mono-num' }, String(b.shown)),
-        h('td', { class: 'mono-num' }, String(b.unshown)),
-        h('td', { class: 'mono-num' }, String(b.displays)),
-        h('td', { class: 'mono-num' }, fmtPct(b.best_rate)),
-        h('td', { class: 'mono-num' }, fmtPct(b.strong_rate)));
-    });
-    const diffRows = (data.by_difficulty || []).map((d) => h('tr', {},
-      h('td', {}, h('strong', {}, `L${d.level}`)),
-      h('td', { class: 'mono-num' }, String(d.total)),
-      h('td', { class: 'mono-num' }, String(d.shown)),
-      h('td', { class: 'mono-num' }, String(d.unshown)),
-      h('td', { class: 'mono-num' }, String(d.displays)),
-      h('td', { class: 'mono-num' }, fmtPct(d.best_rate)),
-      h('td', { class: 'mono-num' }, fmtPct(d.strong_rate))));
+    const legend = h('p', { class: 'note', style: 'margin:0 0 18px;font-size:.84rem;' },
+      'Buckets (% of Displays): Perfect = 4/4, 3/3, 2/2 · Best = 3/4 · Strong = 2/4 or 2/3 · Avg = 1/4, 1/3, 1/2 · Weak = 0 · Skip & Unsure = counts. Any remainder to 100% is Open (abandoned/in-progress) or Unsure-only displays.');
 
-    const domRows = (data.by_domain || []).map((d) => h('tr', {},
-      h('td', {}, h('strong', {}, d.id), ' ', h('span', { class: 'note' }, d.name !== d.id ? d.name : '')),
-      h('td', { class: 'mono-num' }, String(d.total)),
-      h('td', { class: 'mono-num' }, String(d.shown)),
-      h('td', { class: 'mono-num' }, String(d.unshown)),
-      h('td', { class: 'mono-num' }, String(d.displays)),
-      h('td', { class: 'mono-num' }, fmtPct(d.best_rate)),
-      h('td', { class: 'mono-num' }, fmtPct(d.strong_rate))));
+    // 2. Summary tables (Bank, Difficulty, Domain)
+    const sumCols = ['Total', 'Shown', 'Unshown', 'Displays', 'Perfect %', 'Best %', 'Strong %', 'Avg %', 'Weak %', 'Skip', 'Unsure'];
+    const sumRow = (labelEl, b) => h('tr', {},
+      h('td', {}, labelEl),
+      h('td', { class: 'mono-num' }, String(b.total)),
+      h('td', { class: 'mono-num' }, String(b.shown)),
+      h('td', { class: 'mono-num' }, String(b.unshown)),
+      h('td', { class: 'mono-num', title: `Open (unanswered): ${b.open || 0}` }, String(b.displays)),
+      h('td', { class: 'mono-num' }, fmtPct(b.perfect_rate)),
+      h('td', { class: 'mono-num' }, fmtPct(b.best_rate)),
+      h('td', { class: 'mono-num' }, fmtPct(b.strong_rate)),
+      h('td', { class: 'mono-num' }, fmtPct(b.avg_rate)),
+      h('td', { class: 'mono-num' }, fmtPct(b.weak_rate)),
+      h('td', { class: 'mono-num' }, String(b.skipped)),
+      h('td', { class: 'mono-num' }, String(b.not_sure)));
+
+    const bankRows = ['express', 'standard', 'deep'].filter((k) => data.by_bank[k]).map((k) => sumRow(h('strong', {}, k.toUpperCase()), data.by_bank[k]));
+    const diffRows = (data.by_difficulty || []).map((d) => sumRow(h('strong', {}, `L${d.level}`), d));
+    const domRows = (data.by_domain || []).map((d) => sumRow(h('span', {}, h('strong', {}, d.id), ' ', h('span', { class: 'note' }, d.name !== d.id ? d.name : '')), d));
 
     const makeTable = (headers, rows) => h('div', { style: 'overflow-x:auto;margin-bottom:18px;' },
-      h('table', { style: 'width:100%;border-collapse:collapse;font-size:.9rem;' },
-        h('thead', {}, h('tr', { style: 'border-bottom:1px solid var(--line);text-align:left;' }, headers.map((hd) => h('th', { style: 'padding:6px 8px;' }, hd)))),
-        h('tbody', {}, rows.map((tr) => { tr.querySelectorAll('td').forEach((td) => { td.style.padding = '5px 8px'; td.style.borderBottom = '1px solid rgba(148,163,184,.14)'; }); return tr; }))));
+      h('table', { style: 'width:100%;border-collapse:collapse;font-size:.86rem;' },
+        h('thead', {}, h('tr', { style: 'border-bottom:1px solid var(--line);text-align:left;' }, headers.map((hd) => h('th', { style: 'padding:6px 7px;white-space:nowrap;' }, hd)))),
+        h('tbody', {}, rows.map((tr) => { tr.querySelectorAll('td').forEach((td) => { td.style.padding = '5px 7px'; td.style.borderBottom = '1px solid rgba(148,163,184,.14)'; }); return tr; }))));
 
     // 3. Controls & Filters
     const synChk = h('input', { type: 'checkbox' });
@@ -170,33 +163,36 @@
         h('td', {}, it.domain),
         h('td', { class: 'mono-num' }, `L${it.difficulty}`),
         h('td', { class: 'note' }, it.format),
-        h('td', { class: 'mono-num' }, String(it.shown)),
-        h('td', { class: 'mono-num' }, String(it.answered)),
-        h('td', { class: 'mono-num' }, String(it.skipped)),
-        h('td', { class: 'mono-num' }, String(it.not_sure)),
+        h('td', { class: 'mono-num', title: `Open: ${it.open || 0}` }, String(it.displays)),
+        h('td', { class: 'mono-num' }, fmtPct(it.perfect_rate)),
         h('td', { class: 'mono-num' }, fmtPct(it.best_rate)),
         h('td', { class: 'mono-num' }, fmtPct(it.strong_rate)),
-        h('td', { class: 'mono-num' }, fmtPct(it.avg_pct))));
+        h('td', { class: 'mono-num' }, fmtPct(it.avg_rate)),
+        h('td', { class: 'mono-num' }, fmtPct(it.weak_rate)),
+        h('td', { class: 'mono-num' }, String(it.skipped)),
+        h('td', { class: 'mono-num' }, String(it.not_sure))));
 
       tableWrap.append(
         h('p', { class: 'note', style: 'margin:0 0 6px;' }, `Showing ${list.length} of ${data.items.length} items · Updated ${data.generated_at.slice(0, 19).replace('T', ' ')} UTC`),
         makeTable([
           sortBtn('id', 'Item ID'), sortBtn('bank', 'Bank'), sortBtn('domain', 'Domain'), sortBtn('difficulty', 'Diff'),
-          'Format', sortBtn('shown', 'Shown'), sortBtn('answered', 'Ans'), sortBtn('skipped', 'Skip'),
-          sortBtn('not_sure', 'Unsure'), sortBtn('best_rate', 'Best %'), sortBtn('strong_rate', 'Strong %'), sortBtn('avg_pct', 'Avg %'),
+          'Format', sortBtn('displays', 'Displays'), sortBtn('perfect_rate', 'Perfect %'), sortBtn('best_rate', 'Best %'),
+          sortBtn('strong_rate', 'Strong %'), sortBtn('avg_rate', 'Avg %'), sortBtn('weak_rate', 'Weak %'),
+          sortBtn('skipped', 'Skip'), sortBtn('not_sure', 'Unsure'),
         ], trs));
     };
     renderTableOnly();
 
     root.append(
       kpis,
+      legend,
       h('details', { open: 'open', style: 'margin-bottom:16px;' },
         h('summary', { style: 'cursor:pointer;font-weight:700;margin-bottom:8px;' }, 'Summary by Bank & Difficulty'),
-        makeTable(['Bank', 'Total', 'Shown', 'Unshown', 'Displays', 'Best %', 'Strong %'], bankRows),
-        makeTable(['Difficulty', 'Total', 'Shown', 'Unshown', 'Displays', 'Best %', 'Strong %'], diffRows)),
+        makeTable(['Bank', ...sumCols], bankRows),
+        makeTable(['Difficulty', ...sumCols], diffRows)),
       h('details', { style: 'margin-bottom:16px;' },
         h('summary', { style: 'cursor:pointer;font-weight:700;margin-bottom:8px;' }, 'Summary by Domain (18 Domains + Style)'),
-        makeTable(['Domain', 'Total', 'Shown', 'Unshown', 'Displays', 'Best %', 'Strong %'], domRows)),
+        makeTable(['Domain', ...sumCols], domRows)),
       h('h2', { style: 'font-size:1.25rem;margin-top:20px;' }, 'All Items'),
       filterBar,
       tableWrap);
