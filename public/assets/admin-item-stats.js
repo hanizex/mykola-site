@@ -81,23 +81,23 @@
     const shownPct = s.total_items ? Math.round((s.shown_items / s.total_items) * 1000) / 10 : 0;
 
     // 1. Top KPI strip
+    const topRate = ((s.perfect_rate || 0) + (s.best_rate || 0));
     const kpis = h('dl', { class: 'mx-head', style: 'margin-bottom:14px;' },
       h('div', {}, h('dt', {}, 'Total catalog items'), h('dd', {}, String(s.total_items))),
-      h('div', {}, h('dt', {}, 'Shown / Unshown'), h('dd', {}, `${s.shown_items} / ${s.unshown_items}`, h('span', { class: 'mx-kpi-sub' }, ` (${shownPct}%)`))),
+      h('div', {}, h('dt', {}, 'Shown questions'), h('dd', {}, String(s.shown_items), h('span', { class: 'mx-kpi-sub' }, ` (${shownPct}%)`))),
       h('div', {}, h('dt', {}, 'Total displays'), h('dd', {}, String(s.total_displays), h('span', { class: 'mx-kpi-sub' }, ` · Skip ${s.total_skipped} · Open ${s.total_open}`))),
-      h('div', {}, h('dt', {}, 'Perfect / Best (3/4)'), h('dd', {}, `${fmtPct(s.perfect_rate)} / ${fmtPct(s.best_rate)}`, h('span', { class: 'mx-kpi-sub' }, ` · Strong ${fmtPct(s.strong_rate)}`)))
+      h('div', {}, h('dt', {}, 'Top answers (Perfect + Best)'), h('dd', {}, `${topRate.toFixed(1)}%`, h('span', { class: 'mx-kpi-sub' }, ` · Perfect ${fmtPct(s.perfect_rate)} · Best ${fmtPct(s.best_rate)}`)))
     );
 
     const legend = h('p', { class: 'note', style: 'margin:0 0 18px;font-size:.84rem;' },
       'Buckets (% of Displays): Perfect = 4/4, 3/3, 2/2 · Best = 3/4 · Strong = 2/4 or 2/3 · Avg = 1/4, 1/3, 1/2 · Weak = 0 · Skip & Unsure = counts. Any remainder to 100% is Open (abandoned/in-progress) or Unsure-only displays.');
 
-    // 2. Summary tables (Bank, Difficulty, Domain)
-    const sumCols = ['Total', 'Shown', 'Unshown', 'Displays', 'Perfect %', 'Best %', 'Strong %', 'Avg %', 'Weak %', 'Skip', 'Unsure'];
+    // 2. Summary tables (Bank, Difficulty, Domain) — no Unshown column
+    const sumCols = ['Total', 'Shown', 'Displays', 'Perfect %', 'Best %', 'Strong %', 'Avg %', 'Weak %', 'Skip', 'Unsure'];
     const sumRow = (labelEl, b) => h('tr', {},
       h('td', {}, labelEl),
       h('td', { class: 'mono-num' }, String(b.total)),
       h('td', { class: 'mono-num' }, String(b.shown)),
-      h('td', { class: 'mono-num' }, String(b.unshown)),
       h('td', { class: 'mono-num', title: `Open (unanswered): ${b.open || 0}` }, String(b.displays)),
       h('td', { class: 'mono-num' }, fmtPct(b.perfect_rate)),
       h('td', { class: 'mono-num' }, fmtPct(b.best_rate)),
