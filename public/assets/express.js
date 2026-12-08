@@ -718,58 +718,222 @@
     document.getElementById('mx-rep').focus();
   }
 
-  // Private Custom report (Che's claim rules, docs/custom-preview-report-claims.md): the selected scope and its measures,
-  // apart from full-framework coverage; the private card with qualified strengths only (none: no card); observations with
-  // their scenarios; follow-ups as questions with a check; limited evidence per selected domain. Never public.
+  // Praise-first Custom report (round-relative 0-4 metrics, visual DNA card + PNG download, top 3-4 strengths,
+  // observed competencies list, and opt-in "Want to see areas to grow?" drawer). Fully localized in current UI language L.
+  function downloadCustomCardPng(sc, displayName) {
+    const W = 1200, H = 630;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    if (!g) return;
+    const bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#05080F'); bg.addColorStop(1, '#0C1628');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(0, 229, 255, 0.06)'; g.lineWidth = 1;
+    for (let x = 0; x < W; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (let y = 0; y < H; y += 48) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    g.strokeStyle = 'rgba(0, 229, 255, 0.4)'; g.lineWidth = 2; g.strokeRect(24, 24, W - 48, H - 48);
+
+    const eyebrow = sc.scope_k === 1
+      ? (L === 'uk' ? `МЕНЕДЖЕРСЬКА ДНК · СПЕЦІАЛІСТ ДОМЕНУ` : `MANAGERIAL DNA · DOMAIN SPECIALIST`)
+      : (L === 'uk' ? `МЕНЕДЖЕРСЬКА ДНК · ФОКУСОВАНИЙ ПРОФІЛЬ (${sc.scope_k} ДОМЕНІВ)` : `MANAGERIAL DNA · FOCUSED PROFILE (${sc.scope_k} DOMAINS)`);
+    g.fillStyle = '#00E5FF'; g.font = '600 15px "JetBrains Mono", monospace';
+    g.fillText(eyebrow, 56, 74);
+
+    g.fillStyle = '#F2F6FC'; g.font = '700 40px "Exo 2", sans-serif';
+    const heading = (displayName || '').trim() || sc.bold_title || (sc.domains && sc.domains[0]) || 'Managerial DNA';
+    g.fillText(heading.slice(0, 42), 56, 126);
+
+    g.fillStyle = '#9BB0CC'; g.font = '500 18px Inter, sans-serif';
+    const scopeTxt = sc.scope_k === 1 ? (sc.domains[0] || '') : sc.domains.slice(0, 4).join(' · ');
+    const statTxt = L === 'uk'
+      ? `${scopeTxt}  ·  ${sc.strong_count} сильних із ${sc.answered}  ·  ${sc.competencies_explored} компетенцій`
+      : `${scopeTxt}  ·  ${sc.strong_count} of ${sc.answered} strong  ·  ${sc.competencies_explored} competencies`;
+    g.fillText(statTxt.slice(0, 92), 56, 162);
+
+    // Level badge top-right
+    if (sc.level !== null && sc.level !== undefined) {
+      g.fillStyle = 'rgba(16, 28, 48, 0.92)'; g.fillRect(940, 56, 204, 108);
+      g.strokeStyle = sc.level >= 3.5 ? '#a855f7' : sc.level >= 2.5 ? '#f5b700' : '#00E5FF';
+      g.lineWidth = 2; g.strokeRect(940, 56, 204, 108);
+      g.fillStyle = '#9BB0CC'; g.font = '600 13px "JetBrains Mono", monospace';
+      g.fillText(L === 'uk' ? 'РІВЕНЬ РАУНДУ' : 'SESSION LEVEL', 964, 88);
+      g.fillStyle = '#F2F6FC'; g.font = '700 38px "Exo 2", sans-serif';
+      g.fillText(`${Number(sc.level).toFixed(1)} / 4`, 964, 138);
+    }
+
+    // Top 3-4 highlighted strengths (strengths only, never weaknesses)
+    const items = (sc.highlights || []).slice(0, 4);
+    items.forEach((it, idx) => {
+      const col = idx % 2, row = Math.floor(idx / 2);
+      const x = 56 + col * 552, y = 212 + row * 165;
+      g.fillStyle = 'rgba(16, 28, 48, 0.9)'; g.fillRect(x, y, 532, 144);
+      g.strokeStyle = it.tier === 'confirmed' ? '#F5B700' : 'rgba(0, 229, 255, 0.45)';
+      g.lineWidth = 1.5; g.strokeRect(x, y, 532, 144);
+      const badge = it.tier === 'confirmed' ? (L === 'uk' ? 'ПІДТВЕРДЖЕНА СИЛА' : 'CONFIRMED STRENGTH')
+        : it.tier === 'strong' ? (L === 'uk' ? 'СИЛЬНИЙ СИГНАЛ' : 'STRONG SIGNAL')
+        : (L === 'uk' ? 'ПЕРСПЕКТИВНА СИЛА' : 'PROMISING STRENGTH');
+      g.fillStyle = it.tier === 'confirmed' ? '#F5B700' : '#00E5FF';
+      g.font = '600 12px "JetBrains Mono", monospace';
+      g.fillText(badge, x + 18, y + 30);
+      g.fillStyle = '#F2F6FC'; g.font = '600 18px Inter, sans-serif';
+      const words = String(it.statement || '').split(' ');
+      let line = '', ly = y + 64;
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (g.measureText(test).width > 496 && line) { g.fillText(line, x + 18, ly); line = w; ly += 26; if (ly > y + 124) break; }
+        else line = test;
+      }
+      if (line && ly <= y + 126) g.fillText(line, x + 18, ly);
+    });
+
+    g.fillStyle = '#6B82A1'; g.font = '500 14px "JetBrains Mono", monospace';
+    g.fillText('mykola.pp.ua/challenge/express/', 56, H - 46);
+    const a = document.createElement('a');
+    a.download = `managerial-dna-${sc.scope_k === 1 ? 'specialist' : 'focused'}.png`;
+    a.href = cv.toDataURL('image/png');
+    a.click();
+  }
+
   function customReport(id, d) {
     title.textContent = T.cuTitle;
     const c = d.custom;
     if (!c) return show(say(T.partialNote), h('p', {}, h('a', { href: location.pathname }, T.backToList)));
-    const pill = () => h('p', { class: 'mx-cu-pill' }, `${scopeLine(c.scope)} · ${fmt(T.cuAnswersN, { n: c.answers.evaluated })}`);
-    const lang = langOf(d.content_locale);
-    const exLine = (e) => h('li', {}, T.cuBand[e.band] + (e.secondary ? ` (${T.cuSecondary})` : ''),
-      ...e.scenarios.map((s) => [h('br', {}), h('span', { class: 'note', lang }, `${fmt(T.cuScenario, { n: s.seq })}: ${s.excerpt}`)]));
-    const claim = (x, extra, head) => h('li', {}, head || '', h('strong', { lang: 'en' }, x.statement), h('span', { class: 'note' }, ` · ${x.domain}${extra ? ' · ' + extra : ''}`),
-      h('ul', { class: 'mx-cu-ex' }, x.examples.map(exLine)));
-    const card = c.card ? h('section', { class: 'mx-std mx-cu-card', 'aria-labelledby': 'mx-cu-card-h' },
-      h('p', { class: 'mx-std-tag' }, T.cuCardEyebrow), h('h3', { id: 'mx-cu-card-h' }, T.cuCardH), pill(),
-      h('ul', { class: 'mx-find' }, c.card.strengths.map((s) => h('li', {}, h('strong', { lang: 'en' }, s.statement), h('span', { class: 'note' }, ` · ${s.domain} · ${fmt(T.cuFamilies, { n: s.families })}`)))),
-      say(T.cuCardPrivate, 'note')) : '';
-    const m = c.metrics.scope;
-    const table = h('div', { class: 'mx-table' }, h('table', {}, h('caption', {}, T.domainsH),
-      h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, T.domainCol), h('th', { scope: 'col' }, T.observedCol), h('th', { scope: 'col' }, T.coverageCol), h('th', { scope: 'col' }, T.confidenceCol))),
-      h('tbody', {}, c.metrics.domains.map((x) => h('tr', { class: x.measured ? '' : 'off' }, h('th', { scope: 'row' }, x.name),
-        x.measured ? [h('td', {}, pct(x.observed)), h('td', {}, pct(x.coverage)), h('td', {}, pct(x.confidence))] : h('td', { colspan: '3' }, T.notMeasured))))));
+
+    const rs = c.round_summary || {};
+    const diffNames = L === 'uk'
+      ? { challenge: 'Виклик L4–L5', warmup: 'Розминка L1–L2', retry: 'Повтор помилок', balanced: 'Збалансовано' }
+      : { challenge: 'Challenge L4–L5', warmup: 'Warm-up L1–L2', retry: 'Retry missed', balanced: 'Balanced' };
+    const bandNames = L === 'uk'
+      ? { extraordinary: 'Екстраординарний', high: 'Високий', developing: 'Розвивається', starter: 'Базовий', unproven: 'Початковий', idle: 'Н/Д' }
+      : { extraordinary: 'Extraordinary', high: 'High', developing: 'Developing', starter: 'Starter', unproven: 'Early', idle: 'N/A' };
+    const tierNames = L === 'uk'
+      ? { confirmed: 'Підтверджена сила', strong: 'Сильний сигнал', solid: 'Впевнений сигнал', revisit: 'Перспективний сигнал' }
+      : { confirmed: 'Confirmed strength', strong: 'Strong signal', solid: 'Solid signal', revisit: 'Emerging signal' };
+    const unitWord = (s) => {
+      const v = Number(s);
+      if (L === 'uk') {
+        if (v >= 3.8) return ['Бездоганно', 'is-extraordinary'];
+        if (v >= 3.4) return ['Блискуче', 'is-extraordinary'];
+        if (v >= 2.9) return ['Високий', 'is-confirmed'];
+        if (v >= 2.4) return ['Сильний', 'is-strong'];
+        if (v >= 1.9) return ['Впевнений', 'is-developing'];
+        if (v >= 1.4) return ['Зростає', 'is-developing'];
+        return ['Базовий', 'is-weak'];
+      }
+      if (v >= 3.8) return ['Flawless', 'is-extraordinary'];
+      if (v >= 3.4) return ['Brilliant', 'is-extraordinary'];
+      if (v >= 2.9) return ['High', 'is-confirmed'];
+      if (v >= 2.4) return ['Strong', 'is-strong'];
+      if (v >= 1.9) return ['Solid', 'is-developing'];
+      if (v >= 1.4) return ['Growing', 'is-developing'];
+      return ['Starter', 'is-weak'];
+    };
+
+    const diffTag = rs.difficulty && diffNames[rs.difficulty] ? ` · ${diffNames[rs.difficulty]}` : '';
+    const pill = h('p', { class: 'mx-cu-pill' }, `${scopeLine(c.scope)} · ${fmt(T.cuAnswersN, { n: rs.answered ?? c.answers.evaluated })}${diffTag}`);
+
+    // Round-relative 0-4 KPI tiles (never 6% confidence or 1.1% full-framework)
+    const kpis = h('dl', { class: 'mx-head' },
+      h('div', {},
+        h('dt', {}, L === 'uk' ? 'Рівень раунду' : 'Session level'),
+        h('dd', {}, rs.level !== null && rs.level !== undefined ? `${Number(rs.level).toFixed(1)} / 4` : 'N/A',
+          rs.band && rs.band !== 'idle' ? h('span', { class: 'mx-kpi-sub' }, ` · ${bandNames[rs.band] || rs.band}`) : '')),
+      h('div', {},
+        h('dt', {}, L === 'uk' ? 'Сильних відповідей' : 'Strong answers'),
+        h('dd', {}, `${rs.strong_count ?? 0} / ${rs.answered ?? c.answers.evaluated}`)),
+      h('div', {},
+        h('dt', {}, L === 'uk' ? 'Перевірено компетенцій' : 'Competencies explored'),
+        h('dd', {}, String(rs.competencies_explored ?? (c.competencies || []).length))));
+
+    // Visual Praise-First Shareable Card + PNG download
+    let shareBox = '';
+    const sc = c.share_card;
+    if (sc && (sc.highlights?.length || sc.answered > 0)) {
+      const nameIn = h('input', { type: 'text', class: 'acc-cert-input', maxlength: '40', placeholder: L === 'uk' ? 'Ваше імʼя на картці (необовʼязково)' : 'Your name on the card (optional)' });
+      const dlBtn = h('button', { type: 'button', class: 'btn', onclick: () => downloadCustomCardPng(sc, nameIn.value) },
+        L === 'uk' ? 'Завантажити картку (PNG)' : 'Download DNA card (PNG)');
+      const cardEyebrow = sc.scope_k === 1
+        ? (L === 'uk' ? 'КАРТКА СПЕЦІАЛІСТА ДОМЕНУ' : 'DOMAIN SPECIALIST CARD')
+        : (L === 'uk' ? `ФОКУСОВАНА ДНК · ${sc.scope_k} ДОМЕНІВ` : `FOCUSED DNA · ${sc.scope_k} DOMAINS`);
+      shareBox = h('section', { class: 'mx-std mx-cu-card', 'aria-labelledby': 'mx-cu-card-h' },
+        h('p', { class: 'mx-std-tag' }, cardEyebrow),
+        h('h3', { id: 'mx-cu-card-h' }, sc.bold_title || sc.domains[0]),
+        h('p', { class: 'note' }, L === 'uk'
+          ? 'Картка показує лише ваші сильні сторони та прогрес. Зони для росту лишаються приватними.'
+          : 'This card highlights your strengths and progress only. Growth opportunities stay private.'),
+        h('div', { class: 'acc-cert-bar' }, nameIn, dlBtn));
+    }
+
+    // Flexible Top 3-4 Highlighted Strengths (always praise-first)
+    const hlList = c.highlights || [];
+    const hlSection = h('section', { class: 'mx-cu-block' },
+      h('h3', {}, L === 'uk' ? 'Найсильніші сторони цього раунду' : 'Top strengths in this session'),
+      hlList.length
+        ? h('ul', { class: 'mx-find' }, hlList.map((x) =>
+            h('li', {},
+              h('strong', {}, x.statement),
+              h('span', { class: 'note' }, ` · ${x.domain} · ${tierNames[x.tier] || tierNames.strong}`),
+              x.items && x.items[0] ? [h('br', {}), h('span', { class: 'note' }, `${fmt(T.cuScenario, { n: x.items[0].seq })}: ${x.items[0].excerpt}`)] : '')))
+        : say(L === 'uk'
+            ? 'Ви завершили раунд і зібрали перші дані для карти. Продовжте практику, щоб закріпити сильні сторони.'
+            : 'You completed this session and mapped initial signals. Continue practicing to confirm your strengths.'));
+
+    // Competencies & Skills observed (replaces duplicate 1-domain percentage table)
+    const compList = c.competencies || [];
+    const compSection = compList.length
+      ? h('section', { class: 'mx-cu-block' },
+          h('h3', {}, L === 'uk' ? 'Спостережені компетенції та навички' : 'Observed competencies & skills'),
+          h('ul', { class: 'acc-unit-list' }, compList.map((u) => {
+            const [wText, wCls] = unitWord(u.score);
+            return h('li', {},
+              h('span', {}, u.statement, c.scope.k > 1 ? h('span', { class: 'note' }, ` · ${u.domain}`) : ''),
+              h('span', { class: `acc-unit-badge ${wCls}` }, wText));
+          })))
+      : '';
+
+    // Opt-in constructive Growth Opportunities drawer (hidden by default; zero "weak answer" labels)
+    const growthList = c.growth_areas || [];
+    const growthDrawer = growthList.length
+      ? h('details', { class: 'mx-growth-drawer' },
+          h('summary', { class: 'btn ghost' }, L === 'uk' ? `Показати зони для росту? (${growthList.length})` : `Want to see areas to grow? (${growthList.length})`),
+          h('div', { class: 'mx-growth-body' },
+            say(L === 'uk'
+              ? 'Тут зібрано сценарії, де можна посилити точність рішень. Це можливості для росту, а не помилки.'
+              : 'These scenarios show where sharper judgment can raise your level. Treat them as opportunities to learn and grow.', 'note'),
+            h('ul', { class: 'mx-find' }, growthList.map((g) => {
+              const gLbl = g.kind === 'partial'
+                ? (L === 'uk' ? 'Частково точно' : 'Partially aligned')
+                : (L === 'uk' ? 'Можливість для росту' : 'Growth opportunity');
+              return h('li', {},
+                h('strong', {}, g.statement),
+                h('span', { class: 'note' }, ` · ${g.domain} · ${gLbl}`),
+                ...(g.scenarios_list || []).slice(0, 1).map((s) => [h('br', {}), h('span', { class: 'note' }, `${fmt(T.cuScenario, { n: s.seq })}: ${s.excerpt}`)]));
+            }))))
+      : '';
+
     const contBtn = h('button', { class: 'btn', type: 'button', onclick: async () => {
       contBtn.disabled = true;
       const r = await api('POST', `/attempts/${id}/reopen`, {});
       if (r.status === 200) { location.hash = '#a=' + id; return; }
       contBtn.disabled = false; contBtn.after(say(T.error, 'note mx-err'));
     } }, T.cuContinue);
+
+    const accHref = L === 'uk' ? '/uk/account/' : '/account/';
     show(
-      h('h2', { id: 'mx-rep', tabindex: '-1' }, T.reportTitle), pill(), say(T.cuReportNote), enNote(d.content_locale),
+      h('h2', { id: 'mx-rep', tabindex: '-1' }, L === 'uk' ? 'Результат раунду' : 'Session results'),
+      pill,
       c.exhausted ? say(T.cuExhausted, 'mx-half') : '',
-      h('h3', {}, T.cuScopeMeasures),
-      h('dl', { class: 'mx-head' },
-        h('div', {}, h('dt', {}, T.observed), h('dd', {}, pct(m.observed))),
-        h('div', {}, h('dt', {}, T.coverageM), h('dd', {}, pct(m.coverage))),
-        h('div', {}, h('dt', {}, T.confidenceM), h('dd', {}, pct(m.confidence)))),
-      say(fmt(T.cuFullCoverage, { c: pct(d.headline.coverage) }), 'note'),
-      say(fmt(T.cuAnswers, { shown: c.answers.shown, e: c.answers.evaluated, s: c.answers.skipped, u: c.answers.not_sure, p: c.answers.pending })),
-      card,
-      h('h3', {}, T.cuStrengthsH), c.strengths.length ? h('div', {}, say(T.cuStrengthsText, 'note'), h('ul', { class: 'mx-find' }, c.strengths.map((x) => claim(x, fmt(T.cuFamilies, { n: x.families }))))) : say(T.cuStrengthsNone),
-      h('h3', {}, T.cuObsH), c.observations.length ? h('div', {}, say(T.cuObsText, 'note'), h('ul', { class: 'mx-find' }, c.observations.map((x) => claim(x)))) : say(T.none),
-      // follow-ups grouped by kind: the question and its check once, then the criteria it applies to
-      h('h3', {}, T.cuFollowH), c.follow_ups.length ? h('div', {}, ['cross_check', 'recurring_gap', 'check_judgment'].filter((k) => c.follow_ups.some((f) => f.kind === k)).map((k) =>
-        h('div', { class: 'mx-cu-follow' }, h('h4', {}, T.cuFollow[k].h), say(T.cuFollow[k].t, 'note'), h('ul', { class: 'mx-find' }, c.follow_ups.filter((f) => f.kind === k).map((f) => claim(f)))))) : say(T.cuFollowNone),
+      kpis,
+      shareBox,
+      hlSection,
+      compSection,
+      growthDrawer,
       consultBlock(id, d, null),
-      h('h3', {}, T.cuLimitedH), say(T.cuLimitedText, 'note'),
-      h('ul', { class: 'mx-find' }, c.limited.map((l) => h('li', {}, l.unmeasured ? fmt(T.cuUnmeasured, { d: l.name }) : fmt(T.cuLimitedLine, { d: l.name, o: l.observed, c: l.criteria })))),
-      L === 'uk' ? say(T.statementsEn) : '',
-      table,
       d.continuable ? h('section', { class: 'mx-cert-block' }, say(T.cuContinueText), h('p', {}, contBtn)) : '',
-      say(fmt(T.versions, { p: d.versions.policy, f: d.versions.framework, r: d.versions.registry })),
-      h('p', {}, h('a', { href: location.pathname }, T.backToList)));
+      h('p', { class: 'acc-insp-foot' },
+        h('a', { class: 'btn ghost', href: accHref }, L === 'uk' ? '← Повернутись до профілю' : '← Back to Account'),
+        h('a', { class: 'btn ghost', href: location.pathname }, T.backToList)));
     document.getElementById('mx-rep').focus();
   }
 
@@ -1082,7 +1246,9 @@
       h('p', { class: 'mx-breadth' }, fmt(T.breadth, { n: v.breadth.domains_sampled, t: v.breadth.domains_total, q: v.breadth.answered })),
       certV2Block(id, v.preview, d.card),
       h('h3', {}, T.strengthsV2H), summary, strengths,
-      dev ? [h('h3', {}, T.devH), dev] : '',
+      dev ? h('details', { class: 'mx-growth-drawer' },
+        h('summary', { class: 'btn ghost' }, L === 'uk' ? 'Показати зони для росту?' : 'Want to see areas to grow?'),
+        h('div', { class: 'mx-growth-body' }, h('h4', {}, T.devH), dev)) : '',
       v.preview ? '' : consultBlock(id, d, v.development ? domainName(byId[v.development.domain]) : null),
       themes ? [h('h3', {}, IS_OWNER ? T.themesH : (T.themesUserH || T.themesH)), themes] : '',
       // M6.8: the visual-first section (rings, domain bars and radar, capabilities, style, the numeric table on click)
