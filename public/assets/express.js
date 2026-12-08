@@ -434,9 +434,20 @@
     const ex = sc ? sc.domains.map((x) => (p.explored || [])[x.idx] || 0) : p.explored || [];
     const nowAt = sc ? sc.domains.findIndex((x) => x.idx === p.domain_now) : p.domain_now;
     const stage = d ? TIER_STAGE[d.tier] || 'coral' : pc >= 75 ? 'gold' : pc >= 50 ? 'green' : pc >= 25 ? 'amber' : 'coral';
-    const key = pillKey(d), pillText = (T.dnaPill && T.dnaPill[key]) || fmt(T.scanPill, { x: ex.filter(Boolean).length, t: ex.length || 18 });
-    const pill = A && A.id && n < of && !sc ? h('button', { class: 'mx-scan-pill ' + stage, type: 'button', 'aria-expanded': 'false', onclick: () => scanHint(pill, p) }, ...pillLabel(pillText))
-      : h('span', { class: 'mx-scan-pill ' + stage }, ...pillLabel(pillText));
+    const longRankLabel = (rank) => (L === 'uk'
+      ? { scanning: 'Сканування ДНК', emerging: 'ДНК формується', strong_profile: 'Сильний профіль', mastery: 'Підтверджена майстерність', elite: 'Елітна точність', cosmic: '✦ Космічна Менеджерська ДНК!' }
+      : { scanning: 'Scanning DNA', emerging: 'DNA Emerging', strong_profile: 'Strong Profile', mastery: 'Confirmed Mastery', elite: 'Elite Precision', cosmic: '✦ Cosmic Managerial DNA!' }
+    )[rank] || '';
+    const key = pillKey(d);
+    const pillText = (d && d.long_rank && longRankLabel(d.long_rank))
+      || (T.dnaPill && T.dnaPill[key])
+      || fmt(T.scanPill, { x: ex.filter(Boolean).length, t: ex.length || 18 });
+    const stageCls = d && d.long_rank === 'cosmic' ? 'gold is-cosmic' : d && d.long_rank === 'elite' ? 'gold' : stage;
+    const pill = A && A.id && n < of && !sc ? h('button', { class: 'mx-scan-pill ' + stageCls, type: 'button', 'aria-expanded': 'false', onclick: () => scanHint(pill, p) }, ...pillLabel(pillText))
+      : h('span', { class: 'mx-scan-pill ' + stageCls }, ...pillLabel(pillText));
+    const sprintPill = d && d.sprint
+      ? h('span', { class: 'mx-sprint-pill' }, L === 'uk' ? `Спринт ${d.sprint.current}/${d.sprint.total}` : `Sprint ${d.sprint.current}/${d.sprint.total}`)
+      : '';
     let strip = '';
     if (d && d.nodes) {
       const same = lastDnaAttempt === A.id && lastDna ? lastDna : null, order = shuffled(d.nodes.length, A.id);
@@ -455,7 +466,7 @@
       strip = h('div', { class: 'mx-strip' }, ex.map((v, i) => h('span', { class: 'mx-node' + (v ? ' scanned' : '') + (i === nowAt ? ' now' : '') })));
     }
     return h('div', { class: 'mx-progress' },
-      h('p', { class: 'mx-qof' }, fmt(T.qOf, { n, p: p.plan }), ' ', pill),
+      h('p', { class: 'mx-qof' }, fmt(T.qOf, { n, p: p.plan }), ' ', pill, ' ', sprintPill),
       strip,
       h('div', { class: 'mx-bar ' + stage, role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(of), 'aria-valuenow': String(n), 'aria-label': fmt(T.qOf, { n, p: p.plan }) },
         h('span', { style: `width:${pc}%` })));
@@ -481,9 +492,60 @@
   function thanks(p) {
     const d = p && p.dna, a = (p && p.answered) || 0;
     const stage = d ? TIER_STAGE[d.tier] || 'coral' : 'coral';
-    // M6.4: the praise sits in its own tinted callout, clearly apart from the next question
-    const callout = (text, gene) => h('div', { class: `mx-thanks ${stage}${gene ? ' gene' : ''}`, role: 'status' }, h('span', { class: 'mx-spark' }, helix()), h('span', {}, text));
-    if (geneHit) { const g = geneHit; geneHit = null; return callout(fmt(g.confirmed ? T.geneConfirmed : T.geneActivated, { gene: ukT(g.title.uk, g.title.en) }), true); }
+    // M6.4 + Event-driven praise: celebrate concrete wins (sprint checkpoints, Hard L4-L5 conquered, streaks, written bonus, gene confirmed)
+    const callout = (text, extraCls = '') => h('div', { class: `mx-thanks ${stage}${extraCls ? ' ' + extraCls : ''}`, role: 'status' }, h('span', { class: 'mx-spark' }, helix()), h('span', {}, text));
+    if (d && d.event) {
+      const ev = d.event;
+      if (ev.type === 'sprint_complete') {
+        const msg = L === 'uk'
+          ? `Спринт ${ev.n} з ${ev.total} завершено! Чудовий темп — можете зробити паузу або перейти до наступного спринту.`
+          : `Sprint ${ev.n} of ${ev.total} complete! Great pace — pause anytime or launch into the next sprint.`;
+        return callout(msg, 'gene is-event-sprint');
+      }
+      if (ev.type === 'halfway') {
+        const msg = L === 'uk'
+          ? `Екватор пройдено (${ev.n} питань)! Ваша карта управлінської ДНК стає надзвичайно точною.`
+          : `Halfway mark reached (${ev.n} answers)! Your Managerial DNA map is locking in high precision.`;
+        return callout(msg, 'gene is-event-sprint');
+      }
+      if (ev.type === 'final_sprint') {
+        const msg = L === 'uk'
+          ? `Фінальний ривок! Залишилось ${ev.left} питань до повного завершення.`
+          : `Final sprint! Only ${ev.left} scenarios left to complete your full profile.`;
+        return callout(msg, 'gene is-event-cosmic');
+      }
+      if (ev.type === 'hard_conquered') {
+        const msg = L === 'uk'
+          ? `Складний сценарій підкорено! Такі рішення відкривають найвищі рівні майстерності.`
+          : `Top-difficulty scenario conquered! High-complexity decisions unlock your highest mastery tiers.`;
+        return callout(msg, 'gene is-event-hard');
+      }
+      if (ev.type === 'streak_5') {
+        const msg = L === 'uk'
+          ? `Серія з ${ev.n} сильних рішень поспіль! Вражаюча стабільність.`
+          : `${ev.n} strong decisions in a row! Impressive consistency.`;
+        return callout(msg, 'gene is-event-streak');
+      }
+      if (ev.type === 'streak_3') {
+        const msg = L === 'uk'
+          ? `3 сильні рішення поспіль! Темп і точність зростають.`
+          : `3 strong decisions in a row! Momentum and precision are building.`;
+        return callout(msg, 'gene is-event-streak');
+      }
+      if (ev.type === 'written_bonus') {
+        const msg = L === 'uk'
+          ? `Письмове пояснення зараховано! Власна аргументація додає найсильніший сигнал до профілю.`
+          : `Written reasoning captured! Explaining your decision adds the strongest signal to your profile.`;
+        return callout(msg, 'gene is-event-hard');
+      }
+      if (ev.type === 'first_spark') {
+        const msg = L === 'uk'
+          ? `Перший сильний сигнал активовано! Продовжуйте — попереду ще більше відкриттів.`
+          : `First strong signal activated! Keep going — more strengths ahead.`;
+        return callout(msg, 'gene');
+      }
+    }
+    if (geneHit) { const g = geneHit; geneHit = null; return callout(fmt(g.confirmed ? T.geneConfirmed : T.geneActivated, { gene: ukT(g.title.uk, g.title.en) }), 'gene'); }
     let key = pillKey(d);
     if (key === 't0' && a >= 6) key = 'mid';
     let bank = (T.dnaPraise && T.dnaPraise[key]) || T.thanksEarly;
@@ -574,7 +636,7 @@
       stopBeat(); cur = null;
       nextQuestion(r.data.progress);
     };
-    // Compact in-quiz question metadata strip (domain, difficulty level, observed competency/skills — zero answer keys)
+    // Compact spoiler-free in-quiz metadata strip (domain, difficulty level, competency groups — zero answer hints)
     const metaStrip = (() => {
       const m = q.meta;
       if (!m) return '';
@@ -589,18 +651,15 @@
       if (m.domain) pills.push(h('span', { class: 'mx-qmeta-pill is-dom' }, tx(m.domain)));
       pills.push(h('span', { class: `mx-qmeta-pill is-d${dLvl}` }, diffLabels[dLvl] || ''));
       if (m.dimension && dimLabels[m.dimension]) pills.push(h('span', { class: 'mx-qmeta-pill is-dim' }, dimLabels[m.dimension]));
-      const sec = Array.isArray(m.secondary_skills) ? m.secondary_skills : [];
-      const compTxt = m.competency ? tx(m.competency) : '';
-      const secNote = sec.length
-        ? h('span', { class: 'mx-qmeta-sec', title: sec.map((s) => tx(s)).join(' · ') },
-            L === 'uk' ? ` (+${sec.length} суміжні навички)` : ` (+${sec.length} related)`)
-        : '';
+      const groups = Array.isArray(m.aspect_groups) ? m.aspect_groups.map((g) => tx(g)).filter(Boolean) : [];
+      const grpLabel = groups.length > 1
+        ? (L === 'uk' ? 'Групи компетенцій: ' : 'Competency groups: ')
+        : (L === 'uk' ? 'Група компетенцій: ' : 'Competency group: ');
       return h('div', { class: 'mx-qmeta' },
         h('div', { class: 'mx-qmeta-pills' }, ...pills),
-        compTxt ? h('p', { class: 'mx-qmeta-comp' },
-          h('strong', {}, L === 'uk' ? 'Спостереження: ' : 'Observed: '),
-          compTxt,
-          secNote) : '');
+        groups.length ? h('p', { class: 'mx-qmeta-comp' },
+          h('strong', {}, grpLabel),
+          groups.join(' · ')) : '');
     })();
     const form = h('form', { class: 'mx-q', onsubmit: (ev) => { ev.preventDefault(); send(false); } },
       enNote(q.content_locale),
