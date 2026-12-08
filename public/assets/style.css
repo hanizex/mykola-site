@@ -2766,6 +2766,60 @@ a.acc-cert-pill { cursor: pointer; border-color: var(--accent-primary, var(--acc
   border-left: 2px solid #f5b700;
   background: var(--bg-surface-2, rgba(245, 183, 0, 0.06));
 }
+.mx-qmeta {
+  margin: 0 0 12px;
+  padding: 8px 11px;
+  border: 1px solid var(--border-hairline, var(--line));
+  background: var(--bg-surface-2, rgba(0, 229, 255, 0.04));
+}
+.mx-qmeta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.mx-qmeta-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border: 1px solid var(--border-hairline, var(--line));
+  color: var(--text-secondary, var(--muted));
+}
+.mx-qmeta-pill.is-dom {
+  border-color: var(--accent-primary, var(--accent));
+  color: var(--accent-primary, var(--accent));
+}
+.mx-qmeta-pill.is-d4,
+.mx-qmeta-pill.is-d5 {
+  border-color: #a855f7;
+  color: #a855f7;
+}
+.mx-qmeta-pill.is-d3 {
+  border-color: #f5b700;
+  color: #f5b700;
+}
+.mx-qmeta-pill.is-d1,
+.mx-qmeta-pill.is-d2 {
+  border-color: #34d399;
+  color: #34d399;
+}
+.mx-qmeta-comp {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--text-secondary, var(--muted));
+}
+.mx-qmeta-comp strong {
+  color: var(--text-primary, var(--ink));
+  font-weight: 600;
+}
+.mx-qmeta-sec {
+  color: var(--accent-primary, var(--accent));
+  cursor: help;
+}
 
 @media (max-width: 860px) {
   .acc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }

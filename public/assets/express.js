@@ -574,8 +574,37 @@
       stopBeat(); cur = null;
       nextQuestion(r.data.progress);
     };
+    // Compact in-quiz question metadata strip (domain, difficulty level, observed competency/skills — zero answer keys)
+    const metaStrip = (() => {
+      const m = q.meta;
+      if (!m) return '';
+      const diffLabels = L === 'uk'
+        ? { 1: 'Базова складність', 2: 'Початкова складність', 3: 'Середня складність', 4: 'Підвищена складність', 5: 'Найвища складність' }
+        : { 1: 'Introductory', 2: 'Foundational', 3: 'Core difficulty', 4: 'Advanced', 5: 'Highest difficulty' };
+      const dimLabels = L === 'uk'
+        ? { applied_skill: 'Практична навичка', knowledge: 'Знання', judgment: 'Управлінське судження', style: 'Стиль' }
+        : { applied_skill: 'Applied skill', knowledge: 'Knowledge', judgment: 'Judgment', style: 'Style' };
+      const dLvl = Math.max(1, Math.min(5, Number(m.difficulty) || 3));
+      const pills = [];
+      if (m.domain) pills.push(h('span', { class: 'mx-qmeta-pill is-dom' }, tx(m.domain)));
+      pills.push(h('span', { class: `mx-qmeta-pill is-d${dLvl}` }, diffLabels[dLvl] || ''));
+      if (m.dimension && dimLabels[m.dimension]) pills.push(h('span', { class: 'mx-qmeta-pill is-dim' }, dimLabels[m.dimension]));
+      const sec = Array.isArray(m.secondary_skills) ? m.secondary_skills : [];
+      const compTxt = m.competency ? tx(m.competency) : '';
+      const secNote = sec.length
+        ? h('span', { class: 'mx-qmeta-sec', title: sec.map((s) => tx(s)).join(' · ') },
+            L === 'uk' ? ` (+${sec.length} суміжні навички)` : ` (+${sec.length} related)`)
+        : '';
+      return h('div', { class: 'mx-qmeta' },
+        h('div', { class: 'mx-qmeta-pills' }, ...pills),
+        compTxt ? h('p', { class: 'mx-qmeta-comp' },
+          h('strong', {}, L === 'uk' ? 'Спостереження: ' : 'Observed: '),
+          compTxt,
+          secNote) : '');
+    })();
     const form = h('form', { class: 'mx-q', onsubmit: (ev) => { ev.preventDefault(); send(false); } },
       enNote(q.content_locale),
+      metaStrip,
       h('fieldset', {}, legend, h('p', { class: 'note', id: 'mx-hint' }, hint), h('div', { lang: langOf(q.content_locale) }, choices)),
       ownBox,
       msg,
