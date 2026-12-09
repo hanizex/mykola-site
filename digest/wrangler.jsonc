@@ -9,6 +9,6 @@
   // Saturday 09:00 Sofia = 06:00 UTC in summer (UTC+3) or 07:00 UTC in winter (UTC+2); the code picks the right one.
   "triggers": { "crons": ["0 6 * * SAT", "0 7 * * SAT"] },
   "d1_databases": [
-    { "binding": "DB", "database_name": "mykola-site", "database_id": "f7cdd98d-3d4c-4c66-adec-91b4d152193e" }
+    { "binding": "DB", "database_name": "mykola-site", "database_id": "07d884e5-8467-410b-b8b9-8cffad9a5e1a" }
   ]
 }

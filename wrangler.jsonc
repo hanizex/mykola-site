@@ -9,7 +9,7 @@
     {
       "binding": "DB",
       "database_name": "mykola-site",
-      "database_id": "f7cdd98d-3d4c-4c66-adec-91b4d152193e"
+      "database_id": "07d884e5-8467-410b-b8b9-8cffad9a5e1a"
     }
   ],
   // Managerial DNA (Express): the private Worker behind /api/challenge/express/*.
@@ -22,7 +22,7 @@
         {
           "binding": "DB",
           "database_name": "mykola-site",
-          "database_id": "f7cdd98d-3d4c-4c66-adec-91b4d152193e"
+          "database_id": "07d884e5-8467-410b-b8b9-8cffad9a5e1a"
         }
       ],
       "services": [{ "binding": "EXPRESS", "service": "mdna-express-preview" }, { "binding": "ACCOUNT", "service": "mykola-account-preview" }]

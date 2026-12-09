@@ -11,7 +11,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const TARGETS = {
-  preview: { env: ['--env', 'preview'], db: 'mykola-account-preview', me: 'https://preview.mykola.pages.dev/api/auth/me' },
+  preview: { env: ['--env', 'preview'], db: 'mykola-account-preview', me: 'https://preview.mykola-5ut.pages.dev/api/auth/me' },
   production: { env: [], db: 'mykola-account', me: 'https://mykola.pp.ua/api/auth/me' },
 };
 const argv = process.argv.slice(2);

@@ -6,7 +6,7 @@
 
 const MAX_ROWS = 300;
 const KEEP_DAYS = 30;
-const OURS = (h) => h === 'mykola.pp.ua' || h === 'mykola.pages.dev' || h.endsWith('.mykola.pages.dev') || h === 'localhost' || h === '127.0.0.1';
+const OURS = (h) => h === 'mykola.pp.ua' || h === 'mykola.pages.dev' || h.endsWith('.mykola.pages.dev') || h === 'mykola-5ut.pages.dev' || h.endsWith('.mykola-5ut.pages.dev') || h === 'localhost' || h === '127.0.0.1';
 const EXT = /^(chrome|moz|safari|safari-web|ms-browser)-extension:|^webkit-masked-url:|^about:/i;
 const clip = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
 

@@ -27,7 +27,7 @@ TELEGRAM_BOT_USERNAME = ""
 [[d1_databases]]
 binding = "DB"
 database_name = "mykola-account"
-database_id = "44074e74-b331-4c0d-9006-53016cd1ecd0"
+database_id = "bf4f73de-0626-4f5b-a359-04d6978387ba"
 migrations_dir = "migrations"
 
 [env.preview]
@@ -44,5 +44,5 @@ TELEGRAM_BOT_USERNAME = ""
 [[env.preview.d1_databases]]
 binding = "DB"
 database_name = "mykola-account-preview"
-database_id = "7f5c6844-cc91-4736-90b1-127d63d6065f"
+database_id = "f70cb109-09da-41c0-b5e9-57a4bcfa2726"
 migrations_dir = "migrations"

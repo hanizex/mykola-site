@@ -1,5 +1,5 @@
 // Release the site from a clean checkout of one commit. Only after the owner approves.
-//   node scripts/release.mjs preview                  # https://preview.mykola.pages.dev from origin/main
+//   node scripts/release.mjs preview                  # https://preview.mykola-5ut.pages.dev from origin/main
 //   node scripts/release.mjs production --ref <sha>   # https://mykola.pp.ua from that commit
 // Steps: temporary git worktree (never the working folder) -> full build (production also renders the social images)
 // -> wrangler pages deploy -> key pages answer 200 and the Express pages load the current assets -> remove the worktree.
@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const TARGETS = { preview: { branch: 'preview', url: 'https://preview.mykola.pages.dev' }, production: { branch: 'main', url: 'https://mykola.pp.ua' } };
+const TARGETS = { preview: { branch: 'preview', url: 'https://preview.mykola-5ut.pages.dev' }, production: { branch: 'main', url: 'https://mykola.pp.ua' } };
 const PAGES = ['/', '/uk/', '/challenge/', '/uk/challenge/', '/challenge/express/', '/uk/challenge/express/', '/cv/', '/uk/cv/', '/tools/', '/uk/tools/', '/blog/', '/uk/blog/'];
 const argv = process.argv.slice(2);
 const opt = (name, dflt) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : dflt; };

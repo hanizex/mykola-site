@@ -1,5 +1,5 @@
 // Production host guard: only mykola.pp.ua is indexable by search engines.
-// Staging (mykola.pages.dev) and preview (*.mykola.pages.dev) receive X-Robots-Tag: noindex, nofollow
+// Staging (mykola-5ut.pages.dev) and preview (*.mykola-5ut.pages.dev) receive X-Robots-Tag: noindex, nofollow
 // so Google never indexes staging or treats it as duplicate content.
 export async function onRequest(context) {
   const res = await context.next();
