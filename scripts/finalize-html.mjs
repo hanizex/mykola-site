@@ -6,7 +6,7 @@
 //   - a "skip to content" link before the header and id="main" on <main>
 //   - link previews (LinkedIn, Telegram, Facebook, X, Slack, WhatsApp): full Open Graph + Twitter tags on every page;
 //     pages without their own card get the home card of their language
-import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -70,6 +70,9 @@ for (const f of walk(PUBLIC)) {
     out = out.replace(/(<body[^>]*>)/i, (m, b) => `${b}\n  <a class="skip" href="#${id}">${SKIP[lang]}</a>`);
   }
   out = out.replace(/\/assets\/site\.js(\?v=[0-9a-f]+)?"/g, `/assets/site.js?v=${SITE_JS_V}"`).replace(/\/assets\/style\.css(\?v=[0-9a-f]+)?"/g, `/assets/style.css?v=${STYLE_V}"`).replace(/\/assets\/account\.js(\?v=[0-9a-f]+)?"/g, `/assets/account.js?v=${ACCOUNT_JS_V}"`);
+  // every other local script or stylesheet without a version gets its content hash, so a long browser cache is safe
+  // for all versioned asset URLs (Cloudflare cache rule: /assets/* with ?v= -> one year; 9 Dec 2026)
+  out = out.replace(/((?:src|href)="\/assets\/)([^"?]+\.(?:js|css))"/g, (m, pre, f) => existsSync(join(PUBLIC, 'assets', f)) ? `${pre}${f}?v=${hashOf(f)}"` : m);
   if (out !== html) { writeFileSync(f, out); changed++; }
 }
 console.log(`finalize-html: ${changed} pages updated`);

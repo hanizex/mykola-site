@@ -219,7 +219,7 @@ function relatedBlock(p) {
 
 function authorBox(p) {
   const t = T[p.lang], uk = p.lang === 'uk' ? '/uk' : '';
-  return `<aside class="author-box"><img class="theme-img-dark" src="/assets/mykola-hero-dark-512.jpg" alt="${t.name}" width="64" height="64" loading="lazy" decoding="async"><img class="theme-img-light" src="/assets/mykola-hero-light-512.jpg" alt="${t.name}" width="64" height="64" loading="lazy" decoding="async"><div><p>${t.author}</p><p class="ab-links"><a href="${uk}/cv/">${t.aCv} →</a><a href="${uk}/tools/">${t.aTools} →</a><a href="${uk}/examples/">${t.aEx} →</a></p></div></aside>`;
+  return `<aside class="author-box"><img class="theme-img-dark" src="/assets/mykola-hero-dark-320.jpg" alt="${t.name}" width="64" height="64" loading="lazy" decoding="async"><img class="theme-img-light" src="/assets/mykola-hero-light-320.jpg" alt="${t.name}" width="64" height="64" loading="lazy" decoding="async"><div><p>${t.author}</p><p class="ab-links"><a href="${uk}/cv/">${t.aCv} →</a><a href="${uk}/tools/">${t.aTools} →</a><a href="${uk}/examples/">${t.aEx} →</a></p></div></aside>`;
 }
 
 const isoDay = (d) => (d && !String(d).includes('T') ? `${d}T00:00:00Z` : d);
