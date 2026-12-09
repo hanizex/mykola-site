@@ -57,7 +57,8 @@
     } catch (e) { /* cookie still saved */ }
     return clean;
   };
-  const startQuickSession = async (btn, { domainId, difficulty }) => {
+  const startQuickSession = async (btn, { domainId, domainIds, difficulty }) => {
+    const ids = domainIds && domainIds.length ? domainIds : [domainId];
     if (!btn || btn.disabled) return;
     const orig = btn.textContent;
     btn.disabled = true;
@@ -67,7 +68,7 @@
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ locale: L, plan: 'custom-10-v1', domains: [domainId], difficulty }),
+        body: JSON.stringify({ locale: L, plan: 'custom-10-v1', domains: ids, difficulty }),
       });
       const data = await r.json().catch(() => ({}));
       if (r.ok && data.attempt_id) {
@@ -78,7 +79,7 @@
     btn.disabled = false;
     btn.textContent = orig;
     const fallbackDiff = difficulty === 'retry' ? 'balanced' : difficulty;
-    location.href = `${PRE}/challenge/express/?domains=${encodeURIComponent(domainId)}&difficulty=${encodeURIComponent(fallbackDiff)}#custom`;
+    location.href = `${PRE}/challenge/express/?domains=${encodeURIComponent(ids.join(','))}&difficulty=${encodeURIComponent(fallbackDiff)}#custom`;
   };
   const fmt = (s, map) => String(s || '').replace(/\{(\w+)\}/g, (_, k) => (map[k] ?? ''));
   const fmtDate = (iso) => {
@@ -166,6 +167,45 @@
     return wrap;
   };
 
+  // Title style (owner via Anty entry 53, 9 Dec 2026): Direct by default, Executive and Bold on request; remembered here
+  const TONES = ['direct', 'executive', 'bold'];
+  const TONE_LABEL = L === 'uk' ? { direct: 'Прямий', executive: 'Діловий', bold: 'Сміливий' } : { direct: 'Direct', executive: 'Executive', bold: 'Bold' };
+  let tone = 'direct';
+  try { const t = localStorage.getItem('mk-dna-tone'); if (TONES.includes(t)) tone = t; } catch (e) { /* default */ }
+  const toneTitle = (x) => x?.titles?.[tone]?.[L] || x?.titles?.bold?.[L] || '';
+  const titleOf = (x) => toneTitle(x) || x?.name?.[L] || x?.id || '';
+  let keepDomain = null;   // the open domain survives a title-style switch
+
+  // Competencies observed in a domain, 0..1 (the depth cue on the strip, the radar and the card)
+  const covRatio = (d) => (d.units_total ? Math.max(0, Math.min(1, d.units_observed / d.units_total)) : 0);
+  const compText = (d) => fmt(L === 'uk' ? '{o}/{t} компетенцій' : '{o}/{t} competencies', { o: d.units_observed, t: d.units_total });
+
+  // 18-segment DNA strip, the same visual language as the Express scan: level colour, stars, aura, hard and written
+  // marks; plus a thin bar under each segment for how many competencies of the domain are observed
+  const STRIP_STATE = { extraordinary: 'mastered', confirmed: 'confirmed', strong: 'strong', developing: 'scanned', weak: 'probed', idle: '' };
+  const stripState = (d) => (d.depth_seal === 'complete' && d.state === 'extraordinary' ? 'apex' : STRIP_STATE[d.state] || '');
+  const stripAura = (d) => { const h = d.secondary_hits || 0; return h >= 6 ? 3 : h >= 3 ? 2 : h >= 1 ? 1 : 0; };
+  const stripSym = (st) => (st === 'apex' ? '✦' : st === 'mastered' ? '★★' : st === 'confirmed' ? '★' : '');
+  function buildStrip(domains, onSelect, selectedId) {
+    return el('div', { class: 'acc-strip', role: 'group', 'aria-label': T.stripAria || (L === 'uk' ? 'Смуга ДНК: 18 доменів' : 'DNA strip: 18 domains') },
+      ...domains.map((d) => {
+        const st = stripState(d), aura = stripAura(d);
+        const label = `${d.id} · ${d.name?.[L] || d.id} · ${d.score !== null ? stateLabel(d.state) : T.unexplored} · ${compText(d)}`;
+        const fill = el('i', {});
+        fill.style.width = `${Math.round(covRatio(d) * 100)}%`;
+        const cell = el('span', {
+          class: `acc-strip-cell${d.id === selectedId ? ' is-selected' : ''}`,
+          role: 'button', tabindex: '0', title: label, 'aria-label': label, 'aria-pressed': d.id === selectedId ? 'true' : 'false',
+          onclick: () => onSelect(d.id),
+          onkeydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onSelect(d.id); } },
+        },
+          el('span', { class: `mx-node ${st}${aura ? ' aura' + aura : ''}${d.hard_strong_families > 0 ? ' has-hard' : ''}${d.has_written4 ? ' has-written' : ''}` }, stripSym(st)),
+          el('span', { class: 'acc-strip-depth' }, fill),
+          el('span', { class: 'acc-strip-code' }, d.id));
+        return cell;
+      }));
+  }
+
   // Build interactive 18-domain polar/spider-web SVG chart
   function buildRadar(domains, onSelect, selectedId) {
     const size = 540;
@@ -197,9 +237,14 @@
       }, `${idx + 1}`));
     });
 
-    // Radial spokes + coverage wedges
+    // Radial spokes; competency coverage is an arc on the outer track (Anty entry 53, 2.3)
     const scorePoints = [];
-    const covPoints = [];
+    const covR = maxR + 13;
+    const half = (Math.PI / n) * 0.78;
+    const arcPath = (a0, a1) => {
+      const [x0, y0] = pt(covR, a0), [x1, y1] = pt(covR, a1);
+      return `M${x0.toFixed(1)},${y0.toFixed(1)} A${covR},${covR} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}`;
+    };
 
     domains.forEach((d, i) => {
       const a = angleFor(i);
@@ -210,16 +255,8 @@
       }));
 
       const scoreR = d.score !== null ? Math.max(14, scoreRatio(d.score) * maxR) : 8;
-      const covR = d.coverage > 0 ? Math.max(18, (Math.min(100, d.coverage * 2.5) / 100) * maxR) : 8;
       scorePoints.push(pt(scoreR, a));
-      covPoints.push(pt(covR, a));
     });
-
-    // Coverage polygon (subtle outer aura)
-    svg.append(svgEl('polygon', {
-      points: covPoints.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' '),
-      class: 'dna-poly-cov',
-    }));
 
     // Score polygon (main Managerial DNA web)
     svg.append(svgEl('polygon', {
@@ -238,8 +275,13 @@
         class: `dna-node-group is-${d.state}${d.id === selectedId ? ' is-selected' : ''}`,
         tabindex: '0',
         role: 'button',
-        'aria-label': `${d.name[L] || d.name.en}: ${d.score !== null ? `${fmtScore(d.score)} (${bandLabel(d.band)})` : T.unexplored}`,
+        'aria-label': `${d.name[L] || d.name.en}: ${d.score !== null ? `${fmtScore(d.score)} (${bandLabel(d.band)})` : T.unexplored}; ${compText(d)}`,
       });
+      g.append(svgEl('title', {}, `${d.id} · ${d.name?.[L] || d.id} · ${compText(d)}`));
+      // coverage track + the observed share of it, from the start of the domain's sector
+      g.append(svgEl('path', { d: arcPath(a - half, a + half), class: 'dna-cov-track' }));
+      const r = covRatio(d);
+      if (r > 0) g.append(svgEl('path', { d: arcPath(a - half, a - half + 2 * half * Math.max(r, 0.04)), class: `dna-cov-arc is-${d.state}` }));
       g.addEventListener('click', () => onSelect(d.id));
       g.addEventListener('keydown', (ev) => {
         if (ev.key === 'Enter' || ev.key === ' ') {
@@ -274,6 +316,48 @@
   }
 
   // Render cumulative DNA card canvas (1200x630, praise-first: strengths only, never weaknesses, no avatars)
+  // DNA double helix (two strands and base pairs), the same mark as the Express seal, drawn on a canvas
+  function drawHelix(ctx, cx, cy, h, w, color) {
+    const turns = 1.25, N = 28;
+    const xAt = (t, ph) => cx + w * Math.sin(t * 2 * Math.PI * turns + ph);
+    const yAt = (t) => cy - h / 2 + t * h;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#fde68a';
+    ctx.globalAlpha = 0.8;
+    ctx.lineWidth = Math.max(1, h * 0.035);
+    for (let k = 1; k < 9; k++) {
+      const t = k / 9;
+      if (Math.abs(Math.sin(t * 2 * Math.PI * turns)) < 0.3) continue;
+      ctx.beginPath(); ctx.moveTo(xAt(t, 0), yAt(t)); ctx.lineTo(xAt(t, Math.PI), yAt(t)); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.5, h * 0.07);
+    for (const ph of [0, Math.PI]) {
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) { const t = i / N; if (i) ctx.lineTo(xAt(t, ph), yAt(t)); else ctx.moveTo(xAt(t, ph), yAt(t)); }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Strip segment colours on the card (the canvas twin of the .mx-node states)
+  const CARD_NODE = {
+    apex: ['#f59e0b', '#ec4899', '#8b5cf6', '#38bdf8'],
+    mastered: ['#f59e0b', '#fde047', '#f59e0b'],
+    confirmed: ['#fbbf24', '#fef08a'],
+    strong: ['#10b981', '#f59e0b'],
+    scanned: ['rgba(59, 130, 246, 0.62)'],
+    probed: ['rgba(100, 116, 139, 0.34)'],
+    '': ['rgba(148, 163, 184, 0.16)'],
+  };
+  const CARD_AURA = { 1: 'rgba(56, 189, 248, 0.85)', 2: 'rgba(167, 139, 250, 0.9)', 3: 'rgba(236, 72, 153, 0.9)' };
+
+  // Cumulative DNA card canvas (1200x630). Praise-first: strengths only, never weaknesses; no avatars.
+  // 9 Dec 2026 (owner via Anty entry 53, 2.5): helix logo, "ЗАГАЛЬНИЙ ПРОФІЛЬ" wording, domain codes around the radar,
+  // the 18-segment DNA strip with competency depth, competencies observed, titles in the chosen style.
   function renderCumulativeCardCanvas(profile, displayName) {
     const W = 1200;
     const H = 630;
@@ -283,61 +367,76 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
 
-    // Background gradient (Oblivion HUD dark theme)
     const bg = ctx.createLinearGradient(0, 0, W, H);
     bg.addColorStop(0, '#05080F');
     bg.addColorStop(1, '#0C1628');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle HUD grid
     ctx.strokeStyle = 'rgba(0, 229, 255, 0.06)';
     ctx.lineWidth = 1;
     for (let x = 0; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
     for (let y = 0; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 
-    // Frame border
     ctx.strokeStyle = 'rgba(0, 229, 255, 0.35)';
     ctx.lineWidth = 2;
     ctx.strokeRect(24, 24, W - 48, H - 48);
 
-    // Header
+    // Header: helix mark + eyebrow, name, summary
+    ctx.beginPath();
+    ctx.arc(80, 86, 30, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(11, 16, 32, 0.8)';
+    ctx.fill();
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    drawHelix(ctx, 80, 86, 36, 8, '#fbbf24');
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#00E5FF';
-    ctx.font = '600 16px "JetBrains Mono", monospace';
-    ctx.fillText(L === 'uk' ? 'МЕНЕДЖЕРСЬКА ДНК · КУМУЛЯТИВНИЙ ПРОФІЛЬ' : 'MANAGERIAL DNA · CUMULATIVE PROFILE', 56, 74);
+    ctx.font = '600 15px "JetBrains Mono", monospace';
+    ctx.fillText(L === 'uk' ? 'ЗАГАЛЬНИЙ ПРОФІЛЬ МЕНЕДЖЕРСЬКОЇ ДНК' : 'MANAGERIAL DNA · OVERALL PROFILE', 126, 72);
 
     ctx.fillStyle = '#F2F6FC';
-    ctx.font = '700 40px "Exo 2", sans-serif';
+    ctx.font = '700 36px "Exo 2", sans-serif';
     const titleName = (displayName || '').trim() || (L === 'uk' ? 'Мій профіль управлінця' : 'My Managerial Profile');
-    ctx.fillText(titleName.slice(0, 40), 56, 126);
+    ctx.fillText(titleName.slice(0, 40), 126, 112);
 
-    // Summary counters
     const s = profile.summary;
+    const unitsObserved = profile.domains.reduce((n, d) => n + (d.units_observed || 0), 0);
     ctx.fillStyle = '#9BB0CC';
-    ctx.font = '500 18px Inter, sans-serif';
+    ctx.font = '500 17px Inter, sans-serif';
     const metaLine = L === 'uk'
-      ? `${s.domains_explored}/${s.domains_total} доменів досліджено  ·  ${s.attempts_count} тестів  ·  ${s.unique_items_answered} унікальних рішень`
-      : `${s.domains_explored}/${s.domains_total} domains explored  ·  ${s.attempts_count} assessments  ·  ${s.unique_items_answered} unique decisions`;
-    ctx.fillText(metaLine, 56, 162);
+      ? `${s.domains_explored} доменів досліджено  ·  ${unitsObserved} компетенцій  ·  ${s.unique_items_answered} рішень  ·  ${s.attempts_count} тестів`
+      : `${s.domains_explored} domains explored  ·  ${unitsObserved} competencies  ·  ${s.unique_items_answered} decisions  ·  ${s.attempts_count} assessments`;
+    ctx.fillText(metaLine, 56, 158);
 
-    // Mini radar on the right
-    const rx = 955;
-    const ry = 315;
-    const rMax = 155;
+    // Radar on the right, with the 18 domain codes around it
+    const rx = 965;
+    const ry = 312;
+    const rMax = 128;
     const n = profile.domains.length || 18;
-    [0.33, 0.66, 1].forEach((f) => {
+    const ang = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    [0.25, 0.5, 0.75, 1].forEach((f) => {
       ctx.beginPath();
       ctx.arc(rx, ry, rMax * f, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(155, 176, 204, 0.22)';
+      ctx.strokeStyle = 'rgba(155, 176, 204, 0.2)';
       ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+    profile.domains.forEach((d, i) => {
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx + rMax * Math.cos(ang(i)), ry + rMax * Math.sin(ang(i)));
+      ctx.strokeStyle = 'rgba(155, 176, 204, 0.14)';
       ctx.stroke();
     });
     ctx.beginPath();
     profile.domains.forEach((d, i) => {
-      const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
-      const r = d.score !== null ? Math.max(12, scoreRatio(d.score) * rMax) : 10;
-      const x = rx + r * Math.cos(a);
-      const y = ry + r * Math.sin(a);
+      const r = d.score !== null ? Math.max(10, scoreRatio(d.score) * rMax) : 8;
+      const x = rx + r * Math.cos(ang(i));
+      const y = ry + r * Math.sin(ang(i));
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
     ctx.closePath();
@@ -346,52 +445,106 @@
     ctx.strokeStyle = '#00E5FF';
     ctx.lineWidth = 2.5;
     ctx.stroke();
+    ctx.font = '600 13px "JetBrains Mono", monospace';
+    ctx.textBaseline = 'middle';
+    profile.domains.forEach((d, i) => {
+      const a = ang(i), c = Math.cos(a);
+      ctx.textAlign = Math.abs(c) < 0.18 ? 'center' : c > 0 ? 'left' : 'right';
+      ctx.fillStyle = d.score !== null ? '#B7C8E0' : '#5B6F8C';
+      ctx.fillText(d.id, rx + (rMax + 14) * c, ry + (rMax + 14) * Math.sin(a));
+    });
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
 
-    // Top 4 Genes on the left (Strengths ONLY — never weaknesses)
+    // Top 4 genes on the left (strengths only), titles in the chosen style
     const genes = (profile.genes || []).slice(0, 4);
     genes.forEach((g, idx) => {
-      const col = idx % 2;
-      const row = Math.floor(idx / 2);
-      const gx = 56 + col * 340;
-      const gy = 205 + row * 155;
+      const gx = 56 + (idx % 2) * 340;
+      const gy = 188 + Math.floor(idx / 2) * 138;
       ctx.fillStyle = 'rgba(16, 28, 48, 0.9)';
-      ctx.fillRect(gx, gy, 320, 134);
-      ctx.strokeStyle = g.level === 'confirmed' ? '#F5B700' : 'rgba(0, 229, 255, 0.45)';
+      ctx.fillRect(gx, gy, 320, 124);
+      ctx.strokeStyle = g.level === 'confirmed' || g.level === 'extraordinary' ? '#F5B700' : 'rgba(0, 229, 255, 0.45)';
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(gx, gy, 320, 134);
+      ctx.strokeRect(gx, gy, 320, 124);
 
-      ctx.fillStyle = g.level === 'confirmed' ? '#F5B700' : '#00E5FF';
+      ctx.fillStyle = g.level === 'confirmed' || g.level === 'extraordinary' ? '#F5B700' : '#00E5FF';
       ctx.font = '600 12px "JetBrains Mono", monospace';
-      ctx.fillText(levelLabel(g.level, idx).toUpperCase(), gx + 16, gy + 28);
+      ctx.fillText(levelLabel(g.level, idx).toUpperCase(), gx + 16, gy + 26);
 
       ctx.fillStyle = '#F2F6FC';
-      ctx.font = '700 22px "Exo 2", sans-serif';
-      const gTitle = g.titles?.bold?.[L] || g.name?.[L] || g.id;
-      ctx.fillText(gTitle.slice(0, 26), gx + 16, gy + 58);
+      ctx.font = '700 21px "Exo 2", sans-serif';
+      let gTitle = titleOf(g);
+      while (gTitle.length > 4 && ctx.measureText(gTitle).width > 290) gTitle = gTitle.slice(0, -2).trimEnd() + '…';
+      ctx.fillText(gTitle, gx + 16, gy + 54);
 
       ctx.fillStyle = '#B7C8E0';
       ctx.font = '400 14px Inter, sans-serif';
-      const praise = g.praise?.[L] || '';
-      const words = praise.split(' ');
+      const lines = [];
       let line = '';
-      let ly = gy + 86;
-      for (const w of words) {
+      for (const w of String(g.praise?.[L] || '').split(' ')) {
         const test = line ? `${line} ${w}` : w;
-        if (ctx.measureText(test).width > 286 && line) {
-          ctx.fillText(line, gx + 16, ly);
-          line = w;
-          ly += 20;
-        } else {
-          line = test;
-        }
+        if (ctx.measureText(test).width > 288 && line) { lines.push(line); line = w; } else line = test;
       }
-      if (line) ctx.fillText(line, gx + 16, ly);
+      if (line) lines.push(line);
+      if (lines.length > 3) { lines.length = 3; lines[2] = lines[2].replace(/\s*\S*$/, '') + '…'; }
+      lines.forEach((ln, j) => ctx.fillText(ln, gx + 16, gy + 80 + j * 18));
+    });
+
+    // 18-segment DNA strip: level colour, stars, aura, competency depth bar, code under each segment
+    const sx = 56, sw = W - 112, gap = 6, sy = 494, sh = 26;
+    const cw = (sw - gap * (n - 1)) / n;
+    ctx.fillStyle = '#6D85A8';
+    ctx.font = '600 12px "JetBrains Mono", monospace';
+    ctx.fillText(L === 'uk' ? 'СМУГА ДНК · 18 ДОМЕНІВ' : 'DNA STRIP · 18 DOMAINS', sx, sy - 12);
+    profile.domains.forEach((d, i) => {
+      const x = sx + i * (cw + gap);
+      const st = stripState(d), aura = stripAura(d), cols = CARD_NODE[st] || CARD_NODE[''];
+      let fill = cols[0];
+      if (cols.length > 1) {
+        const gr = ctx.createLinearGradient(x, sy, x + cw, sy + sh);
+        cols.forEach((c, k) => gr.addColorStop(k / (cols.length - 1), c));
+        fill = gr;
+      }
+      ctx.save();
+      if (aura) { ctx.shadowColor = CARD_AURA[aura]; ctx.shadowBlur = 4 + aura * 4; }
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, sy, cw, sh, 5); else ctx.rect(x, sy, cw, sh);
+      ctx.fill();
+      ctx.restore();
+      if (aura) {
+        ctx.strokeStyle = CARD_AURA[aura];
+        ctx.lineWidth = aura === 3 ? 2 : 1.5;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x - 1, sy - 1, cw + 2, sh + 2, 6); else ctx.rect(x - 1, sy - 1, cw + 2, sh + 2);
+        ctx.stroke();
+      }
+      const sym = stripSym(st);
+      if (sym) {
+        ctx.fillStyle = st === 'apex' ? '#ffffff' : '#78350f';
+        ctx.font = '700 13px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(sym, x + cw / 2, sy + sh / 2 + 1);
+      }
+      if (d.hard_strong_families > 0) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x + cw - 5, sy + 5, 2.2, 0, Math.PI * 2); ctx.fill(); }
+      if (d.has_written4) { ctx.fillStyle = '#e0f2fe'; ctx.fillRect(x + 3, sy + sh - 7, 4, 4); }
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.18)';
+      ctx.fillRect(x, sy + sh + 5, cw, 3);
+      ctx.fillStyle = '#00E5FF';
+      ctx.fillRect(x, sy + sh + 5, cw * covRatio(d), 3);
+      ctx.fillStyle = d.score !== null ? '#B7C8E0' : '#5B6F8C';
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(d.id, x + cw / 2, sy + sh + 24);
+      ctx.textAlign = 'left';
     });
 
     // Footer
     ctx.fillStyle = '#6D85A8';
-    ctx.font = '500 15px "JetBrains Mono", monospace';
-    ctx.fillText(`mykola.pp.ua/challenge/express/  ·  ${fmtDate(new Date().toISOString())}`, 56, H - 48);
+    ctx.font = '500 14px "JetBrains Mono", monospace';
+    ctx.fillText(`mykola.pp.ua/challenge/express/  ·  ${fmtDate(new Date().toISOString())}`, 56, H - 42);
     return canvas;
   }
 
@@ -495,7 +648,12 @@
     }
 
     // 1. Praise-first Top Hero + KPI strip + Cumulative Certificate Card download
+    const unitsObserved = profile.domains.reduce((n, d) => n + (d.units_observed || 0), 0);
+    const unitsTotal = profile.domains.reduce((n, d) => n + (d.units_total || 0), 0);
     const kpis = el('div', { class: 'acc-kpis' },
+      el('div', { class: 'acc-kpi is-comp' },
+        el('strong', {}, String(unitsObserved), el('small', {}, ` / ${unitsTotal}`)),
+        el('span', {}, L === 'uk' ? 'компетенцій спостережено' : 'competencies observed')),
       el('div', { class: 'acc-kpi' }, el('strong', {}, `${s.domains_explored}/${s.domains_total}`), el('span', {}, T.kpiDomains)),
       el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.attempts_count)), el('span', {}, T.kpiTests)),
       el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.unique_items_answered)), el('span', {}, T.kpiQuestions)),
@@ -509,7 +667,7 @@
         seenPerLevel[g.level] = idx + 1;
         return el('article', { class: `acc-gene is-${g.level}` },
           el('p', { class: 'acc-gene-lvl' }, levelLabel(g.level, idx)),
-          el('h3', {}, g.titles?.bold?.[L] || g.name?.[L] || g.id),
+          el('h3', {}, titleOf(g)),
           el('p', { class: 'acc-gene-dom' }, g.name?.[L] || g.id),
           el('p', { class: 'note' }, g.praise?.[L] || '')
         );
@@ -540,6 +698,52 @@
     const strengthenUrl = weakIds.length
       ? `${PRE}/challenge/express/?domains=${encodeURIComponent(weakIds.join(','))}#custom`
       : `${PRE}/challenge/express/`;
+
+    // Next domains to grow (Anty entry 53, 2.2): constructive, only when some of the 18 are not strong yet
+    let recoStrip = '';
+    const strongN = s.strong_domains_count || 0;
+    const toGrow = (s.domains_total || profile.domains.length) - strongN;
+    const focus = weakIds.map((id) => profile.domains.find((d) => d.id === id)).filter(Boolean);
+    if (toGrow > 0 && focus.length) {
+      const goBtn = el('button', {
+        type: 'button',
+        class: 'btn acc-inline-btn',
+        onclick: () => startQuickSession(goBtn, { domainIds: focus.map((d) => d.id), difficulty: 'balanced' }),
+      }, L === 'uk' ? 'Практика за цими доменами (до 10)' : 'Practise these domains (up to 10)');
+      const lead = strongN
+        ? fmt(L === 'uk' ? 'Сильних доменів уже {s}. Ще {g} чекають на розвиток; почніть з цих:' : '{s} domains are already strong. {g} more are ready to grow; start with these:', { s: strongN, g: toGrow })
+        : (L === 'uk' ? 'Ваші наступні домени для розвитку:' : 'Your next domains to grow:');
+      recoStrip = el('div', { class: 'acc-reco' },
+        el('p', { class: 'acc-reco-lead' }, lead),
+        el('div', { class: 'acc-reco-row' },
+          ...focus.map((d) => el('button', { type: 'button', class: 'acc-chip acc-reco-chip', onclick: () => goDomain(d.id) },
+            el('b', {}, d.id), ` ${d.name?.[L] || d.id}`)),
+          goBtn));
+    }
+
+    // 18-segment DNA strip; a click opens the domain in the inspector below (Anty entry 53, 2.4)
+    const stripSlot = el('div', { class: 'acc-strip-slot' });
+    const goDomain = (id) => {
+      selectDomain(id);
+      const target = window.matchMedia('(max-width: 860px)').matches ? inspector : radarSection;
+      target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    };
+
+    // Title style switcher (Anty entry 53, 2.1): gene cards, inspector subtitle and the profile card follow it
+    const toneSwitch = el('div', { class: 'acc-tone', role: 'group', 'aria-label': L === 'uk' ? 'Стиль назв' : 'Title style' },
+      el('span', { class: 'acc-tone-lead' }, L === 'uk' ? 'Стиль назв' : 'Title style'),
+      ...TONES.map((t) => el('button', {
+        type: 'button',
+        class: 'acc-tone-btn',
+        'aria-pressed': t === tone ? 'true' : 'false',
+        onclick: () => {
+          if (t === tone) return;
+          tone = t;
+          try { localStorage.setItem('mk-dna-tone', t); } catch (e) { /* this visit only */ }
+          keepDomain = activeId;
+          wrap.replaceWith(renderProfile(profile, nameInput.value));
+        },
+      }, TONE_LABEL[t])));
 
     // Compact "Latest Run" progress strip (rewards new competencies & Hard proofs even when score holds steady)
     let highlightsBar = '';
@@ -683,9 +887,12 @@
           el('div', {},
             el('p', { class: 'eyebrow' }, T.dnaEyebrow),
             el('h2', { class: 'acc-h2' }, T.genesH, ' ', hintIcon(T.genesLead))
-          )
+          ),
+          toneSwitch
         ),
         kpis,
+        stripSlot,
+        recoStrip,
         highlightsBar,
         milestonesRow,
         profile.genes?.length ? genesGrid : '',
@@ -701,9 +908,10 @@
     );
 
     // 2. Interactive 18-Domain Radial DNA Map + Domain Inspector
-    let activeId = (profile.genes?.[0]?.id) || (profile.domains.find((d) => d.score !== null)?.id) || profile.domains[0]?.id;
+    let activeId = (keepDomain && profile.domains.some((d) => d.id === keepDomain) && keepDomain) || (profile.genes?.[0]?.id) || (profile.domains.find((d) => d.score !== null)?.id) || profile.domains[0]?.id;
     const radarSlot = el('div', { class: 'dna-radar-slot' });
     const inspector = el('div', { class: 'dna-inspector', 'aria-live': 'polite' });
+    const radarSection = el('section', { class: 'panel acc-radar-section' });
 
     const drawInspector = (domId) => {
       const d = profile.domains.find((x) => x.id === domId);
@@ -728,7 +936,7 @@
           sealTag
         ),
         el('h3', {}, d.name?.[L] || d.id),
-        el('p', { class: 'acc-insp-title' }, d.titles?.bold?.[L] || ''),
+        el('p', { class: 'acc-insp-title' }, toneTitle(d)),
         el('div', { class: 'acc-insp-metrics' },
           el('div', {}, el('span', {}, T.mScore), el('strong', {}, fmtScore(d.score), ' ', deltaBadge)),
           el('div', {}, el('span', {}, T.mConf), el('strong', {}, confLabel(d.confidence))),
@@ -826,6 +1034,7 @@
     const selectDomain = (id) => {
       activeId = id;
       radarSlot.replaceChildren(buildRadar(profile.domains, selectDomain, activeId));
+      stripSlot.replaceChildren(buildStrip(profile.domains, goDomain, activeId));
       drawInspector(activeId);
     };
     selectDomain(activeId);
@@ -839,15 +1048,14 @@
       el('span', {}, el('i', { class: 'dna-swatch is-idle' }), T.states.idle)
     );
 
-    wrap.append(
-      el('section', { class: 'panel acc-radar-section' },
-        el('h2', { class: 'acc-h2' }, T.radarH, ' ', hintIcon(T.radarLead)),
-        el('div', { class: 'dna-radar-layout' },
-          el('div', { class: 'dna-radar-col' }, radarSlot, legend),
-          inspector
-        )
+    radarSection.append(
+      el('h2', { class: 'acc-h2' }, T.radarH, ' ', hintIcon(T.radarLead)),
+      el('div', { class: 'dna-radar-layout' },
+        el('div', { class: 'dna-radar-col' }, radarSlot, legend),
+        inspector
       )
     );
+    wrap.append(radarSection);
 
     // 3. Private Growth / Weak Zones (Collapsible — visible only to user, never in certificates)
     const weakList = profile.growth?.weak_domains || [];

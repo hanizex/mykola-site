@@ -870,3 +870,50 @@ a.acc-cert-pill { cursor: pointer; border-color: var(--accent-primary, var(--acc
   .acc-genes { grid-template-columns: 1fr; }
   .dna-radar-layout { grid-template-columns: 1fr; }
 }
+/* Account dashboard upgrade (owner via Anty entry 53, 9 Dec 2026): title style switch, competencies KPI,
+   next domains to grow, 18-segment DNA strip, competency coverage arcs on the radar */
+.acc-head-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px; }
+.acc-tone { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.acc-tone-lead { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted, var(--muted)); }
+.acc-tone-btn {
+  font: inherit; font-size: 0.82rem; padding: 5px 11px; cursor: pointer;
+  border: 1px solid var(--border-hairline, var(--line)); background: transparent; color: var(--text-primary, var(--ink));
+}
+.acc-tone-btn:hover { border-color: var(--accent-primary, var(--accent)); }
+.acc-tone-btn[aria-pressed="true"] { border-color: var(--accent-primary, var(--accent)); background: var(--accent-soft, rgba(0, 229, 255, 0.1)); color: var(--accent-primary, var(--accent)); font-weight: 600; }
+.acc-tone-btn:focus-visible { outline: 2px solid var(--accent-primary, var(--accent)); outline-offset: 2px; }
+.acc-kpis { grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)); }
+.acc-kpi.is-comp { border-color: var(--accent-primary, var(--accent)); }
+.acc-kpi.is-comp small { font-size: 0.85rem; font-weight: 500; color: var(--text-muted, var(--muted)); }
+.acc-strip { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 5px; margin: 4px 0 14px; }
+.acc-strip-cell { display: flex; flex-direction: column; align-items: stretch; gap: 3px; cursor: pointer; outline: none; min-width: 0; }
+.acc-strip-cell .mx-node { flex: none; height: 24px; font-size: 10px; }
+.acc-strip-cell:hover .mx-node { filter: brightness(1.12); }
+.acc-strip-cell.is-selected .mx-node { outline: 2px solid var(--accent-primary, var(--accent)); outline-offset: 2px; }
+.acc-strip-cell:focus-visible .mx-node { outline: 2px dashed var(--accent-primary, var(--accent)); outline-offset: 2px; }
+.acc-strip-depth { display: block; height: 3px; border-radius: 2px; background: rgba(148, 163, 184, 0.2); overflow: hidden; }
+.acc-strip-depth i { display: block; height: 100%; background: var(--accent-primary, var(--accent)); }
+.acc-strip-code { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; font-weight: 600; text-align: center; color: var(--text-muted, var(--muted)); }
+.acc-strip-cell.is-selected .acc-strip-code { color: var(--accent-primary, var(--accent)); }
+.acc-reco { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--border-hairline, var(--line)); border-left: 3px solid #10b981; background: var(--bg-surface-2, rgba(16, 185, 129, 0.04)); }
+.acc-reco-lead { margin: 0 0 8px; font-size: 0.88rem; }
+.acc-reco-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+button.acc-reco-chip { font: inherit; font-size: 0.82rem; cursor: pointer; }
+.acc-reco-chip b { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--accent-primary, var(--accent)); }
+.acc-reco-row .btn { margin: 0; }
+.dna-cov-track { fill: none; stroke: rgba(148, 163, 184, 0.18); stroke-width: 6; stroke-linecap: round; }
+.dna-cov-arc { fill: none; stroke: var(--accent-primary, #00e5ff); stroke-width: 6; stroke-linecap: round; }
+.dna-cov-arc.is-extraordinary { stroke: #c084fc; }
+.dna-cov-arc.is-confirmed { stroke: #f5b700; }
+.dna-cov-arc.is-developing { stroke: #60a5fa; }
+.dna-cov-arc.is-weak { stroke: #f97316; }
+@media (max-width: 860px) {
+  .acc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .acc-kpi.is-comp { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .acc-strip { grid-template-columns: repeat(9, minmax(0, 1fr)); row-gap: 8px; }
+  .acc-tone { width: 100%; }
+  .acc-tone-lead { flex-basis: 100%; }
+  .acc-tone-btn { flex: 1 1 0; padding: 6px 4px; text-align: center; }
+}
