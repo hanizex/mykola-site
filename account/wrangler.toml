@@ -12,6 +12,12 @@ compatibility_date = "2025-01-01"
 workers_dev = false
 preview_urls = false
 
+# Workers Logs (owner, 9 Dec 2026: collect logs for the daily security and stability report). Only console output and
+# uncaught errors are kept (free plan, 3 days); per-request invocation logs stay off, so no URLs or headers are stored.
+[observability.logs]
+enabled = true
+invocation_logs = false
+
 [vars]
 ACCOUNT_ENABLED = "true"   # rollback switch: "false" -> sign-in off everywhere, /me says signed out
 SERVICE_SIGNIN = "true"    # tester accounts of Claude, Anty and Che (owner, 4 Dec 2026); never the owner, no admin rights by default

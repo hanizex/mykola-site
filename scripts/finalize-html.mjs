@@ -52,6 +52,12 @@ function* walk(dir) {
 
 const hashOf = (f) => createHash('sha256').update(readFileSync(join(PUBLIC, 'assets', f))).digest('hex').slice(0, 10);
 const SITE_JS_V = hashOf('site.js'), STYLE_V = hashOf('style.css'), ACCOUNT_JS_V = hashOf('account.js');
+// which section stylesheet a page needs: the class prefixes the rules of that file are written for (see the file headers)
+const SECTION_CSS = {
+  dna: /(?<![\w-])(?:mx|acc|dna)-[a-z0-9]|class="(?:[^"]*\s)?mx[\s"]/,
+  tools: /(?<![\w-])(?:jg|jse|seq|hp|m)-[a-z0-9]/,
+  blog: /(?<![\w-])(?:dg-|vx-|pcard|author-box)/,
+};
 let changed = 0;
 for (const f of walk(PUBLIC)) {
   const html = readFileSync(f, 'utf8');
@@ -69,6 +75,12 @@ for (const f of walk(PUBLIC)) {
     const id = (out.match(/<main[^>]*\bid="([^"]+)"/i) || [])[1] || 'main';
     out = out.replace(/(<body[^>]*>)/i, (m, b) => `${b}\n  <a class="skip" href="#${id}">${SKIP[lang]}</a>`);
   }
+  // Section stylesheets (owner, 9 Dec 2026): style.css is common to every page; dna.css, tools.css and blog.css hold the
+  // rules of one section each and load right after it, only on pages whose HTML or local scripts use that section's classes
+  out = out.replace(/\n?[ \t]*<link rel="stylesheet" href="\/assets\/(?:dna|tools|blog)\.css[^"]*">/g, '');
+  const used = out + [...out.matchAll(/src="\/assets\/([^"?]+\.js)/g)].map((m) => (existsSync(join(PUBLIC, 'assets', m[1])) ? readFileSync(join(PUBLIC, 'assets', m[1]), 'utf8') : '')).join('\n');
+  const sections = Object.entries(SECTION_CSS).filter(([, re]) => re.test(used)).map(([name]) => name);
+  if (sections.length) out = out.replace(/(<link[^>]+href="\/assets\/style\.css[^"]*"[^>]*>)/, (m) => m + sections.map((n) => `\n  <link rel="stylesheet" href="/assets/${n}.css">`).join(''));
   out = out.replace(/\/assets\/site\.js(\?v=[0-9a-f]+)?"/g, `/assets/site.js?v=${SITE_JS_V}"`).replace(/\/assets\/style\.css(\?v=[0-9a-f]+)?"/g, `/assets/style.css?v=${STYLE_V}"`).replace(/\/assets\/account\.js(\?v=[0-9a-f]+)?"/g, `/assets/account.js?v=${ACCOUNT_JS_V}"`);
   // every other local script or stylesheet without a version gets its content hash, so a long browser cache is safe
   // for all versioned asset URLs (Cloudflare cache rule: /assets/* with ?v= -> one year; 9 Dec 2026)
@@ -78,10 +90,11 @@ for (const f of walk(PUBLIC)) {
 console.log(`finalize-html: ${changed} pages updated`);
 
 // Content-Security-Policy (owner, 4 Dec 2026), written into public/_headers (the /* rules) on every build.
-//   - enforced now: the directives that cannot break a page (no plugins, no <base> tricks, no framing, forms post here)
-//   - Report-Only: the full policy; the browser only reports what it would block (DevTools console), nothing breaks.
+//   - the full policy is enforced (owner, 9 Dec 2026: keep Google Analytics, collect logs, report daily).
 //     Inline scripts are allowed by their SHA-256 hash, collected here from the built pages, so each build stays exact.
-//     When the console stays clean on every page type, the Report-Only line becomes the enforced one.
+//   - every blocked load is posted to /api/csp-report and counted in D1 csp_reports; the daily security report reads it.
+//     Only report-uri: with report-to present Chrome ignores report-uri and batches reports for up to a minute
+//     (none arrived in the local test), while report-uri is sent at once by every current browser.
 const inline = new Set();
 for (const f of walk(PUBLIC)) {
   for (const m of readFileSync(f, 'utf8').matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)) {
@@ -91,17 +104,19 @@ for (const f of walk(PUBLIC)) {
     inline.add(`'sha256-${createHash('sha256').update(m[2]).digest('base64')}'`);
   }
 }
+// Google Analytics 4, plus Google Signals hosts (doubleclick, google.com, google.com.ua) in case signals are on
 const GA = 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com';
+const GA_SIGNALS = 'https://*.g.doubleclick.net https://*.google.com https://*.google.com.ua';
 const SAFE = "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
-const ENFORCED = `${SAFE}; upgrade-insecure-requests`;   // ignored in a Report-Only policy, so it lives here
+const REPORT = 'report-uri /api/csp-report';
 const FULL = ["default-src 'self'", `script-src 'self' 'inline-speculation-rules' https://www.googletagmanager.com https://static.cloudflareinsights.com ${[...inline].sort().join(' ')}`,
-  "style-src 'self' 'unsafe-inline'", `img-src 'self' data: blob: ${GA}`, `connect-src 'self' ${GA} https://cloudflareinsights.com`,
-  "font-src 'self'", "frame-src 'none'", "worker-src 'self'", "manifest-src 'self'", SAFE].join('; ');
+  "style-src 'self' 'unsafe-inline'", `img-src 'self' data: blob: ${GA} ${GA_SIGNALS}`, `connect-src 'self' ${GA} ${GA_SIGNALS} https://cloudflareinsights.com`,
+  "font-src 'self'", "frame-src 'none'", "worker-src 'self'", "manifest-src 'self'", SAFE, 'upgrade-insecure-requests', REPORT].join('; ');
 const HEADERS = join(PUBLIC, '_headers');
 const hdr = readFileSync(HEADERS, 'utf8');
-const block = `  Content-Security-Policy: ${ENFORCED}\n  Content-Security-Policy-Report-Only: ${FULL}\n`;
-// the two CSP lines are replaced in place (no comments inside a header block); first build: added after the /* rules
-const bare = hdr.replace(/^  Content-Security-Policy(-Report-Only)?: .*\n/gm, '');
+const block = `  Content-Security-Policy: ${FULL}\n`;
+// the CSP lines are replaced in place (no comments inside a header block); first build: added after the /* rules
+const bare = hdr.replace(/^  (Content-Security-Policy(-Report-Only)?|Reporting-Endpoints): .*\n/gm, '');
 const nextHdr = bare.replace(/(\/\*\n(?:  .*\n)*)/, (m) => m + block);
 if (nextHdr !== hdr) writeFileSync(HEADERS, nextHdr);
 console.log(`finalize-html: CSP with ${inline.size} inline script hashes`);

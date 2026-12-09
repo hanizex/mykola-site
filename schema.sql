@@ -20,3 +20,17 @@ CREATE TABLE IF NOT EXISTS orders (
   src TEXT, src_type TEXT, utm_source TEXT, utm_medium TEXT, utm_campaign TEXT, landing_path TEXT,
   paid_claimed_ts INTEGER, booked_ts INTEGER, confirmed_ts INTEGER
 );
+
+-- CSP violation log (9 Dec 2026): daily counters written by functions/api/csp-report.js, read by the daily
+-- security report. No IP or user agent; at most 300 rows a day, rows older than 30 days are pruned.
+CREATE TABLE IF NOT EXISTS csp_reports (
+  day TEXT NOT NULL,
+  directive TEXT NOT NULL,
+  blocked TEXT NOT NULL,
+  path TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT '',
+  disposition TEXT NOT NULL DEFAULT 'enforce',
+  n INTEGER NOT NULL DEFAULT 1,
+  last_ts INTEGER NOT NULL,
+  PRIMARY KEY (day, directive, blocked, path, source)
+) WITHOUT ROWID;
