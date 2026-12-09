@@ -961,7 +961,13 @@ button.acc-reco-chip { font: inherit; font-size: 0.82rem; cursor: pointer; }
 /* shared profile on /r/<code> (owner, 9 Dec 2026): calls to action between the blocks */
 .acc-pub-name { font-size: clamp(1.5rem, 4vw, 2.1rem); margin: 0; }
 .acc-pub-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 18px 0;
-  padding: 16px 20px; border: 1px solid var(--accent-primary, var(--accent)); background: var(--bg-surface-2, transparent); }
+  padding: 16px 20px 16px 18px; border: 1px solid #fbbf24; border-left-width: 4px;
+  /* the Managerial DNA gold of the confirmed strip cells (owner, 9 Dec 2026: the CTA blocks must stand out),
+     tinted over the theme's surface: a pale yellow in light, a warm gold in dark */
+  background: rgba(251, 191, 36, 0.22);
+  background: color-mix(in srgb, #fbbf24 30%, var(--bg-surface-1, #FFFFFF)); }
+html[data-theme="dark"] .acc-pub-cta, html:not([data-theme="light"]) .acc-pub-cta { background: color-mix(in srgb, #fbbf24 18%, var(--bg-surface-1, #0B1020)); }
+html[data-theme="light"] .acc-pub-cta { background: color-mix(in srgb, #fbbf24 30%, var(--bg-surface-1, #FFFFFF)); }
 .acc-pub-cta-text { flex: 1 1 320px; margin: 0; font-family: 'Exo 2', sans-serif; font-size: 1.1rem; font-weight: 600; text-wrap: balance; color: var(--text-primary, var(--ink)); }
 .acc-pub-cta .btn { margin: 0; }
 .acc-hist-item.is-static { color: var(--text-secondary, var(--ink)); }
