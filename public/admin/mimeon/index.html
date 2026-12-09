@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#05080F">
+  <script>try{var t=localStorage.getItem('mk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <title>Mimeon: дашборд</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css?v=241b9bf022">
+  <style>
+    .mm-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}
+    .mm-tabs button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--line,#8884);background:transparent;color:inherit;cursor:pointer}
+    .mm-tabs button[aria-selected="true"]{background:var(--accent,#3d6b5a);color:#fff;border-color:transparent}
+    .mm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0 20px}
+    .mm-stat{border:1px solid var(--line,#8884);border-radius:10px;padding:10px 12px}
+    .mm-stat b{display:block;font-size:1.6rem;line-height:1.2}
+    .mm-stat.warn b{color:#e5484d}
+    .mm-wrap{overflow-x:auto;margin:6px 0 20px}
+    .mm-table{border-collapse:collapse;width:100%;font-size:.92rem}
+    .mm-table th,.mm-table td{border-bottom:1px solid var(--line,#8884);padding:6px 8px;text-align:left;vertical-align:top}
+    .mm-table th{font-weight:600;white-space:nowrap}
+    .mm-table td.num{text-align:right;white-space:nowrap}
+    .mm-table tr.click{cursor:pointer}
+    .mm-table tr.click:hover{background:#8881}
+    .mm-msg{border:1px solid var(--line,#8884);border-radius:10px;padding:8px 12px;margin:8px 0;white-space:pre-wrap}
+    .mm-msg.out{border-style:dashed}
+    .mm-muted{opacity:.7;font-size:.9rem}
+    .mm-bar{height:8px;border-radius:4px;background:var(--accent,#3d6b5a)}
+    .mm-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+    .mm-row select{font:inherit;padding:4px 8px;border-radius:8px}
+    .mm-pre{white-space:pre-wrap;font-size:.85rem}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти до змісту</a>
+  <header class="site"><div class="wrap"><a class="brand" href="/uk/">Микола Калакуцький</a><nav><a href="/uk/account/">Акаунт</a></nav></div></header>
+  <main id="main" class="wrap">
+    <p class="eyebrow">MIMEON · ЛИШЕ ПЕРЕГЛЯД · ЖИВІ ДАНІ D1</p>
+    <h1 style="font-size:1.9rem;margin-top:4px;">Mimeon: дашборд бота</h1>
+    <div id="mimeon-admin" aria-live="polite">Завантажую дані…</div>
+  </main>
+  <footer class="site"><div class="wrap"><a href="/uk/account/">← До акаунта</a></div></footer>
+  <script src="/assets/site.js?v=2810e2e6b5" defer></script>
+  <script src="/assets/admin-mimeon.js?v=20261209a" defer></script>
+</body>
+</html>

@@ -1281,7 +1281,7 @@
       })));
     }
     // no "back" buttons (owner, 9 Dec 2026): the menu and the logo are always at hand
-    if (me.owner) settings.append(el('p', { class: 'cta-row' }, el('a', { class: 'btn ghost', href: '/admin/item-stats/' }, 'Item Stats (Admin)')));
+    if (me.owner) settings.append(el('p', { class: 'cta-row' }, el('a', { class: 'btn ghost', href: '/admin/item-stats/' }, 'Item Stats (Admin)'), ' ', el('a', { class: 'btn ghost', href: '/admin/mimeon/' }, 'Mimeon (Admin)')));
     const ask = el('p', { class: 'note', hidden: '' });
     const out = (path) => async () => { const ok = await postAuth(path); draw(ok ? T.done : T.err); };
     settings.append(
