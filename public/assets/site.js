@@ -125,8 +125,9 @@
   // as denied); everywhere else it loads without a question (/api/geo decides, the answer is kept for the browser session).
   // Anyone can decline later with "Cookie settings" in the footer.
   // Do Not Track, Global Privacy Control and the owner's browser never reach this point (they return above).
-  // The measurement ID is a public identifier, not a secret.
-  const GA_ID = 'G-2V8P5MMY2K', CHOICE_KEY = 'ga-consent';
+  // The measurement IDs are public identifiers, not secrets. Two GA4 properties get every hit (owner, 9 Dec 2026): the
+  // original one keeps its history, the new "Mykola.pp.ua" stream (G-F7F5KGERXE) starts collecting. One gtag.js serves both.
+  const GA_IDS = ['G-2V8P5MMY2K', 'G-F7F5KGERXE'], CHOICE_KEY = 'ga-consent';
   let gaLoaded = false;
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
@@ -138,10 +139,10 @@
     gaLoaded = true;
     gtag('consent', 'update', { analytics_storage: 'granted' });
     const s = document.createElement('script');
-    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_IDS[0];
     document.head.appendChild(s);
     gtag('js', new Date());
-    gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    GA_IDS.forEach((id) => gtag('config', id, { allow_google_signals: false, allow_ad_personalization_signals: false }));
   }
   function dropGa() {
     gtag('consent', 'update', { analytics_storage: 'denied' });
