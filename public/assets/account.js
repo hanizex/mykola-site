@@ -57,6 +57,40 @@
     } catch (e) { /* cookie still saved */ }
     return clean;
   };
+  // The person's name (owner, 9 Dec 2026): edited in the page header, used on the DNA card and the private link
+  let currentName = '';
+  const nameListeners = new Set();
+  const setName = (v) => { currentName = String(v || '').trim().slice(0, 40); nameListeners.forEach((f) => f(currentName)); };
+  let openNameEditor = () => {};
+  function mountNameRow() {
+    const h1 = document.querySelector('main h1');
+    if (!h1 || document.querySelector('.acc-name-row')) return;
+    const row = el('div', { class: 'acc-name-row' });
+    const show = () => {
+      row.replaceChildren(
+        el('span', { class: `acc-name${currentName ? '' : ' is-empty'}` }, currentName || (L === 'uk' ? 'Додайте імʼя та прізвище' : 'Add your first and last name')),
+        el('button', { type: 'button', class: 'linkbtn acc-name-edit', onclick: edit }, currentName ? (L === 'uk' ? '✎ Змінити' : '✎ Edit') : (L === 'uk' ? '✎ Додати' : '✎ Add')));
+    };
+    const edit = () => {
+      const input = el('input', { type: 'text', class: 'acc-cert-input acc-name-input', maxlength: '40', autocomplete: 'name',
+        placeholder: L === 'uk' ? 'Імʼя та прізвище' : 'First and last name', 'aria-label': L === 'uk' ? 'Імʼя та прізвище' : 'First and last name' });
+      input.value = currentName;
+      const save = async () => {
+        saveBtn.disabled = true;
+        setName(await persistDisplayName(input.value));
+        show();
+      };
+      const saveBtn = el('button', { type: 'button', class: 'btn', onclick: save }, L === 'uk' ? 'Зберегти' : 'Save');
+      input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') save(); if (ev.key === 'Escape') show(); });
+      row.replaceChildren(input, saveBtn, el('button', { type: 'button', class: 'linkbtn', onclick: show }, L === 'uk' ? 'Скасувати' : 'Cancel'));
+      input.focus();
+    };
+    openNameEditor = () => { edit(); row.scrollIntoView({ block: 'center' }); };
+    nameListeners.add(() => { if (!row.querySelector('input')) show(); });
+    show();
+    h1.after(row);
+  }
+
   const startQuickSession = async (btn, { domainId, domainIds, difficulty }) => {
     const ids = domainIds && domainIds.length ? domainIds : [domainId];
     if (!btn || btn.disabled) return;
@@ -628,7 +662,7 @@
       svg);
   }
 
-  function renderProfile(profile, savedName = '') {
+  function renderProfile(profile) {
     const wrap = el('div', { class: 'acc-dna' });
     const s = profile.summary;
 
@@ -673,26 +707,6 @@
         );
       })
     );
-
-    const initialName = savedName || readNameCookie();
-    const nameInput = el('input', {
-      type: 'text',
-      class: 'acc-cert-input',
-      maxlength: '40',
-      value: initialName,
-      placeholder: T.certNamePh,
-      'aria-label': T.certNamePh,
-    });
-    nameInput.value = initialName;
-    nameInput.addEventListener('change', () => persistDisplayName(nameInput.value));
-    const certBtn = el('button', {
-      type: 'button',
-      class: 'btn',
-      onclick: () => {
-        if (nameInput.value.trim() !== initialName) persistDisplayName(nameInput.value);
-        downloadCumulativeCard(profile, nameInput.value);
-      },
-    }, T.certDownload);
 
     const weakIds = profile.growth?.recommended_focus || [];
     const strengthenUrl = weakIds.length
@@ -741,7 +755,8 @@
           tone = t;
           try { localStorage.setItem('mk-dna-tone', t); } catch (e) { /* this visit only */ }
           keepDomain = activeId;
-          wrap.replaceWith(renderProfile(profile, nameInput.value));
+          nameListeners.delete(onName);
+          wrap.replaceWith(renderProfile(profile));
         },
       }, TONE_LABEL[t])));
 
@@ -773,10 +788,28 @@
         )
       : '';
 
-    // Shareable public cumulative /account/ DNA URL controls
-    const pubBar = el('div', { class: 'acc-pub-bar', style: 'margin-top:10px;' });
-    const pubMsg = el('p', { class: 'note', style: 'margin:6px 0 0;' });
+    // DNA card block (owner, 9 Dec 2026): a live preview of the profile card, with download, private access and
+    // "strengthen profile" beside it. The card shows the name from the page header and the chosen title style.
+    const cardBox = el('div', { class: 'acc-card-preview' });
+    const drawCard = () => {
+      const c = renderCumulativeCardCanvas(profile, currentName);
+      if (!c) return;
+      c.setAttribute('role', 'img');
+      c.setAttribute('aria-label', L === 'uk' ? 'Попередній перегляд карти профілю' : 'Profile map preview');
+      cardBox.replaceChildren(c);
+    };
+    drawCard();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawCard).catch(() => {});
+    const onName = () => drawCard();
+    nameListeners.add(onName);
+
+    const pubBar = el('div', { class: 'acc-pub-bar' });
+    const pubMsg = el('p', { class: 'note acc-pub-msg', 'aria-live': 'polite' });
     let pubState = null;
+    const needName = () => {
+      pubMsg.textContent = L === 'uk' ? 'Спершу додайте імʼя та прізвище вгорі сторінки.' : 'Add your name at the top of the page first.';
+      openNameEditor();
+    };
     const drawPub = () => {
       pubBar.replaceChildren();
       if (!pubState) {
@@ -784,67 +817,61 @@
           type: 'button',
           class: 'btn ghost',
           onclick: async () => {
-            const nm = nameInput.value.trim();
-            if (!nm) {
-              pubMsg.textContent = L === 'uk' ? 'Спочатку введіть імʼя для публічного профілю.' : 'Enter your name first to publish your public DNA link.';
-              nameInput.focus();
-              return;
-            }
+            const nm = currentName;
+            if (!nm) return needName();
             pubBtn.disabled = true;
-            pubMsg.textContent = L === 'uk' ? 'Публікуємо посилання...' : 'Publishing public DNA link...';
-            persistDisplayName(nm);
+            pubMsg.textContent = L === 'uk' ? 'Створюю посилання...' : 'Creating the link...';
             const r = await fetch('/api/challenge/express/profile/public', {
               method: 'POST',
               credentials: 'same-origin',
               headers: { 'content-type': 'application/json' },
-              body: JSON.stringify({ name: nm, show_name: true, searchable: true, locale: L }),
+              body: JSON.stringify({ name: nm, show_name: true, searchable: false, locale: L, tone }),
             });
             const d = r.ok ? await r.json() : null;
             if (d?.public) {
               pubState = d.public;
               await uploadCumulativeCardJpeg(profile, nm);
-              pubMsg.textContent = L === 'uk' ? 'Публічний профіль ДНК активовано.' : 'Public Managerial DNA link is live.';
+              pubMsg.textContent = L === 'uk' ? 'Приватне посилання створено. За ним видно лише вашу Карту ДНК та імʼя.' : 'Private link created. It shows only your DNA map and name.';
               drawPub();
             } else {
               pubBtn.disabled = false;
-              pubMsg.textContent = L === 'uk' ? 'Не вдалося опублікувати посилання.' : 'Could not publish public link.';
+              pubMsg.textContent = L === 'uk' ? 'Не вдалося створити посилання.' : 'Could not create the link.';
             }
           },
-        }, L === 'uk' ? 'Опублікувати публічний профіль ДНК' : 'Publish public DNA profile');
+        }, L === 'uk' ? 'Створити приватний доступ' : 'Create private access');
         pubBar.append(pubBtn);
         return;
       }
       const fullUrl = `${location.origin}${L === 'uk' ? '/uk' : ''}${pubState.path}`;
-      const linkEl = el('a', { href: fullUrl, target: '_blank', rel: 'noopener', class: 'mono-num' }, fullUrl);
       const copyBtn = el('button', {
         type: 'button',
         class: 'btn ghost',
         onclick: async () => {
-          try { await navigator.clipboard.writeText(fullUrl + '?src=link'); } catch (_) {}
-          pubMsg.textContent = L === 'uk' ? 'Посилання скопійовано.' : 'Link copied.';
+          try { await navigator.clipboard.writeText(fullUrl + '?src=link'); pubMsg.textContent = L === 'uk' ? 'Посилання скопійовано.' : 'Link copied.'; }
+          catch (_) { pubMsg.textContent = fullUrl; }
         },
       }, L === 'uk' ? 'Копіювати посилання' : 'Copy link');
       const syncBtn = el('button', {
         type: 'button',
         class: 'btn ghost',
         onclick: async () => {
+          if (!currentName) return needName();
           syncBtn.disabled = true;
-          const nm = nameInput.value.trim() || savedName;
           const r = await fetch('/api/challenge/express/profile/public', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ name: nm, show_name: true, searchable: !!pubState.searchable, locale: L }),
+            body: JSON.stringify({ name: currentName, show_name: true, searchable: !!pubState.searchable, locale: L, tone }),
           });
           const d = r.ok ? await r.json() : null;
           if (d?.public) {
             pubState = d.public;
-            await uploadCumulativeCardJpeg(profile, nm);
-            pubMsg.textContent = L === 'uk' ? 'Публічну картку оновлено.' : 'Public DNA card refreshed.';
+            await uploadCumulativeCardJpeg(profile, currentName);
+            pubMsg.textContent = L === 'uk' ? 'Посилання оновлено.' : 'Link updated.';
           }
           syncBtn.disabled = false;
         },
-      }, L === 'uk' ? 'Оновити картку' : 'Refresh card');
+      }, L === 'uk' ? 'Оновити за посиланням' : 'Update shared card');
       const searchChk = el('input', { type: 'checkbox' });
       searchChk.checked = !!pubState.searchable;
       searchChk.onchange = async () => {
@@ -864,15 +891,15 @@
           const r = await fetch('/api/challenge/express/profile/public', { method: 'DELETE', credentials: 'same-origin' });
           if (r.ok) {
             pubState = null;
-            pubMsg.textContent = L === 'uk' ? 'Публічне посилання вимкнено.' : 'Public link turned off.';
+            pubMsg.textContent = L === 'uk' ? 'Доступ за посиланням вимкнено.' : 'Link access turned off.';
             drawPub();
           }
         },
-      }, L === 'uk' ? 'Вимкнути' : 'Turn off');
+      }, L === 'uk' ? 'Вимкнути доступ' : 'Turn off access');
       pubBar.append(
-        el('div', { class: 'cta-row', style: 'align-items:center;gap:10px;margin:0;' }, linkEl, copyBtn, syncBtn, offBtn),
-        el('label', { class: 'note', style: 'display:inline-flex;gap:6px;align-items:center;margin-top:6px;' },
-          searchChk, L === 'uk' ? 'Дозволити пошуковим системам індексувати цю сторінку' : 'Allow search engines to index this page')
+        el('a', { href: fullUrl, target: '_blank', rel: 'noopener', class: 'mono-num acc-pub-link' }, fullUrl.replace(/^https?:\/\//, '')),
+        el('div', { class: 'acc-pub-actions' }, copyBtn, syncBtn, offBtn),
+        el('label', { class: 'note acc-pub-index' }, searchChk, L === 'uk' ? 'Дозволити пошуковим системам індексувати цю сторінку' : 'Allow search engines to index this page')
       );
     };
     drawPub();
@@ -880,6 +907,19 @@
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (d?.public) { pubState = d.public; drawPub(); } })
       .catch(() => {});
+
+    const cardSection = el('section', { class: 'panel acc-card-section' },
+      el('h2', { class: 'acc-h2' }, L === 'uk' ? 'Карта ДНК' : 'DNA map'),
+      el('div', { class: 'acc-card-layout' },
+        cardBox,
+        el('div', { class: 'acc-card-actions' },
+          el('button', { type: 'button', class: 'btn', onclick: () => downloadCumulativeCard(profile, currentName) }, T.certDownload),
+          pubBar,
+          el('a', { class: 'btn ghost', href: strengthenUrl }, T.strengthenCta),
+          pubMsg,
+          el('p', { class: 'note acc-card-note' }, L === 'uk'
+            ? 'На карті та за посиланням видно лише імʼя, сильні сторони й прогрес. Зони розвитку та ваша пошта залишаються приватними.'
+            : 'The map and the link show only your name, strengths and progress. Growth zones and your email stay private.'))));
 
     wrap.append(
       el('section', { class: 'panel acc-hero' },
@@ -895,16 +935,9 @@
         recoStrip,
         highlightsBar,
         milestonesRow,
-        profile.genes?.length ? genesGrid : '',
-        el('div', { class: 'acc-cert-bar' },
-          nameInput,
-          certBtn,
-          el('a', { class: 'btn ghost', href: strengthenUrl }, T.strengthenCta),
-          hintIcon(T.certPrivacy)
-        ),
-        pubBar,
-        pubMsg
-      )
+        profile.genes?.length ? genesGrid : ''
+      ),
+      cardSection
     );
 
     // 2. Interactive 18-Domain Radial DNA Map + Domain Inspector
@@ -1111,29 +1144,34 @@
       return el('span', { ...attrs, tabindex: '0', role: 'img' }, icon);
     };
     const ch = T.certHints || {};
+    // compact history (owner, 9 Dec 2026): two columns on wide screens, the latest 8 first, the rest on request
+    const HIST_FIRST = 8;
+    const histItem = (h) => {
+      const c = h.cert || {};
+      const icons = [];
+      if (c.issued) icons.push(certBadge('🏅', ch.issued || 'Result card generated'));
+      if (c.public_code) icons.push(certBadge('🌐', fmt(ch.published || 'Published public page (/r/{code})', { code: c.public_code }), `${PRE}/r/${c.public_code}`));
+      if (c.has_image) icons.push(certBadge('🖼️', ch.image || 'Shareable image saved'));
+      if (c.searchable) icons.push(certBadge('🔍', ch.searchable || 'Indexed by search engines'));
+      if (!icons.length) icons.push(certBadge('🔒', ch.private || 'Private report only'));
+      return el('li', { class: 'acc-hist-item' },
+        el('a', { class: 'acc-hist-main', href: `${PRE}/challenge/express/#r=${h.id}` },
+          el('span', { class: `acc-mode is-${h.mode}` }, modeLabel(h.mode)),
+          el('strong', {}, fmtDate(h.finished_at)),
+          el('span', { class: 'acc-hist-sub' }, fmt(T.histStats, { q: h.questions_answered, d: h.domains_sampled }))),
+        el('span', { class: 'acc-cert-icons' }, ...icons),
+        el('a', { class: 'acc-open-link', href: `${PRE}/challenge/express/#r=${h.id}`, 'aria-label': `${T.openReport} ${fmtDate(h.finished_at)}` }, '→'));
+    };
+    const histList = (items) => el('ul', { class: 'acc-hist-list' }, ...items.map(histItem));
     wrap.append(
       el('section', { class: 'panel acc-history' },
         el('h2', { class: 'acc-h2' }, fmt(T.histH, { n: profile.history.length }), ' ', hintIcon(T.histLead)),
-        el('ul', { class: 'acc-hist-list' },
-          ...profile.history.map((h) => {
-            const c = h.cert || {};
-            const icons = [];
-            if (c.issued) icons.push(certBadge('🏅', ch.issued || 'Result card generated'));
-            if (c.public_code) icons.push(certBadge('🌐', fmt(ch.published || 'Published public page (/r/{code})', { code: c.public_code }), `${PRE}/r/${c.public_code}`));
-            if (c.has_image) icons.push(certBadge('🖼️', ch.image || 'Shareable image saved'));
-            if (c.searchable) icons.push(certBadge('🔍', ch.searchable || 'Indexed by search engines'));
-            if (!icons.length) icons.push(certBadge('🔒', ch.private || 'Private report only'));
-            return el('li', { class: 'acc-hist-item' },
-              el('div', { class: 'acc-hist-meta' },
-                el('span', { class: `acc-mode is-${h.mode}` }, modeLabel(h.mode)),
-                el('strong', {}, fmtDate(h.finished_at)),
-                el('span', { class: 'acc-hist-sub' }, fmt(T.histStats, { q: h.questions_answered, d: h.domains_sampled })),
-                el('span', { class: 'acc-cert-icons' }, ...icons)
-              ),
-              el('a', { class: 'acc-open-link', href: `${PRE}/challenge/express/#r=${h.id}` }, T.openReport)
-            );
-          })
-        )
+        histList(profile.history.slice(0, HIST_FIRST)),
+        profile.history.length > HIST_FIRST
+          ? el('details', { class: 'acc-more-tests acc-hist-more' },
+              el('summary', {}, fmt(T.moreTests, { n: profile.history.length - HIST_FIRST })),
+              histList(profile.history.slice(HIST_FIRST)))
+          : ''
       )
     );
 
@@ -1146,6 +1184,7 @@
       me = await (await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' })).json();
     } catch (e) { /* offline */ }
     box.replaceChildren();
+    document.querySelector('.acc-name-row')?.remove();
     if (note) box.append(el('p', { class: 'note' }, note));
     if (!me) return box.append(el('p', {}, T.err));
     const av = Object.keys(me.available || {}).filter((p) => me.available[p]);
@@ -1178,6 +1217,10 @@
     }
     statusRow.append(el('span', {}, T.signedWith.replace('{p}', me.linked.map((p) => NAME[p] || p).join(' + '))));
     settings.append(statusRow);
+    // which Google account this is (owner, 9 Dec 2026): the email is shown only here, to the signed-in person
+    const gmail = me.emails && me.emails.google;
+    if (gmail) settings.append(el('p', { class: 'acc-email' }, el('span', {}, L === 'uk' ? 'Пошта Google:' : 'Google email:'), ' ', el('strong', {}, gmail)));
+    else if (me.linked.includes('google')) settings.append(el('p', { class: 'note acc-email' }, L === 'uk' ? 'Пошта Google зʼявиться тут після наступного входу через Google.' : 'Your Google email will appear here after your next Google sign-in.'));
     if (note && note !== T.ok) settings.prepend(el('p', { class: 'note' }, note));
     const more = av.filter((p) => !me.linked.includes(p));
     if (more.length) {
@@ -1187,11 +1230,8 @@
         return a;
       })));
     }
-    settings.append(el('p', { class: 'cta-row' },
-      el('a', { class: 'btn', href: ret || `${PRE}/challenge/express/` }, ret ? T.back : T.toExpress),
-      el('a', { class: 'btn ghost', href: `${PRE}/` }, T.toSite),
-      me.owner ? el('a', { class: 'btn ghost', href: '/admin/item-stats/' }, 'Item Stats (Admin)') : null
-    ));
+    // no "back" buttons (owner, 9 Dec 2026): the menu and the logo are always at hand
+    if (me.owner) settings.append(el('p', { class: 'cta-row' }, el('a', { class: 'btn ghost', href: '/admin/item-stats/' }, 'Item Stats (Admin)')));
     const ask = el('p', { class: 'note', hidden: '' });
     const out = (path) => async () => { const ok = await postAuth(path); draw(ok ? T.done : T.err); };
     settings.append(
@@ -1219,34 +1259,10 @@
         if (savedName) {
           document.cookie = `mdna_name=${encodeURIComponent(savedName)}; path=/; max-age=31536000; SameSite=Lax`;
         }
-        // Add compact saved Display Name editor to Account Settings
-        const setNameIn = el('input', {
-          type: 'text',
-          class: 'acc-cert-input',
-          maxlength: '40',
-          value: savedName,
-          placeholder: L === 'uk' ? 'Ваше імʼя на картках і сертифікатах' : 'Your display name for cards',
-          'aria-label': L === 'uk' ? 'Ваше імʼя на картках' : 'Your display name for cards',
-        });
-        setNameIn.value = savedName;
-        const saveMsg = el('span', { class: 'note' });
-        const saveNameBtn = el('button', {
-          type: 'button',
-          class: 'btn ghost',
-          onclick: async () => {
-            saveNameBtn.disabled = true;
-            const saved = await persistDisplayName(setNameIn.value);
-            const heroIn = dnaSlot.querySelector('.acc-cert-input');
-            if (heroIn) heroIn.value = saved;
-            saveNameBtn.disabled = false;
-            saveMsg.textContent = L === 'uk' ? 'Збережено' : 'Saved';
-            setTimeout(() => { saveMsg.textContent = ''; }, 2000);
-          },
-        }, L === 'uk' ? 'Зберегти імʼя' : 'Save name');
-        settings.prepend(el('div', { class: 'acc-cert-bar', style: 'margin-bottom:12px' }, setNameIn, saveNameBtn, saveMsg));
-
+        setName(savedName);
+        mountNameRow();
         if (data?.profile) {
-          dnaSlot.replaceChildren(renderProfile(data.profile, savedName));
+          dnaSlot.replaceChildren(renderProfile(data.profile));
           return;
         }
       }

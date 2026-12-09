@@ -43,7 +43,7 @@ const stub = createHttpServer((req, res) => {
   req.on('end', () => {
     const q = new URLSearchParams(body);
     if (q.get('code') === 'bad' || !q.get('code_verifier')) { res.writeHead(400); return res.end('{}'); }
-    const claims = { iss: 'https://accounts.google.com', aud: 'test-client', exp: Math.floor(Date.now() / 1000) + 300, sub: q.get('code') };
+    const claims = { iss: 'https://accounts.google.com', aud: 'test-client', exp: Math.floor(Date.now() / 1000) + 300, sub: q.get('code'), email: `${q.get('code')}@example.com`, email_verified: true };
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ id_token: 'h.' + Buffer.from(JSON.stringify(claims)).toString('base64url') + '.s' }));
   });

@@ -85,6 +85,15 @@ async function newSession(env, accountId, days = SESSION_DAYS) {
   return token;
 }
 const linkedOf = async (env, accountId) => (await env.DB.prepare('SELECT provider FROM identities WHERE account_id = ? ORDER BY created_at').bind(accountId).all()).results.map((r) => r.provider);
+// the sign-in email per provider (Google only today); only /me returns it, to the signed-in person themself
+async function emailsOf(env, accountId) {
+  try {
+    const rows = (await env.DB.prepare('SELECT provider, email FROM identities WHERE account_id = ? AND email IS NOT NULL').bind(accountId).all()).results;
+    return Object.fromEntries(rows.map((r) => [r.provider, r.email]));
+  } catch (_) {
+    return {};
+  }
+}
 async function profileOf(env, accountId) {
   try {
     const r = await env.DB.prepare('SELECT display_name, avatar_url FROM accounts WHERE id = ?').bind(accountId).first();
@@ -98,7 +107,7 @@ async function me(env, req) {
   const id = await accountOf(env, cookieOf(req, SESSION_COOKIE));
   if (!id) return json({ signed_in: false, linked: [], available: available(env) }, 200, req.headers.get('cookie')?.includes(`${HINT_COOKIE}=1`) ? [hintCookie(0)] : []);
   const [{ role }, prof] = await Promise.all([roleOf(env, id), profileOf(env, id)]);
-  return json({ signed_in: true, owner: role === 'superadmin', linked: await linkedOf(env, id), display_name: prof.display_name, avatar_url: prof.avatar_url, available: available(env) });
+  return json({ signed_in: true, owner: role === 'superadmin', linked: await linkedOf(env, id), emails: await emailsOf(env, id), display_name: prof.display_name, avatar_url: prof.avatar_url, available: available(env) });
 }
 
 async function start(env, req, url, provider) {
@@ -138,7 +147,7 @@ async function callback(env, req, url, provider) {
       : await telegramProfile(url.searchParams, env.TELEGRAM_BOT_TOKEN);
   } catch (e) { prof = null; }
   if (!prof || !prof.sub) return fail(st.return_to);
-  const accountId = await linkIdentity(env, provider, prof.sub, st.account_id, { name: prof.name, picture: prof.picture });
+  const accountId = await linkIdentity(env, provider, prof.sub, st.account_id, { name: prof.name, picture: prof.picture, email: prof.email || null });
   // a new session on every sign-in; the session this browser had before ends
   const old = cookieOf(req, SESSION_COOKIE);
   if (old) await env.DB.prepare('UPDATE sessions SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL').bind(now(), await sha256(old)).run();
@@ -151,18 +160,18 @@ async function callback(env, req, url, provider) {
 // is signed in to (a second provider for the same person), or a new account.
 async function linkIdentity(env, provider, subject, current, prof = {}) {
   const h = await hmac(env.ACCOUNT_PEPPER, `${provider}|${subject}`), t = now();
-  const dn = prof.name || null, av = prof.picture || null;
+  const dn = prof.name || null, av = prof.picture || null, em = prof.email || null;
   const row = await env.DB.prepare('SELECT account_id FROM identities WHERE provider = ? AND subject_hash = ?').bind(provider, h).first();
   if (row) {
     await env.DB.batch([
-      env.DB.prepare('UPDATE identities SET last_used_at = ? WHERE provider = ? AND subject_hash = ?').bind(t, provider, h),
+      env.DB.prepare('UPDATE identities SET last_used_at = ?, email = COALESCE(?, email) WHERE provider = ? AND subject_hash = ?').bind(t, em, provider, h),
       env.DB.prepare("UPDATE accounts SET last_seen_at = ?, display_name = COALESCE(NULLIF(display_name, ''), ?), avatar_url = COALESCE(?, avatar_url) WHERE id = ?").bind(t, dn, av, row.account_id),
     ]);
     return row.account_id;
   }
   const exists = current ? await env.DB.prepare('SELECT 1 FROM accounts WHERE id = ?').bind(current).first() : null;
   const id = exists ? current : randomHex(16);
-  const ops = [env.DB.prepare('INSERT INTO identities (provider, subject_hash, account_id, created_at, last_used_at) VALUES (?, ?, ?, ?, ?)').bind(provider, h, id, t, t)];
+  const ops = [env.DB.prepare('INSERT INTO identities (provider, subject_hash, account_id, created_at, last_used_at, email) VALUES (?, ?, ?, ?, ?, ?)').bind(provider, h, id, t, t, em)];
   ops.unshift(exists
     ? env.DB.prepare("UPDATE accounts SET last_seen_at = ?, display_name = COALESCE(NULLIF(display_name, ''), ?), avatar_url = COALESCE(?, avatar_url) WHERE id = ?").bind(t, dn, av, id)
     : env.DB.prepare('INSERT INTO accounts (id, created_at, last_seen_at, display_name, avatar_url) VALUES (?, ?, ?, ?, ?)').bind(id, t, t, dn, av));

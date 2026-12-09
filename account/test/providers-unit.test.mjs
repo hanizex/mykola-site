@@ -20,7 +20,13 @@ test('Google: the id_token must come from Google, for this client, unexpired; on
   assert.equal(A.googleSubject(tok({ iss: 'accounts.google.com', aud: 'cid', exp: now - 1, sub: '123' }), 'cid', now), null);
   assert.equal(A.googleSubject('garbage', 'cid', now), null);
   const u = new URL(A.googleAuthUrl({ GOOGLE_CLIENT_ID: 'cid' }, { redirectUri: 'https://x/cb', state: 's', challenge: 'c' }));
-  assert.equal(u.searchParams.get('scope'), 'openid profile', 'no email');
+  assert.equal(u.searchParams.get('scope'), 'openid profile email', 'email for the account page only (owner, 9 Dec 2026)');
+  // the email is kept only when Google says it is verified
+  const claims = { iss: 'https://accounts.google.com', aud: 'cid', exp: now + 60, sub: '123' };
+  assert.equal(A.googleProfile(tok({ ...claims, email: 'Olena@Example.com', email_verified: true }), 'cid', now).email, 'olena@example.com');
+  assert.equal(A.googleProfile(tok({ ...claims, email: 'olena@example.com', email_verified: false }), 'cid', now).email, null);
+  assert.equal(A.googleProfile(tok({ ...claims, email: 'not an email', email_verified: true }), 'cid', now).email, null);
+  assert.equal(A.googleProfile(tok(claims), 'cid', now).email, null);
   assert.equal(u.searchParams.get('code_challenge_method'), 'S256');
 });
 

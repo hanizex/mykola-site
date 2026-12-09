@@ -30,7 +30,7 @@ async function signIn(provider, id, { session, ret = '/challenge/express/' } = {
     assert.equal(st.status, 302);
     const u = new URL(st.location);
     assert.equal(u.origin, 'https://accounts.example');
-    assert.equal(u.searchParams.get('scope'), 'openid profile');
+    assert.equal(u.searchParams.get('scope'), 'openid profile email');
     assert.equal(u.searchParams.get('redirect_uri'), `${BASE}/api/auth/google/callback`);
     cb = await req('GET', `/api/auth/google/callback?code=${id}&state=${u.searchParams.get('state')}`, { cookie });
   } else {
@@ -75,6 +75,7 @@ test('Google added to a signed-in account; Google alone on another browser opens
   assert.equal(g.location, `${BASE}/blog/#signin=ok`);
   assert.equal(await accountId(g.session), id, 'same account');
   assert.deepEqual((await me(g.session)).linked, ['telegram', 'google']);
+  assert.deepEqual((await me(g.session)).emails, { google: 'g-2002@example.com' }, 'the Google email, only on /me');
   assert.equal(await accountId(t.session), null, 'the session before sign-in ended');
   const other = await signIn('google', 'g-2002');
   assert.equal(await accountId(other.session), id, 'returning person, another browser');
