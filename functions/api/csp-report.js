@@ -43,6 +43,7 @@ export function normalize(r) {
 export async function onRequestPost({ request, env }) {
   const done = new Response(null, { status: 204 });
   if (request.headers.get('sec-fetch-site') === 'cross-site') return done;
+  let rows;
   try {
     if (!env.DB) return done;
     const len = Number(request.headers.get('content-length') || 0);
@@ -52,8 +53,13 @@ export async function onRequestPost({ request, env }) {
     const body = JSON.parse(text);
     // report-uri: { "csp-report": {...} }; report-to: [{ type: "csp-violation", body: {...} }, ...]
     const items = Array.isArray(body) ? body.filter((x) => x && x.type === 'csp-violation').map((x) => x.body) : [body && body['csp-report']];
-    const rows = items.slice(0, 10).map(normalize).filter(Boolean);
-    if (!rows.length) return done;
+    rows = items.slice(0, 10).map(normalize).filter(Boolean);
+  } catch (e) {
+    return done; // malformed reports are ignored quietly
+  }
+  if (!rows.length) return done;
+  // A failed write is reported, not hidden (owner, 9 Dec 2026: see event.js). Browsers ignore the answer.
+  try {
     const now = new Date(), day = now.toISOString().slice(0, 10), ts = Math.floor(now.getTime() / 1000);
     const sql = `INSERT INTO csp_reports (day, directive, blocked, path, source, disposition, n, last_ts)
       SELECT ?1, ?2, ?3, ?4, ?5, ?6, 1, ?7 WHERE (SELECT COUNT(*) FROM csp_reports WHERE day = ?1) < ${MAX_ROWS}
@@ -64,7 +70,8 @@ export async function onRequestPost({ request, env }) {
       await env.DB.prepare('DELETE FROM csp_reports WHERE day < ?').bind(cut).run();
     }
   } catch (e) {
-    // the violation log must never break the site
+    console.error('csp-report write failed:', String(e && e.message || e).slice(0, 200));
+    return new Response(JSON.stringify({ error: 'store_failed' }), { status: 503, headers: { 'content-type': 'application/json', 'retry-after': '3600' } });
   }
   return done;
 }

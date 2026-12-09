@@ -31,6 +31,7 @@ export async function onRequestPost({ request, env }) {
   // Fetch Metadata: browsers mark requests from other websites as cross-site; only this site may post here.
   if (request.headers.get('sec-fetch-site') === 'cross-site') return new Response(null, { status: 403 });
   const done = new Response(null, { status: 204 });
+  let row;
   try {
     const ua = request.headers.get('user-agent') || '';
     if (BOT_UA.test(ua) || !env.DB) return done;
@@ -48,15 +49,24 @@ export async function onRequestPost({ request, env }) {
     const ip = request.headers.get('cf-connecting-ip') || '';
     const vid = await dailyHash([day, env.DAILY_SALT || 'dev-salt', ip, ua]);
 
-    await env.DB.prepare(
-      'INSERT INTO events (ts, day, name, path, vid, src, src_type, utm_source, utm_medium, utm_campaign, lang, cc, order_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)'
-    ).bind(
+    row = [
       Math.floor(now.getTime() / 1000), day, b.n, path, vid, qa ? qa : src, qa ? 'qa' : classify(src),
       clip(t.s, 60), clip(t.m, 60), clip(t.c, 60), clip(b.l, 8),
       request.cf && request.cf.country ? request.cf.country : '', clip(b.o, 40)
-    ).run();
+    ];
   } catch (e) {
-    // Analytics must never break the site.
+    return done; // malformed input is ignored quietly
+  }
+  // A failed write is reported, not hidden (owner, 9 Dec 2026: the D1 write limit silently dropped visits behind a 204).
+  // The browser sends this with sendBeacon and ignores the answer, so the 503 never breaks the page; it shows up in
+  // the logs and in the zone's 5xx counts.
+  try {
+    await env.DB.prepare(
+      'INSERT INTO events (ts, day, name, path, vid, src, src_type, utm_source, utm_medium, utm_campaign, lang, cc, order_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)'
+    ).bind(...row).run();
+  } catch (e) {
+    console.error('event write failed:', String(e && e.message || e).slice(0, 200));
+    return new Response(JSON.stringify({ error: 'store_failed' }), { status: 503, headers: { 'content-type': 'application/json', 'retry-after': '3600' } });
   }
   return done;
 }
