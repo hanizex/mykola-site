@@ -4,7 +4,7 @@ SELECT day,
   COUNT(DISTINCT CASE WHEN name='cta_click'                     THEN vid END) AS cta_clicks,
   COUNT(DISTINCT CASE WHEN name='page_view' AND path='/pay/'    THEN vid END) AS pay_page,
   COUNT(DISTINCT CASE WHEN name='book_open'                     THEN vid END) AS book_opened
-FROM events GROUP BY day ORDER BY day DESC LIMIT 30;
+FROM events WHERE src_type != 'qa' GROUP BY day ORDER BY day DESC LIMIT 30;
 
 -- Order funnel by traffic source type.
 SELECT src_type,

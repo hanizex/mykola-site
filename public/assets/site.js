@@ -91,6 +91,18 @@
   } catch (e) { /* without it the header wraps as before */ }
 
   // --- analytics ---
+  // Agent QA tag (owner, 9 Dec 2026): Claude, Anty and Che open the site once with ?qa=<name> before any test on
+  // production (?qa=0 removes it). Their visits are still recorded, as source type "qa", so they never mix with real
+  // visitors; Google Analytics and Cloudflare Web Analytics do not load; Express marks their attempts as synthetic.
+  const QA_NAMES = ['claude', 'anty', 'che'];
+  let qa = '';
+  try {
+    const v = new URLSearchParams(location.search).get('qa');
+    if (v === '0') localStorage.removeItem('qa');
+    else if (QA_NAMES.includes(v)) localStorage.setItem('qa', v);
+    qa = localStorage.getItem('qa') || '';
+    if (!QA_NAMES.includes(qa)) qa = '';
+  } catch (e) { /* ignore */ }
   if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
   // Skip analytics/geo/beacon requests for search crawlers (avoids blocked /api/* and beacon errors in GSC URL Inspection).
   if (/bot|crawl|spider|googlebot|google-inspectiontool|bingbot|yandex|duckduckbot|baiduspider|slurp|facebot|lighthouse/i.test(navigator.userAgent || '')) return;
@@ -111,7 +123,7 @@
   // Cloudflare Web Analytics: free, cookieless, aggregate statistics (country, referrer, device, page speed).
   // Reached only when Do Not Track and Global Privacy Control are off and this browser is not the owner's.
   // The token is a public site identifier, not a secret.
-  try {
+  if (!qa) try {
     // The beacon reads its token from the data-cf-beacon attribute of its own (classic) script tag; with a module script or
     // a ?token= query it loads but never reports (no data from 21 to 30 Nov 2026).
     const cfa = document.createElement('script');
@@ -135,7 +147,7 @@
   const choiceGet = () => { try { return localStorage.getItem(CHOICE_KEY); } catch (e) { return null; } };
   const choiceSet = (v) => { try { localStorage.setItem(CHOICE_KEY, v); } catch (e) { /* ignore */ } };
   function loadGa() {
-    if (gaLoaded) return;
+    if (gaLoaded || qa) return;                               // agent QA browsers never reach Google Analytics
     gaLoaded = true;
     gtag('consent', 'update', { analytics_storage: 'granted' });
     const s = document.createElement('script');
@@ -188,7 +200,7 @@
   }
   const choice = choiceGet();
   if (choice === 'granted') loadGa();
-  else if (choice !== 'denied') needConsent().then((ask) => { if (ask) showBar(); else loadGa(); });
+  else if (choice !== 'denied' && !qa) needConsent().then((ask) => { if (ask) showBar(); else loadGa(); });
   const foot = document.querySelector('footer.site .wrap');
   if (foot) {
     foot.appendChild(document.createTextNode(' · '));
@@ -216,7 +228,7 @@
 
   const orderId = q.get('o') || '';
   const send = (name) => {
-    const body = JSON.stringify({ n: name, p: location.pathname, l: document.documentElement.lang || 'en', o: orderId, t: touch });
+    const body = JSON.stringify({ n: name, p: location.pathname, l: document.documentElement.lang || 'en', o: orderId, t: touch, ...(qa ? { qa } : {}) });
     try { navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' })); } catch (e) { /* ignore */ }
     if (gaLoaded && name !== 'page_view') gtag('event', name, { page_path: location.pathname });
   };

@@ -6,6 +6,9 @@ const AI = ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'gemini.google.co
 const SEARCH = ['google.', 'bing.com', 'duckduckgo.com', 'yahoo.', 'ecosia.org', 'search.brave.com', 'yandex.'];
 const SOCIAL = ['t.me', 'telegram.org', 'linkedin.com', 'lnkd.in', 'facebook.com', 'x.com', 'twitter.com', 'instagram.com', 'youtube.com'];
 const BOT_UA = /bot|crawl|spider|headless|preview|monitor|curl|wget/i;
+// Agent QA tag (site.js ?qa=<name>, owner 9 Dec 2026): stored as src_type 'qa' and src = the agent's name, never counted
+// as a real visit (digest and queries.sql skip it).
+const QA_NAMES = new Set(['claude', 'anty', 'che']);
 
 export function classify(host) {
   if (!host) return 'direct';
@@ -39,6 +42,7 @@ export async function onRequestPost({ request, env }) {
 
     const t = b.t && typeof b.t === 'object' ? b.t : {};
     const src = clip(t.r, 100).toLowerCase();
+    const qa = QA_NAMES.has(b.qa) ? b.qa : '';
     const now = new Date();
     const day = now.toISOString().slice(0, 10);
     const ip = request.headers.get('cf-connecting-ip') || '';
@@ -47,7 +51,7 @@ export async function onRequestPost({ request, env }) {
     await env.DB.prepare(
       'INSERT INTO events (ts, day, name, path, vid, src, src_type, utm_source, utm_medium, utm_campaign, lang, cc, order_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)'
     ).bind(
-      Math.floor(now.getTime() / 1000), day, b.n, path, vid, src, classify(src),
+      Math.floor(now.getTime() / 1000), day, b.n, path, vid, qa ? qa : src, qa ? 'qa' : classify(src),
       clip(t.s, 60), clip(t.m, 60), clip(t.c, 60), clip(b.l, 8),
       request.cf && request.cf.country ? request.cf.country : '', clip(b.o, 40)
     ).run();

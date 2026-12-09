@@ -22,11 +22,11 @@ export async function buildReport(db, nowMs) {
 
   // "visits" = sum over days of distinct daily visitor hashes (the hash rotates daily, so this is visits, not people)
   const bySrc = await db.prepare(
-    `SELECT src_type, SUM(c) n FROM (SELECT day, src_type, COUNT(DISTINCT vid) c FROM events WHERE name='page_view' AND day>=? AND day<? GROUP BY day, src_type) GROUP BY src_type ORDER BY n DESC`
+    `SELECT src_type, SUM(c) n FROM (SELECT day, src_type, COUNT(DISTINCT vid) c FROM events WHERE src_type != 'qa' AND name='page_view' AND day>=? AND day<? GROUP BY day, src_type) GROUP BY src_type ORDER BY n DESC`
   ).bind(from, today).all();
   const visits = (bySrc.results || []).reduce((a, r) => a + r.n, 0);
 
-  const daily = async (where, ...b) => one(db, `SELECT COALESCE(SUM(c),0) FROM (SELECT day, COUNT(DISTINCT vid) c FROM events WHERE ${where} AND day>=? AND day<? GROUP BY day)`, ...b, from, today);
+  const daily = async (where, ...b) => one(db, `SELECT COALESCE(SUM(c),0) FROM (SELECT day, COUNT(DISTINCT vid) c FROM events WHERE src_type != 'qa' AND ${where} AND day>=? AND day<? GROUP BY day)`, ...b, from, today);
   const intro = await daily("name='intro_click'");
   const reqSent = await daily("name='request_sent'");
   const chStart = await daily("name='challenge_start'");
@@ -34,7 +34,7 @@ export async function buildReport(db, nowMs) {
   const cta = await daily("name='cta_click'");
 
   const top = await db.prepare(
-    `SELECT path, SUM(c) n FROM (SELECT day, path, COUNT(DISTINCT vid) c FROM events WHERE name='page_view' AND day>=? AND day<? AND path NOT LIKE '/api/%' GROUP BY day, path) GROUP BY path ORDER BY n DESC LIMIT 6`
+    `SELECT path, SUM(c) n FROM (SELECT day, path, COUNT(DISTINCT vid) c FROM events WHERE src_type != 'qa' AND name='page_view' AND day>=? AND day<? AND path NOT LIKE '/api/%' GROUP BY day, path) GROUP BY path ORDER BY n DESC LIMIT 6`
   ).bind(from, today).all();
 
   const src = (bySrc.results || []).map((r) => `${r.src_type} ${r.n}`).join(' · ') || 'no data';

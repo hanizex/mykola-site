@@ -36,6 +36,11 @@
   const langOf = (contentLocale) => (contentLocale && contentLocale !== L ? contentLocale : null);
 
   async function api(method, path, body) {
+    // Agent QA tag (site.js, ?qa=<name>): attempts started from an agent's browser are synthetic, so they stay out of
+    // the results, the public lists and the statistics.
+    let qa = '';
+    try { qa = localStorage.getItem('qa') || ''; } catch (e) { /* ignore */ }
+    if (method === 'POST' && path === '/attempts' && ['claude', 'anty', 'che'].includes(qa)) body = { ...(body || {}), synthetic: true };
     let r;
     try {
       r = await fetch(API + path, { method, credentials: 'same-origin', headers: { 'content-type': 'application/json' },
