@@ -139,6 +139,17 @@
     if (me.data.display_name) writeNameCookie(me.data.display_name);
     else SAVED_NAME = readNameCookie();
     AUTH = (acc && acc.available) || { google: false, telegram: false }; LINKED = acc && acc.signed_in ? acc.linked : [];
+    // #start (owner, 9 Dec 2026): "Start with the Express assessment" on a shared profile opens question 1 of the default
+    // round at once; without open access it falls back to the usual start screen
+    if (location.hash === '#start') {
+      history.replaceState(null, '', location.pathname + location.search);
+      const ok = me.data.authenticated || (OPEN && (await api('POST', '/visitor', {})).status === 200);
+      if (ok) {
+        const s = await api('POST', '/attempts', { locale: L, ...takeSrc() });
+        if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }
+      }
+      return route();
+    }
     if (!me.data.authenticated) return access();
     if (m && m[1] === 'a') return attempt(m[2]);
     if (m && m[1] === 'r') return report(m[2]);

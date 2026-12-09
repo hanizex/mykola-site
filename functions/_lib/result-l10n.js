@@ -31,7 +31,7 @@ export const PAGE = {
     cumContext: (tests, q, strong, date) => `Combined across ${tests} assessments · ${q} unique decisions · ${strong} strong domains · ${date}`,
     goneTitle: 'Result not available | Managerial DNA', goneDesc: 'This final result is not public, or its owner turned the link off.',
     goneH: 'This result is not available', goneLead: 'It is not public, or its owner turned the link off.',
-    switchLabel: 'Українською', dateLocale: 'en-GB', brand: 'Managerial DNA', hub: 'Managerial DNA',
+    switchLabel: 'UA', dateLocale: 'en-GB', brand: 'Managerial DNA', hub: 'Managerial DNA',
   },
   uk: {
     heading: (n) => `Менеджерська ДНК: ${n}`,
@@ -50,6 +50,6 @@ export const PAGE = {
     cumContext: (tests, q, strong, date) => `Обʼєднано за ${tests} тестами · ${q} унікальних рішень · ${strong} сильних доменів · ${date}`,
     goneTitle: 'Результат недоступний | Менеджерська ДНК', goneDesc: 'Цей фінальний результат не публічний, або власник вимкнув посилання.',
     goneH: 'Цей результат недоступний', goneLead: 'Він не публічний, або власник вимкнув посилання.',
-    switchLabel: 'English', dateLocale: 'uk-UA', brand: 'Менеджерська ДНК', hub: 'Менеджерська ДНК',
+    switchLabel: 'EN', dateLocale: 'uk-UA', brand: 'Менеджерська ДНК', hub: 'Менеджерська ДНК',
   },
 };

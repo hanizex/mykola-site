@@ -102,9 +102,13 @@ ${items.map((i) => `          <li><strong>${esc(i.title)}</strong><br><span clas
     const self = `${pre}/r/${d.code}`;
     other = uk ? `/r/${d.code}?lang=en` : `/uk/r/${d.code}`;
     const heading = isCum ? P.cumHeading(d.display_name) : isCu ? P.customHeading(d.display_name, d.scope_k || 1, cuDom) : P.heading(d.display_name);
+    // A cumulative profile shared after 9 Dec 2026 carries a read-only profile: the page is the same interactive view
+    // as /account/ (account.js in its public mode), with the card list as the no-script fallback (owner, 9 Dec 2026)
+    const live = isCum && d.profile ? await profileView(env, url, pre, d, src, `    <h1 class="r-h1">${esc(heading)}</h1>
+${left}`) : null;
     fill = { TITLE: `${d.display_name}: ${cuTitle} | ${P.brand}`, DESC: P.desc,
       URL: url.origin + self, OG_IMAGE: d.images && d.images.wide ? `${url.origin}/r/${d.code}/wide.jpg` : `${url.origin}/assets/og/challenge.png`,
-      MAIN: `    <h1 class="r-h1">${esc(heading)}</h1>
+      MAIN: live || `    <h1 class="r-h1">${esc(heading)}</h1>
     <div class="r-grid">
 ${left}
 ${start(P.cta(shortName(d.display_name)))}
@@ -120,4 +124,24 @@ ${explore}
   const sw = other ? `<a href="${esc(other)}" hreflang="${lang === 'uk' ? 'en' : 'uk'}" lang="${lang === 'uk' ? 'en' : 'uk'}">${esc(P.switchLabel)}</a>` : '';
   const html = tpl.replace(/\{\{(TITLE|DESC|URL|OG_IMAGE|ROBOTS)\}\}/g, (m, k) => esc(fill[k])).replace('{{SWITCH}}', () => sw).replace('{{MAIN}}', () => fill.MAIN);   // functions: a "$" in a name is never a pattern
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store', 'x-robots-tag': robots } });
+}
+
+// The account page's own assets (its versioned dna.css and account.js, and its texts) read from the built page, so the
+// shared profile always matches the current /account/. The profile goes in as JSON data, never as a script.
+async function profileView(env, url, pre, d, src, fallback) {
+  let acc = '';
+  try { acc = await (await env.ASSETS.fetch(new URL(`${pre}/account/`, url.origin))).text(); } catch (e) { return null; }
+  const css = acc.match(/<link rel="stylesheet" href="\/assets\/dna\.css\?v=[0-9a-f]+">/);
+  const cfg = acc.match(/<script type="application\/json" id="acc-cfg">[\s\S]*?<\/script>/);
+  const js = acc.match(/<script src="\/assets\/account\.js\?v=[0-9a-f]+" defer><\/script>/);
+  if (!css || !cfg || !js) return null;
+  const data = { code: d.code, name: d.display_name, tone: d.tone || 'direct', src: ['qr', 'png', 'li', 'fb', 'tg', 'link', 'social'].includes(src) ? src : 'result_cta', profile: d.profile };
+  const json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  return `    ${css[0]}
+    <div id="acc" class="acc-public" aria-live="polite">
+${fallback}
+    </div>
+    ${cfg[0]}
+    <script type="application/json" id="acc-public">${json}</script>
+    ${js[0]}`;
 }

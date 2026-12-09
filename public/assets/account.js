@@ -4,6 +4,10 @@
   const box = document.getElementById('acc');
   if (!cfgEl || !box) return;
   const CFG = JSON.parse(cfgEl.textContent);
+  // Public mode (owner, 9 Dec 2026): /r/<code> of a cumulative profile shows this same view read-only, from the profile
+  // data the owner shared (no attempt ids, growth zones, reports or email), with three calls to action between the blocks
+  let PUB = null;
+  try { const pe = document.getElementById('acc-public'); if (pe) PUB = JSON.parse(pe.textContent); } catch (e) { PUB = null; }
   const T = CFG.t;
   const L = CFG.lang === 'uk' ? 'uk' : 'en';
   const PRE = CFG.pre || '';
@@ -62,14 +66,20 @@
   const nameListeners = new Set();
   const setName = (v) => { currentName = String(v || '').trim().slice(0, 40); nameListeners.forEach((f) => f(currentName)); };
   let openNameEditor = () => {};
+  // a pencil icon (owner, 9 Dec 2026: no "Edit" text)
+  const pencil = () => svgEl('svg', { viewBox: '0 0 24 24', width: 18, height: 18, 'aria-hidden': 'true', focusable: 'false' },
+    svgEl('path', { d: 'M4 20h4L19 9l-4-4L4 16v4z M13.5 6.5l4 4', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
   function mountNameRow() {
     const h1 = document.querySelector('main h1');
     if (!h1 || document.querySelector('.acc-name-row')) return;
+    // the name sits to the right of the page title when the width allows, below it otherwise
+    let head = h1.closest('.acc-title-row');
+    if (!head) { head = el('div', { class: 'acc-title-row' }); h1.before(head); head.append(h1); }
     const row = el('div', { class: 'acc-name-row' });
     const show = () => {
       row.replaceChildren(
         el('span', { class: `acc-name${currentName ? '' : ' is-empty'}` }, currentName || (L === 'uk' ? 'Додайте імʼя та прізвище' : 'Add your first and last name')),
-        el('button', { type: 'button', class: 'linkbtn acc-name-edit', onclick: edit }, currentName ? (L === 'uk' ? '✎ Змінити' : '✎ Edit') : (L === 'uk' ? '✎ Додати' : '✎ Add')));
+        el('button', { type: 'button', class: 'acc-name-edit', onclick: edit, 'aria-label': L === 'uk' ? 'Змінити імʼя та прізвище' : 'Edit your name' }, pencil()));
     };
     const edit = () => {
       const input = el('input', { type: 'text', class: 'acc-cert-input acc-name-input', maxlength: '40', autocomplete: 'name',
@@ -88,7 +98,7 @@
     openNameEditor = () => { edit(); row.scrollIntoView({ block: 'center' }); };
     nameListeners.add(() => { if (!row.querySelector('input')) show(); });
     show();
-    h1.after(row);
+    head.append(row);
   }
 
   const startQuickSession = async (btn, { domainId, domainIds, difficulty }) => {
@@ -116,6 +126,18 @@
     location.href = `${PRE}/challenge/express/?domains=${encodeURIComponent(ids.join(','))}&difficulty=${encodeURIComponent(fallbackDiff)}#custom`;
   };
   const fmt = (s, map) => String(s || '').replace(/\{(\w+)\}/g, (_, k) => (map[k] ?? ''));
+  const plural = (n, one, few, many) => {
+    const a = Math.abs(n) % 100, b = a % 10;
+    return a > 10 && a < 20 ? many : b === 1 ? one : b > 1 && b < 5 ? few : many;
+  };
+  // "10 питань · 1 домен" in full words (owner, 9 Dec 2026)
+  const histStats = (q, d) => (L === 'uk'
+    ? `${q} ${plural(q, 'питання', 'питання', 'питань')} · ${d} ${plural(d, 'домен', 'домени', 'доменів')}`
+    : `${q} question${q === 1 ? '' : 's'} · ${d} domain${d === 1 ? '' : 's'}`);
+  // a call to action between the blocks of a shared profile
+  const pubCta = (text, label, href) => el('section', { class: 'acc-pub-cta' },
+    el('p', { class: 'acc-pub-cta-text' }, text),
+    el('a', { class: 'btn', href }, label));
   const fmtDate = (iso) => {
     if (!iso) return '';
     try {
@@ -205,7 +227,8 @@
   const TONES = ['direct', 'executive', 'bold'];
   const TONE_LABEL = L === 'uk' ? { direct: 'Прямий', executive: 'Діловий', bold: 'Сміливий' } : { direct: 'Direct', executive: 'Executive', bold: 'Bold' };
   let tone = 'direct';
-  try { const t = localStorage.getItem('mk-dna-tone'); if (TONES.includes(t)) tone = t; } catch (e) { /* default */ }
+  if (PUB && TONES.includes(PUB.tone)) tone = PUB.tone;
+  else try { const t = localStorage.getItem('mk-dna-tone'); if (TONES.includes(t)) tone = t; } catch (e) { /* default */ }
   const toneTitle = (x) => x?.titles?.[tone]?.[L] || x?.titles?.bold?.[L] || '';
   const titleOf = (x) => toneTitle(x) || x?.name?.[L] || x?.id || '';
   let keepDomain = null;   // the open domain survives a title-style switch
@@ -668,13 +691,11 @@
 
     // Empty state: signed in, 0 finished tests yet
     if (!s.attempts_count) {
+      // an empty account shows one button (owner, 9 Dec 2026)
       wrap.append(
         el('section', { class: 'panel acc-empty' },
-          el('p', { class: 'eyebrow' }, T.dnaEyebrow),
-          el('h2', {}, T.emptyH),
-          el('p', { class: 'note' }, T.emptyText),
           el('p', { class: 'cta-row' },
-            el('a', { class: 'btn', href: `${PRE}/challenge/express/` }, T.startFirst)
+            el('a', { class: 'btn', href: `${PRE}/challenge/express/` }, L === 'uk' ? 'Відкрийте свою Менеджерську ДНК' : 'Discover your Managerial DNA')
           )
         )
       );
@@ -718,7 +739,7 @@
     const strongN = s.strong_domains_count || 0;
     const toGrow = (s.domains_total || profile.domains.length) - strongN;
     const focus = weakIds.map((id) => profile.domains.find((d) => d.id === id)).filter(Boolean);
-    if (toGrow > 0 && focus.length) {
+    if (!PUB && toGrow > 0 && focus.length) {
       const goBtn = el('button', {
         type: 'button',
         class: 'btn acc-inline-btn',
@@ -753,7 +774,7 @@
         onclick: () => {
           if (t === tone) return;
           tone = t;
-          try { localStorage.setItem('mk-dna-tone', t); } catch (e) { /* this visit only */ }
+          if (!PUB) try { localStorage.setItem('mk-dna-tone', t); } catch (e) { /* this visit only */ }
           keepDomain = activeId;
           nameListeners.delete(onName);
           wrap.replaceWith(renderProfile(profile));
@@ -791,6 +812,9 @@
     // DNA card block (owner, 9 Dec 2026): a live preview of the profile card, with download, private access and
     // "strengthen profile" beside it. The card shows the name from the page header and the chosen title style.
     const cardBox = el('div', { class: 'acc-card-preview' });
+    let cardSection = '';
+    let onName = () => {};
+    if (!PUB) {
     const drawCard = () => {
       const c = renderCumulativeCardCanvas(profile, currentName);
       if (!c) return;
@@ -800,7 +824,7 @@
     };
     drawCard();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawCard).catch(() => {});
-    const onName = () => drawCard();
+    onName = () => drawCard();
     nameListeners.add(onName);
 
     const pubBar = el('div', { class: 'acc-pub-bar' });
@@ -831,7 +855,7 @@
             if (d?.public) {
               pubState = d.public;
               await uploadCumulativeCardJpeg(profile, nm);
-              pubMsg.textContent = L === 'uk' ? 'Приватне посилання створено. За ним видно лише вашу Карту ДНК та імʼя.' : 'Private link created. It shows only your DNA map and name.';
+              pubMsg.textContent = L === 'uk' ? 'Приватне посилання створено. За ним видно ваш профіль Менеджерської ДНК та імʼя, без пошти, звітів і зон розвитку.' : 'Private link created. It shows your Managerial DNA profile and name, without your email, reports or growth zones.';
               drawPub();
             } else {
               pubBtn.disabled = false;
@@ -908,7 +932,7 @@
       .then((d) => { if (d?.public) { pubState = d.public; drawPub(); } })
       .catch(() => {});
 
-    const cardSection = el('section', { class: 'panel acc-card-section' },
+    cardSection = el('section', { class: 'panel acc-card-section' },
       el('h2', { class: 'acc-h2' }, L === 'uk' ? 'Карта ДНК' : 'DNA map'),
       el('div', { class: 'acc-card-layout' },
         cardBox,
@@ -918,26 +942,31 @@
           el('a', { class: 'btn ghost', href: strengthenUrl }, T.strengthenCta),
           pubMsg,
           el('p', { class: 'note acc-card-note' }, L === 'uk'
-            ? 'На карті та за посиланням видно лише імʼя, сильні сторони й прогрес. Зони розвитку та ваша пошта залишаються приватними.'
-            : 'The map and the link show only your name, strengths and progress. Growth zones and your email stay private.'))));
+            ? 'Карта показує імʼя, сильні сторони й прогрес. За посиланням видно цей профіль: імʼя, гени, радіальну карту й перелік атестацій (деталі лише тих, які ви опублікували). Зони розвитку, звіти й пошта залишаються приватними.'
+            : 'The map shows your name, strengths and progress. The link shows this profile: name, genes, the radial map and the list of assessments (details only for those you published). Growth zones, reports and your email stay private.'))));
+    }
 
     wrap.append(
       el('section', { class: 'panel acc-hero' },
         el('div', { class: 'acc-head-row' },
-          el('div', {},
-            el('p', { class: 'eyebrow' }, T.dnaEyebrow),
-            el('h2', { class: 'acc-h2' }, T.genesH, ' ', hintIcon(T.genesLead))
-          ),
+          PUB
+            ? el('div', {},
+                el('p', { class: 'eyebrow' }, L === 'uk' ? 'ПУБЛІЧНИЙ ПРОФІЛЬ МЕНЕДЖЕРСЬКОЇ ДНК' : 'PUBLIC MANAGERIAL DNA PROFILE'),
+                el('h1', { class: 'acc-h2 acc-pub-name' }, PUB.name || ''))
+            : el('div', {},
+                el('p', { class: 'eyebrow' }, T.dnaEyebrow),
+                el('h2', { class: 'acc-h2' }, T.genesH, ' ', hintIcon(T.genesLead))),
           toneSwitch
         ),
         kpis,
         stripSlot,
         recoStrip,
-        highlightsBar,
-        milestonesRow,
+        highlightsBar || milestonesRow ? el('div', { class: 'acc-hl-row' }, highlightsBar, milestonesRow) : '',
         profile.genes?.length ? genesGrid : ''
       ),
-      cardSection
+      cardSection,
+      PUB ? pubCta(fmt(L === 'uk' ? 'Перевіряються {u} компетенцій в {d} управлінських доменах' : '{u} competencies across {d} managerial domains are assessed', { u: unitsTotal, d: s.domains_total || 18 }),
+        L === 'uk' ? 'Дізнайся свою Менеджерську ДНК' : 'Discover your Managerial DNA', `${PRE}/challenge/express/?src=${PUB.src}`) : ''
     );
 
     // 2. Interactive 18-Domain Radial DNA Map + Domain Inspector
@@ -950,7 +979,7 @@
       const d = profile.domains.find((x) => x.id === domId);
       if (!d) return;
       inspector.replaceChildren();
-      const deltaTitle = d.delta !== null && d.delta < 0
+      const deltaTitle = !PUB && d.delta !== null && d.delta < 0
         ? (L === 'uk'
             ? 'Уточнено після складніших сценаріїв — повторіть помилки, щоб повернути зростання.'
             : 'Calibrated after harder scenarios — retry missed scenarios to raise your level.')
@@ -980,7 +1009,7 @@
       const chart = renderTimelineChart(d.timeline);
       if (chart) inspector.append(chart);
 
-      if (d.ceiling_reason === 'easy_only' || d.ceiling_reason === 'needs_hard') {
+      if (!PUB && (d.ceiling_reason === 'easy_only' || d.ceiling_reason === 'needs_hard')) {
         const isWarmup = d.ceiling_reason === 'easy_only';
         const need = Math.max(1, 2 - (d.hard_strong_families || 0));
         const msg = isWarmup
@@ -1003,7 +1032,7 @@
         );
       }
 
-      if (d.delta !== null && d.delta < 0) {
+      if (!PUB && d.delta !== null && d.delta < 0) {
         const calibMsg = L === 'uk'
           ? `Уточнено на ${Number(d.delta).toFixed(1)} після складніших сценаріїв — точніші дані зміцнюють карту.`
           : `Calibrated by ${Number(d.delta).toFixed(1)} after harder scenarios — sharper data strengthens your map.`;
@@ -1037,6 +1066,7 @@
         inspector.append(el('p', { class: 'note' }, T.inspEmpty));
       }
 
+      if (PUB) return;   // shared view: no source tests and no training button
       if (d.contributing_attempts?.length) {
         const mkRow = (a) => el('li', {},
           el('a', { href: `${PRE}/challenge/express/#r=${a.id}` },
@@ -1082,18 +1112,22 @@
     );
 
     radarSection.append(
-      el('h2', { class: 'acc-h2' }, T.radarH, ' ', hintIcon(T.radarLead)),
+      el('h2', { class: 'acc-h2' }, T.radarH, ' ', hintIcon(PUB
+        ? (L === 'uk' ? 'Зовнішні дуги показують, скільки компетенцій кожного домену вже спостережено. Натисніть на код домену, щоб переглянути компетенції.' : 'The outer arcs show how many competencies of each domain have been observed. Click a domain code to see its competencies.')
+        : T.radarLead)),
       el('div', { class: 'dna-radar-layout' },
         el('div', { class: 'dna-radar-col' }, radarSlot, legend),
         inspector
       )
     );
     wrap.append(radarSection);
+    if (PUB) wrap.append(pubCta(L === 'uk' ? 'Можна проходити атестації в своєму темпі, ставити на паузу та повертатися коли зручно' : 'Take assessments at your own pace: pause and come back whenever it suits you',
+      L === 'uk' ? 'Почати з Експрес-атестації' : 'Start with the Express assessment', `${PRE}/challenge/express/?src=${PUB.src}#start`));
 
     // 3. Private Growth / Weak Zones (Collapsible — visible only to user, never in certificates)
     const weakList = profile.growth?.weak_domains || [];
     const unexpList = profile.growth?.unexplored_domains || [];
-    if (weakList.length || unexpList.length) {
+    if (!PUB && (weakList.length || unexpList.length)) {
       const growthBody = el('div', { class: 'acc-growth-body' },
         el('p', { class: 'note' }, T.growthNote)
       );
@@ -1146,7 +1180,19 @@
     const ch = T.certHints || {};
     // compact history (owner, 9 Dec 2026): two columns on wide screens, the latest 8 first, the rest on request
     const HIST_FIRST = 8;
+    // shared view: every assessment is listed; only those with their own public page open (owner, 9 Dec 2026)
+    const pubItem = (h) => {
+      const inner = [el('span', { class: `acc-mode is-${h.mode}` }, modeLabel(h.mode)), el('strong', {}, fmtDate(h.finished_at)),
+        el('span', { class: 'acc-hist-sub' }, histStats(h.questions_answered, h.domains_sampled))];
+      if (!h.public_code) return el('li', { class: 'acc-hist-item is-static' }, el('div', { class: 'acc-hist-main' }, ...inner));
+      const href = `${PRE}/r/${h.public_code}`;
+      return el('li', { class: 'acc-hist-item' },
+        el('a', { class: 'acc-hist-main', href }, ...inner),
+        el('span', { class: 'acc-cert-icons' }, certBadge('🌐', L === 'uk' ? 'Опублікований результат' : 'Published result', href)),
+        el('a', { class: 'acc-open-link', href, 'aria-label': `${L === 'uk' ? 'Відкрити результат' : 'Open the result'} ${fmtDate(h.finished_at)}` }, '→'));
+    };
     const histItem = (h) => {
+      if (PUB) return pubItem(h);
       const c = h.cert || {};
       const icons = [];
       if (c.issued) icons.push(certBadge('🏅', ch.issued || 'Result card generated'));
@@ -1158,14 +1204,16 @@
         el('a', { class: 'acc-hist-main', href: `${PRE}/challenge/express/#r=${h.id}` },
           el('span', { class: `acc-mode is-${h.mode}` }, modeLabel(h.mode)),
           el('strong', {}, fmtDate(h.finished_at)),
-          el('span', { class: 'acc-hist-sub' }, fmt(T.histStats, { q: h.questions_answered, d: h.domains_sampled }))),
+          el('span', { class: 'acc-hist-sub' }, histStats(h.questions_answered, h.domains_sampled))),
         el('span', { class: 'acc-cert-icons' }, ...icons),
         el('a', { class: 'acc-open-link', href: `${PRE}/challenge/express/#r=${h.id}`, 'aria-label': `${T.openReport} ${fmtDate(h.finished_at)}` }, '→'));
     };
     const histList = (items) => el('ul', { class: 'acc-hist-list' }, ...items.map(histItem));
     wrap.append(
       el('section', { class: 'panel acc-history' },
-        el('h2', { class: 'acc-h2' }, fmt(T.histH, { n: profile.history.length }), ' ', hintIcon(T.histLead)),
+        el('h2', { class: 'acc-h2' }, fmt(T.histH, { n: profile.history.length }), ' ', hintIcon(PUB
+          ? (L === 'uk' ? 'Деталі відкриваються лише для атестацій, які власник профілю опублікував.' : 'Details open only for the assessments the profile owner has published.')
+          : T.histLead)),
         histList(profile.history.slice(0, HIST_FIRST)),
         profile.history.length > HIST_FIRST
           ? el('details', { class: 'acc-more-tests acc-hist-more' },
@@ -1174,6 +1222,8 @@
           : ''
       )
     );
+    if (PUB) wrap.append(pubCta(L === 'uk' ? 'Без СМС та реєстрації. Але з профілем буде зручніше' : 'No SMS, no sign-up needed. A profile just makes it handier',
+      L === 'uk' ? 'Створити свій акаунт (безкоштовно)' : 'Create your account (free)', `${PRE}/account/`));
 
     return wrap;
   }
@@ -1272,5 +1322,6 @@
     }
   }
 
-  draw(flash === 'ok' ? T.ok : flash === 'failed' ? T.failed : null);
+  if (PUB && PUB.profile) box.replaceChildren(renderProfile(PUB.profile));
+  else draw(flash === 'ok' ? T.ok : flash === 'failed' ? T.failed : null);
 })();
