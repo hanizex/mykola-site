@@ -36,6 +36,8 @@
   const langOf = (contentLocale) => (contentLocale && contentLocale !== L ? contentLocale : null);
 
   async function api(method, path, body) {
+    // /finish may re-score a written answer with Gemini first (up to 20 s on the Worker): it gets 60 s, every other call 15 s.
+    // An aborted finish also cancels the Worker's work, so a short limit there left attempts unfinishable (10 Dec 2026).
     // Agent QA tag (site.js, ?qa=<name>): attempts started from an agent's browser are synthetic, so they stay out of
     // the results, the public lists and the statistics.
     let qa = '';
@@ -44,7 +46,7 @@
     let r;
     try {
       r = await fetch(API + path, { method, credentials: 'same-origin', headers: { 'content-type': 'application/json' },
-        body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
+        body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout(/\/finish$/.test(path) ? 60000 : 15000) : undefined });
     } catch (e) { return { status: 0, data: { error: 'network' } }; }
     let data = null;
     try { data = await r.json(); } catch (e) { /* empty */ }
