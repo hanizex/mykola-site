@@ -895,6 +895,28 @@
     for (let y = 0; y < H; y += 48) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
     g.strokeStyle = 'rgba(0, 229, 255, 0.4)'; g.lineWidth = 2; g.strokeRect(24, 24, W - 48, H - 48);
 
+    // 10 Dec 2026 (owner): a DNA logo and bright colour blocks that show the strengths. One accent per strength card;
+    // the same four colours run through the DNA strand in the footer.
+    const ACC = ['#00E5FF', '#F5B700', '#C084FC', '#34D399'];
+    // a double helix between y0 and y1 around x = cx (vertical) or between x0 and x1 around y = cy (horizontal)
+    const helixV = (cx, y0, y1, amp, turns, lw, colors) => {
+      const N = 60, at = (t, ph) => cx + amp * Math.sin(t * 2 * Math.PI * turns + ph);
+      for (let k = 1; k < 10; k++) { const t = k / 10; if (Math.abs(Math.sin(t * 2 * Math.PI * turns)) < 0.3) continue;
+        g.strokeStyle = colors[k % colors.length]; g.lineWidth = lw * 0.7; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(at(t, 0), y0 + t * (y1 - y0)); g.lineTo(at(t, Math.PI), y0 + t * (y1 - y0)); g.stroke(); }
+      [0, Math.PI].forEach((ph, j) => { g.strokeStyle = j ? '#F5B700' : '#00E5FF'; g.lineWidth = lw; g.beginPath();
+        for (let i = 0; i <= N; i++) { const t = i / N; const x = at(t, ph), y = y0 + t * (y1 - y0); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); });
+    };
+    // logo: a round badge with the helix, left of the title block
+    const lx = 88, ly = 106, lr = 40;
+    const lg = g.createRadialGradient(lx, ly - 10, 4, lx, ly, lr);
+    lg.addColorStop(0, 'rgba(0, 229, 255, 0.22)'); lg.addColorStop(1, 'rgba(16, 28, 48, 0.95)');
+    g.fillStyle = lg; g.beginPath(); g.arc(lx, ly, lr, 0, 2 * Math.PI); g.fill();
+    g.strokeStyle = '#00E5FF'; g.lineWidth = 2; g.stroke();
+    g.strokeStyle = 'rgba(245, 183, 0, 0.55)'; g.lineWidth = 1; g.beginPath(); g.arc(lx, ly, lr - 6, 0, 2 * Math.PI); g.stroke();
+    helixV(lx, ly - 24, ly + 24, 10, 1.25, 3.2, ACC);
+    const TX = 148;   // the title block starts right of the logo
+
     const singleDom = sc.scope_k === 1 && sc.domains && sc.domains[0];
     const eyebrow = singleDom
       ? (L === 'uk'
@@ -904,11 +926,11 @@
           ? `МЕНЕДЖЕРСЬКА ДНК · ФОКУСОВАНИЙ ПРОФІЛЬ (${sc.scope_k} ДОМЕНІВ)`
           : `MANAGERIAL DNA · FOCUSED PROFILE (${sc.scope_k} DOMAINS)`);
     g.fillStyle = '#00E5FF'; g.font = '600 15px "JetBrains Mono", monospace';
-    g.fillText(eyebrow.slice(0, 74), 56, 74);
+    g.fillText(eyebrow.slice(0, 66), TX, 78);
 
     g.fillStyle = '#F2F6FC'; g.font = '700 40px "Exo 2", sans-serif';
     const heading = (displayName || '').trim() || sc.bold_title || (sc.domains && sc.domains[0]) || 'Managerial DNA';
-    g.fillText(heading.slice(0, 42), 56, 126);
+    g.fillText(heading.slice(0, 36), TX, 128);
 
     g.fillStyle = '#9BB0CC'; g.font = '500 18px Inter, sans-serif';
     const ansN = sc.answered || 0;
@@ -931,7 +953,8 @@
     const statTxt = L === 'uk'
       ? `${diffIntroUk} Виявлено ${strN} сильних відповідей та ${cmpN} компетенцій`
       : `${diffIntroEn} ${strN} strong answers & ${cmpN} competencies identified`;
-    g.fillText(statTxt.slice(0, 92), 56, 162);
+    let st = statTxt; while (st.length > 20 && g.measureText(st).width > 760) st = st.slice(0, -2).trimEnd() + '…';
+    g.fillText(st, TX, 164);
 
     // Level badge top-right (centered text, points + word band, no denominator comparison)
     if (sc.level !== null && sc.level !== undefined) {
@@ -958,35 +981,53 @@
     const phraseUk = (s) => {
       const txt = String(s || '').trim();
       if (L !== 'uk' || !txt || /^Вміє\s/i.test(txt)) return txt;
-      const m = txt.match(/^([А-ЯІЇЄҐ][а-яіїєґ']+(?:ти|тися|тись))(\s|,|$)/);
+      const m = txt.match(/^([А-ЯІЇЄҐ][а-яіїєґ'’ʼ]+(?:ти|тися|тись))(\s|,|$)/);   // З’ясовувати: typographic apostrophes too
       if (!m) return txt;
       return 'Вміє ' + txt[0].toLowerCase() + txt.slice(1);
     };
 
     // Top 3-4 highlighted strengths (strengths only, never weaknesses)
     const items = (sc.highlights || []).slice(0, 4);
+    const lvl = (it) => (Number.isFinite(Number(it.best)) ? Number(it.best) : it.tier === 'confirmed' || it.tier === 'strong' ? 3 : it.tier === 'solid' ? 2 : 1);
+    const hex2rgba = (hx, a) => `rgba(${parseInt(hx.slice(1, 3), 16)}, ${parseInt(hx.slice(3, 5), 16)}, ${parseInt(hx.slice(5, 7), 16)}, ${a})`;
     items.forEach((it, idx) => {
       const col = idx % 2, row = Math.floor(idx / 2);
-      const x = 56 + col * 552, y = 212 + row * 165;
-      g.fillStyle = 'rgba(16, 28, 48, 0.9)'; g.fillRect(x, y, 532, 144);
-      g.strokeStyle = it.tier === 'confirmed' ? '#F5B700' : 'rgba(0, 229, 255, 0.45)';
-      g.lineWidth = 1.5; g.strokeRect(x, y, 532, 144);
+      const x = 56 + col * 552, y = 206 + row * 160, cw = 532, ch = 142, c = ACC[idx % ACC.length];
+      const fill = g.createLinearGradient(x, y, x + cw, y);
+      fill.addColorStop(0, hex2rgba(c, 0.20)); fill.addColorStop(0.55, 'rgba(16, 28, 48, 0.92)');
+      g.fillStyle = fill; g.fillRect(x, y, cw, ch);
+      g.strokeStyle = hex2rgba(c, 0.7); g.lineWidth = 1.5; g.strokeRect(x, y, cw, ch);
+      g.fillStyle = c; g.fillRect(x, y, 6, ch);   // colour bar
       const badge = it.tier === 'confirmed' ? (L === 'uk' ? 'ПІДТВЕРДЖЕНА СИЛА' : 'CONFIRMED STRENGTH')
         : it.tier === 'strong' ? (L === 'uk' ? 'СИЛЬНИЙ СИГНАЛ' : 'STRONG SIGNAL')
         : (L === 'uk' ? 'ПЕРСПЕКТИВНА СИЛА' : 'PROMISING STRENGTH');
-      g.fillStyle = it.tier === 'confirmed' ? '#F5B700' : '#00E5FF';
-      g.font = '600 12px "JetBrains Mono", monospace';
-      g.fillText(badge, x + 18, y + 30);
-      g.fillStyle = '#F2F6FC'; g.font = '600 18px Inter, sans-serif';
+      g.fillStyle = c; g.font = '700 12px "JetBrains Mono", monospace';
+      g.fillText((it.tier === 'confirmed' ? '★ ' : '') + badge, x + 24, y + 30);
+      // strength meter: four segments in the card colour, lit up to the level shown (top right of the card)
+      const v = lvl(it), sw = 22, sh = 10, sx = x + cw - 20 - 4 * (sw + 5);
+      for (let k = 0; k < 4; k++) {
+        const on = Math.min(1, Math.max(0, v - k));
+        g.fillStyle = 'rgba(255, 255, 255, 0.08)'; g.fillRect(sx + k * (sw + 5), y + 21, sw, sh);
+        if (on > 0) { g.save(); g.shadowColor = c; g.shadowBlur = 10; g.fillStyle = c; g.fillRect(sx + k * (sw + 5), y + 21, sw * on, sh); g.restore(); }
+      }
+      g.fillStyle = '#F2F6FC'; g.font = '600 19px Inter, sans-serif';
       const words = phraseUk(it.statement).split(' ');
-      let line = '', ly = y + 64;
+      let line = '', ly = y + 66;
       for (const w of words) {
         const test = line ? line + ' ' + w : w;
-        if (g.measureText(test).width > 496 && line) { g.fillText(line, x + 18, ly); line = w; ly += 26; if (ly > y + 124) break; }
+        if (g.measureText(test).width > 486 && line) { g.fillText(line, x + 24, ly); line = w; ly += 27; if (ly > y + 120) break; }
         else line = test;
       }
-      if (line && ly <= y + 126) g.fillText(line, x + 18, ly);
+      if (line && ly <= y + 122) g.fillText(line, x + 24, ly);
     });
+
+    // footer: a long DNA strand whose base pairs carry the four strength colours
+    { const x0 = 420, x1 = W - 56, cy = H - 52, amp = 13, turns = 6, N = 240, at = (t, ph) => cy + amp * Math.sin(t * 2 * Math.PI * turns + ph);
+      for (let k = 1; k < 48; k++) { const t = k / 48; if (Math.abs(Math.sin(t * 2 * Math.PI * turns)) < 0.35) continue;
+        g.strokeStyle = ACC[k % ACC.length]; g.lineWidth = 3; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(x0 + t * (x1 - x0), at(t, 0)); g.lineTo(x0 + t * (x1 - x0), at(t, Math.PI)); g.stroke(); }
+      [0, Math.PI].forEach((ph) => { g.strokeStyle = 'rgba(155, 176, 204, 0.55)'; g.lineWidth = 2; g.beginPath();
+        for (let i = 0; i <= N; i++) { const t = i / N, px = x0 + t * (x1 - x0), py = at(t, ph); i ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); }); }
 
     g.fillStyle = '#6B82A1'; g.font = '500 14px "JetBrains Mono", monospace';
     g.fillText('mykola.pp.ua/challenge/express/', 56, H - 46);
