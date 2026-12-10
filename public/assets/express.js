@@ -881,39 +881,52 @@
 
   // Praise-first Custom report (round-relative 0-4 metrics, visual DNA card + PNG download, top 3-4 strengths,
   // observed competencies list, and opt-in "Want to see areas to grow?" drawer). Fully localized in current UI language L.
-  function renderCustomCardCanvas(sc, displayName) {
+  function renderCustomCardCanvas(sc, displayName, theme = 'dark') {
+    // 10 Dec 2026 (owner): a light format for people who use the light theme; same layout, own palette
+    const P = theme === 'light' ? {
+      bg0: '#F7FAFD', bg1: '#E4ECF5', grid: 'rgba(8, 112, 150, 0.07)', frame: 'rgba(8, 145, 178, 0.55)', eyebrow: '#0E7490',
+      text: '#0B1628', muted: '#475A75', foot: '#64789A', panel: 'rgba(255, 255, 255, 0.94)', fade: 0.16, track: 'rgba(11, 22, 40, 0.10)',
+      strand: 'rgba(71, 90, 117, 0.55)', logo0: 'rgba(8, 145, 178, 0.18)', logo1: 'rgba(255, 255, 255, 0.98)', glow: 4,
+      acc: ['#0891B2', '#C27C0E', '#7C3AED', '#059669'], lvl: ['#7C3AED', '#B7791F', '#0891B2'],
+    } : {
+      bg0: '#05080F', bg1: '#0C1628', grid: 'rgba(0, 229, 255, 0.06)', frame: 'rgba(0, 229, 255, 0.4)', eyebrow: '#00E5FF',
+      text: '#F2F6FC', muted: '#9BB0CC', foot: '#6B82A1', panel: 'rgba(16, 28, 48, 0.92)', fade: 0.20, track: 'rgba(255, 255, 255, 0.08)',
+      strand: 'rgba(155, 176, 204, 0.55)', logo0: 'rgba(0, 229, 255, 0.22)', logo1: 'rgba(16, 28, 48, 0.95)', glow: 10,
+      acc: ['#00E5FF', '#F5B700', '#C084FC', '#34D399'], lvl: ['#c084fc', '#f5b700', '#00E5FF'],
+    };
     const W = 1200, H = 630;
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
     if (!g) return null;
     const bg = g.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#05080F'); bg.addColorStop(1, '#0C1628');
+    bg.addColorStop(0, P.bg0); bg.addColorStop(1, P.bg1);
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.strokeStyle = 'rgba(0, 229, 255, 0.06)'; g.lineWidth = 1;
+    g.strokeStyle = P.grid; g.lineWidth = 1;
     for (let x = 0; x < W; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
     for (let y = 0; y < H; y += 48) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-    g.strokeStyle = 'rgba(0, 229, 255, 0.4)'; g.lineWidth = 2; g.strokeRect(24, 24, W - 48, H - 48);
+    g.strokeStyle = P.frame; g.lineWidth = 2; g.strokeRect(24, 24, W - 48, H - 48);
 
     // 10 Dec 2026 (owner): a DNA logo and bright colour blocks that show the strengths. One accent per strength card;
     // the same four colours run through the DNA strand in the footer.
-    const ACC = ['#00E5FF', '#F5B700', '#C084FC', '#34D399'];
+    const ACC = P.acc;
+    const hex2rgba = (hx, a) => `rgba(${parseInt(hx.slice(1, 3), 16)}, ${parseInt(hx.slice(3, 5), 16)}, ${parseInt(hx.slice(5, 7), 16)}, ${a})`;
     // a double helix between y0 and y1 around x = cx (vertical) or between x0 and x1 around y = cy (horizontal)
     const helixV = (cx, y0, y1, amp, turns, lw, colors) => {
       const N = 60, at = (t, ph) => cx + amp * Math.sin(t * 2 * Math.PI * turns + ph);
       for (let k = 1; k < 10; k++) { const t = k / 10; if (Math.abs(Math.sin(t * 2 * Math.PI * turns)) < 0.3) continue;
         g.strokeStyle = colors[k % colors.length]; g.lineWidth = lw * 0.7; g.lineCap = 'round';
         g.beginPath(); g.moveTo(at(t, 0), y0 + t * (y1 - y0)); g.lineTo(at(t, Math.PI), y0 + t * (y1 - y0)); g.stroke(); }
-      [0, Math.PI].forEach((ph, j) => { g.strokeStyle = j ? '#F5B700' : '#00E5FF'; g.lineWidth = lw; g.beginPath();
+      [0, Math.PI].forEach((ph, j) => { g.strokeStyle = j ? ACC[1] : ACC[0]; g.lineWidth = lw; g.beginPath();
         for (let i = 0; i <= N; i++) { const t = i / N; const x = at(t, ph), y = y0 + t * (y1 - y0); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); });
     };
     // logo: a round badge with the helix, left of the title block
     const lx = 88, ly = 106, lr = 40;
     const lg = g.createRadialGradient(lx, ly - 10, 4, lx, ly, lr);
-    lg.addColorStop(0, 'rgba(0, 229, 255, 0.22)'); lg.addColorStop(1, 'rgba(16, 28, 48, 0.95)');
+    lg.addColorStop(0, P.logo0); lg.addColorStop(1, P.logo1);
     g.fillStyle = lg; g.beginPath(); g.arc(lx, ly, lr, 0, 2 * Math.PI); g.fill();
-    g.strokeStyle = '#00E5FF'; g.lineWidth = 2; g.stroke();
-    g.strokeStyle = 'rgba(245, 183, 0, 0.55)'; g.lineWidth = 1; g.beginPath(); g.arc(lx, ly, lr - 6, 0, 2 * Math.PI); g.stroke();
+    g.strokeStyle = ACC[0]; g.lineWidth = 2; g.stroke();
+    g.strokeStyle = hex2rgba(ACC[1], 0.55); g.lineWidth = 1; g.beginPath(); g.arc(lx, ly, lr - 6, 0, 2 * Math.PI); g.stroke();
     helixV(lx, ly - 24, ly + 24, 10, 1.25, 3.2, ACC);
     const TX = 148;   // the title block starts right of the logo
 
@@ -925,14 +938,14 @@
       : (L === 'uk'
           ? `МЕНЕДЖЕРСЬКА ДНК · ФОКУСОВАНИЙ ПРОФІЛЬ (${sc.scope_k} ДОМЕНІВ)`
           : `MANAGERIAL DNA · FOCUSED PROFILE (${sc.scope_k} DOMAINS)`);
-    g.fillStyle = '#00E5FF'; g.font = '600 15px "JetBrains Mono", monospace';
+    g.fillStyle = P.eyebrow; g.font = '600 15px "JetBrains Mono", monospace';
     g.fillText(eyebrow.slice(0, 66), TX, 78);
 
-    g.fillStyle = '#F2F6FC'; g.font = '700 40px "Exo 2", sans-serif';
+    g.fillStyle = P.text; g.font = '700 40px "Exo 2", sans-serif';
     const heading = (displayName || '').trim() || sc.bold_title || (sc.domains && sc.domains[0]) || 'Managerial DNA';
     g.fillText(heading.slice(0, 36), TX, 128);
 
-    g.fillStyle = '#9BB0CC'; g.font = '500 18px Inter, sans-serif';
+    g.fillStyle = P.muted; g.font = '500 18px Inter, sans-serif';
     const ansN = sc.answered || 0;
     const strN = sc.strong_count || 0;
     const cmpN = sc.competencies_explored || 0;
@@ -963,15 +976,15 @@
         : { extraordinary: 'EXTRAORDINARY', high: 'HIGH', developing: 'DEVELOPING', starter: 'STARTER', unproven: 'EARLY' }
       )[sc.band] || '';
       const bx = 928, by = 56, bw = 216, bh = 110, bcx = bx + bw / 2;
-      g.fillStyle = 'rgba(16, 28, 48, 0.92)'; g.fillRect(bx, by, bw, bh);
-      g.strokeStyle = sc.level >= 3.5 ? '#a855f7' : sc.level >= 2.5 ? '#f5b700' : '#00E5FF';
+      g.fillStyle = P.panel; g.fillRect(bx, by, bw, bh);
+      g.strokeStyle = sc.level >= 3.5 ? P.lvl[0] : sc.level >= 2.5 ? P.lvl[1] : P.lvl[2];
       g.lineWidth = 2; g.strokeRect(bx, by, bw, bh);
       g.textAlign = 'center';
-      g.fillStyle = '#9BB0CC'; g.font = '600 12px "JetBrains Mono", monospace';
+      g.fillStyle = P.muted; g.font = '600 12px "JetBrains Mono", monospace';
       g.fillText(L === 'uk' ? 'РІВЕНЬ РАУНДУ' : 'SESSION LEVEL', bcx, 84);
-      g.fillStyle = '#F2F6FC'; g.font = '700 36px "Exo 2", sans-serif';
+      g.fillStyle = P.text; g.font = '700 36px "Exo 2", sans-serif';
       g.fillText(`${Number(sc.level).toFixed(1)}`, bcx, 126);
-      g.fillStyle = sc.level >= 3.5 ? '#c084fc' : sc.level >= 2.5 ? '#f5b700' : '#00E5FF';
+      g.fillStyle = sc.level >= 3.5 ? P.lvl[0] : sc.level >= 2.5 ? P.lvl[1] : P.lvl[2];
       g.font = '600 13px "JetBrains Mono", monospace';
       g.fillText(bandWord, bcx, 150);
       g.textAlign = 'left';
@@ -989,12 +1002,11 @@
     // Top 3-4 highlighted strengths (strengths only, never weaknesses)
     const items = (sc.highlights || []).slice(0, 4);
     const lvl = (it) => (Number.isFinite(Number(it.best)) ? Number(it.best) : it.tier === 'confirmed' || it.tier === 'strong' ? 3 : it.tier === 'solid' ? 2 : 1);
-    const hex2rgba = (hx, a) => `rgba(${parseInt(hx.slice(1, 3), 16)}, ${parseInt(hx.slice(3, 5), 16)}, ${parseInt(hx.slice(5, 7), 16)}, ${a})`;
     items.forEach((it, idx) => {
       const col = idx % 2, row = Math.floor(idx / 2);
       const x = 56 + col * 552, y = 206 + row * 160, cw = 532, ch = 142, c = ACC[idx % ACC.length];
       const fill = g.createLinearGradient(x, y, x + cw, y);
-      fill.addColorStop(0, hex2rgba(c, 0.20)); fill.addColorStop(0.55, 'rgba(16, 28, 48, 0.92)');
+      fill.addColorStop(0, hex2rgba(c, P.fade)); fill.addColorStop(0.55, P.panel);
       g.fillStyle = fill; g.fillRect(x, y, cw, ch);
       g.strokeStyle = hex2rgba(c, 0.7); g.lineWidth = 1.5; g.strokeRect(x, y, cw, ch);
       g.fillStyle = c; g.fillRect(x, y, 6, ch);   // colour bar
@@ -1007,10 +1019,10 @@
       const v = lvl(it), sw = 22, sh = 10, sx = x + cw - 20 - 4 * (sw + 5);
       for (let k = 0; k < 4; k++) {
         const on = Math.min(1, Math.max(0, v - k));
-        g.fillStyle = 'rgba(255, 255, 255, 0.08)'; g.fillRect(sx + k * (sw + 5), y + 21, sw, sh);
-        if (on > 0) { g.save(); g.shadowColor = c; g.shadowBlur = 10; g.fillStyle = c; g.fillRect(sx + k * (sw + 5), y + 21, sw * on, sh); g.restore(); }
+        g.fillStyle = P.track; g.fillRect(sx + k * (sw + 5), y + 21, sw, sh);
+        if (on > 0) { g.save(); g.shadowColor = c; g.shadowBlur = P.glow; g.fillStyle = c; g.fillRect(sx + k * (sw + 5), y + 21, sw * on, sh); g.restore(); }
       }
-      g.fillStyle = '#F2F6FC'; g.font = '600 19px Inter, sans-serif';
+      g.fillStyle = P.text; g.font = '600 19px Inter, sans-serif';
       const words = phraseUk(it.statement).split(' ');
       let line = '', ly = y + 66;
       for (const w of words) {
@@ -1026,19 +1038,19 @@
       for (let k = 1; k < 48; k++) { const t = k / 48; if (Math.abs(Math.sin(t * 2 * Math.PI * turns)) < 0.35) continue;
         g.strokeStyle = ACC[k % ACC.length]; g.lineWidth = 3; g.lineCap = 'round';
         g.beginPath(); g.moveTo(x0 + t * (x1 - x0), at(t, 0)); g.lineTo(x0 + t * (x1 - x0), at(t, Math.PI)); g.stroke(); }
-      [0, Math.PI].forEach((ph) => { g.strokeStyle = 'rgba(155, 176, 204, 0.55)'; g.lineWidth = 2; g.beginPath();
+      [0, Math.PI].forEach((ph) => { g.strokeStyle = P.strand; g.lineWidth = 2; g.beginPath();
         for (let i = 0; i <= N; i++) { const t = i / N, px = x0 + t * (x1 - x0), py = at(t, ph); i ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); }); }
 
-    g.fillStyle = '#6B82A1'; g.font = '500 14px "JetBrains Mono", monospace';
+    g.fillStyle = P.foot; g.font = '500 14px "JetBrains Mono", monospace';
     g.fillText('mykola.pp.ua/challenge/express/', 56, H - 46);
     return cv;
   }
 
-  function downloadCustomCardPng(sc, displayName) {
-    const cv = renderCustomCardCanvas(sc, displayName);
+  function downloadCustomCardPng(sc, displayName, theme = 'dark') {
+    const cv = renderCustomCardCanvas(sc, displayName, theme);
     if (!cv) return;
     const a = document.createElement('a');
-    a.download = `managerial-dna-${sc.scope_k === 1 ? 'specialist' : 'focused'}.png`;
+    a.download = `managerial-dna-${sc.scope_k === 1 ? 'specialist' : 'focused'}${theme === 'light' ? '-light' : ''}.png`;
     a.href = cv.toDataURL('image/png');
     a.click();
   }
@@ -1116,10 +1128,13 @@
       const nameIn = h('input', { type: 'text', class: 'acc-cert-input', maxlength: '40', value: initialName, placeholder: L === 'uk' ? 'Ваше імʼя на картці (зберігається)' : 'Your name on the card (saved)' });
       nameIn.value = initialName;
       nameIn.addEventListener('change', () => persistDisplayName(nameIn.value));
-      const dlBtn = h('button', { type: 'button', class: 'btn', onclick: () => {
-        if (nameIn.value.trim() !== initialName) persistDisplayName(nameIn.value);
-        downloadCustomCardPng(sc, nameIn.value);
-      } }, L === 'uk' ? 'Завантажити картку (PNG)' : 'Download DNA card (PNG)');
+      // the button gives the card in the page's theme, the link next to it the other one (10 Dec 2026)
+      const pageTheme = () => (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+      const getCard = (theme) => { if (nameIn.value.trim() !== initialName) persistDisplayName(nameIn.value); downloadCustomCardPng(sc, nameIn.value, theme); };
+      const otherLbl = () => (pageTheme() === 'light' ? (L === 'uk' ? 'Темна версія' : 'Dark version') : (L === 'uk' ? 'Світла версія' : 'Light version'));
+      const otherBtn = h('button', { type: 'button', class: 'btn ghost', onclick: () => getCard(pageTheme() === 'light' ? 'dark' : 'light') }, otherLbl());
+      new MutationObserver(() => { otherBtn.textContent = otherLbl(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      const dlBtn = h('span', { class: 'mx-cu-dl' }, h('button', { type: 'button', class: 'btn', onclick: () => getCard(pageTheme()) }, L === 'uk' ? 'Завантажити картку (PNG)' : 'Download DNA card (PNG)'), ' ', otherBtn);
 
       const pubSlot = h('div', { class: 'mx-cu-pub' });
       const pubMsg = h('p', { class: 'note', style: 'margin:6px 0 0;' });
