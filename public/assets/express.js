@@ -1666,10 +1666,11 @@
       let layout = 'square';
       const named = () => IS_OWNER || !!tx(c.name).trim();
       let pubQr = null;   // M6.6: the preview shows the same QR code as the exports (start page, or the public page)
-      const draw = () => cardSvg(c, c.tone, { layout, ...(pubQr ? { qr: pubQr } : {}), ...(named() ? {} : { name: T.cardNamePh, placeholder: true }) });
+      const draw = () => cardSvg(c, c.tone, { layout, theme: siteTheme(), ...(pubQr ? { qr: pubQr } : {}), ...(named() ? {} : { name: T.cardNamePh, placeholder: true }) });
       let svg = draw();
       const card = h('div', { class: 'mx-card' + (layout === 'square' ? ' sq' : '') }, svg);
       const redraw = () => { svg = draw(); card.replaceChildren(svg); };
+      onTheme(() => { if (card.isConnected) redraw(); });
       const lay = h('div', { class: 'mx-lay', role: 'group', 'aria-label': T.layoutLabel }, ['square', 'wide'].map((l) => h('button', { type: 'button', class: 'mx-lay-b' + (l === layout ? ' on' : ''), 'aria-pressed': String(l === layout), onclick: (e) => {
         layout = l; redraw(); card.classList.toggle('sq', l === 'square');
         lay.querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b === e.target); b.setAttribute('aria-pressed', String(b === e.target)); });
@@ -1684,11 +1685,14 @@
           await api('POST', `/attempts/${id}/tone`, { tone: t.id });
           if (share) share.refresh();
         } }), ' ', T['tone_' + t.id] || t.label))));
-      const dl = share ? share.el : h('p', {}, h('button', { class: 'btn', type: 'button', onclick: async () => {
+      const save = async (theme) => {
         if (!(await nameBox.ensure())) return;
         await loadQr().catch(() => null);
-        pngOf(cardSvg(c, c.tone, { layout }), layout === 'square' ? 1080 : 1200, layout === 'square' ? 1080 : 630).then((b) => saveBlob(b, `managerial-dna-${c.date.slice(0, 10)}-${layout}.png`));
-      } }, T.downloadPng || T.download));
+        pngOf(cardSvg(c, c.tone, { layout, theme }), layout === 'square' ? 1080 : 1200, layout === 'square' ? 1080 : 630).then((b) => saveBlob(b, `managerial-dna-${c.date.slice(0, 10)}-${layout}${fileTheme(theme)}.png`));
+      };
+      const otherDl = h('button', { class: 'btn ghost', type: 'button', onclick: () => save(otherTheme()) }, otherThemeLabel());
+      onTheme(() => { otherDl.textContent = otherThemeLabel(); });
+      const dl = share ? share.el : h('p', {}, h('button', { class: 'btn', type: 'button', onclick: () => save(siteTheme()) }, T.downloadPng || T.download), ' ', otherDl);
       // M6.5 #10: the Speedrunner card says why and offers a real round
       const again = c.kind === 'speedrun' ? h('div', { class: 'mx-speed' }, say(T.speedrunText), h('p', {}, h('button', { class: 'btn', type: 'button', onclick: async (ev) => {
         ev.target.disabled = true;
@@ -1775,7 +1779,7 @@
     : c.domains.map((d) => ({ title: ukT(d.titles_uk?.[tone], d.titles[tone]), level: short(LEVEL[d.level]), sub: (d.praise && ukT(d.praise.uk, d.praise.en)) || domainName(d), domain: domainName(d) })));
   function qrNode(text, x, y, size) {   // white tile with the QR code (quiet zone of 4 modules)
     const g = s('g', {});
-    g.append(s('rect', { x, y, width: size, height: size, rx: 8, fill: '#ffffff' }));
+    g.append(s('rect', { x, y, width: size, height: size, rx: 8, fill: '#ffffff', stroke: CK.qrEdge }));
     if (!window.qrcode) return g;   // M6.6: the library is still loading: the tile keeps its place, the code follows on redraw
     const q = window.qrcode(0, 'M'); q.addData(text); q.make();
     const n = q.getModuleCount(), cell = size / (n + 8);
@@ -1792,22 +1796,37 @@
   // tight margins, three columns, title 30, badge 22, praise 22. High-contrast text; every box is clipped (M5.2).
   // M6.2 (owner review): the square card reads as a collectible award: slate frame + gold hairline with corner brackets,
   // a soft spotlight behind the header and a vector gold seal (brand ring, 18 dots, star). Pure SVG, no assets.
+  // 11 Dec 2026 (owner): a light format of the award for people who use the light theme. cardSvg picks the palette
+  // (opts.theme); prestige and scopeStrip read it. The stored link-preview images stay dark.
+  const CARD_DARK = { bg0: '#05080F', bg1: '#0B111E', grid: '#1E293B', gridOp: '.55', frame: '#1E293B', bracket: '#00E5FF', brand: '#00E5FF',
+    name: '#ffffff', ph: '#64748b', box: '#0B111E', boxStroke: '#1E293B', bar: '#F59E0B', title: '#ffffff', gold: '#fbbf24', goldSoft: '#fde68a',
+    sub: '#e6edf3', ctx: '#cbd5e1', date: '#94a3b8', seal: '#0b1020', spot: '.16', band: '#ffffff', idle: 'rgba(148,163,184,.25)', qrEdge: 'none' };
+  const CARD_LIGHT = { bg0: '#F8FAFD', bg1: '#E6EDF6', grid: '#CBD5E1', gridOp: '.45', frame: '#CBD5E1', bracket: '#0891B2', brand: '#0E7490',
+    name: '#0B1628', ph: '#94a3b8', box: '#FFFFFF', boxStroke: '#CBD5E1', bar: '#D97706', title: '#0B1628', gold: '#B7791F', goldSoft: '#E9B949',
+    sub: '#334155', ctx: '#334155', date: '#64748b', seal: '#FFFFFF', spot: '.10', band: '#0B1628', idle: 'rgba(100,116,139,.22)', qrEdge: '#CBD5E1' };
+  let CK = CARD_DARK;
+  const siteTheme = () => (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+  const otherTheme = () => (siteTheme() === 'light' ? 'dark' : 'light');
+  const otherThemeLabel = () => (siteTheme() === 'light' ? (L === 'uk' ? 'Темна версія' : 'Dark version') : (L === 'uk' ? 'Світла версія' : 'Light version'));
+  // run cb whenever the theme switch changes the page (cards on the page are redrawn in the new palette)
+  const onTheme = (cb) => new MutationObserver(cb).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const fileTheme = (theme) => (theme === 'light' ? '-light' : '');
   function prestige(svg, defs, W, H, o = {}) {
     const rg = s('radialGradient', { id: 'mxspot', cx: '0.35', cy: '0', r: '0.75' });
-    rg.append(s('stop', { offset: '0', 'stop-color': '#60a5fa', 'stop-opacity': '.16' }), s('stop', { offset: '1', 'stop-color': '#60a5fa', 'stop-opacity': '0' }));
+    rg.append(s('stop', { offset: '0', 'stop-color': '#60a5fa', 'stop-opacity': CK.spot }), s('stop', { offset: '1', 'stop-color': '#60a5fa', 'stop-opacity': '0' }));
     defs.append(rg);
     svg.append(s('rect', { width: W, height: H, fill: 'url(#mxspot)' }));
-    const m = o.m || 34, arm = o.arm || 46, gold = '#fbbf24';
+    const m = o.m || 34, arm = o.arm || 46, gold = CK.gold;
     svg.append(s('rect', { x: m, y: m, width: W - 2 * m, height: H - 2 * m, rx: '14', fill: 'none', stroke: gold, 'stroke-opacity': '.45', 'stroke-width': '1' }));
     for (const [x, y, dx, dy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]])
       svg.append(s('path', { d: `M${x + dx * arm} ${y} H${x} V${y + dy * arm}`, fill: 'none', stroke: gold, 'stroke-width': '3', 'stroke-linecap': 'round' }));
     const cx = o.cx || W - 150, cy = o.cy || 150, r = o.r || 74;
-    svg.append(s('circle', { cx, cy, r, fill: '#0b1020', 'fill-opacity': '.6', stroke: gold, 'stroke-width': '2.5' }), s('circle', { cx, cy, r: r - 17, fill: 'none', stroke: gold, 'stroke-opacity': '.6', 'stroke-width': '1' }));
+    svg.append(s('circle', { cx, cy, r, fill: CK.seal, 'fill-opacity': '.6', stroke: gold, 'stroke-width': '2.5' }), s('circle', { cx, cy, r: r - 17, fill: 'none', stroke: gold, 'stroke-opacity': '.6', 'stroke-width': '1' }));
     for (let i = 0; i < 18; i++) { const a = (i / 18) * 2 * Math.PI - Math.PI / 2; svg.append(s('circle', { cx: cx + Math.cos(a) * (r - 27), cy: cy + Math.sin(a) * (r - 27), r: '2.4', fill: gold })); }
     // M6.5 (owner): a gold DNA double helix in the seal (vector, no font glyph): two strands and the base pairs between them
     const hh = r * 0.62, hw = r * 0.2, turns = 1.25, N = 28, xAt = (t, ph) => cx + hw * Math.sin(t * 2 * Math.PI * turns + ph), yAt = (t) => cy - hh / 2 + t * hh;
     for (let k = 1; k < 9; k++) { const t = k / 9, a = Math.sin(t * 2 * Math.PI * turns); if (Math.abs(a) < 0.3) continue;
-      svg.append(s('line', { x1: xAt(t, 0), y1: yAt(t), x2: xAt(t, Math.PI), y2: yAt(t), stroke: '#fde68a', 'stroke-opacity': '.8', 'stroke-width': (r * 0.022).toFixed(1), 'stroke-linecap': 'round' })); }
+      svg.append(s('line', { x1: xAt(t, 0), y1: yAt(t), x2: xAt(t, Math.PI), y2: yAt(t), stroke: CK.goldSoft, 'stroke-opacity': '.8', 'stroke-width': (r * 0.022).toFixed(1), 'stroke-linecap': 'round' })); }
     for (const ph of [0, Math.PI]) {
       let d = ''; for (let i = 0; i <= N; i++) { const t = i / N; d += (i ? 'L' : 'M') + xAt(t, ph).toFixed(1) + ' ' + yAt(t).toFixed(1); }
       svg.append(s('path', { d, fill: 'none', stroke: gold, 'stroke-width': (r * 0.045).toFixed(1), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
@@ -1826,31 +1845,32 @@
   // M6.5 (owner, with the correction of 3 Dec 2026): the framework behind the result, not a claim that 24 questions
   // tested it all: "Measured against a framework of 18 domains | 36 capabilities | 900 competencies".
   function scopeStrip(svg, x, y, w, wide) {
-    const sc = T.scope || [], gold = '#fbbf24';
+    const sc = T.scope || [], gold = CK.gold;
     if (!sc.length) return;
     if (!wide) {   // square: a dark-glass band with the lead on the left and three columns
       const hgt = 70, lead = 220, col = (w - lead) / sc.length;
-      svg.append(s('rect', { x, y, width: w, height: hgt, rx: '12', fill: '#ffffff', 'fill-opacity': '.03', stroke: gold, 'stroke-opacity': '.22' }));
-      wrapPx(T.scopeLead || '', 17, 400, lead - 28).slice(0, 2).forEach((line, j, all) => svg.append(s('text', { x: x + 20, y: y + hgt / 2 + 6 + (j - (all.length - 1) / 2) * 22, fill: '#94a3b8', 'font-family': FONT, 'font-size': '17' }, line)));
+      svg.append(s('rect', { x, y, width: w, height: hgt, rx: '12', fill: CK.band, 'fill-opacity': '.03', stroke: gold, 'stroke-opacity': '.22' }));
+      wrapPx(T.scopeLead || '', 17, 400, lead - 28).slice(0, 2).forEach((line, j, all) => svg.append(s('text', { x: x + 20, y: y + hgt / 2 + 6 + (j - (all.length - 1) / 2) * 22, fill: CK.date, 'font-family': FONT, 'font-size': '17' }, line)));
       sc.forEach(([n, label], i) => {
         const x0 = x + lead + i * col, mid = x0 + col / 2;
         svg.append(s('rect', { x: x0, y: y + 14, width: 1, height: hgt - 28, fill: gold, 'fill-opacity': '.3' }));
         svg.append(s('text', { x: mid, y: y + 32, 'text-anchor': 'middle', fill: gold, 'font-family': FONT, 'font-size': '27', 'font-weight': '800' }, n));
-        svg.append(s('text', { x: mid, y: y + 56, 'text-anchor': 'middle', fill: '#cbd5e1', 'font-family': FONT, 'font-size': '16' }, label));
+        svg.append(s('text', { x: mid, y: y + 56, 'text-anchor': 'middle', fill: CK.ctx, 'font-family': FONT, 'font-size': '16' }, label));
       });
       return;
     }
     // wide: a compact block in the footer, right of the DNA bar (left of the QR code when there is one)
-    svg.append(s('text', { x, y, fill: '#94a3b8', 'font-family': FONT, 'font-size': '13' }, T.scopeLead || ''));
+    svg.append(s('text', { x, y, fill: CK.date, 'font-family': FONT, 'font-size': '13' }, T.scopeLead || ''));
     const col = w / sc.length;
     sc.forEach(([n, , short], i) => {
       const x0 = x + i * col;
       if (i) svg.append(s('rect', { x: x0 - 6, y: y + 14, width: 1, height: 40, fill: gold, 'fill-opacity': '.3' }));
       svg.append(s('text', { x: x0, y: y + 38, fill: gold, 'font-family': FONT, 'font-size': '24', 'font-weight': '800' }, n));
-      svg.append(s('text', { x: x0, y: y + 56, fill: '#cbd5e1', 'font-family': FONT, 'font-size': '12' }, short));
+      svg.append(s('text', { x: x0, y: y + 56, fill: CK.ctx, 'font-family': FONT, 'font-size': '12' }, short));
     });
   }
   function cardSvg(c, tone, opts = {}) {
+    CK = opts.theme === 'light' ? CARD_LIGHT : CARD_DARK;
     const square = opts.layout === 'square', W = square ? 1080 : 1200, H = square ? 1080 : 630, name = opts.name || tx(c.name);
     const F = square
       ? { pad: 60, brandY: 96, brand: 26, nameY: 172, name: 58, nameMin: 40, seal: { cx: W - 150, cy: 150, r: 74, m: 34 }, scopeY: 238, top: 322, bottom: 872,
@@ -1859,24 +1879,24 @@
           rule: 486, bar: 496, barW: 660, ctxY: 536, ctx: 20, dateY: 564, date: 17, signY: 592, sign: 16, qr: [1066, 490, 94] };
     const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, width: String(W), height: String(H), role: 'img', 'aria-label': `${T.certTitle}: ${name}` });
     const g = s('linearGradient', { id: 'mxg', x1: '0', y1: '0', x2: '1', y2: '1' });
-    g.append(s('stop', { offset: '0', 'stop-color': '#05080F' }), s('stop', { offset: '1', 'stop-color': '#0B111E' }));
+    g.append(s('stop', { offset: '0', 'stop-color': CK.bg0 }), s('stop', { offset: '1', 'stop-color': CK.bg1 }));
     const grid = s('pattern', { id: 'mxgrid', width: '64', height: '64', patternUnits: 'userSpaceOnUse' });
-    grid.append(s('path', { d: 'M 64 0 L 0 0 0 64', fill: 'none', stroke: '#1E293B', 'stroke-width': '1', 'stroke-opacity': '.55' }));
+    grid.append(s('path', { d: 'M 64 0 L 0 0 0 64', fill: 'none', stroke: CK.grid, 'stroke-width': '1', 'stroke-opacity': CK.gridOp }));
     const defs = s('defs', {}); defs.append(g, grid); svg.append(defs);
     const ins = square ? 20 : 12, fw = W - 2 * ins, fh = H - 2 * ins, bk = 18;
     svg.append(
       s('rect', { width: W, height: H, fill: 'url(#mxg)' }),
       s('rect', { width: W, height: H, fill: 'url(#mxgrid)' }),
-      s('rect', { x: ins, y: ins, width: fw, height: fh, fill: 'none', stroke: '#1E293B', 'stroke-width': '2' }),
-      s('path', { d: `M${ins} ${ins + bk} V${ins} H${ins + bk} M${ins + fw - bk} ${ins} H${ins + fw} V${ins + bk} M${ins} ${ins + fh - bk} V${ins + fh} H${ins + bk} M${ins + fw - bk} ${ins + fh} H${ins + fw} V${ins + fh - bk}`, fill: 'none', stroke: '#00E5FF', 'stroke-width': '3' }),
+      s('rect', { x: ins, y: ins, width: fw, height: fh, fill: 'none', stroke: CK.frame, 'stroke-width': '2' }),
+      s('path', { d: `M${ins} ${ins + bk} V${ins} H${ins + bk} M${ins + fw - bk} ${ins} H${ins + fw} V${ins + bk} M${ins} ${ins + fh - bk} V${ins + fh} H${ins + bk} M${ins + fw - bk} ${ins + fh} H${ins + fw} V${ins + fh - bk}`, fill: 'none', stroke: CK.bracket, 'stroke-width': '3' }),
     );
     prestige(svg, defs, W, H, F.seal);   // M6.2/M6.3: certificate-like frame, spotlight and gold seal on both formats
-    svg.append(s('text', { x: F.pad, y: F.brandY, fill: '#00E5FF', 'font-family': FONT, 'font-size': F.brand, 'font-weight': '800', 'letter-spacing': '1.8' }, `${T.cardBrand || 'MANAGERIAL DNA'} · ${(c.mode === 'standard' ? T.cardEditionStd : T.cardEdition) || 'EXPRESS'}`));
+    svg.append(s('text', { x: F.pad, y: F.brandY, fill: CK.brand, 'font-family': FONT, 'font-size': F.brand, 'font-weight': '800', 'letter-spacing': '1.8' }, `${T.cardBrand || 'MANAGERIAL DNA'} · ${(c.mode === 'standard' ? T.cardEditionStd : T.cardEdition) || 'EXPRESS'}`));
     let nameSize = F.name;   // a long name gets smaller, never cut off (M5.2); the seal sits at the top right
     const nameRoom = W - 2 * F.pad - (W - F.seal.cx + F.seal.r + 10) + F.pad;
     while (nameSize > F.nameMin && textW(name, nameSize, 800) > nameRoom) nameSize -= 2;
     // M6.4: before the person types a name the card shows a quiet placeholder ("Your name"), never in an export
-    svg.append(s('text', { x: F.pad, y: F.nameY, fill: opts.placeholder ? '#64748b' : '#ffffff', 'font-family': FONT, 'font-size': String(nameSize), 'font-weight': '800' }, name));
+    svg.append(s('text', { x: F.pad, y: F.nameY, fill: opts.placeholder ? CK.ph : CK.name, 'font-family': FONT, 'font-size': String(nameSize), 'font-weight': '800' }, name));
     if (square) scopeStrip(svg, F.pad, F.scopeY, W - 2 * F.pad, false); else scopeStrip(svg, 736, 512, 306, true);
     const items = cardItems(c, tone), n = Math.max(1, Math.min(4, items.length));
     const [ts, ls, ss, sl, tr, sr] = CARD_TYPE[square ? 'square' : 'wide'][n];
@@ -1886,17 +1906,17 @@
     const box = (x, y, w, hgt, it, rows) => {
       const id = 'mxc' + (++clipSeq), inner = w - 2 * padX;
       const clip = s('clipPath', { id }); clip.append(s('rect', { x, y, width: w, height: hgt })); defs.append(clip);
-      svg.append(s('rect', { x, y, width: w, height: hgt, fill: '#0B111E', 'fill-opacity': '.92', stroke: '#1E293B', 'stroke-width': '1.5' }));
-      svg.append(s('rect', { x: x, y: y, width: 4, height: hgt, fill: '#F59E0B' }));   // crisp 0px gold accent bar
+      svg.append(s('rect', { x, y, width: w, height: hgt, fill: CK.box, 'fill-opacity': '.92', stroke: CK.boxStroke, 'stroke-width': '1.5' }));
+      svg.append(s('rect', { x: x, y: y, width: 4, height: hgt, fill: CK.bar }));   // crisp 0px gold accent bar
       const gr = s('g', { 'clip-path': `url(#${id})` }); svg.append(gr);
       const lines = balancedPx(it.title, ts, 800, inner).slice(0, tr);
-      lines.forEach((line, j) => gr.append(s('text', { x: x + padX, y: y + 20 + ts + j * tl, fill: '#ffffff', 'font-family': FONT, 'font-size': ts, 'font-weight': '800' }, line)));
+      lines.forEach((line, j) => gr.append(s('text', { x: x + padX, y: y + 20 + ts + j * tl, fill: CK.title, 'font-family': FONT, 'font-size': ts, 'font-weight': '800' }, line)));
       const top = y + 20 + ts + (Math.max(lines.length, rows || 1) - 1) * tl + ls + 12;
-      gr.append(s('text', { x: x + padX, y: top, fill: '#fbbf24', 'font-family': FONT, 'font-size': ls, 'font-weight': '700' }, wrapPx(it.level, ls, 700, inner)[0] || ''));
+      gr.append(s('text', { x: x + padX, y: top, fill: CK.gold, 'font-family': FONT, 'font-size': ls, 'font-weight': '700' }, wrapPx(it.level, ls, 700, inner)[0] || ''));
       const room = Math.max(1, Math.min(sr, Math.floor((y + hgt - 14 - top) / sl)));
       const subAll = wrapPx(it.sub, ss, 400, inner), sub = subAll.slice(0, room);
       if (subAll.length > room) { let last = sub[room - 1] + '…'; while (last.length > 2 && textW(last, ss, 400) > inner) last = last.slice(0, -2).trimEnd() + '…'; sub[room - 1] = last; }
-      sub.forEach((line, j) => gr.append(s('text', { x: x + padX, y: top + 10 + sl * (j + 1) - (sl - ss), fill: '#e6edf3', 'font-family': FONT, 'font-size': ss }, line)));
+      sub.forEach((line, j) => gr.append(s('text', { x: x + padX, y: top + 10 + sl * (j + 1) - (sl - ss), fill: CK.sub, 'font-family': FONT, 'font-size': ss }, line)));
     };
     // cells: rows of boxes; each row as tall as its tallest box; the block is centred in the body
     const full = W - 2 * F.pad, gap = square && n === 3 ? 14 : 20, area = F.bottom - F.top;
@@ -1911,7 +1931,7 @@
     let y = F.top + (area - total - bolt - boltGap) / 2;
     if (bolt) {
       const bw = bolt * 0.6, bx = W / 2 - bw / 2, P = (px, py) => `${(bx + px * bw).toFixed(1)} ${(y + py * bolt).toFixed(1)}`;
-      svg.append(s('path', { d: `M${P(0.62, 0)} L${P(0.05, 0.58)} L${P(0.45, 0.58)} L${P(0.3, 1)} L${P(0.95, 0.38)} L${P(0.55, 0.38)} Z`, fill: '#fbbf24', stroke: '#fde68a', 'stroke-width': '2', 'stroke-linejoin': 'round' }));
+      svg.append(s('path', { d: `M${P(0.62, 0)} L${P(0.05, 0.58)} L${P(0.45, 0.58)} L${P(0.3, 1)} L${P(0.95, 0.38)} L${P(0.55, 0.38)} Z`, fill: CK.gold, stroke: CK.goldSoft, 'stroke-width': '2', 'stroke-linejoin': 'round' }));
       y += bolt + boltGap;
     }
     for (const p of plan) {
@@ -1921,14 +1941,14 @@
     }
     // footer: gold rule, the person's 18-domain DNA bar, what the result rests on (answers: owner guardrail), date and
     // address, signature
-    svg.append(s('rect', { x: F.pad, y: F.rule, width: F.barW, height: 1.5, fill: '#fbbf24', 'fill-opacity': '.55' }));
+    svg.append(s('rect', { x: F.pad, y: F.rule, width: F.barW, height: 1.5, fill: CK.gold, 'fill-opacity': '.55' }));
     const dna = c.dna || [], seg = F.barW / 18;
-    const fillOf = { idle: 'rgba(148,163,184,.25)', scanned: '#3b82f6', strong: '#10b981', confirmed: '#fbbf24' };
+    const fillOf = { idle: CK.idle, scanned: '#3b82f6', strong: '#10b981', confirmed: CK.gold };
     for (let i = 0; i < 18; i++) svg.append(s('rect', { x: F.pad + i * seg + 1.5, y: F.bar, width: seg - 3, height: square ? 10 : 8, rx: '3', fill: fillOf[dna[i]] || fillOf.idle }));
     const date = new Date(c.date).toLocaleDateString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'long' });
-    svg.append(s('text', { x: F.pad, y: F.ctxY, fill: '#cbd5e1', 'font-family': FONT, 'font-size': F.ctx }, fmt((c.mode === 'standard' && T.certContextStd) || T.certContext, { q: c.context.questions, d: c.context.domains_sampled, t: c.context.domains_total })));
-    svg.append(s('text', { x: F.pad, y: F.dateY, fill: '#94a3b8', 'font-family': FONT, 'font-size': F.date }, `${date} · ${SHORT_URL}`));
-    svg.append(s('text', { x: F.pad, y: F.signY, fill: '#fbbf24', 'fill-opacity': '.85', 'font-family': FONT, 'font-size': F.sign, 'font-style': 'italic' }, T.cardSignature || ''));
+    svg.append(s('text', { x: F.pad, y: F.ctxY, fill: CK.ctx, 'font-family': FONT, 'font-size': F.ctx }, fmt((c.mode === 'standard' && T.certContextStd) || T.certContext, { q: c.context.questions, d: c.context.domains_sampled, t: c.context.domains_total })));
+    svg.append(s('text', { x: F.pad, y: F.dateY, fill: CK.date, 'font-family': FONT, 'font-size': F.date }, `${date} · ${SHORT_URL}`));
+    svg.append(s('text', { x: F.pad, y: F.signY, fill: CK.gold, 'fill-opacity': '.85', 'font-family': FONT, 'font-size': F.sign, 'font-style': 'italic' }, T.cardSignature || ''));
     // M6.6 (owner review, Anty entry 38): every card carries a QR code in the same place (no layout jump): the Express
     // start page until the person creates a public link, then their public page
     if (opts.qr !== false) svg.append(qrNode(opts.qr || START_QR, F.qr[0], F.qr[1], F.qr[2]));
@@ -1942,12 +1962,13 @@
       dna: ['confirmed', 'scanned', 'idle', 'strong', 'scanned', 'scanned', 'idle', 'strong', 'scanned', 'scanned', 'strong', 'idle', 'scanned', 'scanned', 'idle', 'scanned', 'strong', 'scanned'],
       domains: sc.items.map(([id, level, title, praise]) => ({ id, name: id, level, titles: { bold: title }, titles_uk: { bold: title }, praise: { en: praise, uk: praise } })) };
     // Anty entry 33 (owner): a Square | Wide toggle on the sample too, square first
-    const holder = h('div', {}), draw = (layout) => { const svg = cardSvg(c, 'bold', { layout, name: sc.name }); svg.setAttribute('aria-label', T.sampleCaption); holder.replaceChildren(svg); };
+    const holder = h('div', {}), draw = (layout) => { const svg = cardSvg(c, 'bold', { layout, name: sc.name, theme: siteTheme() }); svg.setAttribute('aria-label', T.sampleCaption); holder.replaceChildren(svg); };
     const lay = h('div', { class: 'mx-lay', role: 'group', 'aria-label': T.layoutLabel }, ['square', 'wide'].map((l) => h('button', { type: 'button', class: 'mx-lay-b' + (l === 'square' ? ' on' : ''), 'aria-pressed': String(l === 'square'), onclick: (e) => {
       draw(l); el.classList.toggle('wide', l === 'wide');
       lay.querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b === e.target); b.setAttribute('aria-pressed', String(b === e.target)); });
     } }, l === 'square' ? T.layoutSquare : T.layoutWide)));
     draw('square');
+    onTheme(() => { if (holder.isConnected) draw(el.classList.contains('wide') ? 'wide' : 'square'); });
     el.replaceChildren(lay, holder, h('figcaption', { class: 'note' }, T.sampleCaption)); el.hidden = false;
     if (!window.qrcode) loadQr().then(() => draw(el.classList.contains('wide') ? 'wide' : 'square')).catch(() => null);
   }
@@ -2010,12 +2031,12 @@
       })();
       return pending;
     }
-    const download = async (layout) => {
+    const download = async (layout, theme = siteTheme()) => {
       if (!(await nameBox.ensure())) return;
       await loadQr().catch(() => null);
       const opts = pub ? { name: pub.snapshot.display_name, qr: pageUrl('png') } : {};
       const [w, hgt] = layout === 'square' ? [1080, 1080] : [1200, 630];
-      saveBlob(await pngOf(cardSvg(c, c.tone, { ...opts, layout }), w, hgt), `managerial-dna-${c.date.slice(0, 10)}-${layout}.png`);
+      saveBlob(await pngOf(cardSvg(c, c.tone, { ...opts, layout, theme }), w, hgt), `managerial-dna-${c.date.slice(0, 10)}-${layout}${fileTheme(theme)}.png`);
       counted(layout === 'square' ? 'png_square' : 'png_wide');
     };
     // M5.8: the square card first (most of the feed space on a phone), the wide one second
@@ -2028,11 +2049,13 @@
         const layout = getLayout(), sq = layout === 'square';
         const opts = pub ? { name: pub.snapshot.display_name, qr: pageUrl('png') } : {};
         // the image promise is handed to the clipboard at once (Safari needs that inside the click)
-        await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': pngOf(cardSvg(c, c.tone, { ...opts, layout }), sq ? 1080 : 1200, sq ? 1080 : 630) })]);
+        await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': pngOf(cardSvg(c, c.tone, { ...opts, layout, theme: siteTheme() }), sq ? 1080 : 1200, sq ? 1080 : 630) })]);
         copyImg.textContent = T.imageCopied; counted(sq ? 'png_square' : 'png_wide');
       } catch (e) { copyImg.textContent = T.error; }
     } }, T.copyImage) : '';
-    const downloads = h('p', { class: 'mx-share-row' }, h('button', { class: 'btn', type: 'button', onclick: () => download(getLayout()) }, T.downloadPng), copyImg);
+    const otherDl = h('button', { class: 'btn ghost', type: 'button', onclick: () => download(getLayout(), otherTheme()) }, otherThemeLabel());
+    onTheme(() => { otherDl.textContent = otherThemeLabel(); });
+    const downloads = h('p', { class: 'mx-share-row' }, h('button', { class: 'btn', type: 'button', onclick: () => download(getLayout()) }, T.downloadPng), copyImg, otherDl);
     function linkedIn() {
       const panel = h('div', { class: 'mx-li' }, say(T.liTip));
       for (const [label, text] of T.liTemplates) {
