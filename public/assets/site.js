@@ -32,6 +32,21 @@
       if (!nav) { nav = document.createElement('nav'); head.append(nav); }
       const lang = nav.querySelector('a[hreflang]');
       nav.insertBefore(a, lang || null);
+      // 11 Dec 2026 (owner): the flag alone could show "Account" while the sign-in was gone (expired or missing mk_s), and an
+      // Express attempt then went to an anonymous account. With the flag set, the session is checked at most every 10
+      // minutes per tab; /me clears the flag when there is no session, and the link turns back into "Sign in".
+      // A network or service error changes nothing.
+      if (signed) {
+        let fresh = false;
+        try { fresh = Date.now() - Number(sessionStorage.getItem('mk-chk') || 0) < 600000; } catch (e) { /* no storage: check */ }
+        if (!fresh) fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+          if (!d) return;
+          if (d.signed_in) { try { sessionStorage.setItem('mk-chk', String(Date.now())); } catch (e) { /* ignore */ } return; }
+          a.className = 'acct'; a.textContent = uk ? 'Увійти' : 'Sign in';
+          document.documentElement.classList.remove('mk-in');
+          try { sessionStorage.removeItem('mk-chk'); } catch (e) { /* ignore */ }
+        }).catch(() => {});
+      }
     }
   } catch (e) { /* the header link is a convenience */ }
 
