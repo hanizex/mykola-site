@@ -65,6 +65,13 @@
     SRC = sessionStorage.getItem('mx-src');
     UTM = sessionStorage.getItem('mx-utm');
   } catch (e) { /* storage blocked: no source */ }
+  // capacity plan 0.2: a start refused by the daily limit says so (instead of a silent return to the start page)
+  const dailyLimit = (r) => {
+    if (r.status !== 429 || r.data?.error !== 'daily_limit') return false;
+    show(say(L === 'uk' ? `Сьогодні ви вже почали ${r.data.limit} атестацій, це денний ліміт. Нові можна почати завтра, а розпочаті продовжити зі списку своїх спроб.`
+      : `You have started ${r.data.limit} assessments today, which is the daily limit. You can start new ones tomorrow and continue the ones you began from your list.`, 'note mx-err'));
+    return true;
+  };
   // the source tags of the first new attempt in this tab (then cleared)
   const takeSrc = () => {
     const o = {};
@@ -155,6 +162,7 @@
       if (ok) {
         const s = await api('POST', '/attempts', { locale: L, ...takeSrc() });
         if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }
+        if (dailyLimit(s)) return;
       }
       return route();
     }
@@ -184,6 +192,7 @@
       // M5.7: one click opens question 1 (the default round); the recovery code is kept for Pause and the report
       const s = await api('POST', '/attempts', { locale: L, ...takeSrc() });
       if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }
+      if (dailyLimit(s)) return;
       route();
     } }, T.startOpen);
     // M6.4 (owner, with the correction of 3 Dec 2026): a calm line under Start instead of a consent wall at the finish;
@@ -278,7 +287,7 @@
         b.disabled = true;
         const src = takeSrc();
         const r = await api('POST', '/attempts', p.version ? { locale: L, plan: p.version, ...src } : { locale: L, ...src });
-        if (r.status !== 200) { b.disabled = false; return root.prepend(say(T.error, 'note mx-err')); }
+        if (r.status !== 200) { b.disabled = false; return dailyLimit(r) || root.prepend(say(T.error, 'note mx-err')); }
         keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;   // M5.7: straight to the first question
       } }, p.default ? T.start : fmt((p.mode === 'standard' ? T.startStandard : p.mode === 'deep' ? T.deepStart : T.startPlan) || '{n} questions', { n: p.items, m: p.minutes }));
       return b;
@@ -357,7 +366,7 @@
     go.addEventListener('click', async () => {
       go.disabled = true;
       const r = await api('POST', '/attempts', { locale: L, plan, domains: picked(), difficulty, ...takeSrc() });
-      if (r.status !== 200) { go.disabled = false; info.textContent = r.data.error === 'no_supply' ? T.cuNoSupply : T.error; return; }
+      if (r.status !== 200) { go.disabled = false; if (dailyLimit(r)) return; info.textContent = r.data.error === 'no_supply' ? T.cuNoSupply : T.error; return; }
       keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;
     });
     draw(); count();
