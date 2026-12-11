@@ -409,10 +409,33 @@
     if (s.data.locale !== L) {   // the attempt was last used in the other language: follow this page
       const l = await api('POST', `/attempts/${id}/locale`, { locale: L });
       if (l.status === 200) { A.revision = l.data.revision; current = l.data.current; } else current = null;
+      if (s.data.icebreaker && l.status === 200) s.data.icebreaker = (await api('GET', `/attempts/${id}`)).data?.icebreaker || null;   // its text in this language
     }
     if (s.data.status === 'paused') return pausedView(s.data.progress);
     if (current && s.data.locale === L) return question(current, s.data.progress);
+    if (s.data.icebreaker && !current) return icebreaker(s.data.icebreaker, s.data.progress);
     return nextQuestion(s.data.progress);
+  }
+
+  // Icebreaker trial (owner, 11 Dec 2026): one light, optional question before the first real one, on every plan. Never
+  // scored; one tap (or Skip) moves straight on, and the first question is issued only then, so its timing is untouched.
+  function icebreaker(ib, prog) {
+    const uk = L === 'uk';
+    let busy = false;
+    const go = async (payload) => {
+      if (busy) return;
+      busy = true;
+      box.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      await api('POST', `/attempts/${A.id}/icebreaker`, payload);   // a failure only loses the trial answer: go on anyway
+      nextQuestion(prog);
+    };
+    const box = h('div', { class: 'mx-q mx-ib' },
+      h('p', { class: 'mx-ib-tag' }, uk ? 'Розминка · не впливає на результат' : 'Warm-up · does not affect your result'),
+      h('h3', { id: 'mx-stem', tabindex: '-1' }, ib.stem),
+      h('div', { class: 'mx-opts mx-ib-opts' }, ib.options.map((o) => h('button', { type: 'button', class: 'mx-opt mx-ib-opt', onclick: () => go({ option: o.id }) }, o.label))),
+      h('p', { class: 'mx-ib-skip' }, h('button', { type: 'button', class: 'linkbtn', onclick: () => go({ skip: true }) }, uk ? 'Пропустити' : 'Skip')));
+    show(A.scope ? say(scopeLine(A.scope), 'note mx-cu-scope') : '', box);
+    box.querySelector('#mx-stem')?.focus({ preventScroll: true });
   }
 
   async function nextQuestion(prog) {

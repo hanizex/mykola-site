@@ -974,3 +974,11 @@ html[data-theme="light"] .acc-pub-cta { background: color-mix(in srgb, #fbbf24 3
 @media (max-width: 520px) {
   .acc-pub-cta .btn { width: 100%; text-align: center; }
 }
+
+/* Icebreaker trial (11 Dec 2026): one light, optional question before the first real one; one tap moves on */
+.mx-ib-tag { margin: 0 0 6px; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.mx-ib h3 { margin: 0 0 14px; outline: none; }
+.mx-ib-opt { width: 100%; text-align: left; font: inherit; color: inherit; transition: border-color .15s, background .15s; }
+.mx-ib-opt:hover, .mx-ib-opt:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
+.mx-ib-opt:disabled { opacity: .6; cursor: default; }
+.mx-ib-skip { margin-top: 12px; }
