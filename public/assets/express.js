@@ -92,7 +92,7 @@
   }
   function startBeat() {
     stopBeat();
-    beat = setInterval(() => { if (cur && document.visibilityState === 'visible') sendEvents([{ type: 'heartbeat', display_id: cur.display_id }]); }, 15000);
+    beat = setInterval(() => { if (cur && document.visibilityState === 'visible') sendEvents([{ type: 'heartbeat', display_id: cur.display_id }]); }, 25000);   // capacity plan 0.6: was 15 s (the Worker counts up to 30 s after a beat)
   }
   function stopBeat() { if (beat) clearInterval(beat); beat = null; }
   document.addEventListener('visibilitychange', () => { if (cur) sendEvents([{ type: 'visibility', visible: document.visibilityState === 'visible' }]); });
