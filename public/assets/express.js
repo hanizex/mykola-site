@@ -70,6 +70,7 @@
     const o = {};
     if (SRC) o.src = SRC;
     if (UTM) o.utm_source = UTM;
+    if (/[?&]icebreaker=1\b/.test(location.search)) o.icebreaker = 'on';   // preview check link only (the Worker ignores it in production)
     SRC = UTM = null;
     try { sessionStorage.removeItem('mx-src'); sessionStorage.removeItem('mx-utm'); } catch (e) { /* empty */ }
     return o;
