@@ -1,3 +1,5 @@
+import { turnstile } from '../_lib/turnstile.js';
+
 // POST /api/request — consultation request form (name, LinkedIn link, a few words about the problem).
 // Nothing is stored in a database: the request goes to the owner as a Telegram message, and the
 // visitor only sees "sent" when Telegram accepted it, so a request is never silently lost.
@@ -14,6 +16,9 @@ export async function onRequestPost({ request, env }) {
 
   // Bots: a filled hidden field or a form submitted within 2.5 s gets a fake "ok" and nothing is sent.
   if (clip(b.hp, 50) || !(Number(b.ms) >= 2500)) return json({ ok: true });
+  // Turnstile (12 Dec 2026): every request lands in the owner's Telegram, so a script must not be able to flood it.
+  // A rejected token is refused; when Turnstile cannot be reached the request goes through (never lose a real request).
+  if (env.TURNSTILE_WIDGET && (await turnstile(env.TURNSTILE_WIDGET, b.ts, request.headers.get('cf-connecting-ip'))) === false) return json({ error: 'bot_check' }, 403);
 
   const name = clip(b.name, 80).replace(/\s+/g, ' ');
   let li = clip(b.li, 200);

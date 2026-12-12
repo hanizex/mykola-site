@@ -1,3 +1,4 @@
+import { turnstile } from '../../../_lib/turnstile.js';
 // /api/challenge/express/* -> the private Managerial DNA (Express) Worker through the service binding EXPRESS
 // (production: mdna-express, previews: mdna-express-preview). The Worker checks the owner session on every request;
 // the question bank and scoring never leave it. Without the binding the hub keeps working and Express reports "unavailable".
@@ -26,18 +27,6 @@ async function tellOwner(env, origin, data) {
   } catch (e) { /* a lost alert never breaks publishing */ }
 }
 
-// true = passed, false = rejected (or no token), null = Turnstile could not be reached
-async function turnstile(secret, token, ip) {
-  if (!token) return false;
-  try {
-    const form = new FormData();
-    form.append('secret', secret); form.append('response', token.slice(0, 2048));
-    if (ip) form.append('remoteip', ip);
-    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form, signal: AbortSignal.timeout(5000) });
-    if (!r.ok) return null;
-    return (await r.json()).success === true;
-  } catch (e) { return null; }
-}
 
 export async function onRequest({ request, env, waitUntil }) {
   // Cross-site requests are refused, except the sign-in callbacks: Google and Telegram send the person back with a top-level

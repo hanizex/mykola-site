@@ -209,6 +209,16 @@ function payPage(c) {
       }));
       let id = new URLSearchParams(location.search).get('o') || '';
       if (!id) { const r = await post({ a: 'start', t: window.__touch || {} }); id = r.id || ''; }
+      // Turnstile (12 Dec 2026): a token before sending; usually invisible, a checkbox only when Cloudflare is unsure.
+      // Previews use Cloudflare's always-pass test key. No token in 30 s: sent without one (the server decides).
+      const TS_KEY = /\.pages\.dev$|^localhost$|^127\./.test(location.hostname) ? '1x00000000000000000000AA' : '0x4AAAAAAGr_ANWk8kXfxt7a';
+      const token = () => new Promise((done) => {
+        let over = false; const end = (t) => { if (!over) { over = true; done(t || ''); } };
+        setTimeout(() => end(''), 30000);
+        const run = () => { try { const box = document.getElementById('ts'); box.replaceChildren(); window.turnstile.render(box, { sitekey: TS_KEY, appearance: 'interaction-only', language: CFG.lang, callback: end, 'error-callback': () => end(''), 'timeout-callback': () => end('') }); } catch (x) { end(''); } };
+        if (window.turnstile) return run();
+        const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = run; s.onerror = () => end(''); document.head.append(s);
+      });
       f.addEventListener('submit', async (e) => {
         e.preventDefault();
         const tx = document.getElementById('tx').value.trim();
@@ -325,6 +335,7 @@ const requestPage = (c) => { const r = REQ[c.lang], w = WEBMCP[c.lang]; return s
       <textarea id="m" name="message" toolparamdescription="${esc(w.msg)}" rows="5" maxlength="1000" placeholder="${esc(r.msgPh)}" required></textarea>
       <p class="note" id="pf" hidden>${esc(r.prefillNote)}</p>
       <p class="note" id="err" role="alert" hidden></p>
+      <div id="ts" style="margin-top:14px"></div>
       <p style="margin-top:18px"><button class="btn" type="submit" id="go">${esc(r.send)}</button></p>
       <p class="note">${r.note}</p>
     </form>
@@ -337,6 +348,16 @@ const requestPage = (c) => { const r = REQ[c.lang], w = WEBMCP[c.lang]; return s
       const f = document.getElementById('rq'), err = document.getElementById('err'), go = document.getElementById('go'), t0 = Date.now();
       const show = (m) => { err.hidden = false; err.textContent = m; };
       try { const q = sessionStorage.getItem('qz_result'); if (q && !f.m.value) { f.m.value = q.slice(0, 1000); document.getElementById('pf').hidden = false; } } catch (x) { /* ignore */ }
+      // Turnstile (12 Dec 2026): a token before sending; usually invisible, a checkbox only when Cloudflare is unsure.
+      // Previews use Cloudflare's always-pass test key. No token in 30 s: sent without one (the server decides).
+      const TS_KEY = /\.pages\.dev$|^localhost$|^127\./.test(location.hostname) ? '1x00000000000000000000AA' : '0x4AAAAAAGr_ANWk8kXfxt7a';
+      const token = () => new Promise((done) => {
+        let over = false; const end = (t) => { if (!over) { over = true; done(t || ''); } };
+        setTimeout(() => end(''), 30000);
+        const run = () => { try { const box = document.getElementById('ts'); box.replaceChildren(); window.turnstile.render(box, { sitekey: TS_KEY, appearance: 'interaction-only', language: CFG.lang, callback: end, 'error-callback': () => end(''), 'timeout-callback': () => end('') }); } catch (x) { end(''); } };
+        if (window.turnstile) return run();
+        const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = run; s.onerror = () => end(''); document.head.append(s);
+      });
       f.addEventListener('submit', async (e) => {
         e.preventDefault(); err.hidden = true;
         const name = f.n.value.trim(), li = f.l.value.trim(), msg = f.m.value.trim();
@@ -351,7 +372,8 @@ const requestPage = (c) => { const r = REQ[c.lang], w = WEBMCP[c.lang]; return s
         go.disabled = true; go.textContent = CFG.sending;
         let ok = false;
         try {
-          const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, li, contact, msg, hp: document.getElementById('hp').value, ms: Date.now() - t0, l: CFG.lang, t: window.__touch || {} }) });
+          const ts = await token();
+          const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, li, contact, msg, hp: document.getElementById('hp').value, ms: Date.now() - t0, l: CFG.lang, t: window.__touch || {}, ts }) });
           ok = r.ok && (await r.json()).ok === true;
         } catch (x) { ok = false; }
         if (ok) { try { sessionStorage.removeItem('qz_result'); } catch (x) { /* ignore */ } f.hidden = true; document.getElementById('nx').hidden = true; document.getElementById('ok').hidden = false; if (window.__send) window.__send('request_sent'); scrollTo(0, 0); }
