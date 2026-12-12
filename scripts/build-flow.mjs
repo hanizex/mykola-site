@@ -376,7 +376,7 @@ const requestPage = (c) => { const r = REQ[c.lang], w = WEBMCP[c.lang]; return s
         let ok = false;
         try {
           const ts = await token();
-          const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, li, contact, msg, hp: document.getElementById('hp').value, ms: Date.now() - t0, l: CFG.lang, t: window.__touch || {}, f: from(), s: window.__sid || '', cs: (() => { try { return localStorage.getItem('ga-consent') || ''; } catch (e) { return ''; } })(), ts }) });
+          const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, li, contact, msg, hp: document.getElementById('hp').value, ms: Date.now() - t0, l: CFG.lang, t: window.__touch || {}, f: from(), s: window.__sid || '', qa: (() => { try { return localStorage.getItem('qa') || ''; } catch (e) { return ''; } })(), cs: (() => { try { return localStorage.getItem('ga-consent') || ''; } catch (e) { return ''; } })(), ts }) });
           ok = r.ok && (await r.json()).ok === true;
         } catch (x) { ok = false; }
         if (ok) { try { sessionStorage.removeItem('qz_result'); } catch (x) { /* ignore */ } f.hidden = true; document.getElementById('nx').hidden = true; document.getElementById('ok').hidden = false; if (window.__send) window.__send('request_sent'); scrollTo(0, 0); }
