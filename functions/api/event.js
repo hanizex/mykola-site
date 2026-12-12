@@ -1,5 +1,8 @@
-// POST /api/event — cookieless first-party analytics.
-// Stores one row per event. No raw IP is stored; `vid` is a daily-rotating hash.
+// POST /api/event — first-party analytics. One row per event. No raw IP is stored.
+// vid: daily-rotating hash (always). did / aid / sid / role: who this is (see _lib/identity.js): the browser's own visitor
+// cookie (only with consent where the law asks), the signed-in account, the tab session, owner/tester marks.
+// env: 'prod' for mykola.pp.ua, 'preview' for pages.dev hosts (testers' runs are kept, never counted as visitors).
+import { deviceAllowed, deviceId, whoAmI, linkDevice } from '../_lib/identity.js';
 
 const ALLOWED = new Set(['page_view', 'scroll_50', 'cta_click', 'repo_click', 'book_open', 'channel_click', 'project_click', 'cv_download', 'cv_contact', 'intro_click', 'request_sent', 'challenge_click', 'challenge_start', 'challenge_done']);
 const AI = ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com', 'claude.ai', 'you.com', 'phind.com'];
@@ -30,16 +33,16 @@ async function dailyHash(parts) {
 export async function onRequestPost({ request, env }) {
   // Fetch Metadata: browsers mark requests from other websites as cross-site; only this site may post here.
   if (request.headers.get('sec-fetch-site') === 'cross-site') return new Response(null, { status: 403 });
-  const done = new Response(null, { status: 204 });
-  let row;
+  let row, cookie = '', who = null, did = '', tms = 0;
+  const done = () => new Response(null, { status: 204, headers: cookie ? { 'set-cookie': cookie } : {} });
   try {
     const ua = request.headers.get('user-agent') || '';
-    if (BOT_UA.test(ua) || !env.DB) return done;
+    if (BOT_UA.test(ua) || !env.DB) return done();
 
     const b = await request.json();
-    if (!ALLOWED.has(b.n)) return done;
+    if (!ALLOWED.has(b.n)) return done();
     const path = clip(b.p, 100);
-    if (!path.startsWith('/')) return done;
+    if (!path.startsWith('/')) return done();
 
     const t = b.t && typeof b.t === 'object' ? b.t : {};
     const src = clip(t.r, 100).toLowerCase();
@@ -48,25 +51,34 @@ export async function onRequestPost({ request, env }) {
     const day = now.toISOString().slice(0, 10);
     const ip = request.headers.get('cf-connecting-ip') || '';
     const vid = await dailyHash([day, env.DAILY_SALT || 'dev-salt', ip, ua]);
+    const cc = request.cf && request.cf.country ? request.cf.country : '';
+    const host = new URL(request.url).hostname;
+    const dev = deviceId(request, deviceAllowed({ cc, consent: clip(b.cs, 10), qa }), host !== 'localhost');
+    did = dev.did; cookie = dev.setCookie;
+    who = await whoAmI(env, request);
+    const role = who && who.role ? who.role : qa ? 'tester' : b.me === 1 ? 'owner' : '';
+    const sid = /^[0-9a-f]{16}$/.test(String(b.s || '')) ? b.s : '';
+    tms = now.getTime();
 
     row = [
       Math.floor(now.getTime() / 1000), day, b.n, path, vid, qa ? qa : src, qa ? 'qa' : classify(src),
       clip(t.s, 60), clip(t.m, 60), clip(t.c, 60), clip(b.l, 8),
-      request.cf && request.cf.country ? request.cf.country : '', clip(b.o, 40)
+      cc, clip(b.o, 40), did, who ? who.aid : '', sid, role, host === 'mykola.pp.ua' ? 'prod' : 'preview'
     ];
   } catch (e) {
-    return done; // malformed input is ignored quietly
+    return done(); // malformed input is ignored quietly
   }
   // A failed write is reported, not hidden (owner, 9 Dec 2026: the D1 write limit silently dropped visits behind a 204).
   // The browser sends this with sendBeacon and ignores the answer, so the 503 never breaks the page; it shows up in
   // the logs and in the zone's 5xx counts.
   try {
     await env.DB.prepare(
-      'INSERT INTO events (ts, day, name, path, vid, src, src_type, utm_source, utm_medium, utm_campaign, lang, cc, order_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)'
+      'INSERT INTO events (ts, day, name, path, vid, src, src_type, utm_source, utm_medium, utm_campaign, lang, cc, order_id, did, aid, sid, role, env) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
     ).bind(...row).run();
   } catch (e) {
     console.error('event write failed:', String(e && e.message || e).slice(0, 200));
     return new Response(JSON.stringify({ error: 'store_failed' }), { status: 503, headers: { 'content-type': 'application/json', 'retry-after': '3600' } });
   }
-  return done;
+  await linkDevice(env, did, who, tms);
+  return done();
 }

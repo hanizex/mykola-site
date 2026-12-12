@@ -1,9 +1,12 @@
 import { turnstile } from '../_lib/turnstile.js';
 import { sendTelegram } from '../_lib/telegram.js';
+import { deviceAllowed, deviceId, whoAmI } from '../_lib/identity.js';
 
-// POST /api/request — consultation request form (name, LinkedIn link, a few words about the problem).
-// Nothing is stored in a database: the request goes to the owner as a Telegram message, and the
-// visitor only sees "sent" when Telegram accepted it, so a request is never silently lost.
+// POST /api/request — consultation request form (name, contact, LinkedIn link, a few words about the problem).
+// Lead journal (owner, 12 Dec 2026): every request is stored in D1 `leads` with who sent it (account, browser, visit history)
+// and its source, then sent to the owner's Telegram with a one-line history. The visitor sees "sent" when the request was
+// stored or Telegram accepted it, so it is never lost when one of the two fails. Personal fields (name, contact, LinkedIn,
+// message) are erased after 12 months (privacy page); status, amount and source stay for CAC / LTV.
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const clip = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
@@ -44,9 +47,44 @@ export async function onRequestPost({ request, env }) {
   const lines = [`📝 <b>Consultation request</b> (${lang})`, `Name: ${esc(name)}`];
   if (contact) lines.push(`Contact: ${esc(contact)}${tg ? ` (https://t.me/${tg[1]})` : ''}`);
   if (li) lines.push(`LinkedIn: ${esc(li)}`);
-  const text = `${lines.join('\n')}\n\n${esc(msg)}\n\n<i>Source: ${esc(src)}.${from ? ` From page: ${esc(from)}.` : ''} Reply within 1-2 working days: payment link + time slots (or a question / the free intro call).</i>`;
 
-  const sent = await sendTelegram(env, { kind: 'request', host: new URL(request.url).hostname, text });
-  if (!sent) return json({ error: 'unavailable' }, 502);
+  const now = Date.now(), host = new URL(request.url).hostname;
+  const cc = request.cf && request.cf.country ? request.cf.country : '';
+  const { did } = deviceId(request, deviceAllowed({ cc, consent: clip(b.cs, 10), qa: '' }));
+  const who = await whoAmI(env, request);
+  const sid = /^[0-9a-f]{16}$/.test(String(b.s || '')) ? b.s : '';
+  const hist = await history(env, did, who && who.aid);
+  const histLine = hist ? `History: visit ${hist.visits || 1}${hist.first ? `, first seen ${new Date(hist.first * 1000).toISOString().slice(0, 10)}` : ''}${hist.firstSrc ? ` (${esc(hist.firstSrc)})` : ''}, ${hist.pages} pages${hist.dna ? ', did Managerial DNA' : ''}${hist.leads ? `, ${hist.leads} earlier request(s)` : ''}.` : 'History: unknown (no visitor cookie).';
+  let leadId = null;
+  if (env.DB) {
+    try {
+      const r = await env.DB.prepare(`INSERT INTO leads (ts, source, env, lang, name, contact, li, msg, did, aid, sid, role, src, utm_source, utm_medium, utm_campaign, from_page, visits, first_ts, status, updated_ts)
+        VALUES (?, 'form', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?) RETURNING id`).bind(
+        now, host === 'mykola.pp.ua' ? 'prod' : 'preview', lang, name, contact, li, msg, did, who ? who.aid : '', sid, who ? who.role : '',
+        clip(t.r, 100), clip(t.s, 60), clip(t.m, 60), clip(t.c, 60), from, hist ? hist.visits : 0, hist ? hist.first * 1000 : null, now).first();
+      leadId = r ? r.id : null;
+    } catch (e) { console.log('lead store failed', String((e && e.message) || e).slice(0, 160)); }
+  }
+  const text = `${lines.join('\n')}\n\n${esc(msg)}\n\n<i>${leadId ? `Lead #${leadId}${who && who.role ? ` (${who.role})` : ''}. ` : ''}${histLine}\nSource: ${esc(src)}.${from ? ` From page: ${esc(from)}.` : ''} Reply within 1-2 working days: payment link + time slots (or a question / the free intro call).</i>`;
+
+  const sent = await sendTelegram(env, { kind: 'request', host, ref: leadId ? `lead ${leadId}` : '', text });
+  if (leadId) { try { await env.DB.prepare('UPDATE leads SET tg_ok = ? WHERE id = ?').bind(sent ? 1 : 0, leadId).run(); } catch (e) { /* the log row already says it */ } }
+  if (!sent && !leadId) return json({ error: 'unavailable' }, 502);
   return json({ ok: true });
+}
+
+// What we know about this person before the request: visits (tab sessions), first visit and its source, pages, whether they
+// finished Managerial DNA, earlier requests. By account when signed in (all their devices), else by this browser.
+async function history(env, did, aid) {
+  if (!env.DB || (!did && !aid)) return null;
+  const devs = aid ? "SELECT did FROM device_accounts WHERE aid = ?2 UNION SELECT ?1" : "SELECT ?1";
+  try {
+    const r = await env.DB.prepare(`SELECT COUNT(DISTINCT NULLIF(sid, '')) AS visits, MIN(ts) AS first, SUM(name = 'page_view') AS pages,
+        MAX(name = 'challenge_done') AS dna FROM events WHERE (did <> '' AND did IN (${devs})) OR (?2 <> '' AND aid = ?2)`).bind(did || '', aid || '').first();
+    const f = await env.DB.prepare(`SELECT src_type, src, utm_source, utm_campaign FROM events WHERE (did <> '' AND did IN (${devs})) OR (?2 <> '' AND aid = ?2) ORDER BY ts LIMIT 1`).bind(did || '', aid || '').first();
+    const l = await env.DB.prepare(`SELECT COUNT(*) AS n FROM leads WHERE (did <> '' AND did = ?1) OR (?2 <> '' AND aid = ?2)`).bind(did || '', aid || '').first();
+    if (!r || !r.first) return { visits: 0, first: 0, pages: 0, dna: 0, leads: l ? l.n : 0, firstSrc: '' };
+    const firstSrc = f ? [f.src_type, f.utm_source || f.src, f.utm_campaign].filter(Boolean).join(' / ') : '';
+    return { visits: r.visits, first: r.first, pages: r.pages || 0, dna: r.dna ? 1 : 0, leads: l ? l.n : 0, firstSrc };
+  } catch (e) { console.log('lead history failed', String((e && e.message) || e).slice(0, 160)); return null; }
 }

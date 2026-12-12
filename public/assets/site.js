@@ -121,24 +121,26 @@
   if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
   // Skip analytics/geo/beacon requests for search crawlers (avoids blocked /api/* and beacon errors in GSC URL Inspection).
   if (/bot|crawl|spider|googlebot|google-inspectiontool|bingbot|yandex|duckduckbot|baiduspider|slurp|facebot|lighthouse/i.test(navigator.userAgent || '')) return;
-  // Only the production site counts: preview and deployment URLs (QA, tests) share the same database and analytics site.
-  if (location.hostname !== 'mykola.pp.ua') return;
+  // Preview and deployment URLs (QA, tests) send events too: the server marks them env 'preview', so testers' runs are kept
+  // and never mixed with real visitors (owner, 12 Dec 2026). Google Analytics and Cloudflare Web Analytics: production only.
+  const prod = location.hostname === 'mykola.pp.ua';
 
   const q = new URLSearchParams(location.search);
 
-  // Owner exclusion: open any page once with ?me=1 to stop counting this browser (?me=0 turns counting back on).
+  // Owner mark: open any page once with ?me=1 (?me=0 removes it). This browser's events are still stored, marked as the
+  // owner's, and left out of visitor numbers; signing in with the owner's account marks them the same way on any device.
   let owner = false;
   try {
     if (q.get('me') === '1') localStorage.setItem('owner', '1');
     if (q.get('me') === '0') localStorage.removeItem('owner');
     owner = localStorage.getItem('owner') === '1';
   } catch (e) { /* ignore */ }
-  if (owner) { window.__send = () => {}; window.__touch = { s: 'owner' }; return; }
+  const quiet = owner || qa || !prod;   // no third-party analytics for the owner, agents and previews
 
   // Cloudflare Web Analytics: free, cookieless, aggregate statistics (country, referrer, device, page speed).
   // Reached only when Do Not Track and Global Privacy Control are off and this browser is not the owner's.
   // The token is a public site identifier, not a secret.
-  if (!qa) try {
+  if (!quiet) try {
     // The beacon reads its token from the data-cf-beacon attribute of its own (classic) script tag; with a module script or
     // a ?token= query it loads but never reports (no data from 21 to 30 Nov 2026).
     const cfa = document.createElement('script');
@@ -162,7 +164,7 @@
   const choiceGet = () => { try { return localStorage.getItem(CHOICE_KEY); } catch (e) { return null; } };
   const choiceSet = (v) => { try { localStorage.setItem(CHOICE_KEY, v); } catch (e) { /* ignore */ } };
   function loadGa() {
-    if (gaLoaded || qa) return;                               // agent QA browsers never reach Google Analytics
+    if (gaLoaded || quiet) return;                            // agents, the owner and previews never reach Google Analytics
     gaLoaded = true;
     gtag('consent', 'update', { analytics_storage: 'granted' });
     const s = document.createElement('script');
@@ -183,8 +185,8 @@
   }
   const uk = (document.documentElement.lang || 'en').slice(0, 2) === 'uk';
   const CC = uk
-    ? { t: 'Статистика й cookies', p: 'Я хотів би рахувати відвідування через Google Analytics. Він ставить cookies і передає дані про використання сайту Google. Без вашої згоди працює лише моя власна статистика без cookies.', a: 'Погодитись', d: 'Відхилити', m: 'Конфіденційність', s: 'Налаштування cookies', href: '/uk/privacy/' }
-    : { t: 'Analytics cookies', p: 'I would like to count visits with Google Analytics. It sets cookies and sends usage data to Google. Without your consent only my own cookie-free statistics run.', a: 'Accept', d: 'Decline', m: 'Privacy', s: 'Cookie settings', href: '/privacy/' };
+    ? { t: 'Статистика й cookies', p: 'Я хотів би рахувати відвідування: моя статистика ставить cookie, щоб відрізнити перший візит від повернення, а Google Analytics ставить cookies і передає дані про використання сайту Google. Без вашої згоди працює лише моя статистика без cookies.', a: 'Погодитись', d: 'Відхилити', m: 'Конфіденційність', s: 'Налаштування cookies', href: '/uk/privacy/' }
+    : { t: 'Analytics cookies', p: 'I would like to count visits: my own statistics set a cookie to tell a first visit from a return, and Google Analytics sets cookies and sends usage data to Google. Without your consent only my cookie-free statistics run.', a: 'Accept', d: 'Decline', m: 'Privacy', s: 'Cookie settings', href: '/privacy/' };
   function showBar() {
     if (document.getElementById('cc-bar')) return;
     const bar = document.createElement('div');
@@ -215,7 +217,7 @@
   }
   const choice = choiceGet();
   if (choice === 'granted') loadGa();
-  else if (choice !== 'denied' && !qa) needConsent().then((ask) => { if (ask) showBar(); else loadGa(); });
+  else if (choice !== 'denied' && !quiet) needConsent().then((ask) => { if (ask) showBar(); else loadGa(); });
   const foot = document.querySelector('footer.site .wrap');
   if (foot) {
     foot.appendChild(document.createTextNode(' · '));
@@ -242,9 +244,14 @@
   window.__touch = touch; // used by pay/book pages when creating an order
 
   const orderId = q.get('o') || '';
+  // Tab session id: counts visits; a new tab or a new day of browsing is a new visit.
+  let sid = store.get('sid');
+  if (!/^[0-9a-f]{16}$/.test(sid || '')) { sid = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join(''); store.set('sid', sid); }
+  window.__sid = sid;
   const send = (name) => {
-    const body = JSON.stringify({ n: name, p: location.pathname, l: document.documentElement.lang || 'en', o: orderId, t: touch, ...(qa ? { qa } : {}) });
-    try { navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' })); } catch (e) { /* ignore */ }
+    const body = JSON.stringify({ n: name, p: location.pathname, l: document.documentElement.lang || 'en', o: orderId, t: touch, s: sid, cs: choiceGet() || '', ...(owner ? { me: 1 } : {}), ...(qa ? { qa } : {}) });
+    // fetch keepalive (not sendBeacon): it outlives the page like a beacon, and the answer can set the visitor cookie mk_d
+    try { fetch('/api/event', { method: 'POST', body, keepalive: true, credentials: 'same-origin', headers: { 'content-type': 'application/json' } }).catch(() => {}); } catch (e) { /* ignore */ }
     if (gaLoaded && name !== 'page_view') gtag('event', name, { page_path: location.pathname });
   };
   window.__send = send;

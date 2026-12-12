@@ -10,6 +10,9 @@
 import { sendTelegram } from '../../functions/_lib/telegram.js';
 const DAY = 86400;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// Real visitors only: no agent QA, no owner or tester accounts, no previews, and no browser ever signed in by the owner or a
+// tester (device_accounts), even when that browser is signed out now.
+const REAL = "src_type != 'qa' AND role = '' AND env = 'prod' AND (did = '' OR did NOT IN (SELECT did FROM device_accounts WHERE role != ''))";
 const dayStr = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 async function one(db, sql, ...binds) {
@@ -23,11 +26,11 @@ export async function buildReport(db, nowMs) {
 
   // "visits" = sum over days of distinct daily visitor hashes (the hash rotates daily, so this is visits, not people)
   const bySrc = await db.prepare(
-    `SELECT src_type, SUM(c) n FROM (SELECT day, src_type, COUNT(DISTINCT vid) c FROM events WHERE src_type != 'qa' AND name='page_view' AND day>=? AND day<? GROUP BY day, src_type) GROUP BY src_type ORDER BY n DESC`
+    `SELECT src_type, SUM(c) n FROM (SELECT day, src_type, COUNT(DISTINCT vid) c FROM events WHERE ${REAL} AND name='page_view' AND day>=? AND day<? GROUP BY day, src_type) GROUP BY src_type ORDER BY n DESC`
   ).bind(from, today).all();
   const visits = (bySrc.results || []).reduce((a, r) => a + r.n, 0);
 
-  const daily = async (where, ...b) => one(db, `SELECT COALESCE(SUM(c),0) FROM (SELECT day, COUNT(DISTINCT vid) c FROM events WHERE src_type != 'qa' AND ${where} AND day>=? AND day<? GROUP BY day)`, ...b, from, today);
+  const daily = async (where, ...b) => one(db, `SELECT COALESCE(SUM(c),0) FROM (SELECT day, COUNT(DISTINCT vid) c FROM events WHERE ${REAL} AND ${where} AND day>=? AND day<? GROUP BY day)`, ...b, from, today);
   const intro = await daily("name='intro_click'");
   const reqSent = await daily("name='request_sent'");
   const chStart = await daily("name='challenge_start'");
@@ -36,8 +39,18 @@ export async function buildReport(db, nowMs) {
   const reqOpen = await daily("name='page_view' AND path IN ('/request/','/uk/request/')");
 
   const top = await db.prepare(
-    `SELECT path, SUM(c) n FROM (SELECT day, path, COUNT(DISTINCT vid) c FROM events WHERE src_type != 'qa' AND name='page_view' AND day>=? AND day<? AND path NOT LIKE '/api/%' GROUP BY day, path) GROUP BY path ORDER BY n DESC LIMIT 6`
+    `SELECT path, SUM(c) n FROM (SELECT day, path, COUNT(DISTINCT vid) c FROM events WHERE ${REAL} AND name='page_view' AND day>=? AND day<? AND path NOT LIKE '/api/%' GROUP BY day, path) GROUP BY path ORDER BY n DESC LIMIT 6`
   ).bind(from, today).all();
+
+  // People (12 Dec 2026): a person = the site account when signed in, else the browser's visitor cookie. "Returning" = seen
+  // before this week. Browsers without the cookie (no consent) are not in these two numbers, only in visits above.
+  const ppl = await db.prepare(
+    `SELECT COUNT(*) n, SUM(first_ts < ?) back FROM (SELECT CASE WHEN aid != '' THEN aid ELSE did END p, MIN(ts) first_ts FROM events
+     WHERE ${REAL} AND (aid != '' OR did != '') GROUP BY p HAVING MAX(ts) >= ? AND MIN(ts) < ?)`
+  ).bind(t0, t0, t1).first().catch(() => null);
+  const leads = await db.prepare(
+    `SELECT COUNT(*) n, SUM(source = 'form') form, SUM(source = 'calendly') cal FROM leads WHERE env = 'prod' AND role = '' AND ts >= ? AND ts < ?`
+  ).bind(t0 * 1000, t1 * 1000).first().catch(() => null);
 
   // Telegram delivery log (notify_log): how many messages to the owner went out this week and how many did not
   const tg = await db.prepare(
@@ -59,6 +72,8 @@ export async function buildReport(db, nowMs) {
     `Free intro button clicks: ${intro}`,
     `Main buttons clicked (all CTAs): ${cta}`,
     `Consultation form opened: ${reqOpen}`,
+    `Leads: ${leads ? leads.n : '?'}${leads && leads.n ? ` (form ${leads.form}, Calendly ${leads.cal})` : ''}`,
+    `People with a visitor id: ${ppl ? ppl.n : '?'}${ppl && ppl.n ? `, of them returning ${ppl.back || 0}` : ''}`,
     `Consultation requests sent: ${reqSent}`,
     `Challenge AI: started ${chStart}, finished ${chDone}`,
     '',
@@ -74,6 +89,13 @@ async function run(env, event) {
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Sofia', hour: '2-digit', hourCycle: 'h23' }).format(new Date(event.scheduledTime)));
   if (!manual && hour !== 9) return; // the other DST trigger: skip
 
+  // Privacy page: requests are kept up to 12 months. Personal fields go; status, amount and source stay for CAC / LTV.
+  try {
+    await env.DB.prepare(`UPDATE leads SET name = '', contact = '', li = '', msg = '', anonymized_ts = ? WHERE anonymized_ts IS NULL AND ts < ?`)
+      .bind(Date.now(), Date.now() - 365 * DAY * 1000).run();
+  } catch (e) { console.log('digest: lead clean-up failed', String((e && e.message) || e).slice(0, 120)); }
+  try { await env.DB.prepare('DELETE FROM events WHERE ts < ?').bind(Math.floor(Date.now() / 1000) - 395 * DAY).run(); }   // events: 13 months
+  catch (e) { console.log('digest: event clean-up failed', String((e && e.message) || e).slice(0, 120)); }
   const text = await buildReport(env.DB, event.scheduledTime || Date.now());
   if (env.DRY_RUN) { console.log(text); return; }
   const ok = await sendTelegram(env, { kind: 'digest', host: 'mykola-digest', text }); // logged in notify_log

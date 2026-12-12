@@ -49,3 +49,51 @@ CREATE TABLE IF NOT EXISTS notify_log (
   status INTEGER NOT NULL DEFAULT 0,
   note TEXT NOT NULL DEFAULT ''
 );
+
+-- Identity and lead journal (12 Dec 2026, see functions/_lib/identity.js and functions/api/request.js):
+-- events.did = visitor cookie mk_d (with consent where required), aid = site account, sid = tab session, role = owner|tester|'',
+-- env = prod|preview. device_accounts: which accounts used which browser. leads: every consultation request and every
+-- lead the owner adds by hand (Calendly); personal fields erased after 12 months, status/amount/source kept.
+ALTER TABLE events ADD COLUMN did TEXT NOT NULL DEFAULT '';
+ALTER TABLE events ADD COLUMN aid TEXT NOT NULL DEFAULT '';
+ALTER TABLE events ADD COLUMN sid TEXT NOT NULL DEFAULT '';
+ALTER TABLE events ADD COLUMN role TEXT NOT NULL DEFAULT '';
+ALTER TABLE events ADD COLUMN env TEXT NOT NULL DEFAULT 'prod';
+CREATE TABLE IF NOT EXISTS device_accounts (
+  did TEXT NOT NULL,
+  aid TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT '',
+  first_ts INTEGER NOT NULL,
+  last_ts INTEGER NOT NULL,
+  PRIMARY KEY (did, aid)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS idx_device_accounts_aid ON device_accounts (aid);
+CREATE TABLE IF NOT EXISTS leads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts INTEGER NOT NULL,
+  source TEXT NOT NULL,
+  env TEXT NOT NULL DEFAULT 'prod',
+  lang TEXT NOT NULL DEFAULT '',
+  name TEXT NOT NULL DEFAULT '',
+  contact TEXT NOT NULL DEFAULT '',
+  li TEXT NOT NULL DEFAULT '',
+  msg TEXT NOT NULL DEFAULT '',
+  did TEXT NOT NULL DEFAULT '',
+  aid TEXT NOT NULL DEFAULT '',
+  sid TEXT NOT NULL DEFAULT '',
+  role TEXT NOT NULL DEFAULT '',
+  src TEXT NOT NULL DEFAULT '',
+  utm_source TEXT NOT NULL DEFAULT '',
+  utm_medium TEXT NOT NULL DEFAULT '',
+  utm_campaign TEXT NOT NULL DEFAULT '',
+  from_page TEXT NOT NULL DEFAULT '',
+  visits INTEGER NOT NULL DEFAULT 0,
+  first_ts INTEGER,
+  tg_ok INTEGER,
+  status TEXT NOT NULL DEFAULT 'new',
+  amount_eur REAL,
+  paid_ts INTEGER,
+  note TEXT NOT NULL DEFAULT '',
+  updated_ts INTEGER NOT NULL,
+  anonymized_ts INTEGER
+);

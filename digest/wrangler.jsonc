@@ -6,6 +6,8 @@
   "compatibility_date": "2026-11-04",
   "workers_dev": false,
   "preview_urls": false,
+  // Workers Logs (console output and errors, 7 days on Workers Paid; no request URLs): the weekly run leaves a trace.
+  "observability": { "logs": { "enabled": true, "invocation_logs": false } },
   // Saturday 09:00 Sofia = 06:00 UTC in summer (UTC+3) or 07:00 UTC in winter (UTC+2); the code picks the right one.
   // One trigger for both hours: the free plan allows only 5 cron triggers per account (Mimeon needs one too).
   "triggers": { "crons": ["0 6,7 * * SAT"] },
