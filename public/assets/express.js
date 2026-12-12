@@ -43,14 +43,23 @@
     let qa = '';
     try { qa = localStorage.getItem('qa') || ''; } catch (e) { /* ignore */ }
     if (method === 'POST' && path === '/attempts' && ['claude', 'anty', 'che'].includes(qa)) body = { ...(body || {}), synthetic: true };
-    let r;
-    try {
-      r = await fetch(API + path, { method, credentials: 'same-origin', headers: { 'content-type': 'application/json' },
-        body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout(/\/finish$/.test(path) ? 60000 : 15000) : undefined });
-    } catch (e) { return { status: 0, data: { error: 'network' } }; }
-    let data = null;
-    try { data = await r.json(); } catch (e) { /* empty */ }
-    return { status: r.status, data: data || {} };
+    // capacity 1.0: a busy server (503 busy, Retry-After) is waited out and asked again, up to 3 times (about 2, 4 and
+    // 8 s, with jitter so many browsers do not come back at once); answers are safe to repeat (idem_key)
+    for (let tries = 0; ; tries++) {
+      let r;
+      try {
+        r = await fetch(API + path, { method, credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+          body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout(/\/finish$/.test(path) ? 60000 : 15000) : undefined });
+      } catch (e) { return { status: 0, data: { error: 'network' } }; }
+      let data = null;
+      try { data = await r.json(); } catch (e) { /* empty */ }
+      if (r.status === 503 && data && data.error === 'busy' && tries < 3) {
+        const wait = Math.max(1, Number(r.headers.get('retry-after')) || 2) * 1000 * 2 ** tries;
+        await new Promise((ok) => setTimeout(ok, wait * (0.75 + Math.random() * 0.5)));
+        continue;
+      }
+      return { status: r.status, data: data || {} };
+    }
   }
 
   // Came from a shared final result (/r/<code> -> ?src=...): only the source is sent with the first new attempt, never the
