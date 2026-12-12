@@ -35,6 +35,44 @@
   const enNote = (contentLocale) => (contentLocale && contentLocale !== L && T.contentEnNote ? say(T.contentEnNote) : '');
   const langOf = (contentLocale) => (contentLocale && contentLocale !== L ? contentLocale : null);
 
+  // Owner, 12 Dec 2026: a pause should be used well (a tip, support or a nice effect), never a frozen screen. Shown only
+  // while the server asks us to wait (503 busy), so an ordinary answer (~0.3 s) never flashes it. Nothing here hints at
+  // an answer. Several waiting requests share one card.
+  const WAIT_TEXT = L === 'uk' ? [
+    'Зараз тут багато людей одночасно. Ваша відповідь у безпеці, ще мить.',
+    'Поки чекаємо, зробіть повільний вдих. Добрі управлінські рішення рідко бувають поспішними.',
+    'Порада: читайте умову до кінця. Часто ключова деталь у останньому реченні.',
+    'Якщо сумніваєтеся, чесне «Не впевнений» корисніше за вгадування.',
+    'Атестацію можна поставити на паузу і повернутися пізніше: прогрес збережено.',
+    'Розімніть плечі. Ви вже пройшли частину шляху.',
+    'Дякуємо за терпіння. Сервер вирівнює чергу, і ми продовжимо з того самого місця.',
+  ] : [
+    'Lots of people are here right now. Your answer is safe, one moment.',
+    'While we wait, take a slow breath. Good management decisions are rarely rushed.',
+    'Tip: read the situation to the end. The key detail is often in the last sentence.',
+    'When in doubt, an honest "Not sure" is more useful than a guess.',
+    'You can pause the assessment and come back later: your progress is saved.',
+    'Roll your shoulders. You are already part of the way through.',
+    'Thanks for your patience. The server is evening out the queue and we will carry on from the same spot.',
+  ];
+  let waitCount = 0, waitBox = null, waitTimer = null;
+  function waitOn() {
+    if (waitCount++ > 0) return;
+    const text = h('span', { class: 'mx-wait-text' });
+    const fx = h('span', { class: 'mx-wait-fx', 'aria-hidden': 'true' }, ...Array.from({ length: 6 }, (_, i) => h('i', { style: `--i:${i}` })));
+    let k = Math.floor(Math.random() * WAIT_TEXT.length);
+    const next = () => { text.classList.remove('on'); setTimeout(() => { text.textContent = WAIT_TEXT[k++ % WAIT_TEXT.length]; text.classList.add('on'); }, 180); };
+    waitBox = h('div', { class: 'mx-wait', role: 'status', 'aria-live': 'polite' }, fx, text);
+    document.body.append(waitBox);
+    next(); waitTimer = setInterval(next, 4500);
+  }
+  function waitOff() {
+    if (--waitCount > 0) return;
+    waitCount = 0; clearInterval(waitTimer);
+    const box = waitBox; waitBox = null;
+    if (box) { box.classList.add('out'); setTimeout(() => box.remove(), 250); }
+  }
+
   async function api(method, path, body) {
     // /finish may re-score a written answer with Gemini first (up to 20 s on the Worker): it gets 60 s, every other call 15 s.
     // An aborted finish also cancels the Worker's work, so a short limit there left attempts unfinishable (10 Dec 2026).
@@ -44,7 +82,13 @@
     try { qa = localStorage.getItem('qa') || ''; } catch (e) { /* ignore */ }
     if (method === 'POST' && path === '/attempts' && ['claude', 'anty', 'che'].includes(qa)) body = { ...(body || {}), synthetic: true };
     // capacity 1.0: a busy server (503 busy, Retry-After) is waited out and asked again, up to 3 times (about 2, 4 and
-    // 8 s, with jitter so many browsers do not come back at once); answers are safe to repeat (idem_key)
+    // 8 s, with jitter so many browsers do not come back at once); answers are safe to repeat (idem_key). While it waits,
+    // the person sees a small card (waitOn/waitOff below) instead of a frozen button.
+    let waiting = false;
+    try { return await apiTry(method, path, body, () => { if (!waiting) { waiting = true; waitOn(); } }); }
+    finally { if (waiting) waitOff(); }
+  }
+  async function apiTry(method, path, body, onBusy) {
     for (let tries = 0; ; tries++) {
       let r;
       try {
@@ -54,6 +98,7 @@
       let data = null;
       try { data = await r.json(); } catch (e) { /* empty */ }
       if (r.status === 503 && data && data.error === 'busy' && tries < 3) {
+        onBusy();
         const wait = Math.max(1, Number(r.headers.get('retry-after')) || 2) * 1000 * 2 ** tries;
         await new Promise((ok) => setTimeout(ok, wait * (0.75 + Math.random() * 0.5)));
         continue;

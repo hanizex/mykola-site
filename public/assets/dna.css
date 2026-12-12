@@ -986,3 +986,21 @@ html[data-theme="light"] .acc-pub-cta { background: color-mix(in srgb, #fbbf24 3
 /* Turnstile (capacity plan 0.5): shown only when Cloudflare asks for a click */
 .mx-ts { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 60; }
 .mx-ts:empty { display: none; }
+
+/* capacity 1.0: the card shown while the server asks us to wait (503 busy): a turning DNA helix and a rotating tip */
+.mx-wait { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 61; display: flex; align-items: center; gap: 14px;
+  width: min(460px, calc(100vw - 32px)); padding: 14px 18px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--bg-surface-1, #12161f); color: var(--text-primary, inherit); box-shadow: 0 12px 40px rgba(0,0,0,.35);
+  animation: mxwaitin .25s ease-out; }
+.mx-wait.out { opacity: 0; transform: translate(-50%, 8px); transition: opacity .25s, transform .25s; }
+.mx-wait-text { font-size: .92rem; line-height: 1.4; opacity: 0; transition: opacity .18s; }
+.mx-wait-text.on { opacity: 1; }
+.mx-wait-fx { flex: none; display: flex; align-items: center; gap: 3px; height: 34px; }
+.mx-wait-fx i { display: block; width: 4px; height: 30px; border-radius: 2px; background: linear-gradient(var(--accent, #22d3ee), var(--accent-primary, #8b5cf6));
+  animation: mxhelix 1.6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.2s); }
+@keyframes mxhelix { 0%, 100% { transform: scaleY(1); opacity: 1; } 50% { transform: scaleY(.18); opacity: .45; } }
+@keyframes mxwaitin { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .mx-wait { animation: none; }
+  .mx-wait-fx i { animation-duration: 4s; }
+}
