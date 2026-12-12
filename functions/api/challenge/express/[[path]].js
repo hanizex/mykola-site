@@ -26,6 +26,19 @@ async function tellOwner(env, origin, data) {
   } catch (e) { /* a lost alert never breaks publishing */ }
 }
 
+// true = passed, false = rejected (or no token), null = Turnstile could not be reached
+async function turnstile(secret, token, ip) {
+  if (!token) return false;
+  try {
+    const form = new FormData();
+    form.append('secret', secret); form.append('response', token.slice(0, 2048));
+    if (ip) form.append('remoteip', ip);
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form, signal: AbortSignal.timeout(5000) });
+    if (!r.ok) return null;
+    return (await r.json()).success === true;
+  } catch (e) { return null; }
+}
+
 export async function onRequest({ request, env, waitUntil }) {
   // Cross-site requests are refused, except the sign-in callbacks: Google and Telegram send the person back with a top-level
   // GET navigation (the Worker checks the one-time state cookie set when the sign-in started on this site)
@@ -36,6 +49,17 @@ export async function onRequest({ request, env, waitUntil }) {
     return new Response(JSON.stringify({ error: 'unavailable', reason: 'not_configured' }), {
       status: 503, headers: { 'content-type': 'application/json', 'cache-control': 'private, no-store' },
     });
+  }
+  // Capacity plan 0.5 (12 Dec 2026): a new anonymous account needs a Cloudflare Turnstile token (the secret TURNSTILE_WIDGET
+  // is set per Pages environment). A token Cloudflare rejects is refused; when Turnstile itself cannot be reached the
+  // request goes on (a check that is down never locks people out). Signed-in people never pass here.
+  if (request.method === 'POST' && /\/api\/challenge\/express\/visitor$/.test(new URL(request.url).pathname) && env.TURNSTILE_WIDGET) {
+    let token = '';
+    try { token = String((await request.clone().json()).ts || ''); } catch (e) { /* no body */ }
+    const verdict = await turnstile(env.TURNSTILE_WIDGET, token, request.headers.get('cf-connecting-ip'));
+    if (verdict === false) {
+      return new Response(JSON.stringify({ error: 'bot_check' }), { status: 403, headers: { 'content-type': 'application/json', 'cache-control': 'private, no-store' } });
+    }
   }
   const res = await env.EXPRESS.fetch(request);
   if (res.headers.get('x-mdna-public') !== 'created') return res;

@@ -65,6 +65,32 @@
     SRC = sessionStorage.getItem('mx-src');
     UTM = sessionStorage.getItem('mx-utm');
   } catch (e) { /* storage blocked: no source */ }
+  // Capacity plan 0.5 (12 Dec 2026): Cloudflare Turnstile before a new anonymous account. Usually invisible; a check box
+  // appears (bottom centre) only when Cloudflare is unsure. Previews use Cloudflare's always-pass test key.
+  const TS_KEY = /\.pages\.dev$|^localhost$|^127\./.test(location.hostname) ? '1x00000000000000000000AA' : '0x4AAAAAAGr_ANWk8kXfxt7a';
+  let tsLoad = null;
+  const turnstileToken = () => new Promise((resolve) => {
+    let settled = false;
+    const done = (t) => { if (!settled) { settled = true; resolve(t || ''); } };
+    setTimeout(() => done(''), 30000);
+    const run = () => {
+      let box = document.getElementById('mx-ts');
+      if (!box) { box = document.createElement('div'); box.id = 'mx-ts'; box.className = 'mx-ts'; document.body.append(box); }
+      box.replaceChildren();
+      try {
+        window.turnstile.render(box, { sitekey: TS_KEY, appearance: 'interaction-only', language: L === 'uk' ? 'uk' : 'en',
+          callback: (t) => { done(t); setTimeout(() => box.replaceChildren(), 500); }, 'error-callback': () => done(''), 'timeout-callback': () => done('') });
+      } catch (e) { done(''); }
+    };
+    if (window.turnstile) return run();
+    tsLoad = tsLoad || new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = ok; s.onerror = no;
+      document.head.append(s);
+    });
+    tsLoad.then(run, () => { tsLoad = null; done(''); });
+  });
+  const newVisitor = async () => api('POST', '/visitor', { ts: await turnstileToken() });
   // capacity plan 0.2: a start refused by the daily limit says so (instead of a silent return to the start page)
   const dailyLimit = (r) => {
     if (r.status !== 429 || r.data?.error !== 'daily_limit') return false;
@@ -158,7 +184,7 @@
     // round at once; without open access it falls back to the usual start screen
     if (location.hash === '#start') {
       history.replaceState(null, '', location.pathname + location.search);
-      const ok = me.data.authenticated || (OPEN && (await api('POST', '/visitor', {})).status === 200);
+      const ok = me.data.authenticated || (OPEN && (await newVisitor()).status === 200);
       if (ok) {
         const s = await api('POST', '/attempts', { locale: L, ...takeSrc() });
         if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }
@@ -187,8 +213,9 @@
   function openAccess(errorMsg, errorFrom) {
     const go = h('button', { class: 'btn', type: 'button', onclick: async () => {
       go.disabled = true;
-      const r = await api('POST', '/visitor', {});
-      if (r.status !== 200) return access(r.status === 429 ? T.tooMany : T.error);
+      const r = await newVisitor();
+      if (r.status !== 200) return access(r.status === 429 ? T.tooMany : r.data?.error === 'bot_check'
+        ? (L === 'uk' ? 'Не вдалося перевірити, що ви не бот. Оновіть сторінку і спробуйте ще раз.' : "We couldn't confirm you're not a bot. Reload the page and try again.") : T.error);
       // M5.7: one click opens question 1 (the default round); the recovery code is kept for Pause and the report
       const s = await api('POST', '/attempts', { locale: L, ...takeSrc() });
       if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }

@@ -982,3 +982,7 @@ html[data-theme="light"] .acc-pub-cta { background: color-mix(in srgb, #fbbf24 3
 .mx-ib-opt:hover, .mx-ib-opt:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
 .mx-ib-opt:disabled { opacity: .6; cursor: default; }
 .mx-ib-skip { margin-top: 12px; }
+
+/* Turnstile (capacity plan 0.5): shown only when Cloudflare asks for a click */
+.mx-ts { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 60; }
+.mx-ts:empty { display: none; }

@@ -109,9 +109,11 @@ const GA = 'https://*.google-analytics.com https://*.analytics.google.com https:
 const GA_SIGNALS = 'https://*.g.doubleclick.net https://*.google.com https://*.google.com.ua';
 const SAFE = "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
 const REPORT = 'report-uri /api/csp-report';
-const FULL = ["default-src 'self'", `script-src 'self' 'inline-speculation-rules' https://www.googletagmanager.com https://static.cloudflareinsights.com ${[...inline].sort().join(' ')}`,
+// Cloudflare Turnstile (capacity plan 0.5, 12 Dec 2026): its script and its challenge frame
+const TS = 'https://challenges.cloudflare.com';
+const FULL = ["default-src 'self'", `script-src 'self' 'inline-speculation-rules' https://www.googletagmanager.com https://static.cloudflareinsights.com ${TS} ${[...inline].sort().join(' ')}`,
   "style-src 'self' 'unsafe-inline'", `img-src 'self' data: blob: ${GA} ${GA_SIGNALS}`, `connect-src 'self' ${GA} ${GA_SIGNALS} https://cloudflareinsights.com`,
-  "font-src 'self'", "frame-src 'none'", "worker-src 'self'", "manifest-src 'self'", SAFE, 'upgrade-insecure-requests', REPORT].join('; ');
+  "font-src 'self'", `frame-src ${TS}`, "worker-src 'self'", "manifest-src 'self'", SAFE, 'upgrade-insecure-requests', REPORT].join('; ');
 const HEADERS = join(PUBLIC, '_headers');
 const hdr = readFileSync(HEADERS, 'utf8');
 const block = `  Content-Security-Policy: ${FULL}\n`;
