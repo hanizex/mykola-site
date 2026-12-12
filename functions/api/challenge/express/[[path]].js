@@ -1,4 +1,5 @@
 import { turnstile } from '../../../_lib/turnstile.js';
+import { sendTelegram } from '../../../_lib/telegram.js';
 // /api/challenge/express/* -> the private Managerial DNA (Express) Worker through the service binding EXPRESS
 // (production: mdna-express, previews: mdna-express-preview). The Worker checks the owner session on every request;
 // the question bank and scoring never leave it. Without the binding the hub keeps working and Express reports "unavailable".
@@ -8,7 +9,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<'
 // link, so pages can be checked (and taken down) while there are few of them (owner, 4 Dec 2026). Never delays the reply.
 async function tellOwner(env, origin, data) {
   const p = data && data.public;
-  if (!p || !p.code || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
+  if (!p || !p.code) return;
   const s = p.snapshot || {};
   const items = Array.isArray(s.items) ? s.items : [];
   const lines = [
@@ -19,12 +20,8 @@ async function tellOwner(env, origin, data) {
     `Мова: ${s.locale === 'uk' ? 'UA' : 'EN'}. У пошуку: ${p.searchable ? 'так' : 'ні'}.`,
     "<i>Картка-зображення з'являється за кілька секунд після публікації.</i>",
   ];
-  try {
-    await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: lines.join('\n'), parse_mode: 'HTML', disable_web_page_preview: true }),
-    });
-  } catch (e) { /* a lost alert never breaks publishing */ }
+  // a lost alert never breaks publishing; sendTelegram never throws and logs the outcome
+  await sendTelegram(env, { kind: 'public_page', host: new URL(origin).hostname, ref: p.code, text: lines.join('\n') });
 }
 
 

@@ -6,7 +6,7 @@ const store = new Map();
 globalThis.caches = { default: { match: async (r) => store.get(r.url), put: async (r, v) => { store.set(r.url, v); } } };
 globalThis.fetch = async (u, o) => { sent.push(JSON.parse(o.body).text); return new Response('{}'); };
 const { onRequest } = await import('../functions/_middleware.js');
-const env = { TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: 'c' };
+const env = { TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: 'c' }; // no DB: the delivery log is skipped (tested in telegram-log)
 const run = async (url, res, method = 'POST') => {
   const jobs = [];
   const out = await onRequest({ request: new Request(url, { method }), env, waitUntil: (p) => jobs.push(p),

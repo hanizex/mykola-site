@@ -1,4 +1,5 @@
 import { turnstile } from '../_lib/turnstile.js';
+import { sendTelegram } from '../_lib/telegram.js';
 
 // POST /api/request — consultation request form (name, LinkedIn link, a few words about the problem).
 // Nothing is stored in a database: the request goes to the owner as a Telegram message, and the
@@ -35,7 +36,6 @@ export async function onRequestPost({ request, env }) {
   if (li && !liOk) return json({ error: 'invalid' }, 400);
   if (!contactOk && !liOk) return json({ error: 'invalid' }, 400);
   if (name.length < 2 || msg.length < 10) return json({ error: 'invalid' }, 400);
-  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return json({ error: 'unavailable' }, 503);
 
   const lang = b.l === 'uk' ? 'UA' : 'EN';
   const t = b.t && typeof b.t === 'object' ? b.t : {};
@@ -45,12 +45,7 @@ export async function onRequestPost({ request, env }) {
   if (li) lines.push(`LinkedIn: ${esc(li)}`);
   const text = `${lines.join('\n')}\n\n${esc(msg)}\n\n<i>Source: ${esc(src)}. Reply within 1-2 working days: payment link + time slots (or a question / the free intro call).</i>`;
 
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, parse_mode: 'HTML', disable_web_page_preview: true }),
-    });
-    if (!res.ok) return json({ error: 'unavailable' }, 502);
-  } catch (e) { return json({ error: 'unavailable' }, 502); }
+  const sent = await sendTelegram(env, { kind: 'request', host: new URL(request.url).hostname, text });
+  if (!sent) return json({ error: 'unavailable' }, 502);
   return json({ ok: true });
 }

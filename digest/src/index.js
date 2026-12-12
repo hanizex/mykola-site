@@ -7,6 +7,7 @@
 // Manual test:  npx wrangler dev --test-scheduled   then   curl "http://localhost:8787/__scheduled?cron=manual"
 // (add --var DRY_RUN:1 to print the message instead of sending it)
 
+import { sendTelegram } from '../../functions/_lib/telegram.js';
 const DAY = 86400;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const dayStr = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -37,6 +38,14 @@ export async function buildReport(db, nowMs) {
     `SELECT path, SUM(c) n FROM (SELECT day, path, COUNT(DISTINCT vid) c FROM events WHERE src_type != 'qa' AND name='page_view' AND day>=? AND day<? AND path NOT LIKE '/api/%' GROUP BY day, path) GROUP BY path ORDER BY n DESC LIMIT 6`
   ).bind(from, today).all();
 
+  // Telegram delivery log (notify_log): how many messages to the owner went out this week and how many did not
+  const tg = await db.prepare(
+    `SELECT COALESCE(SUM(ok),0) sent, COUNT(*)-COALESCE(SUM(ok),0) failed FROM notify_log WHERE ts>=? AND ts<?`
+  ).bind(t0 * 1000, t1 * 1000).first().catch(() => null);
+  const lastFail = tg && tg.failed ? await db.prepare(
+    `SELECT kind, status, note FROM notify_log WHERE ok=0 AND ts>=? AND ts<? ORDER BY ts DESC LIMIT 1`
+  ).bind(t0 * 1000, t1 * 1000).first() : null;
+
   const src = (bySrc.results || []).map((r) => `${r.src_type} ${r.n}`).join(' · ') || 'no data';
   const pages = (top.results || []).map((r, i) => `${i + 1}. <code>${esc(r.path)}</code> – ${r.n}`).join('\n') || 'no page views yet';
   return [
@@ -53,6 +62,8 @@ export async function buildReport(db, nowMs) {
     '',
     '<b>Top pages</b>',
     pages,
+    '',
+    tg ? `<b>Telegram delivery</b>: sent ${tg.sent}, failed ${tg.failed}` + (lastFail ? ` (last: ${esc(lastFail.kind)} ${lastFail.status} ${esc(lastFail.note)})` : '') : '<b>Telegram delivery</b>: no log',
   ].join('\n');
 }
 
@@ -63,12 +74,8 @@ async function run(env, event) {
 
   const text = await buildReport(env.DB, event.scheduledTime || Date.now());
   if (env.DRY_RUN) { console.log(text); return; }
-  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) { console.log('digest: Telegram secrets missing, not sent'); return; }
-  const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, parse_mode: 'HTML', disable_web_page_preview: true }),
-  });
-  console.log('digest: telegram status', res.status); // never log the token or the response body
+  const ok = await sendTelegram(env, { kind: 'digest', host: 'mykola-digest', text }); // logged in notify_log
+  console.log('digest: telegram', ok ? 'sent' : 'failed'); // never log the token or the response body
 }
 
 export default {

@@ -34,3 +34,18 @@ CREATE TABLE IF NOT EXISTS csp_reports (
   last_ts INTEGER NOT NULL,
   PRIMARY KEY (day, directive, blocked, path, source)
 ) WITHOUT ROWID;
+
+-- Telegram delivery log (12 Dec 2026): one row per message to the owner (alerts, new public pages, consultation requests,
+-- JSE relay, the weekly digest, the alert test), sent or not. Written by functions/_lib/telegram.js. Never the message
+-- text or personal data: kind, host, a short reference (route or public page code), ok, HTTP status, Telegram's error.
+-- Rows older than 90 days are pruned.
+CREATE TABLE IF NOT EXISTS notify_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts INTEGER NOT NULL,
+  host TEXT NOT NULL DEFAULT '',
+  kind TEXT NOT NULL,
+  ref TEXT NOT NULL DEFAULT '',
+  ok INTEGER NOT NULL,
+  status INTEGER NOT NULL DEFAULT 0,
+  note TEXT NOT NULL DEFAULT ''
+);
