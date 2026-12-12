@@ -40,10 +40,11 @@ export async function onRequestPost({ request, env }) {
   const lang = b.l === 'uk' ? 'UA' : 'EN';
   const t = b.t && typeof b.t === 'object' ? b.t : {};
   const src = [clip(t.r, 60), clip(t.s, 40)].filter(Boolean).join(' / ') || 'direct';
+  const from = /^\/[\w\-./?=&%#]*$/.test(clip(b.f, 120)) ? clip(b.f, 120) : '';
   const lines = [`📝 <b>Consultation request</b> (${lang})`, `Name: ${esc(name)}`];
   if (contact) lines.push(`Contact: ${esc(contact)}${tg ? ` (https://t.me/${tg[1]})` : ''}`);
   if (li) lines.push(`LinkedIn: ${esc(li)}`);
-  const text = `${lines.join('\n')}\n\n${esc(msg)}\n\n<i>Source: ${esc(src)}. Reply within 1-2 working days: payment link + time slots (or a question / the free intro call).</i>`;
+  const text = `${lines.join('\n')}\n\n${esc(msg)}\n\n<i>Source: ${esc(src)}.${from ? ` From page: ${esc(from)}.` : ''} Reply within 1-2 working days: payment link + time slots (or a question / the free intro call).</i>`;
 
   const sent = await sendTelegram(env, { kind: 'request', host: new URL(request.url).hostname, text });
   if (!sent) return json({ error: 'unavailable' }, 502);

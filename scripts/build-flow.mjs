@@ -344,6 +344,9 @@ const requestPage = (c) => { const r = REQ[c.lang], w = WEBMCP[c.lang]; return s
     <div id="ok" class="panel" hidden><h2>${esc(r.thanksH)}</h2><p>${esc(r.thanks)}</p></div>`,
   script: `  <script>
     const CFG = ${JSON.stringify({ lang: c.lang, errName: r.errName, errContact: r.errContact, errLi: r.errLi, errMsg: r.errMsg, errSend: r.errSend, send: r.send, sending: r.sending })};
+    // The page the person came from on this site (path and query only, e.g. /uk/?src=mdna_report&v=a): tells the owner which
+    // button led to the request (first-touch source alone misses it: the report is rarely the first page of a visit).
+    const from = () => { try { const u = new URL(document.referrer); return u.origin === location.origin ? (u.pathname + u.search).slice(0, 120) : ''; } catch (e) { return ''; } };
     addEventListener('DOMContentLoaded', () => {
       const f = document.getElementById('rq'), err = document.getElementById('err'), go = document.getElementById('go'), t0 = Date.now();
       const show = (m) => { err.hidden = false; err.textContent = m; };
@@ -373,7 +376,7 @@ const requestPage = (c) => { const r = REQ[c.lang], w = WEBMCP[c.lang]; return s
         let ok = false;
         try {
           const ts = await token();
-          const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, li, contact, msg, hp: document.getElementById('hp').value, ms: Date.now() - t0, l: CFG.lang, t: window.__touch || {}, ts }) });
+          const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, li, contact, msg, hp: document.getElementById('hp').value, ms: Date.now() - t0, l: CFG.lang, t: window.__touch || {}, f: from(), ts }) });
           ok = r.ok && (await r.json()).ok === true;
         } catch (x) { ok = false; }
         if (ok) { try { sessionStorage.removeItem('qz_result'); } catch (x) { /* ignore */ } f.hidden = true; document.getElementById('nx').hidden = true; document.getElementById('ok').hidden = false; if (window.__send) window.__send('request_sent'); scrollTo(0, 0); }

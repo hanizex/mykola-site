@@ -32,7 +32,8 @@ export async function buildReport(db, nowMs) {
   const reqSent = await daily("name='request_sent'");
   const chStart = await daily("name='challenge_start'");
   const chDone = await daily("name='challenge_done'");
-  const cta = await daily("name='cta_click'");
+  const cta = await daily("name='cta_click'");   // any button marked cta (Express, examples, tools, request...), not only the request form
+  const reqOpen = await daily("name='page_view' AND path IN ('/request/','/uk/request/')");
 
   const top = await db.prepare(
     `SELECT path, SUM(c) n FROM (SELECT day, path, COUNT(DISTINCT vid) c FROM events WHERE src_type != 'qa' AND name='page_view' AND day>=? AND day<? AND path NOT LIKE '/api/%' GROUP BY day, path) GROUP BY path ORDER BY n DESC LIMIT 6`
@@ -56,7 +57,8 @@ export async function buildReport(db, nowMs) {
     '',
     '<b>Funnel</b>',
     `Free intro button clicks: ${intro}`,
-    `Consultation request button clicks: ${cta}`,
+    `Main buttons clicked (all CTAs): ${cta}`,
+    `Consultation form opened: ${reqOpen}`,
     `Consultation requests sent: ${reqSent}`,
     `Challenge AI: started ${chStart}, finished ${chDone}`,
     '',
