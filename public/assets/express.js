@@ -39,7 +39,7 @@
   // while the server asks us to wait (503 busy), so an ordinary answer (~0.3 s) never flashes it. Nothing here hints at
   // an answer. Several waiting requests share one card.
   const WAIT_TEXT = L === 'uk' ? [
-    'Зараз тут багато людей одночасно. Ваша відповідь у безпеці, ще мить.',
+    'Зараз тут багато людей одночасно. Нічого не загубиться, ще мить.',
     'Поки чекаємо, зробіть повільний вдих. Добрі управлінські рішення рідко бувають поспішними.',
     'Порада: читайте умову до кінця. Часто ключова деталь у останньому реченні.',
     'Якщо сумніваєтеся, чесне «Не впевнений» корисніше за вгадування.',
@@ -47,7 +47,7 @@
     'Розімніть плечі. Ви вже пройшли частину шляху.',
     'Дякуємо за терпіння. Сервер вирівнює чергу, і ми продовжимо з того самого місця.',
   ] : [
-    'Lots of people are here right now. Your answer is safe, one moment.',
+    'Lots of people are here right now. Nothing will be lost, one moment.',
     'While we wait, take a slow breath. Good management decisions are rarely rushed.',
     'Tip: read the situation to the end. The key detail is often in the last sentence.',
     'When in doubt, an honest "Not sure" is more useful than a guess.',
