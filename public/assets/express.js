@@ -84,9 +84,32 @@
     // capacity 1.0: a busy server (503 busy, Retry-After) is waited out and asked again, up to 3 times (about 2, 4 and
     // 8 s, with jitter so many browsers do not come back at once); answers are safe to repeat (idem_key). While it waits,
     // the person sees a small card (waitOn/waitOff below) instead of a frozen button.
-    let waiting = false;
-    try { return await apiTry(method, path, body, () => { if (!waiting) { waiting = true; waitOn(); } }); }
+    let waiting = false, r;
+    try { r = await apiTry(method, path, body, () => { if (!waiting) { waiting = true; waitOn(); } }); }
     finally { if (waiting) waitOff(); }
+    try { journey(method, path, body, r); } catch (e) { /* tracking never breaks the test */ }
+    return r;
+  }
+  // Person journey (owner, 13 Dec 2026): every step of an attempt goes to the site's own events with the attempt id,
+  // so one visitor (sid, mk_d, account) can be followed from the landing page to the exact question where they stopped.
+  // detail: "a=<attempt> ..." (see scripts/journey.mjs). Failed calls are recorded too: a person stuck on an error.
+  const seenReport = new Set();
+  function journey(method, path, body, r) {
+    const send = window.__send; if (!send || !r) return;
+    const ok = r.status === 200, d = r.data || {};
+    const m = path.match(/^\/attempts(?:\/([0-9a-f-]{8,64})(\/[a-z]+)?)?(?:\?|$)/); if (!m) return;
+    const id = m[1] || d.attempt_id || '', step = m[2] || '', p = d.progress || {};
+    const pr = () => (p.answered != null ? ` n=${p.answered}` : '') + (p.plan ? `/${p.plan}` : '');
+    const ev = (n, extra) => send(n, { e: (`a=${String(id).slice(0, 36)}` + (extra || '')).slice(0, 300) });
+    if (!ok) { if (method !== 'GET' || step) ev('challenge_fail', ` ${method} ${step || '/attempts'} ${r.status} ${d.error || d.detail || ''}`.trimEnd()); return; }
+    if (method === 'POST' && !m[1]) return ev('challenge_start', ` plan=${d.plan || (body && body.plan) || ''}`);
+    if (method === 'GET' && !step && m[1]) return ev('challenge_open', ` status=${d.status || ''}` + pr());
+    if (step === '/icebreaker') return ev('challenge_icebreaker');
+    if (step === '/next') { const c = d.current || {}; return d.done ? ev('challenge_planned_end', pr()) : ev('challenge_question', pr() + ` q=${c.seq ?? ''} d=${c.display_id || ''}`); }
+    if (step === '/answer') return ev('challenge_answer', pr() + (body && body.skip ? ' skip' : '') + (body && body.own_text ? ' written' : ''));
+    if (step === '/pause' || step === '/resume') return ev('challenge_' + step.slice(1));
+    if (step === '/finish') return ev('challenge_done', pr());
+    if (step === '/report' && !seenReport.has(id)) { seenReport.add(id); return ev('challenge_report'); }
   }
   async function apiTry(method, path, body, onBusy) {
     for (let tries = 0; ; tries++) {

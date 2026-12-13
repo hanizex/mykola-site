@@ -4,7 +4,8 @@
 // env: 'prod' for mykola.pp.ua, 'preview' for pages.dev hosts (testers' runs are kept, never counted as visitors).
 import { deviceAllowed, deviceId, whoAmI, linkDevice, netOf, deviceOf } from '../_lib/identity.js';
 
-const ALLOWED = new Set(['page_view', 'scroll_50', 'cta_click', 'repo_click', 'book_open', 'channel_click', 'project_click', 'cv_download', 'cv_contact', 'intro_click', 'request_sent', 'challenge_click', 'challenge_start', 'challenge_done', 'js_error']);
+const ALLOWED = new Set(['page_view', 'scroll_50', 'cta_click', 'repo_click', 'book_open', 'channel_click', 'project_click', 'cv_download', 'cv_contact', 'intro_click', 'request_sent', 'challenge_click', 'challenge_start', 'challenge_done', 'js_error',
+  'challenge_open', 'challenge_icebreaker', 'challenge_question', 'challenge_answer', 'challenge_pause', 'challenge_resume', 'challenge_planned_end', 'challenge_report', 'challenge_fail']);
 const AI = ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com', 'claude.ai', 'you.com', 'phind.com'];
 const SEARCH = ['google.', 'bing.com', 'duckduckgo.com', 'yahoo.', 'ecosia.org', 'search.brave.com', 'yandex.'];
 const SOCIAL = ['t.me', 'telegram.org', 'linkedin.com', 'lnkd.in', 'facebook.com', 'x.com', 'twitter.com', 'instagram.com', 'youtube.com'];
@@ -65,7 +66,7 @@ export async function onRequestPost({ request, env }) {
       clip(t.s, 60), clip(t.m, 60), clip(t.c, 60), clip(b.l, 8),
       cc, clip(b.o, 40), did, who ? who.aid : '', sid, role, host === 'mykola.pp.ua' ? 'prod' : 'preview',
       ...netOf(request), ...deviceOf(request, b.dv),
-      b.n === 'js_error' ? clip(b.e, 300) : ''
+      (b.n === 'js_error' || b.n.startsWith('challenge_')) ? clip(b.e, 300) : ''
     ];
   } catch (e) {
     return done(); // malformed input is ignored quietly
