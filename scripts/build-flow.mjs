@@ -334,7 +334,7 @@ const requestPage = (c) => { const r = REQ[c.lang], w = WEBMCP[c.lang]; return s
       <p style="margin:16px 0 6px"><label for="m"><strong>${esc(r.msg)}</strong></label></p>
       <textarea id="m" name="message" toolparamdescription="${esc(w.msg)}" rows="5" maxlength="1000" placeholder="${esc(r.msgPh)}" required></textarea>
       <p class="note" id="pf" hidden>${esc(r.prefillNote)}</p>
-      <p class="note" id="err" role="alert" hidden></p>
+      <p class="note" id="err" role="alert" style="margin:8px 0 0;padding:8px 12px;border-left:4px solid #d64545;background:rgba(214,69,69,.1);font-weight:600" hidden></p>
       <div id="ts" style="margin-top:14px"></div>
       <p style="margin-top:18px"><button class="btn" type="submit" id="go">${esc(r.send)}</button></p>
       <p class="note">${r.note}</p>
@@ -349,7 +349,11 @@ const requestPage = (c) => { const r = REQ[c.lang], w = WEBMCP[c.lang]; return s
     const from = () => { try { const u = new URL(document.referrer); return u.origin === location.origin ? (u.pathname + u.search).slice(0, 120) : ''; } catch (e) { return ''; } };
     addEventListener('DOMContentLoaded', () => {
       const f = document.getElementById('rq'), err = document.getElementById('err'), go = document.getElementById('go'), t0 = Date.now();
-      const show = (m) => { err.hidden = false; err.textContent = m; };
+      // The error goes right under the field it is about, which gets focus (owner, 13 Dec 2026: on a phone a grey note by the
+      // button looked like "nothing happens").
+      const show = (m, el) => { f.querySelectorAll('[aria-invalid]').forEach((x) => x.removeAttribute('aria-invalid')); err.hidden = false; err.textContent = m; if (el) { el.after(err); el.setAttribute('aria-invalid', 'true'); el.focus(); } else { document.getElementById('ts').before(err); } err.scrollIntoView({ block: 'nearest' }); };
+      // LinkedIn: a bare handle ("name", "@name", "in/name") becomes the profile link.
+      const liUrl = (v) => { v = v.replace(/\\s+/g, ''); if (!v || /linkedin\\.com\\//i.test(v)) return v; const h = v.match(/^@?(?:in\\/)?([A-Za-z0-9_%.-]{3,100})\\/?$/); return h ? 'https://www.linkedin.com/in/' + h[1] : v; };
       try { const q = sessionStorage.getItem('qz_result'); if (q && !f.m.value) { f.m.value = q.slice(0, 1000); document.getElementById('pf').hidden = false; } } catch (x) { /* ignore */ }
       // Turnstile (12 Dec 2026): a token before sending; usually invisible, a checkbox only when Cloudflare is unsure.
       // Previews use Cloudflare's always-pass test key. No token in 30 s: sent without one (the server decides).
@@ -363,15 +367,16 @@ const requestPage = (c) => { const r = REQ[c.lang], w = WEBMCP[c.lang]; return s
       });
       f.addEventListener('submit', async (e) => {
         e.preventDefault(); err.hidden = true;
-        const name = f.n.value.trim(), li = f.l.value.trim(), msg = f.m.value.trim();
+        const name = f.n.value.trim(), li = liUrl(f.l.value.trim()), msg = f.m.value.trim();
+        if (li !== f.l.value.trim()) f.l.value = li;
         const contact = f.c.value.trim().replace(/\\s+/g, '');
         const mailOk = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(contact), tgOk = /^(@|(https?:\\/\\/)?t\\.me\\/)[A-Za-z0-9_]{4,32}$/i.test(contact);
         const liOk = /linkedin\\.com\\/\\S{2,}/i.test(li);
-        if (name.length < 2) return show(CFG.errName);
-        if (contact && !mailOk && !tgOk) return show(CFG.errContact);
-        if (li && !liOk) return show(CFG.errLi);
-        if (!mailOk && !tgOk && !liOk) return show(CFG.errContact);
-        if (msg.length < 10) return show(CFG.errMsg);
+        if (name.length < 2) return show(CFG.errName, f.n);
+        if (contact && !mailOk && !tgOk) return show(CFG.errContact, f.c);
+        if (li && !liOk) return show(CFG.errLi, f.l);
+        if (!mailOk && !tgOk && !liOk) return show(CFG.errContact, f.c);
+        if (msg.length < 10) return show(CFG.errMsg, f.m);
         go.disabled = true; go.textContent = CFG.sending;
         let ok = false;
         try {

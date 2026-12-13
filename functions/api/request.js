@@ -28,6 +28,10 @@ export async function onRequestPost({ request, env }) {
   let li = clip(b.li, 200);
   let contact = clip(b.contact, 120).replace(/\s+/g, '');
   const msg = clip(b.msg, 1000);
+  li = li.replace(/\s+/g, '');
+  // A bare LinkedIn handle ("name", "@name", "in/name") becomes the profile link (the form does the same).
+  const handle = !/linkedin\.com\//i.test(li) && li.match(/^@?(?:in\/)?([A-Za-z0-9_%.-]{3,100})\/?$/);
+  if (handle) li = 'https://www.linkedin.com/in/' + handle[1];
   if (li && !/^https?:\/\//i.test(li)) li = 'https://' + li;
   // Contact: an email or a Telegram @username / t.me link. LinkedIn: optional when a contact is given.
   const isMail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact);
