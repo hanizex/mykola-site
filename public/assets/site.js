@@ -252,13 +252,22 @@
   let sid = store.get('sid');
   if (!/^[0-9a-f]{16}$/.test(sid || '')) { sid = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join(''); store.set('sid', sid); }
   window.__sid = sid;
-  const send = (name) => {
-    const body = JSON.stringify({ n: name, p: location.pathname, l: document.documentElement.lang || 'en', o: orderId, t: touch, s: sid, cs: choiceGet() || '', ...(owner ? { me: 1 } : {}), ...(qa ? { qa } : {}) });
+  // Device facts for every event and request (owner, 13 Dec 2026): screen with pixel ratio, window size, time zone.
+  const dv = (() => { try { return { sc: screen.width + 'x' + screen.height + '@' + Math.round((devicePixelRatio || 1) * 100) / 100, vp: innerWidth + 'x' + innerHeight, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || '' }; } catch (e) { return {}; } })();
+  window.__dev = dv;
+  const send = (name, extra) => {
+    const body = JSON.stringify({ ...(extra || {}), n: name, p: location.pathname, l: document.documentElement.lang || 'en', o: orderId, t: touch, s: sid, dv, cs: choiceGet() || '', ...(owner ? { me: 1 } : {}), ...(qa ? { qa } : {}) });
     // fetch keepalive (not sendBeacon): it outlives the page like a beacon, and the answer can set the visitor cookie mk_d
     try { fetch('/api/event', { method: 'POST', body, keepalive: true, credentials: 'same-origin', headers: { 'content-type': 'application/json' } }).catch(() => {}); } catch (e) { /* ignore */ }
     if (gaLoaded && name !== 'page_view') gtag('event', name, { page_path: location.pathname });
   };
   window.__send = send;
+  // JavaScript errors on any page (owner, 13 Dec 2026): message and place, with the device of the event row. At most
+  // 3 per page so a loop cannot flood the table.
+  let errs = 0;
+  const jsErr = (msg, where) => { if (errs++ >= 3) return; send('js_error', { e: (String(msg || 'error') + (where ? ' @ ' + where : '')).slice(0, 300) }); };
+  addEventListener('error', (e) => { if (e && e.message) jsErr(e.message, (e.filename || '').replace(location.origin, '') + ':' + (e.lineno || 0) + ':' + (e.colno || 0)); });
+  addEventListener('unhandledrejection', (e) => { const r = e && e.reason; jsErr('unhandled: ' + (r && (r.message || r)) , r && r.stack ? String(r.stack).split('\n')[1] || '' : ''); });
 
   send('page_view');
 

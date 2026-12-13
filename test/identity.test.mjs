@@ -27,7 +27,7 @@ const ACCOUNT = { fetch: async (u, o) => {
 const env = { DB, ACCOUNT, TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: 'c' };
 const { onRequestPost: event } = await import('../functions/api/event.js');
 const { onRequestPost: req } = await import('../functions/api/request.js');
-const post = (url, body, cookie = '', cc = 'UA') => { const r = new Request(url, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0', 'cf-connecting-ip': '85.130.12.201', ...(cookie ? { cookie } : {}) } }); Object.defineProperty(r, 'cf', { value: { country: cc, city: 'Sofia', region: 'Sofia-Capital', asn: 8866, asOrganization: 'A1 Bulgaria' } }); return r; };
+const post = (url, body, cookie = '', cc = 'UA') => { const r = new Request(url, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', 'cf-connecting-ip': '85.130.12.201', ...(cookie ? { cookie } : {}) } }); Object.defineProperty(r, 'cf', { value: { country: cc, city: 'Sofia', region: 'Sofia-Capital', asn: 8866, asOrganization: 'A1 Bulgaria' } }); return r; };
 const ev = (n, extra = {}) => ({ n, p: '/uk/', l: 'uk', t: {}, s: '0123456789abcdef', ...extra });
 const lastEvent = () => { const c = calls.filter((x) => /INSERT INTO events/.test(x.sql)).at(-1); return c.args; };
 // columns: ts day name path vid src src_type utm_s utm_m utm_c lang cc order did aid sid role env
@@ -63,7 +63,9 @@ test('a signed-in person is the same account on every device; the owner is marke
   assert.equal(lastEvent()[COL.role], 'owner', '?me=1 browser');
   await event({ request: post('https://preview.mykola-5ut.pages.dev/api/event', ev('page_view', { qa: 'claude' })), env });
   assert.equal(lastEvent()[COL.role], 'tester'); assert.equal(lastEvent()[COL.env], 'preview');
-  assert.deepEqual(lastEvent().slice(COL.ip), ['85.130.12.201', 'Sofia', 'Sofia-Capital', 8866, 'A1 Bulgaria'], 'full IP and network on every event');
+  assert.deepEqual(lastEvent().slice(COL.ip, COL.ip + 5), ['85.130.12.201', 'Sofia', 'Sofia-Capital', 8866, 'A1 Bulgaria'], 'full IP and network on every event');
+  await event({ request: post('https://mykola.pp.ua/api/event', ev('js_error', { e: 'TypeError: x is undefined @ /assets/site.js:10:5', dv: { sc: '412x915@2.63', vp: '412x780', tz: 'Europe/Sofia' } })), env });
+  assert.deepEqual(lastEvent().slice(COL.ip + 6), ['Chrome 131', 'Android 14', 'mobile', '412x915@2.63', '412x780', 'Europe/Sofia', 'TypeError: x is undefined @ /assets/site.js:10:5'], 'device and error text');
 });
 const form = { name: 'Test Person', contact: '@someone_x', msg: 'A problem with my team, ten chars+', ms: 5000, l: 'uk', t: { r: 'l.facebook.com', s: 'fb' }, f: '/uk/?src=mdna_report&v=a', s: '0123456789abcdef', cs: '' };
 test('a request is stored as a lead with its history and the Telegram message says so', async () => {
@@ -74,7 +76,7 @@ test('a request is stored as a lead with its history and the Telegram message sa
   const ins = calls.find((c) => /INSERT INTO leads/.test(c.sql));
   assert.ok(ins.args.includes('Test Person') && ins.args.includes(DID) && ins.args.includes(USER) && ins.args.includes('/uk/?src=mdna_report&v=a'));
   assert.match(sent, /Lead #7/); assert.match(sent, /visit 3/); assert.match(sent, /did Managerial DNA/); assert.match(sent, /linkedin \/ post1/); assert.match(sent, /From page: \/uk\/\?src=mdna_report/);
-  assert.ok(ins.args.includes('85.130.12.201') && ins.args.includes('A1 Bulgaria')); assert.match(sent, /Where: Sofia, Sofia-Capital, UA · A1 Bulgaria \(AS8866\) · IP 85\.130\.12\.201/);
+  assert.ok(ins.args.includes('85.130.12.201') && ins.args.includes('A1 Bulgaria')); assert.match(sent, /Device: mobile · Android 14 · Chrome 131/); assert.match(sent, /Where: Sofia, Sofia-Capital, UA · A1 Bulgaria \(AS8866\) · IP 85\.130\.12\.201/);
   assert.ok(calls.some((c) => /UPDATE leads SET tg_ok/.test(c.sql) && c.args[0] === 1));
 });
 test('Telegram down: the stored lead still counts as sent (never lost), tg_ok = 0', async () => {

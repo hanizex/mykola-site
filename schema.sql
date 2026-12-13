@@ -99,7 +99,7 @@ CREATE TABLE IF NOT EXISTS leads (
 );
 
 -- 13 Dec 2026 (owner: "maximum statistics"): full IP, city, region and network on every event and request. Events are
--- kept forever; the weekly digest shortens IPs older than 25 months.
+-- kept forever; the weekly digest shortens IPs older than 36 months.
 ALTER TABLE events ADD COLUMN ip TEXT NOT NULL DEFAULT '';
 ALTER TABLE events ADD COLUMN city TEXT NOT NULL DEFAULT '';
 ALTER TABLE events ADD COLUMN region TEXT NOT NULL DEFAULT '';
@@ -110,3 +110,20 @@ ALTER TABLE leads ADD COLUMN city TEXT NOT NULL DEFAULT '';
 ALTER TABLE leads ADD COLUMN region TEXT NOT NULL DEFAULT '';
 ALTER TABLE leads ADD COLUMN asn INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE leads ADD COLUMN org TEXT NOT NULL DEFAULT '';
+
+-- 13 Dec 2026 (owner): device facts on every event and request, JavaScript errors (event 'js_error', detail = message).
+ALTER TABLE events ADD COLUMN ua TEXT NOT NULL DEFAULT '';
+ALTER TABLE events ADD COLUMN browser TEXT NOT NULL DEFAULT '';
+ALTER TABLE events ADD COLUMN os TEXT NOT NULL DEFAULT '';
+ALTER TABLE events ADD COLUMN device TEXT NOT NULL DEFAULT '';
+ALTER TABLE events ADD COLUMN screen TEXT NOT NULL DEFAULT '';
+ALTER TABLE events ADD COLUMN viewport TEXT NOT NULL DEFAULT '';
+ALTER TABLE events ADD COLUMN tz TEXT NOT NULL DEFAULT '';
+ALTER TABLE events ADD COLUMN detail TEXT NOT NULL DEFAULT '';
+ALTER TABLE leads ADD COLUMN ua TEXT NOT NULL DEFAULT '';
+ALTER TABLE leads ADD COLUMN browser TEXT NOT NULL DEFAULT '';
+ALTER TABLE leads ADD COLUMN os TEXT NOT NULL DEFAULT '';
+ALTER TABLE leads ADD COLUMN device TEXT NOT NULL DEFAULT '';
+ALTER TABLE leads ADD COLUMN screen TEXT NOT NULL DEFAULT '';
+ALTER TABLE leads ADD COLUMN viewport TEXT NOT NULL DEFAULT '';
+ALTER TABLE leads ADD COLUMN tz TEXT NOT NULL DEFAULT '';

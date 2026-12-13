@@ -1,6 +1,6 @@
 import { turnstile } from '../_lib/turnstile.js';
 import { sendTelegram } from '../_lib/telegram.js';
-import { readCookies, whoAmI, DEVICE_COOKIE, netOf } from '../_lib/identity.js';
+import { readCookies, whoAmI, DEVICE_COOKIE, netOf, deviceOf } from '../_lib/identity.js';
 
 // POST /api/request — consultation request form (name, contact, LinkedIn link, a few words about the problem).
 // Lead journal (owner, 12 Dec 2026): every request is stored in D1 `leads` with who sent it (account, browser, visit history)
@@ -61,19 +61,21 @@ export async function onRequestPost({ request, env }) {
   const sid = /^[0-9a-f]{16}$/.test(String(b.s || '')) ? b.s : '';
   const hist = await history(env, did, who && who.aid, request.headers.get('cf-connecting-ip') || '');
   const [ip, city, region, asn, org] = netOf(request);
+  const dev = deviceOf(request, b.dv);
+  const devLine = `Device: ${dev[3]} · ${esc(dev[2])} · ${esc(dev[1])}${dev[4] ? ` · screen ${esc(dev[4])}` : ''}${dev[6] ? ` · ${esc(dev[6])}` : ''}.\n`;
   const whereLine = ip ? `Where: ${esc([city, region, request.cf && request.cf.country].filter(Boolean).join(', ') || '?')} · ${esc(org || '?')}${asn ? ` (AS${asn})` : ''} · IP ${esc(ip)}.\n` : '';
   const histLine = hist ? `History${hist.byIp ? ' (same IP, 30 days)' : ''}: visit ${hist.visits || 1}${hist.first ? `, first seen ${new Date(hist.first * 1000).toISOString().slice(0, 10)}` : ''}${hist.firstSrc ? ` (${esc(hist.firstSrc)})` : ''}, ${hist.pages} pages${hist.dna ? ', did Managerial DNA' : ''}${hist.leads ? `, ${hist.leads} earlier request(s)` : ''}.` : 'History: unknown (no visitor cookie).';
   let leadId = null;
   if (env.DB) {
     try {
-      const r = await env.DB.prepare(`INSERT INTO leads (ts, source, env, lang, name, contact, li, msg, did, aid, sid, role, src, utm_source, utm_medium, utm_campaign, from_page, visits, first_ts, status, updated_ts, ip, city, region, asn, org)
-        VALUES (?, 'form', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, ?, ?) RETURNING id`).bind(
+      const r = await env.DB.prepare(`INSERT INTO leads (ts, source, env, lang, name, contact, li, msg, did, aid, sid, role, src, utm_source, utm_medium, utm_campaign, from_page, visits, first_ts, status, updated_ts, ip, city, region, asn, org, ua, browser, os, device, screen, viewport, tz)
+        VALUES (?, 'form', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`).bind(
         now, host === 'mykola.pp.ua' ? 'prod' : 'preview', lang, name, contact, li, msg, did, who ? who.aid : '', sid, role,
-        clip(t.r, 100), clip(t.s, 60), clip(t.m, 60), clip(t.c, 60), from, hist ? hist.visits : 0, hist ? hist.first * 1000 : null, now, ...netOf(request)).first();
+        clip(t.r, 100), clip(t.s, 60), clip(t.m, 60), clip(t.c, 60), from, hist ? hist.visits : 0, hist ? hist.first * 1000 : null, now, ...netOf(request), ...dev).first();
       leadId = r ? r.id : null;
     } catch (e) { console.log('lead store failed', String((e && e.message) || e).slice(0, 160)); }
   }
-  const text = `${lines.join('\n')}\n\n${esc(msg)}\n\n<i>${leadId ? `Lead #${leadId}${role ? ` (${role})` : ''}. ` : ''}${histLine}\n${whereLine}Source: ${esc(src)}.${from ? ` From page: ${esc(from)}.` : ''} Reply within 1-2 working days: payment link + time slots (or a question / the free intro call).</i>`;
+  const text = `${lines.join('\n')}\n\n${esc(msg)}\n\n<i>${leadId ? `Lead #${leadId}${role ? ` (${role})` : ''}. ` : ''}${histLine}\n${whereLine}${devLine}Source: ${esc(src)}.${from ? ` From page: ${esc(from)}.` : ''} Reply within 1-2 working days: payment link + time slots (or a question / the free intro call).</i>`;
 
   const sent = await sendTelegram(env, { kind: 'request', host, ref: leadId ? `lead ${leadId}` : '', text });
   if (leadId) { try { await env.DB.prepare('UPDATE leads SET tg_ok = ? WHERE id = ?').bind(sent ? 1 : 0, leadId).run(); } catch (e) { /* the log row already says it */ } }

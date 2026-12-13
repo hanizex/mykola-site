@@ -97,10 +97,10 @@ async function run(env, event) {
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Sofia', hour: '2-digit', hourCycle: 'h23' }).format(new Date(event.scheduledTime)));
   if (!manual && hour !== 9) return; // the other DST trigger: skip
 
-  // Statistics are kept forever (owner, 13 Dec 2026: year-to-year comparisons). Only the IP address is shortened after
-  // 25 months (IPv4: last number -> 0; IPv6: first 4 groups + ::); city, region and network stay. Leads keep their
+  // Statistics are kept forever (owner, 13 Dec 2026: year-to-year comparisons). Only the IP address is shortened after 36 months (owner, 13 Dec 2026)
+  // (IPv4: last number -> 0; IPv6: first 4 groups + ::); city, region and network stay. Leads keep their
   // contacts (deleted only on the person's request, by hand).
-  try { await shortenIps(env.DB, 'events', Math.floor(Date.now() / 1000) - 760 * DAY); await shortenIps(env.DB, 'leads', Date.now() - 760 * DAY * 1000); }
+  try { await shortenIps(env.DB, 'events', Math.floor(Date.now() / 1000) - 1096 * DAY); await shortenIps(env.DB, 'leads', Date.now() - 1096 * DAY * 1000); }
   catch (e) { console.log('digest: IP shortening failed', String((e && e.message) || e).slice(0, 120)); }
   const text = await buildReport(env.DB, event.scheduledTime || Date.now());
   if (env.DRY_RUN) { console.log(text); return; }

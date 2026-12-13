@@ -98,8 +98,30 @@ export async function linkDevice(env, did, who, t) {
 }
 
 // Network facts of a request (owner, 13 Dec 2026: "maximum statistics": full IP, city, region, network on every event and
-// request). Order matches the columns ip, city, region, asn, org. The IP is shortened after 25 months by the digest.
+// request). Order matches the columns ip, city, region, asn, org. The IP is shortened after 36 months by the digest.
 export function netOf(request) {
   const cf = request.cf || {}, c = (v, n) => String(v == null ? '' : v).slice(0, n);
   return [c(request.headers.get('cf-connecting-ip'), 45), c(cf.city, 80), c(cf.region, 80), Number(cf.asn) || 0, c(cf.asOrganization, 120)];
+}
+
+// Device facts (owner, 13 Dec 2026: "if someone hits an error, we know: laptop, phone or a big monitor, which browser").
+// From the User-Agent (browser, OS, device type) and from the page (dv: screen "1920x1080@2", viewport "1280x720",
+// IANA time zone). Order matches the columns ua, browser, os, device, screen, viewport, tz.
+export function deviceOf(request, dv) {
+  const ua = String(request.headers.get('user-agent') || '');
+  const m = (re) => { const x = ua.match(re); return x ? x[1] : ''; };
+  const v = (name, re) => { const x = m(re); return x ? `${name} ${x.split('.')[0]}` : ''; };
+  const browser = v('Edge', /Edg(?:A|iOS)?\/([\d.]+)/) || v('Opera', /OPR\/([\d.]+)/) || v('Samsung Internet', /SamsungBrowser\/([\d.]+)/)
+    || v('Yandex', /YaBrowser\/([\d.]+)/) || v('Firefox', /(?:Firefox|FxiOS)\/([\d.]+)/) || v('Chrome', /(?:Chrome|CriOS)\/([\d.]+)/)
+    || (/Safari\//.test(ua) ? v('Safari', /Version\/([\d.]+)/) || 'Safari' : '') || 'other';
+  const os = /Windows NT 10/.test(ua) ? 'Windows 10/11' : /Windows/.test(ua) ? 'Windows'
+    : m(/Android ([\d.]+)/) ? `Android ${m(/Android ([\d.]+)/).split('.')[0]}`
+    : /iPad/.test(ua) ? `iPadOS ${m(/OS (\d+)_/)}`.trim() : /iPhone/.test(ua) ? `iOS ${m(/OS (\d+)_/)}`.trim()
+    : /Mac OS X/.test(ua) ? 'macOS' : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : 'other';
+  const chMobile = request.headers.get('sec-ch-ua-mobile');
+  const device = /iPad|Tablet/.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua)) ? 'tablet'
+    : chMobile === '?1' || /Mobi|iPhone|Android/.test(ua) ? 'mobile' : 'desktop';
+  const d = dv && typeof dv === 'object' ? dv : {};
+  const f = (x, re, n) => (typeof x === 'string' && re.test(x) ? x.slice(0, n) : '');
+  return [ua.slice(0, 300), browser, os, device, f(d.sc, /^\d{2,5}x\d{2,5}(@[\d.]{1,5})?$/, 24), f(d.vp, /^\d{2,5}x\d{2,5}$/, 16), f(d.tz, /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/, 40)];
 }
