@@ -96,3 +96,10 @@ export async function linkDevice(env, did, who, t) {
       ON CONFLICT (did, aid) DO UPDATE SET last_ts = excluded.last_ts, role = excluded.role`).bind(did, who.aid, who.role, t, t).run();
   } catch (e) { console.log('device link failed', String((e && e.message) || e).slice(0, 120)); }
 }
+
+// Network facts of a request (owner, 13 Dec 2026: "maximum statistics": full IP, city, region, network on every event and
+// request). Order matches the columns ip, city, region, asn, org. The IP is shortened after 25 months by the digest.
+export function netOf(request) {
+  const cf = request.cf || {}, c = (v, n) => String(v == null ? '' : v).slice(0, n);
+  return [c(request.headers.get('cf-connecting-ip'), 45), c(cf.city, 80), c(cf.region, 80), Number(cf.asn) || 0, c(cf.asOrganization, 120)];
+}

@@ -84,18 +84,24 @@ export async function buildReport(db, nowMs) {
   ].join('\n');
 }
 
+// IPv4 in one statement; IPv6 in batches of 500 (a weekly run catches up quickly, with few writes).
+export const shortIp = (ip) => (ip.includes(':') ? ip.split(':').slice(0, 4).join(':') + '::' : ip.replace(/\.\d+$/, '.0'));
+async function shortenIps(db, table, before) {
+  await db.prepare(`UPDATE ${table} SET ip = rtrim(ip, '0123456789') || '0' WHERE ts < ? AND ip LIKE '%.%' AND ip NOT LIKE '%:%' AND ip NOT LIKE '%.0'`).bind(before).run();
+  const { results } = await db.prepare(`SELECT rowid AS r, ip FROM ${table} WHERE ts < ? AND ip LIKE '%:%' AND ip NOT LIKE '%::' LIMIT 500`).bind(before).all();
+  if (results.length) await db.batch(results.map((x) => db.prepare(`UPDATE ${table} SET ip = ? WHERE rowid = ?`).bind(shortIp(x.ip), x.r)));
+}
+
 async function run(env, event) {
   const manual = event.cron === 'manual';
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Sofia', hour: '2-digit', hourCycle: 'h23' }).format(new Date(event.scheduledTime)));
   if (!manual && hour !== 9) return; // the other DST trigger: skip
 
-  // Privacy page: requests are kept up to 12 months. Personal fields go; status, amount and source stay for CAC / LTV.
-  try {
-    await env.DB.prepare(`UPDATE leads SET name = '', contact = '', li = '', msg = '', anonymized_ts = ? WHERE anonymized_ts IS NULL AND ts < ?`)
-      .bind(Date.now(), Date.now() - 365 * DAY * 1000).run();
-  } catch (e) { console.log('digest: lead clean-up failed', String((e && e.message) || e).slice(0, 120)); }
-  try { await env.DB.prepare('DELETE FROM events WHERE ts < ?').bind(Math.floor(Date.now() / 1000) - 395 * DAY).run(); }   // events: 13 months
-  catch (e) { console.log('digest: event clean-up failed', String((e && e.message) || e).slice(0, 120)); }
+  // Statistics are kept forever (owner, 13 Dec 2026: year-to-year comparisons). Only the IP address is shortened after
+  // 25 months (IPv4: last number -> 0; IPv6: first 4 groups + ::); city, region and network stay. Leads keep their
+  // contacts (deleted only on the person's request, by hand).
+  try { await shortenIps(env.DB, 'events', Math.floor(Date.now() / 1000) - 760 * DAY); await shortenIps(env.DB, 'leads', Date.now() - 760 * DAY * 1000); }
+  catch (e) { console.log('digest: IP shortening failed', String((e && e.message) || e).slice(0, 120)); }
   const text = await buildReport(env.DB, event.scheduledTime || Date.now());
   if (env.DRY_RUN) { console.log(text); return; }
   const ok = await sendTelegram(env, { kind: 'digest', host: 'mykola-digest', text }); // logged in notify_log

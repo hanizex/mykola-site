@@ -2,7 +2,7 @@
 // vid: daily-rotating hash (always). did / aid / sid / role: who this is (see _lib/identity.js): the browser's own visitor
 // cookie (only with consent where the law asks), the signed-in account, the tab session, owner/tester marks.
 // env: 'prod' for mykola.pp.ua, 'preview' for pages.dev hosts (testers' runs are kept, never counted as visitors).
-import { deviceAllowed, deviceId, whoAmI, linkDevice } from '../_lib/identity.js';
+import { deviceAllowed, deviceId, whoAmI, linkDevice, netOf } from '../_lib/identity.js';
 
 const ALLOWED = new Set(['page_view', 'scroll_50', 'cta_click', 'repo_click', 'book_open', 'channel_click', 'project_click', 'cv_download', 'cv_contact', 'intro_click', 'request_sent', 'challenge_click', 'challenge_start', 'challenge_done']);
 const AI = ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com', 'claude.ai', 'you.com', 'phind.com'];
@@ -63,7 +63,8 @@ export async function onRequestPost({ request, env }) {
     row = [
       Math.floor(now.getTime() / 1000), day, b.n, path, vid, qa ? qa : src, qa ? 'qa' : classify(src),
       clip(t.s, 60), clip(t.m, 60), clip(t.c, 60), clip(b.l, 8),
-      cc, clip(b.o, 40), did, who ? who.aid : '', sid, role, host === 'mykola.pp.ua' ? 'prod' : 'preview'
+      cc, clip(b.o, 40), did, who ? who.aid : '', sid, role, host === 'mykola.pp.ua' ? 'prod' : 'preview',
+      ...netOf(request)
     ];
   } catch (e) {
     return done(); // malformed input is ignored quietly
@@ -73,7 +74,7 @@ export async function onRequestPost({ request, env }) {
   // the logs and in the zone's 5xx counts.
   try {
     await env.DB.prepare(
-      'INSERT INTO events (ts, day, name, path, vid, src, src_type, utm_source, utm_medium, utm_campaign, lang, cc, order_id, did, aid, sid, role, env) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+      'INSERT INTO events (ts, day, name, path, vid, src, src_type, utm_source, utm_medium, utm_campaign, lang, cc, order_id, did, aid, sid, role, env, ip, city, region, asn, org) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
     ).bind(...row).run();
   } catch (e) {
     console.error('event write failed:', String(e && e.message || e).slice(0, 200));
