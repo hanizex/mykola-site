@@ -97,6 +97,8 @@
   function journey(method, path, body, r) {
     const send = window.__send; if (!send || !r) return;
     const ok = r.status === 200, d = r.data || {};
+    if (path === '/visitor') return send(ok ? 'challenge_gate' : 'challenge_fail', { e: ok ? 'gate ok' : `gate ${r.status} ${d.error || d.detail || ''}`.trimEnd().slice(0, 300) });
+    if (path === '/me' && !ok) return send('challenge_fail', { e: `me ${r.status} ${d.error || ''}`.trimEnd().slice(0, 300) });
     const m = path.match(/^\/attempts(?:\/([0-9a-f-]{8,64})(\/[a-z]+)?)?(?:\?|$)/); if (!m) return;
     const id = m[1] || d.attempt_id || '', step = m[2] || '', p = d.progress || {};
     const pr = () => (p.answered != null ? ` n=${p.answered}` : '') + (p.plan ? `/${p.plan}` : '');

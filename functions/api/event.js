@@ -5,7 +5,7 @@
 import { deviceAllowed, deviceId, whoAmI, linkDevice, netOf, deviceOf } from '../_lib/identity.js';
 
 const ALLOWED = new Set(['page_view', 'scroll_50', 'cta_click', 'repo_click', 'book_open', 'channel_click', 'project_click', 'cv_download', 'cv_contact', 'intro_click', 'request_sent', 'challenge_click', 'challenge_start', 'challenge_done', 'js_error',
-  'challenge_open', 'challenge_icebreaker', 'challenge_question', 'challenge_answer', 'challenge_pause', 'challenge_resume', 'challenge_planned_end', 'challenge_report', 'challenge_fail']);
+  'challenge_open', 'challenge_icebreaker', 'challenge_question', 'challenge_answer', 'challenge_pause', 'challenge_resume', 'challenge_planned_end', 'challenge_report', 'challenge_fail', 'challenge_gate']);
 const AI = ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com', 'claude.ai', 'you.com', 'phind.com'];
 const SEARCH = ['google.', 'bing.com', 'duckduckgo.com', 'yahoo.', 'ecosia.org', 'search.brave.com', 'yandex.'];
 const SOCIAL = ['t.me', 'telegram.org', 'linkedin.com', 'lnkd.in', 'facebook.com', 'x.com', 'twitter.com', 'instagram.com', 'youtube.com'];

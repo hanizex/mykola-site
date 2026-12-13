@@ -96,6 +96,7 @@ for (const p of list) {
     console.log(`  attempt ${id.slice(0, 8)} · ${x.plan || '?'} · ${x.answers ?? '?'}${plan ? '/' + plan : ''} answers · ${x.status || '?'}${x.synthetic ? ' (test)' : ''} · ${where}`);
     for (const s of fails) console.log(`    ✖ ${t(s.ts)} ${s.detail.replace(/^a=\S+ /, '')}`);
   }
+  for (const e of p.ev.filter((e) => e.name === 'challenge_fail' && !/^a=/.test(e.detail || ''))) console.log(`  ✖ ${t(e.ts)} before the attempt: ${e.detail} (bot check or server)`);
   for (const e of p.ev.filter((e) => e.name === 'js_error')) console.log(`  ✖ js error ${t(e.ts)} on ${e.path}: ${e.detail}`);
 }
 console.log(`\nFunnel: ${funnel.people} people · ${funnel.express} opened Express · ${funnel.started} started · ${funnel.answered1} answered ≥1 · ${funnel.half} past half · ${funnel.done} finished · ${funnel.report} opened the report`);
