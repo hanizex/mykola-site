@@ -1,0 +1,515 @@
+{
+  "_note": "All 17 Framework v1.0 archetypes (Management_DNA express-framework.json). A page is built only for an archetype with its own <slug>.json in this folder. Core aspects drive the DNA mini-profile; the friction archetype's domain is the pressure blind spot. Ukrainian names of archetypes without a page are drafts until their copy is approved.",
+  "archetypes": [
+    {
+      "id": "AR.01",
+      "slug": "strategic-architect",
+      "name": {
+        "en": "Strategic Architect",
+        "uk": "Стратегічний архітектор"
+      },
+      "domain": {
+        "id": "SM",
+        "en": "Strategic Thinking",
+        "uk": "Стратегічне мислення"
+      },
+      "aspects": [
+        {
+          "id": "SM.04",
+          "en": "Strategic Alignment",
+          "uk": "Стратегічна узгодженість"
+        },
+        {
+          "id": "SM.05",
+          "en": "Strategic Prioritization & Portfolio Management",
+          "uk": "Пріоритизація і портфель"
+        },
+        {
+          "id": "SM.07",
+          "en": "Strategy Execution",
+          "uk": "Втілення стратегії"
+        }
+      ]
+    },
+    {
+      "id": "AR.02",
+      "slug": "business-navigator",
+      "name": {
+        "en": "Business Navigator",
+        "uk": "Бізнес-навігатор"
+      },
+      "domain": {
+        "id": "FCM",
+        "en": "Financial & Commercial Sense",
+        "uk": "Фінанси та комерція"
+      },
+      "aspects": [
+        {
+          "id": "FCM.05",
+          "en": "Investment Appraisal",
+          "uk": null
+        },
+        {
+          "id": "FCM.06",
+          "en": "Profitability & Unit Economics",
+          "uk": null
+        },
+        {
+          "id": "FCM.08",
+          "en": "Commercial Models & Pricing",
+          "uk": null
+        }
+      ]
+    },
+    {
+      "id": "AR.03",
+      "slug": "value-creator",
+      "name": {
+        "en": "Value Creator",
+        "uk": "Творець цінності"
+      },
+      "domain": {
+        "id": "PVM",
+        "en": "Product & Value Creation",
+        "uk": "Продукт і цінність"
+      },
+      "aspects": [
+        {
+          "id": "PVM.04",
+          "en": "Product Discovery",
+          "uk": null
+        },
+        {
+          "id": "PVM.05",
+          "en": "Value Proposition & Solution Fit",
+          "uk": null
+        },
+        {
+          "id": "PVM.07",
+          "en": "Product Prioritization",
+          "uk": null
+        }
+      ]
+    },
+    {
+      "id": "AR.04",
+      "slug": "master-planner",
+      "name": {
+        "en": "Master Planner",
+        "uk": "Майстер планування"
+      },
+      "domain": {
+        "id": "PRM",
+        "en": "Planning & Organization",
+        "uk": "Планування і ресурси"
+      },
+      "aspects": [
+        {
+          "id": "PRM.03",
+          "en": "Estimation",
+          "uk": null
+        },
+        {
+          "id": "PRM.04",
+          "en": "Scheduling",
+          "uk": null
+        },
+        {
+          "id": "PRM.11",
+          "en": "Integrated Planning & Baselines",
+          "uk": null
+        }
+      ]
+    },
+    {
+      "id": "AR.05",
+      "slug": "delivery-orchestrator",
+      "name": {
+        "en": "Delivery Orchestrator",
+        "uk": "Оркестратор делівері"
+      },
+      "domain": {
+        "id": "EDM",
+        "en": "Getting Things Done",
+        "uk": "Виконання і поставка"
+      },
+      "aspects": [
+        {
+          "id": "EDM.02",
+          "en": "Execution Coordination",
+          "uk": "Координація виконання"
+        },
+        {
+          "id": "EDM.04",
+          "en": "Delivery Predictability",
+          "uk": "Передбачуваність поставки"
+        },
+        {
+          "id": "EDM.07",
+          "en": "Multi-team & Program Delivery",
+          "uk": "Мультикомандні програми"
+        }
+      ]
+    },
+    {
+      "id": "AR.06",
+      "slug": "efficiency-architect",
+      "name": {
+        "en": "Efficiency Architect",
+        "uk": "Архітектор ефективності"
+      },
+      "domain": {
+        "id": "POM",
+        "en": "Process & Operations",
+        "uk": "Процеси та операції"
+      },
+      "aspects": [
+        {
+          "id": "POM.04",
+          "en": "Process Performance Analysis",
+          "uk": null
+        },
+        {
+          "id": "POM.05",
+          "en": "Lean & Waste Elimination",
+          "uk": null
+        },
+        {
+          "id": "POM.06",
+          "en": "Flow & Bottleneck Management",
+          "uk": null
+        }
+      ]
+    },
+    {
+      "id": "AR.07",
+      "slug": "quality-guardian",
+      "name": {
+        "en": "Quality Guardian",
+        "uk": "Вартовий якості"
+      },
+      "domain": {
+        "id": "QM",
+        "en": "Quality & Standards",
+        "uk": "Якість і стандарти"
+      },
+      "aspects": [
+        {
+          "id": "QM.04",
+          "en": "Quality Assurance",
+          "uk": null
+        },
+        {
+          "id": "QM.05",
+          "en": "Quality Control",
+          "uk": null
+        },
+        {
+          "id": "QM.11",
+          "en": "Quality Integration into Delivery",
+          "uk": null
+        }
+      ]
+    },
+    {
+      "id": "AR.08",
+      "slug": "risk-navigator",
+      "name": {
+        "en": "Risk Navigator",
+        "uk": "Навігатор ризиків"
+      },
+      "domain": {
+        "id": "RIM",
+        "en": "Risk & Problem Solving",
+        "uk": "Ризики та вирішення проблем"
+      },
+      "aspects": [
+        {
+          "id": "RIM.02",
+          "en": "Risk Identification",
+          "uk": null
+        },
+        {
+          "id": "RIM.03",
+          "en": "Qualitative Risk Analysis",
+          "uk": null
+        },
+        {
+          "id": "RIM.05",
+          "en": "Risk Response Planning",
+          "uk": null
+        }
+      ]
+    },
+    {
+      "id": "AR.09",
+      "slug": "team-builder",
+      "name": {
+        "en": "Team Builder",
+        "uk": "Творець команди"
+      },
+      "domain": {
+        "id": "PTM",
+        "en": "People & Teamwork",
+        "uk": "Люди та командна робота"
+      },
+      "aspects": [
+        {
+          "id": "PTM.05",
+          "en": "Motivation & Engagement",
+          "uk": "Мотивація і залученість"
+        },
+        {
+          "id": "PTM.06",
+          "en": "Delegation & Empowerment",
+          "uk": "Делегування і самостійність"
+        },
+        {
+          "id": "PTM.09",
+          "en": "Professional Development",
+          "uk": "Професійний розвиток"
+        }
+      ]
+    },
+    {
+      "id": "AR.10",
+      "slug": "relationship-architect",
+      "name": {
+        "en": "Relationship Architect",
+        "uk": "Архітектор стосунків"
+      },
+      "domain": {
+        "id": "STM",
+        "en": "Working with Stakeholders",
+        "uk": "Робота зі стейкхолдерами"
+      },
+      "aspects": [
+        {
+          "id": "STM.04",
+          "en": "Expectation Management",
+          "uk": null
+        },
+        {
+          "id": "STM.05",
+          "en": "Relationship Management",
+          "uk": null
+        },
+        {
+          "id": "STM.07",
+          "en": "Customer Success & Adoption",
+          "uk": null
+        }
+      ]
+    },
+    {
+      "id": "AR.11",
+      "slug": "bridge-builder",
+      "name": {
+        "en": "Bridge Builder",
+        "uk": "Будівничий мостів"
+      },
+      "domain": {
+        "id": "CN",
+        "en": "Communication & Negotiation",
+        "uk": "Комунікація та переговори"
+      },
+      "aspects": [
+        {
+          "id": "CN.03",
+          "en": "Active Listening & Understanding",
+          "uk": null
+        },
+        {
+          "id": "CN.08",
+          "en": "Conflict Resolution",
+          "uk": null
+        },
+        {
+          "id": "CN.10",
+          "en": "Negotiation & Agreement",
+          "uk": null
+        }
+      ]
+    },
+    {
+      "id": "AR.12",
+      "slug": "governance-architect",
+      "name": {
+        "en": "Governance Architect",
+        "uk": "Архітектор управління"
+      },
+      "domain": {
+        "id": "GEC",
+        "en": "Governance & Integrity",
+        "uk": "Управління та етика"
+      },
+      "aspects": [
+        {
+          "id": "GEC.02",
+          "en": "Roles & Decision Rights",
+          "uk": null
+        },
+        {
+          "id": "GEC.03",
+          "en": "Policies & Internal Controls",
+          "uk": null
+        },
+        {
+          "id": "GEC.12",
+          "en": "Proportional Governance & Tailoring",
+          "uk": null
+        }
+      ]
+    },
+    {
+      "id": "AR.13",
+      "slug": "transformation-catalyst",
+      "name": {
+        "en": "Transformation Catalyst",
+        "uk": "Каталізатор трансформацій"
+      },
+      "domain": {
+        "id": "CTM",
+        "en": "Navigating Change",
+        "uk": "Управління змінами"
+      },
+      "aspects": [
+        {
+          "id": "CTM.03",
+          "en": "Change Impact & Readiness",
+          "uk": null
+        },
+        {
+          "id": "CTM.08",
+          "en": "Adoption & Capability Development",
+          "uk": null
+        },
+        {
+          "id": "CTM.09",
+          "en": "Transformation Execution",
+          "uk": null
+        }
+      ]
+    },
+    {
+      "id": "AR.14",
+      "slug": "evidence-navigator",
+      "name": {
+        "en": "Evidence Navigator",
+        "uk": "Навігатор доказів"
+      },
+      "domain": {
+        "id": "MEL",
+        "en": "Data & Learning",
+        "uk": "Дані та навчання"
+      },
+      "aspects": [
+        {
+          "id": "MEL.05",
+          "en": "Data Quality & Reliability",
+          "uk": null
+        },
+        {
+          "id": "MEL.06",
+          "en": "Statistical & Analytical Literacy",
+          "uk": null
+        },
+        {
+          "id": "MEL.12",
+          "en": "Evidence-based Decision Making",
+          "uk": null
+        }
+      ]
+    },
+    {
+      "id": "AR.15",
+      "slug": "technology-strategist",
+      "name": {
+        "en": "Technology Strategist",
+        "uk": "Технологічний стратег"
+      },
+      "domain": {
+        "id": "TM",
+        "en": "Technology Decisions",
+        "uk": "Технологічні рішення"
+      },
+      "aspects": [
+        {
+          "id": "TM.03",
+          "en": "Software & Solution Architecture",
+          "uk": null
+        },
+        {
+          "id": "TM.12",
+          "en": "Technology Selection & Economics",
+          "uk": null
+        },
+        {
+          "id": "TM.13",
+          "en": "Engineering Management & Collaboration",
+          "uk": null
+        }
+      ]
+    },
+    {
+      "id": "AR.16",
+      "slug": "ai-architect",
+      "name": {
+        "en": "AI Architect",
+        "uk": "ШІ-архітектор"
+      },
+      "domain": {
+        "id": "AIM",
+        "en": "AI & Automation",
+        "uk": "ШІ та автоматизація"
+      },
+      "aspects": [
+        {
+          "id": "AIM.02",
+          "en": "AI Opportunity Identification",
+          "uk": "Пошук можливостей для ШІ"
+        },
+        {
+          "id": "AIM.05",
+          "en": "AI-driven Management",
+          "uk": "Управління з ШІ"
+        },
+        {
+          "id": "AIM.10",
+          "en": "AI Output Evaluation & Quality Control",
+          "uk": "Перевірка якості результатів ШІ"
+        }
+      ]
+    },
+    {
+      "id": "AR.17",
+      "slug": "innovation-pioneer",
+      "name": {
+        "en": "Innovation Pioneer",
+        "uk": "Піонер інновацій"
+      },
+      "domain": {
+        "id": "IE",
+        "en": "Innovation & Experimentation",
+        "uk": "Інновації та експерименти"
+      },
+      "aspects": [
+        {
+          "id": "IE.02",
+          "en": "Ideation & Creative Problem Solving",
+          "uk": null
+        },
+        {
+          "id": "IE.04",
+          "en": "Experiment Design",
+          "uk": null
+        },
+        {
+          "id": "IE.06",
+          "en": "Experiment Analysis & Learning",
+          "uk": null
+        }
+      ]
+    }
+  ]
+}

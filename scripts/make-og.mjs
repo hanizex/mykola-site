@@ -1,6 +1,6 @@
 // Makes the 1200x630 social preview cards (public/assets/og/*.png) with headless Chrome.
 // One card per page: titles and descriptions are read from the built HTML, so run it after `npm run build`.
-//   npm run build && npm run og
+//   npm run build && npm run og      (only some cards: node scripts/make-og.mjs --only archetypes)
 // Commit the PNGs; re-run only when titles or descriptions change.
 import http from 'node:http';
 import { readFile, readdir, mkdir } from 'node:fs/promises';
@@ -57,7 +57,18 @@ async function pages() {
       if (d.isDirectory() && existsSync(join(PUB, base, d.name, 'index.html'))) list.push([`/${base}/${d.name}/`, `${base}/${d.name}/index.html`]);
     }
   }
+  // Archetype pages (scripts/build-archetypes.mjs): the hub gets a standard card, each archetype its quote poster.
+  const ARC = join(ROOT, 'content', 'archetypes');
+  const arcs = existsSync(ARC) ? (await readdir(ARC)).filter((f) => f.endsWith('.json') && !f.startsWith('_')).map((f) => JSON.parse(readFileSync(join(ARC, f), 'utf8'))) : [];
   const out = [];
+  if (arcs.length) {
+    out.push({ path: '/archetypes/', card: { kicker: 'Managerial DNA · archetypes', title: 'Managerial DNA archetypes', sub: 'How each archetype works in real tasks, behaves under pressure and handles a work dilemma.' } });
+    out.push({ path: '/uk/archetypes/', card: { kicker: 'Менеджерська ДНК · архетипи', title: 'Архетипи Менеджерської ДНК', sub: 'Як кожен архетип працює в реальних задачах, діє під тиском і розв\'язує робочу дилему.' } });
+    for (const a of arcs) for (const l of ['en', 'uk']) {
+      out.push({ path: `${l === 'uk' ? '/uk' : ''}/archetypes/${a.slug}/`, card: { poster: true, img: `/assets/archetypes/${a.slug}-dark.jpg`, accent: a.accent.dark, quote: a.quote[l], name: a.name[l],
+        pill: l === 'uk' ? 'МЕНЕДЖЕРСЬКА ДНК · АРХЕТИП' : 'MANAGERIAL DNA · ARCHETYPE', author: l === 'uk' ? 'Микола Калакуцький' : 'Mykola Kalakutskyi' } });
+    }
+  }
   for (const [path, file] of list) {
     const html = await readFile(join(PUB, file), 'utf8');
     const uk = path.startsWith('/uk/');
@@ -93,10 +104,26 @@ p{font-size:26px;line-height:1.38;color:${D.textSecondary};margin-top:22px}
 <div class="txt"><div class="k">${esc(c.kicker)}</div><h1>${esc(c.title)}</h1><p>${esc(c.sub)}</p></div>
 <div class="ph"></div><div class="u"><b>MYKOLA.PP.UA</b> // OBLIVION HUD</div></body></html>`;
 
-const cards = await pages();
+// Approved poster layout (Anty entry 71): portrait on the right, left 55% scrim, pill, quote, 64px accent bar + name, footer.
+const posterHtml = (c) => `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/assets/fonts/fonts.css"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;position:relative;overflow:hidden;background:#0a0d12 url(${c.img}) right center/cover no-repeat;font-family:${TOKENS.meta.fonts.sans};color:#f1f5f9}
+.s{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,13,18,.97) 0%,rgba(10,13,18,.92) 40%,rgba(10,13,18,.4) 56%,rgba(10,13,18,0) 68%)}
+.t{position:absolute;left:64px;top:56px;bottom:52px;width:600px;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.p{align-self:flex-start;font-family:${TOKENS.meta.fonts.mono};font-size:17px;letter-spacing:.12em;font-weight:700;color:${c.accent};border:2px solid ${c.accent};padding:7px 14px}
+q{quotes:none;font-family:${TOKENS.meta.fonts.display};font-weight:800;font-size:${c.quote && c.quote.length > 70 ? 38 : 48}px;line-height:1.18;letter-spacing:-.01em}
+.b{width:64px;height:5px;background:${c.accent}}
+h1{font-family:${TOKENS.meta.fonts.display};font-size:32px;color:${c.accent};font-weight:700}
+.f{position:absolute;left:64px;bottom:40px;font-family:${TOKENS.meta.fonts.mono};font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:#cbd5e1}
+</style></head><body><div class="s"></div><div class="t"><span class="p">${esc(c.pill || '')}</span><q>${esc(c.quote || '')}</q><span class="b"></span><h1>${esc(c.name || '')}</h1></div>
+<div class="f">${esc(c.author || '')} · mykola.pp.ua</div></body></html>`;
+
+const onlyAt = process.argv.indexOf('--only');
+const only = onlyAt > 0 ? process.argv[onlyAt + 1] : '';
+const cards = (await pages()).filter((c) => !only || c.path.includes(only));
 const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
-  if (u.pathname === '/__card') { res.writeHead(200, { 'content-type': TYPES['.html'] }); return res.end(cardHtml(JSON.parse(u.searchParams.get('c')))); }
+  if (u.pathname === '/__card') { res.writeHead(200, { 'content-type': TYPES['.html'] }); const c = JSON.parse(u.searchParams.get('c')); return res.end(c.poster ? posterHtml(c) : cardHtml(c)); }
   try { const buf = await readFile(join(PUB, decodeURIComponent(u.pathname))); res.writeHead(200, { 'content-type': TYPES[extname(u.pathname)] || 'application/octet-stream' }); res.end(buf); }
   catch { res.writeHead(404); res.end(); }
 });

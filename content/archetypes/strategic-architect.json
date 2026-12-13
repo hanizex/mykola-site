@@ -1,0 +1,125 @@
+{
+  "id": "AR.01",
+  "slug": "strategic-architect",
+  "date": "2026-12-13",
+  "name": {
+    "en": "Strategic Architect",
+    "uk": "Стратегічний архітектор"
+  },
+  "accent": {
+    "dark": "#5b9bf8",
+    "light": "#2563eb"
+  },
+  "ally": "delivery-orchestrator",
+  "friction": "business-navigator",
+  "quote": {
+    "uk": "Ви спочатку скажіть, яка нам з цього вигода!",
+    "en": "First tell me: what is the actual upside for us?"
+  },
+  "en": {
+    "title": "Strategic Architect - Managerial DNA Archetype | mykola.pp.ua",
+    "description": "How the Strategic Architect sets priorities, leads under pressure, and handles tough roadmap trade-offs. Check your Managerial DNA in 10 minutes.",
+    "real": "When six strong ideas sit in the backlog for next quarter, the Strategic Architect opens planning with one direct question: \"Which two will actually move our business numbers in six months, and which four are we deliberately deferring?\" They keep the full system in view so daily work moves toward the primary goal.",
+    "moves": [
+      {
+        "lead": "",
+        "text": "Decides what the team will drop before adding new work."
+      },
+      {
+        "lead": "",
+        "text": "Evaluates urgent client requests across both immediate revenue and 6-month product impact."
+      },
+      {
+        "lead": "",
+        "text": "Gives leads 2-3 clear decision rules so they can prioritize independently."
+      },
+      {
+        "lead": "",
+        "text": "Regularly checks assumptions against the market and adjusts course calmly and confidently."
+      }
+    ],
+    "where": [
+      "Growing or pivoting product companies.",
+      "Head of Product / Delivery Director / COO roles.",
+      "Budget-constrained portfolios with competing stakeholders."
+    ],
+    "normal": "Clear focus, shared understanding of why each major initiative matters, and aligned execution with fewer abrupt pivots.",
+    "pressure": "Cuts secondary tracks fast, pulls key stakeholders into a short sync, and rebuilds the roadmap around the single quarterly objective so every team hour counts.",
+    "dilemma": {
+      "q": "Your largest client offers +25% quarterly revenue for a custom module only they need, blocking half of engineering for 2 months.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Isolate it into a separate paid services track or decline to protect the core product roadmap.",
+          "who": "Strategic Architect",
+          "why": "Balances short-term revenue with long-term product trajectory."
+        },
+        {
+          "key": "B",
+          "text": "Take the contract now with tight scope, time buffer, and locked margin.",
+          "who": "Business Navigator",
+          "why": "Captures real demand now while protecting unit economics."
+        },
+        {
+          "key": "C",
+          "text": "Check with the team lead for a technical workaround that solves the client's core problem via a simpler, lower-cost path.",
+          "who": "Technology Strategist",
+          "why": "Finds a technical lever that removes the resource conflict."
+        }
+      ]
+    }
+  },
+  "uk": {
+    "title": "Стратегічний архітектор - архетип Менеджерської ДНК | mykola.pp.ua",
+    "description": "Як працює Стратегічний архітектор: пріоритизація, поведінка під тиском та робоча дилема. Перевірте свій архетип Менеджерської ДНК за 10 хв.",
+    "real": "Коли в беклозі лежать шість сильних ідей на наступний квартал, Стратегічний архітектор починає планування з одного прямого питання: \"Які дві з них реально змінять наші бізнес-показники через пів року, і які чотири ми свідомо відкладемо?\". Він тримає в голові всю систему і стежить, щоб щоденна робота вела до головної мети.",
+    "moves": [
+      {
+        "lead": "Перш ніж додавати нові задачі - визначає, від чого команда відмовиться.",
+        "text": "Тримає фокус на головному пріоритеті, щоб ресурс команди не розпорошувався."
+      },
+      {
+        "lead": "Оцінює термінові запити через призму наступних двох кварталів.",
+        "text": "Коли приходить нестандартне прохання від великого клієнта, рахує і швидку виручку, і вплив на архітектуру продукту."
+      },
+      {
+        "lead": "Дає команді прості правила для рішень.",
+        "text": "Формулює 2-3 чіткі критерії пріоритизації, за якими ліди приймають рішення самостійно."
+      },
+      {
+        "lead": "Вчасно оновлює план, коли змінюються вхідні дані.",
+        "text": "Регулярно звіряє гіпотези з ринком і коригує курс спокійно та впевнено."
+      }
+    ],
+    "where": [
+      "Продуктові компанії на етапі росту або зміни бізнес-моделі, де ціна неправильного фокусу вимірюється місяцями роботи.",
+      "Ролі Head of Product, Delivery Director, COO та фаундери, які переходять від ручного управління до системного масштабування.",
+      "Портфелі проєктів із обмеженим бюджетом і конкуруючими інтересами стейкхолдерів."
+    ],
+    "normal": "Ясний фокус, команда розуміє мету кожної великої ініціативи і працює узгоджено без зайвих розворотів.",
+    "pressure": "Швидко відсікає другорядні напрями, збирає ключових стейкхолдерів на коротку синхронізацію і перезібирає роудмап під головну ціль кварталу, щоб кожна година команди працювала на результат.",
+    "dilemma": {
+      "q": "Найбільший клієнт готовий заплатити +25% до квартального плану за кастомний модуль, який потрібен лише йому і забере половину ресурсу розробки на 2 місяці.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Винести кастом в окремий платний сервісний контур або відмовитись, щоб захистити базовий роудмап продукту.",
+          "who": "Стратегічний архітектор",
+          "why": "Тримає баланс між короткою виручкою і довгостроковою траєкторією продукту."
+        },
+        {
+          "key": "B",
+          "text": "Погодитись на контракт зараз із чітким скоупом, буфером по часу і зафіксованою маржею.",
+          "who": "Бізнес-навігатор",
+          "why": "Монетизує реальний попит тут і зараз, контролюючи економіку угоди."
+        },
+        {
+          "key": "C",
+          "text": "Перевірити з тімлідом можливість зробити воркераунд - закрити основну проблему клієнта простішим і доступнішим технічним шляхом за меншу ціну.",
+          "who": "Технологічний стратег",
+          "why": "Шукає технічний важіль, який знімає конфлікт ресурсів."
+        }
+      ]
+    }
+  }
+}

@@ -73,7 +73,13 @@ export async function buildReport(db, nowMs) {
   ).bind(t0, t1).all().catch(() => null);
   const shr = await db.prepare(
     `SELECT SUM(name='share_download_png') png, SUM(name='share_publish' AND detail NOT LIKE '% off') pub, SUM(name='share_copy_link') copy,
-     SUM(name='share_social') social, SUM(name='share_certificate') cert FROM events WHERE ${REAL} AND name LIKE 'share_%' AND ts >= ? AND ts < ?`
+     SUM(name='share_social') social, SUM(name='share_certificate') cert FROM events WHERE ${REAL} AND name LIKE 'share_%' AND COALESCE(detail,'') NOT LIKE 'archetype %' AND ts >= ? AND ts < ?`
+  ).bind(t0, t1).first().catch(() => null);
+  // Archetype SEO pages (Anty 68-71, from 13 Dec 2026): views, dilemma answers, shares and clicks on to Express.
+  const arc = await db.prepare(
+    `SELECT SUM(name='page_view') views, COUNT(DISTINCT CASE WHEN name='page_view' THEN sid END) people, SUM(name='archetype_dilemma' AND detail NOT LIKE '% changed') picks,
+     SUM(name IN ('share_copy_link','share_social')) shares, SUM(name='challenge_click') toExpress FROM events
+     WHERE ${REAL} AND path LIKE '%/archetypes/%' AND ts >= ? AND ts < ?`
   ).bind(t0, t1).first().catch(() => null);
 
   // Telegram delivery log (notify_log): how many messages to the owner went out this week and how many did not. Production
@@ -106,6 +112,7 @@ export async function buildReport(db, nowMs) {
     xp ? `Attempts: started ${xp.started}, finished ${xp.done}` + (xp.started ? ` (${Math.round((xp.done / xp.started) * 100)}%)` : '') : 'Attempts: ?',
     `Top sources by finishes: ${(xpSrc && xpSrc.results && xpSrc.results.length) ? xpSrc.results.map((r) => `${esc(r.k)} ${r.n}`).join(' · ') : 'none yet'}`,
     shr ? `Shares: PNG ${shr.png || 0}, public links ${shr.pub || 0}, copied links ${shr.copy || 0}, social ${shr.social || 0}, certificates ${shr.cert || 0}` : 'Shares: ?',
+    arc ? `Archetype pages: ${arc.views || 0} views (${arc.people || 0} people), dilemma answers ${arc.picks || 0}, shares ${arc.shares || 0}, on to Express ${arc.toExpress || 0}` : 'Archetype pages: ?',
     '',
     '<b>Top pages</b>',
     pages,

@@ -1,0 +1,125 @@
+{
+  "id": "AR.09",
+  "slug": "team-builder",
+  "date": "2026-12-13",
+  "name": {
+    "en": "Team Builder",
+    "uk": "Творець команди"
+  },
+  "accent": {
+    "dark": "#34d399",
+    "light": "#2f6b55"
+  },
+  "ally": "relationship-architect",
+  "friction": "delivery-orchestrator",
+  "quote": {
+    "uk": "Досягти синергії не складно. Ти спробуй її масштабувати!",
+    "en": "Building synergy is easy. Now try scaling it!"
+  },
+  "en": {
+    "title": "Team Builder - Managerial DNA Archetype | mykola.pp.ua",
+    "description": "How the Team Builder builds autonomous, effective teams in tech and business: core habits, focused control under pressure, and a real dilemma.",
+    "real": "When a key engineer starts disengaging in meetings and tension builds between two leads in work chats, the Team Builder spots it early and addresses it directly. They create an environment where people share problems openly and work smoothly and effectively without daily micromanagement.",
+    "moves": [
+      {
+        "lead": "",
+        "text": "Gives direct, fact-based feedback early while issues are small."
+      },
+      {
+        "lead": "",
+        "text": "Matches tasks to both career growth and workload."
+      },
+      {
+        "lead": "",
+        "text": "Builds autonomy with timely, pointed 1:1 questions while backing initiative and proactivity."
+      },
+      {
+        "lead": "",
+        "text": "Upholds high quality standards so team trust enables fixing mistakes at the system level while keeping commitments intact."
+      }
+    ],
+    "where": [
+      "Scaling engineering and product teams (5 to 30+ people) where keeping culture, pace, and people intact is critical.",
+      "Engineering Manager / Team Lead / Delivery Manager roles.",
+      "Long periods of change and uncertainty where teams need clear working rules."
+    ],
+    "normal": "Low attrition, high ownership, and teammates who pick up hard tasks and back each other up.",
+    "pressure": "Shields the team from external noise, rebalances workload across critical points, and maintains personal connection with each teammate to catch fatigue early and keep the team effective.",
+    "dilemma": {
+      "q": "Your strongest engineer ships the hardest tasks but consistently ignores colleagues' requests and feedback and breaks team agreements; two people hint they want to switch teams.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hold a direct 1:1 with clear behavioral expectations and a firm timeline for change, accepting the risk of losing this engineer.",
+          "who": "Team Builder",
+          "why": "Protects the health of the whole team and fair standards for everyone."
+        },
+        {
+          "key": "B",
+          "text": "Move them onto an autonomous R&D or architecture track to remove team friction while keeping their expertise.",
+          "who": "Delivery Orchestrator",
+          "why": "Resolves the conflict by restructuring the work."
+        },
+        {
+          "key": "C",
+          "text": "Set temporary working rules for the active release and schedule a formal review right after launch.",
+          "who": "Risk Navigator",
+          "why": "Protects the active release while locking a firm date for the structural fix."
+        }
+      ]
+    }
+  },
+  "uk": {
+    "title": "Творець команди - архетип Менеджерської ДНК | mykola.pp.ua",
+    "description": "Як Творець команди будує автономні сильні команди в ІТ і бізнесі: ключові звички, поведінка під тиском та робоча дилема.",
+    "real": "Коли ключовий інженер починає менше залучатися на зустрічах, а між двома лідами з'являється напруга в робочих чатах, Творець команди помічає це заздалегідь і проговорює напряму. Він створює середовище, де люди відкрито діляться проблемами і працюють злагоджено та ефективно без щоденного мікроконтролю.",
+    "moves": [
+      {
+        "lead": "Дає прямий фідбек вчасно.",
+        "text": "Проговорює складні моменти наодинці і по фактах, поки ситуацію легко виправити."
+      },
+      {
+        "lead": "Підбирає задачі з урахуванням росту і навантаження.",
+        "text": "Бачить, кому час дати складніше завдання, а кого варто розвантажити від рутини."
+      },
+      {
+        "lead": "Розвиває автономність команди.",
+        "text": "Ставить влучні та вчасні питання на 1:1 і підтримує ініціативність та проактивність лідів і інженерів."
+      },
+      {
+        "lead": "Дотримується високих стандартів якості.",
+        "text": "Довіра та підтримка команди дають можливість працювати над помилками на системному рівні, а домовленості зберігаються та дотримуються."
+      }
+    ],
+    "where": [
+      "Інженерні та продуктові команди у фазі росту (від 5 до 30+ людей), де критично зберегти культуру, темп і самих людей.",
+      "Ролі Engineering Manager, Team Lead, Delivery Manager із фокусом на утримання та розвиток сеньйорних спеціалістів.",
+      "Довгі періоди змін і невизначеності, де команді потрібна опора і зрозумілі правила роботи."
+    ],
+    "normal": "Низька плинність, висока ініціативність, люди самі підхоплюють складні задачі і підстраховують одне одного.",
+    "pressure": "Захищає команду від зайвого зовнішнього шуму, перерозподіляє навантаження по критичних точках і тримає персональний зв'язок з кожним, щоб вчасно зняти перевтому і зберегти боєздатність.",
+    "dilemma": {
+      "q": "Твій найсильніший технічний спеціаліст закриває найскладніші задачі, але систематично ігнорує прохання та зауваження колег і порушує командні домовленості. Двоє людей уже натякнули, що думають про перехід в іншу команду.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Провести пряму розмову 1:1 із чіткими очікуваннями щодо командної взаємодії та конкретним строком на зміни, приймаючи ризик втратити цього спеціаліста.",
+          "who": "Творець команди",
+          "why": "Захищає здоров'я всієї команди і прозорі правила для кожного."
+        },
+        {
+          "key": "B",
+          "text": "Виділити йому окремий автономний трек (R&D або архітектура), щоб зняти тертя в команді і зберегти його експертизу.",
+          "who": "Оркестратор делівері",
+          "why": "Вирішує конфлікт через зміну структури роботи."
+        },
+        {
+          "key": "C",
+          "text": "Домовитись про тимчасові правила на період поточного релізу і винести питання формату співпраці одразу після запуску.",
+          "who": "Навігатор ризиків",
+          "why": "Тримає під контролем поточний реліз, фіксуючи чітку дату для системного рішення."
+        }
+      ]
+    }
+  }
+}
