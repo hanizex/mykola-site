@@ -11,7 +11,7 @@
   const KEY = 'ga-consent';
   const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   const set = (v) => { try { localStorage.setItem(KEY, v); } catch (e) { /* ignore */ } };
-  const refused = navigator.doNotTrack === '1' || navigator.globalPrivacyControl;
+  const refused = false;   // Do Not Track / GPC no longer block the choice (owner, 13 Dec 2026): the visitor decides here
   function dropCookies() {
     const parts = location.hostname.split('.'), doms = [''];          // GA writes its cookie on a parent domain: clear every level
     for (let i = 0; i < parts.length - 1; i++) { const d = parts.slice(i).join('.'); doms.push(d, '.' + d); }

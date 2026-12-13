@@ -1,5 +1,5 @@
-/* Cookieless first-party analytics + gentle reveal. No cookies, no persistent IDs.
-   Honors Do Not Track and Global Privacy Control. */
+/* First-party analytics (visitor cookie mk_d with consent where required) + gentle reveal.
+   Do Not Track and GPC do not switch statistics off (owner, 13 Dec 2026). */
 (() => {
   'use strict';
 
@@ -118,7 +118,11 @@
     qa = localStorage.getItem('qa') || '';
     if (!QA_NAMES.includes(qa)) qa = '';
   } catch (e) { /* ignore */ }
-  if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+  // Do Not Track and Global Privacy Control no longer switch statistics off (owner, 13 Dec 2026: "we need maximum statistics
+  // about visitors"). The site's own events and Cloudflare Web Analytics (no cookies) run for everyone. GPC only changes one
+  // thing: outside the EU/EEA/UK/CH, where Google Analytics would load without a question, a GPC browser is asked first
+  // (US state laws treat GPC as an opt-out of sharing data with third parties).
+  const gpc = !!navigator.globalPrivacyControl;
   // Skip analytics/geo/beacon requests for search crawlers (avoids blocked /api/* and beacon errors in GSC URL Inspection).
   if (/bot|crawl|spider|googlebot|google-inspectiontool|bingbot|yandex|duckduckbot|baiduspider|slurp|facebot|lighthouse/i.test(navigator.userAgent || '')) return;
   // Preview and deployment URLs (QA, tests) send events too: the server marks them env 'preview', so testers' runs are kept
@@ -138,7 +142,7 @@
   const quiet = owner || qa || !prod;   // no third-party analytics for the owner, agents and previews
 
   // Cloudflare Web Analytics: free, cookieless, aggregate statistics (country, referrer, device, page speed).
-  // Reached only when Do Not Track and Global Privacy Control are off and this browser is not the owner's.
+  // Every visitor on production except the owner's browser and agents.
   // The token is a public site identifier, not a secret.
   if (!quiet) try {
     // The beacon reads its token from the data-cf-beacon attribute of its own (classic) script tag; with a module script or
@@ -153,7 +157,7 @@
   // Google Analytics 4. Visitors from the EU, the EEA, the UK and Switzerland are asked first (banner, Consent Mode starts
   // as denied); everywhere else it loads without a question (/api/geo decides, the answer is kept for the browser session).
   // Anyone can decline later with "Cookie settings" in the footer.
-  // Do Not Track, Global Privacy Control and the owner's browser never reach this point (they return above).
+  // A GPC browser is asked everywhere (see above). The owner's browser, agents and previews never load it (quiet).
   // The measurement IDs are public identifiers, not secrets. Two GA4 properties get every hit (owner, 9 Dec 2026): the
   // original one keeps its history, the new "Mykola.pp.ua" stream (G-F7F5KGERXE) starts collecting. One gtag.js serves both.
   const GA_IDS = ['G-2V8P5MMY2K', 'G-F7F5KGERXE'], CHOICE_KEY = 'ga-consent';
@@ -217,7 +221,7 @@
   }
   const choice = choiceGet();
   if (choice === 'granted') loadGa();
-  else if (choice !== 'denied' && !quiet) needConsent().then((ask) => { if (ask) showBar(); else loadGa(); });
+  else if (choice !== 'denied' && !quiet) needConsent().then((ask) => { if (ask || gpc) showBar(); else loadGa(); });
   const foot = document.querySelector('footer.site .wrap');
   if (foot) {
     foot.appendChild(document.createTextNode(' · '));

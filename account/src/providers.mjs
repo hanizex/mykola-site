@@ -41,7 +41,8 @@ export function googleProfile(idToken, clientId, nowSec = Math.floor(Date.now() 
   const part = String(idToken || '').split('.')[1];
   if (!part) return null;
   let c;
-  try { c = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))); } catch { return null; }
+  // atob gives one char per byte: decode the bytes as UTF-8, or Cyrillic names arrive garbled ("Ð¥Ð°Ð½...").
+  try { c = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(part.replace(/-/g, '+').replace(/_/g, '/')), (ch) => ch.charCodeAt(0)))); } catch { return null; }
   const issOk = c.iss === 'https://accounts.google.com' || c.iss === 'accounts.google.com';
   const audOk = c.aud === clientId || (Array.isArray(c.aud) && c.aud.includes(clientId));
   if (!(issOk && audOk && typeof c.exp === 'number' && c.exp > nowSec && typeof c.sub === 'string' && c.sub)) return null;

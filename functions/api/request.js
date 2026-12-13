@@ -57,7 +57,7 @@ export async function onRequestPost({ request, env }) {
   const dc = readCookies(request)[DEVICE_COOKIE] || '';
   const did = /^[0-9a-f]{32}$/.test(dc) ? dc : '';
   const who = await whoAmI(env, request);
-  const role = who && who.role ? who.role : ['claude', 'anty', 'che'].includes(b.qa) ? 'tester' : '';
+  const role = who && who.role ? who.role : ['claude', 'anty', 'che'].includes(b.qa) ? 'tester' : b.me === 1 ? 'owner' : '';
   const sid = /^[0-9a-f]{16}$/.test(String(b.s || '')) ? b.s : '';
   const hist = await history(env, did, who && who.aid);
   const histLine = hist ? `History: visit ${hist.visits || 1}${hist.first ? `, first seen ${new Date(hist.first * 1000).toISOString().slice(0, 10)}` : ''}${hist.firstSrc ? ` (${esc(hist.firstSrc)})` : ''}, ${hist.pages} pages${hist.dna ? ', did Managerial DNA' : ''}${hist.leads ? `, ${hist.leads} earlier request(s)` : ''}.` : 'History: unknown (no visitor cookie).';

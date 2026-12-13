@@ -26,6 +26,8 @@ test('Google: the id_token must come from Google, for this client, unexpired; on
   assert.equal(A.googleProfile(tok({ ...claims, email: 'Olena@Example.com', email_verified: true }), 'cid', now).email, 'olena@example.com');
   assert.equal(A.googleProfile(tok({ ...claims, email: 'olena@example.com', email_verified: false }), 'cid', now).email, null);
   assert.equal(A.googleProfile(tok({ ...claims, email: 'not an email', email_verified: true }), 'cid', now).email, null);
+  // Cyrillic names (UTF-8 in the token) arrive intact, not as 'Ð¥Ð°Ð½...' (owner's phone, 13 Dec 2026)
+  assert.equal(A.googleProfile(tok({ ...claims, name: 'Ханна Щасливий' }), 'cid', now).name, 'Ханна Щасливий');
   assert.equal(A.googleProfile(tok(claims), 'cid', now).email, null);
   assert.equal(u.searchParams.get('code_challenge_method'), 'S256');
 });
