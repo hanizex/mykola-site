@@ -76,12 +76,13 @@ export async function buildReport(db, nowMs) {
      SUM(name='share_social') social, SUM(name='share_certificate') cert FROM events WHERE ${REAL} AND name LIKE 'share_%' AND ts >= ? AND ts < ?`
   ).bind(t0, t1).first().catch(() => null);
 
-  // Telegram delivery log (notify_log): how many messages to the owner went out this week and how many did not
+  // Telegram delivery log (notify_log): how many messages to the owner went out this week and how many did not. Production
+  // only: previews have no Telegram secrets on purpose (tests never message the owner), so their rows are not failures.
   const tg = await db.prepare(
-    `SELECT COALESCE(SUM(ok),0) sent, COUNT(*)-COALESCE(SUM(ok),0) failed FROM notify_log WHERE ts>=? AND ts<?`
+    `SELECT COALESCE(SUM(ok),0) sent, COUNT(*)-COALESCE(SUM(ok),0) failed FROM notify_log WHERE host NOT LIKE '%.pages.dev' AND ts>=? AND ts<?`
   ).bind(t0 * 1000, t1 * 1000).first().catch(() => null);
   const lastFail = tg && tg.failed ? await db.prepare(
-    `SELECT kind, status, note FROM notify_log WHERE ok=0 AND ts>=? AND ts<? ORDER BY ts DESC LIMIT 1`
+    `SELECT kind, status, note FROM notify_log WHERE ok=0 AND host NOT LIKE '%.pages.dev' AND ts>=? AND ts<? ORDER BY ts DESC LIMIT 1`
   ).bind(t0 * 1000, t1 * 1000).first() : null;
 
   const src = (bySrc.results || []).map((r) => `${r.src_type} ${r.n}`).join(' · ') || 'no data';
