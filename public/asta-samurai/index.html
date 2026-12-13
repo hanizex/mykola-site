@@ -48,17 +48,21 @@ a.asta-cta:hover{background:#a5f6ff!important}
 .asta-foot{padding:1rem 0 1.5rem;border-top:1px solid var(--sa-line);color:var(--sa-muted);font-size:.9rem}
 .asta-foot a{color:var(--sa-blue)!important}
 @media(max-width:720px){.asta-grid,.asta-note{grid-template-columns:1fr}.asta-grid h1{max-width:16ch}.asta-frame{width:min(100%,31rem)}a.asta-cta{width:min(100%,24rem)}}
+.cc-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:rgba(18,22,31,.97);border-top:1px solid rgba(226,232,240,.18);box-shadow:0 -12px 32px -12px rgba(0,0,0,.7);color:#e2e8f0}
+.cc-t{flex:1 1 420px;min-width:0;max-width:780px}.cc-t b{display:block;color:#f8fafc;margin-bottom:4px}.cc-t p{margin:0;font-size:.9rem;line-height:1.5}.cc-t a{color:#38bdf8}
+.cc-b{display:flex;gap:10px;flex:0 0 auto}.cc-b button{padding:10px 20px;border-radius:10px;border:1px solid rgba(226,232,240,.4);background:transparent;color:#e2e8f0;font:inherit;font-weight:600;cursor:pointer}
+.cc-b button:hover{background:rgba(59,130,246,.12);border-color:#38bdf8}.cc-b button:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
 </style>
 </head>
 <body class="asta-landing">
 <a class="asta-skip" href="#main">Перейти до змісту</a>
-<header class="asta-box asta-head"><a class="asta-brand" href="https://mykola.pp.ua/uk/">MYKOLA<span>.SYS</span></a><span class="asta-kicker">Менеджерська ДНК / Експрес-24</span></header>
+<header class="asta-box asta-head"><a class="asta-brand" href="/uk/">MYKOLA<span>.SYS</span></a><span class="asta-kicker">Менеджерська ДНК / Експрес-24</span></header>
 <main id="main" class="asta-box">
 <section class="asta-grid" aria-labelledby="asta-title">
 <div><p class="asta-label">Для учасників «Шляху Самурая»</p>
 <h1 id="asta-title">Як ви дієте, коли <span>план змінюється?</span></h1>
 <p class="asta-lead">Пройдіть Експрес-24 «Менеджерської ДНК». У практичних ситуаціях ви вирішуєте, що робити далі. Після проходження отримаєте приватний звіт: що у вас уже добре виходить і що варто розвивати.</p>
-<a class="asta-cta" href="https://mykola.pp.ua/uk/challenge/express/#start">Почати Експрес-24</a>
+<a class="asta-cta" href="/uk/challenge/express/#start" data-ev="challenge_click">Почати Експрес-24</a>
 <p class="asta-small">Близько 24 запитань · безкоштовно · без підписки</p></div>
 <figure class="asta-frame"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 560" role="img" aria-labelledby="art-title art-desc">
 <title id="art-title">Заяць-самурай та ДНК</title><desc id="art-desc">Заяць із довгими вухами в темних самурайських обладунках. Поруч світиться блакитна подвійна спіраль ДНК.</desc>
@@ -98,6 +102,7 @@ a.asta-cta:hover{background:#a5f6ff!important}
 <div><h2>Поділіться враженнями</h2><p>Якщо спробуєте, напишіть у групі або мені в приват: що у звіті було корисним, а що залишилося незрозумілим? Сам результат показувати не потрібно.</p></div>
 </section>
 </main>
-<footer class="asta-box asta-foot">Микола Калакуцький · <a href="https://mykola.pp.ua/uk/privacy/#express">Конфіденційність</a></footer>
+<footer class="asta-box asta-foot">Микола Калакуцький · <a href="/uk/privacy/#express">Конфіденційність</a></footer>
+<script src="/assets/site.js" defer></script>
 </body>
 </html>
