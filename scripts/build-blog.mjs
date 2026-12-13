@@ -38,7 +38,7 @@ const T = {
     blog: 'Blog', consult: 'Consultation', min: 'min read', short: 'In short:', topics: 'Topics', privacyLabel: 'Privacy', draft: 'DRAFT: not published.',
     cta: { consult: 'Discuss your case in a free intro call', comment: 'Argue with me in the Telegram channel' },
     follow: 'Not ready for a call? I share short management notes in my Telegram channel:', followLink: 'Outstanding PM', lane: 'Preparing for a PM interview?', laneLink: 'Mock interview and CV review, one hour',
-    related: 'Read next', author: 'Mykola Kalakutskyi: IT project and delivery manager, 12+ years in IT, 400+ consultation and mentorship sessions.', aCv: 'My CV', aTools: 'Free tools, including a job search tracker', aEx: 'Real feedback examples',
+    related: 'Read next', author: 'Mykola Kalakutskyi: IT project and delivery manager, 12+ years in IT, 400+ consultation and mentorship sessions.', aCv: 'My CV', aTools: 'Job Search Engine: a free job-search tracker', aDna: 'Managerial DNA: a free test of your management strengths', aPrep: 'PM interview prep', aEx: 'Real feedback examples',
     idxTitle: `Blog – ${NAME}`, idxH1: 'Blog',
     idxDesc: 'Practical, sharp notes on project, product, delivery and operational management, for managers, founders and people starting out.',
     idxLead: 'Practical notes on project, product, delivery and operational management.',
@@ -49,7 +49,7 @@ const T = {
     blog: 'Блог', consult: 'Консультація', min: 'хв читання', short: 'Коротко:', topics: 'Теми', privacyLabel: 'Конфіденційність', draft: 'ЧЕРНЕТКА: не опубліковано.',
     cta: { consult: 'Обговорити мій кейс на безкоштовному знайомстві', comment: 'Посперечатися в Telegram-каналі' },
     follow: 'Ще не час для розмови? Короткі нотатки про менеджмент я публікую в Telegram-каналі:', followLink: 'Outstanding PM', lane: 'Готуєтесь до співбесіди на PM?', laneLink: 'Пробна співбесіда й розбір резюме, одна година',
-    related: 'Читайте також', author: 'Микола Калакуцький: IT project і delivery менеджер, 12+ років в IT, 400+ консультацій і менторських сесій.', aCv: 'Моє резюме', aTools: 'Безкоштовні інструменти, зокрема трекер вакансій', aEx: 'Приклади реальних відгуків',
+    related: 'Читайте також', author: 'Микола Калакуцький: IT project і delivery менеджер, 12+ років в IT, 400+ консультацій і менторських сесій.', aCv: 'Моє резюме', aTools: 'Job Search Engine: безкоштовний трекер пошуку роботи', aDna: 'Менеджерська ДНК: безкоштовний тест ваших сильних сторін', aPrep: 'Підготовка до співбесіди на PM', aEx: 'Приклади реальних відгуків',
     idxTitle: `Блог – ${NAME_UK}`, idxH1: 'Блог',
     idxDesc: 'Практичні й різкі нотатки про проєктний, продуктовий, delivery та операційний менеджмент: для менеджерів, засновників і тих, хто тільки починає.',
     idxLead: 'Практичні нотатки про проєктний, продуктовий, delivery та операційний менеджмент.',
@@ -219,7 +219,7 @@ function relatedBlock(p) {
 
 function authorBox(p) {
   const t = T[p.lang], uk = p.lang === 'uk' ? '/uk' : '';
-  return `<aside class="author-box"><img class="theme-img-dark" src="/assets/mykola-hero-dark-320.jpg" alt="${t.name}" width="64" height="64" loading="lazy" decoding="async"><img class="theme-img-light" src="/assets/mykola-hero-light-320.jpg" alt="${t.name}" width="64" height="64" loading="lazy" decoding="async"><div><p>${t.author}</p><p class="ab-links"><a href="${uk}/cv/">${t.aCv} →</a><a href="${uk}/tools/">${t.aTools} →</a><a href="${uk}/examples/">${t.aEx} →</a></p></div></aside>`;
+  return `<aside class="author-box"><img class="theme-img-dark" src="/assets/mykola-hero-dark-320.jpg" alt="${t.name}" width="64" height="64" loading="lazy" decoding="async"><img class="theme-img-light" src="/assets/mykola-hero-light-320.jpg" alt="${t.name}" width="64" height="64" loading="lazy" decoding="async"><div><p>${t.author}</p><p class="ab-links"><a href="${uk}/cv/">${t.aCv} →</a><a href="${uk}/challenge/express/" data-ev="challenge_click">${t.aDna} →</a><a href="${uk}/tools/job-search-engine/">${t.aTools} →</a><a href="${uk}/pm-interview-prep/" data-ev="cta_click">${t.aPrep} →</a><a href="${uk}/examples/">${t.aEx} →</a></p></div></aside>`;
 }
 
 const isoDay = (d) => (d && !String(d).includes('T') ? `${d}T00:00:00Z` : d);

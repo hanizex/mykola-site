@@ -1,6 +1,11 @@
 # mykola-site
 
-Personal site: CV/portfolio + paid 1-hour consultation flow. Cloudflare Pages project `mykola` -> https://mykola.pages.dev
+Personal site: CV/portfolio + paid 1-hour consultation flow. Live at https://mykola.pp.ua/ (Cloudflare Pages project `mykola`).
+
+Public sections: [Managerial DNA (Express)](https://mykola.pp.ua/challenge/express/) ·
+[Job Search Engine](https://mykola.pp.ua/tools/job-search-engine/) ·
+[PM interview prep](https://mykola.pp.ua/pm-interview-prep/) ·
+[Blog](https://mykola.pp.ua/blog/)
 
 Flow: landing -> /pay/ (method + transaction ID) -> /book/ (Calendly) -> /done/. The owner gets Telegram alerts
 (send-only: sendMessage + a link button, no webhook, no getUpdates) and confirms from a private link (/admin/#o=<id>&k=<token>,

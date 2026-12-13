@@ -136,6 +136,11 @@ function expressPage(k) {
   const u = UI[k];
   const t = X[k];
   const cfg = { lang: k, api: '/api/challenge/express', home: u.home, consultPage: `${u.pre}/consult/management-dna/`, other: k === 'uk' ? '/challenge/express/' : '/uk/challenge/express/', hub: `${u.pre}/challenge/`, privacy: `${u.privacyPath}#express`, t, domainsUk: DOMAINS_UK };
+  const xUrl = `${SITE}${u.pre}/challenge/express/`;
+  const ld = [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: t.pageTitle, url: xUrl, description: t.pageDesc, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', inLanguage: k, isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, author: { '@type': 'Person', name: u.name, url: `${SITE}${u.home}` } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [[u.name, `${SITE}${u.home}`], [u.hub, `${SITE}${u.pre}/challenge/`], [t.pageTitle, xUrl]]
+    .map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }];
   return `<!doctype html>
 <html lang="${k}">
 <head>
@@ -155,6 +160,7 @@ function expressPage(k) {
   <meta property="og:image" content="${SITE}${ogPath(`${u.pre}/challenge/`)}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V}">
+  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
 <body>
   ${siteHeader(k, { current: 'challenge', otherPath: cfg.other, otherId: 'mx-lang' })}

@@ -50,7 +50,8 @@
       <p style="margin:16px 0 6px"><label for="m"><strong>A few words about the problem</strong></label></p>
       <textarea id="m" name="message" toolparamdescription="The situation in up to 1000 characters: what is happening, what was tried, what result is needed" rows="5" maxlength="1000" placeholder="What is happening, what you have already tried, what result you need." required></textarea>
       <p class="note" id="pf" hidden>Filled in from your quiz result. Edit anything you like. Nothing is sent until you press Send.</p>
-      <p class="note" id="err" role="alert" hidden></p>
+      <p class="note" id="err" role="alert" style="margin:8px 0 0;padding:8px 12px;border-left:4px solid #d64545;background:rgba(214,69,69,.1);font-weight:600" hidden></p>
+      <div id="ts" style="margin-top:14px"></div>
       <p style="margin-top:18px"><button class="btn" type="submit" id="go">Send request</button></p>
       <p class="note">I use these details only to reply to you. See the <a href="/privacy/">privacy page</a> and the <a href="/terms/">terms</a>.</p>
     </form>
@@ -59,28 +60,47 @@
     <div id="ok" class="panel" hidden><h2>Thank you</h2><p>I got your request and will write to you personally within 1 to 2 working days. If you do not hear from me, write to hanizex@gmail.com.</p></div>
   </main>
   <footer class="site"><div class="wrap"><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></div></footer>
-  <script src="/assets/site.js?v=2810e2e6b5" defer></script>
+  <script src="/assets/site.js?v=854b0d9cd5" defer></script>
   <script>
     const CFG = {"lang":"en","errName":"Please enter your name.","errContact":"Please enter an email or a Telegram @username, or a LinkedIn profile link.","errLi":"Please paste a link to your LinkedIn profile.","errMsg":"Please describe the problem in a few words (at least 10 characters).","errSend":"Could not send the request. Please try again, or write to hanizex@gmail.com.","send":"Send request","sending":"Sending..."};
+    // The page the person came from on this site (path and query only, e.g. /uk/?src=mdna_report&v=a): tells the owner which
+    // button led to the request (first-touch source alone misses it: the report is rarely the first page of a visit).
+    const from = () => { try { const u = new URL(document.referrer); return u.origin === location.origin ? (u.pathname + u.search).slice(0, 120) : ''; } catch (e) { return ''; } };
     addEventListener('DOMContentLoaded', () => {
       const f = document.getElementById('rq'), err = document.getElementById('err'), go = document.getElementById('go'), t0 = Date.now();
-      const show = (m) => { err.hidden = false; err.textContent = m; };
+      // The error goes right under the field it is about, which gets focus (owner, 13 Dec 2026: on a phone a grey note by the
+      // button looked like "nothing happens").
+      const show = (m, el) => { f.querySelectorAll('[aria-invalid]').forEach((x) => x.removeAttribute('aria-invalid')); err.hidden = false; err.textContent = m; if (el) { el.after(err); el.setAttribute('aria-invalid', 'true'); el.focus(); } else { document.getElementById('ts').before(err); } err.scrollIntoView({ block: 'nearest' }); };
+      // LinkedIn: a bare handle ("name", "@name", "in/name") becomes the profile link.
+      const liUrl = (v) => { v = v.replace(/\s+/g, ''); if (!v || /linkedin\.com\//i.test(v)) return v; const h = v.match(/^@?(?:in\/)?([A-Za-z0-9_%.-]{3,100})\/?$/); return h ? 'https://www.linkedin.com/in/' + h[1] : v; };
       try { const q = sessionStorage.getItem('qz_result'); if (q && !f.m.value) { f.m.value = q.slice(0, 1000); document.getElementById('pf').hidden = false; } } catch (x) { /* ignore */ }
+      // Turnstile (12 Dec 2026): a token before sending; usually invisible, a checkbox only when Cloudflare is unsure.
+      // Previews use Cloudflare's always-pass test key. No token in 30 s: sent without one (the server decides).
+      const TS_KEY = /.pages.dev$|^localhost$|^127./.test(location.hostname) ? '1x00000000000000000000AA' : '0x4AAAAAAGr_ANWk8kXfxt7a';
+      const token = () => new Promise((done) => {
+        let over = false; const end = (t) => { if (!over) { over = true; done(t || ''); } };
+        setTimeout(() => end(''), 30000);
+        const run = () => { try { const box = document.getElementById('ts'); box.replaceChildren(); window.turnstile.render(box, { sitekey: TS_KEY, appearance: 'interaction-only', language: CFG.lang, callback: end, 'error-callback': () => end(''), 'timeout-callback': () => end('') }); } catch (x) { end(''); } };
+        if (window.turnstile) return run();
+        const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = run; s.onerror = () => end(''); document.head.append(s);
+      });
       f.addEventListener('submit', async (e) => {
         e.preventDefault(); err.hidden = true;
-        const name = f.n.value.trim(), li = f.l.value.trim(), msg = f.m.value.trim();
+        const name = f.n.value.trim(), li = liUrl(f.l.value.trim()), msg = f.m.value.trim();
+        if (li !== f.l.value.trim()) f.l.value = li;
         const contact = f.c.value.trim().replace(/\s+/g, '');
         const mailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact), tgOk = /^(@|(https?:\/\/)?t\.me\/)[A-Za-z0-9_]{4,32}$/i.test(contact);
         const liOk = /linkedin\.com\/\S{2,}/i.test(li);
-        if (name.length < 2) return show(CFG.errName);
-        if (contact && !mailOk && !tgOk) return show(CFG.errContact);
-        if (li && !liOk) return show(CFG.errLi);
-        if (!mailOk && !tgOk && !liOk) return show(CFG.errContact);
-        if (msg.length < 10) return show(CFG.errMsg);
+        if (name.length < 2) return show(CFG.errName, f.n);
+        if (contact && !mailOk && !tgOk) return show(CFG.errContact, f.c);
+        if (li && !liOk) return show(CFG.errLi, f.l);
+        if (!mailOk && !tgOk && !liOk) return show(CFG.errContact, f.c);
+        if (msg.length < 10) return show(CFG.errMsg, f.m);
         go.disabled = true; go.textContent = CFG.sending;
         let ok = false;
         try {
-          const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, li, contact, msg, hp: document.getElementById('hp').value, ms: Date.now() - t0, l: CFG.lang, t: window.__touch || {} }) });
+          const ts = await token();
+          const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, li, contact, msg, hp: document.getElementById('hp').value, ms: Date.now() - t0, l: CFG.lang, t: window.__touch || {}, f: from(), s: window.__sid || '', dv: window.__dev || {}, qa: (() => { try { return localStorage.getItem('qa') || ''; } catch (e) { return ''; } })(), me: (() => { try { return localStorage.getItem('owner') === '1' ? 1 : 0; } catch (e) { return 0; } })(), cs: (() => { try { return localStorage.getItem('ga-consent') || ''; } catch (e) { return ''; } })(), ts }) });
           ok = r.ok && (await r.json()).ok === true;
         } catch (x) { ok = false; }
         if (ok) { try { sessionStorage.removeItem('qz_result'); } catch (x) { /* ignore */ } f.hidden = true; document.getElementById('nx').hidden = true; document.getElementById('ok').hidden = false; if (window.__send) window.__send('request_sent'); scrollTo(0, 0); }
