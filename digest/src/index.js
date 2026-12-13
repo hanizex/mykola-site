@@ -52,6 +52,14 @@ export async function buildReport(db, nowMs) {
     `SELECT COUNT(*) n, SUM(source = 'form') form, SUM(source = 'calendly') cal FROM leads WHERE env = 'prod' AND role = '' AND ts >= ? AND ts < ?`
   ).bind(t0 * 1000, t1 * 1000).first().catch(() => null);
 
+  // JavaScript errors of real visitors this week, with the most affected browser / OS / device (owner, 13 Dec 2026)
+  const jsErr = await db.prepare(
+    `SELECT COUNT(*) n, COUNT(DISTINCT COALESCE(NULLIF(did,''), vid)) people FROM events WHERE name = 'js_error' AND ${REAL} AND ts >= ? AND ts < ?`
+  ).bind(t0, t1).first().catch(() => null);
+  const jsTop = jsErr && jsErr.n ? await db.prepare(
+    `SELECT device || ' · ' || os || ' · ' || browser k, COUNT(*) n FROM events WHERE name = 'js_error' AND ${REAL} AND ts >= ? AND ts < ? GROUP BY k ORDER BY n DESC LIMIT 1`
+  ).bind(t0, t1).first().catch(() => null) : null;
+
   // Telegram delivery log (notify_log): how many messages to the owner went out this week and how many did not
   const tg = await db.prepare(
     `SELECT COALESCE(SUM(ok),0) sent, COUNT(*)-COALESCE(SUM(ok),0) failed FROM notify_log WHERE ts>=? AND ts<?`
@@ -80,6 +88,7 @@ export async function buildReport(db, nowMs) {
     '<b>Top pages</b>',
     pages,
     '',
+    `<b>Page errors (JavaScript)</b>: ${jsErr ? jsErr.n : '?'}` + (jsErr && jsErr.n ? `, people ${jsErr.people}` + (jsTop ? `; most on ${esc(jsTop.k)} (${jsTop.n})` : '') : ''),
     tg ? `<b>Telegram delivery</b>: sent ${tg.sent}, failed ${tg.failed}` + (lastFail ? ` (last: ${esc(lastFail.kind)} ${lastFail.status} ${esc(lastFail.note)})` : '') : '<b>Telegram delivery</b>: no log',
   ].join('\n');
 }
