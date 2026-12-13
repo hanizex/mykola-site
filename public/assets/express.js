@@ -110,7 +110,6 @@
       return send(n, { e: `a=${id} ${c}` });
     }
     if (ok && step === '/public' && method !== 'GET') return send('share_publish', { e: `a=${id} ${method === 'DELETE' ? 'off' : body && body.name ? 'on' : 'update'}` });
-    if (ok && step === '/certificate' && method === 'POST') return send('share_certificate', { e: `a=${id}` });
     if (!ok) { if (method !== 'GET' || step) ev('challenge_fail', ` ${method} ${step || '/attempts'} ${r.status} ${d.error || d.detail || ''}`.trimEnd()); return; }
     if (method === 'POST' && !m[1]) return ev('challenge_start', ` plan=${d.plan || (body && body.plan) || ''}`);
     if (method === 'GET' && !step && m[1]) return ev('challenge_open', ` status=${d.status || ''}` + pr());
@@ -1653,6 +1652,7 @@
       const r = await api('POST', `/attempts/${id}/certificate`, { consent: true, name: name.value() });
       if (r.status !== 200) { btn.disabled = false; return certError(box, r); }
       if (r.data.status !== 'ready') return box.replaceChildren(h('h3', { id: 'mx-cert-h' }, T.certH), say(T.certNone));
+      try { window.__send && window.__send('share_certificate', { e: `a=${id}` }); } catch (e) { /* tracking only */ }   // the certificate form itself, not the card data the report loads
       const c = r.data;
       const date = new Date(c.date).toLocaleDateString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'long' });
       box.replaceChildren(h('h3', { id: 'mx-cert-h' }, T.certH), h('article', { class: 'mx-cert' },
