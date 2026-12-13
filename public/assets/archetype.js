@@ -54,8 +54,18 @@
         copyBtn.textContent = box.dataset.lCopied;
         setTimeout(function () { copyBtn.textContent = box.dataset.lCopy; }, 1800);
       };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { window.prompt('', t); });
-      else window.prompt('', t);
+      // Fallback for browsers that refuse the Clipboard API: a hidden textarea and the old copy command.
+      var legacy = function () {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          var ok = document.execCommand('copy'); document.body.removeChild(ta);
+          if (ok) done();
+        } catch (x) { /* nothing more to try */ }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, legacy);
+      else legacy();
       send('share_copy_link', 'archetype ' + slug + ' ' + choice);
     });
     if (navigator.share) {
