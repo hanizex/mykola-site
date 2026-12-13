@@ -111,8 +111,10 @@ const SAFE = "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-a
 const REPORT = 'report-uri /api/csp-report';
 // Cloudflare Turnstile (capacity plan 0.5, 12 Dec 2026): its script and its challenge frame
 const TS = 'https://challenges.cloudflare.com';
+// Google profile photos on the account page (owner, 13 Dec 2026: the avatar was blocked by CSP)
+const AVATARS = 'https://*.googleusercontent.com';
 const FULL = ["default-src 'self'", `script-src 'self' 'inline-speculation-rules' https://www.googletagmanager.com https://static.cloudflareinsights.com ${TS} ${[...inline].sort().join(' ')}`,
-  "style-src 'self' 'unsafe-inline'", `img-src 'self' data: blob: ${GA} ${GA_SIGNALS}`, `connect-src 'self' ${GA} ${GA_SIGNALS} https://cloudflareinsights.com`,
+  "style-src 'self' 'unsafe-inline'", `img-src 'self' data: blob: ${GA} ${GA_SIGNALS} ${AVATARS}`, `connect-src 'self' ${GA} ${GA_SIGNALS} https://cloudflareinsights.com`,
   "font-src 'self'", `frame-src ${TS}`, "worker-src 'self'", "manifest-src 'self'", SAFE, 'upgrade-insecure-requests', REPORT].join('; ');
 const HEADERS = join(PUBLIC, '_headers');
 const hdr = readFileSync(HEADERS, 'utf8');
