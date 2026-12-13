@@ -3,7 +3,7 @@
 // Events go through site.js (window.__send): archetype_toggle, archetype_dilemma, share_copy_link, share_social.
 (function () {
   'use strict';
-  var send = function (n, e) { try { if (window.__send) window.__send(n, e); } catch (x) { /* stats never break the page */ } };
+  var send = function (n, e) { try { if (window.__send) window.__send(n, { e: e }); } catch (x) { /* stats never break the page */ } };
 
   // Normal mode <-> pressure mode
   document.querySelectorAll('[data-at-modes]').forEach(function (box) {
