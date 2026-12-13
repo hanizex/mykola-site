@@ -606,6 +606,7 @@
   }
 
   function downloadCumulativeCard(profile, displayName) {
+    try { window.__send && window.__send('share_download_png', { e: 'profile' }); } catch (e) { /* tracking only */ }
     const canvas = renderCumulativeCardCanvas(profile, displayName);
     if (!canvas) return;
     const a = document.createElement('a');
@@ -854,6 +855,7 @@
             const d = r.ok ? await r.json() : null;
             if (d?.public) {
               pubState = d.public;
+              try { window.__send && window.__send('share_publish', { e: 'profile on' }); } catch (e) { /* tracking only */ }
               await uploadCumulativeCardJpeg(profile, nm);
               pubMsg.textContent = L === 'uk' ? 'Приватне посилання створено. За ним видно ваш профіль Менеджерської ДНК та імʼя, без пошти, звітів і зон розвитку.' : 'Private link created. It shows your Managerial DNA profile and name, without your email, reports or growth zones.';
               drawPub();
@@ -871,6 +873,7 @@
         type: 'button',
         class: 'btn ghost',
         onclick: async () => {
+          try { window.__send && window.__send('share_copy_link', { e: 'profile' }); } catch (e) { /* tracking only */ }
           try { await navigator.clipboard.writeText(fullUrl + '?src=link'); pubMsg.textContent = L === 'uk' ? 'Посилання скопійовано.' : 'Link copied.'; }
           catch (_) { pubMsg.textContent = fullUrl; }
         },

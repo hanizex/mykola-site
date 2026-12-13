@@ -103,6 +103,14 @@
     const id = m[1] || d.attempt_id || '', step = m[2] || '', p = d.progress || {};
     const pr = () => (p.answered != null ? ` n=${p.answered}` : '') + (p.plan ? `/${p.plan}` : '');
     const ev = (n, extra) => send(n, { e: (`a=${String(id).slice(0, 36)}` + (extra || '')).slice(0, 300) });
+    // Sharing (Anty 68, owner): every share button already reports to /share (counted); publish and certificate are their own calls
+    if (step === '/share' && body) {
+      const c = body.channel || '';
+      const n = /^png_/.test(c) ? 'share_download_png' : c === 'copy' ? 'share_copy_link' : c === 'open_page' ? 'share_open_page' : 'share_social';
+      return send(n, { e: `a=${id} ${c}` });
+    }
+    if (ok && step === '/public' && method !== 'GET') return send('share_publish', { e: `a=${id} ${method === 'DELETE' ? 'off' : body && body.name ? 'on' : 'update'}` });
+    if (ok && step === '/certificate' && method === 'POST') return send('share_certificate', { e: `a=${id}` });
     if (!ok) { if (method !== 'GET' || step) ev('challenge_fail', ` ${method} ${step || '/attempts'} ${r.status} ${d.error || d.detail || ''}`.trimEnd()); return; }
     if (method === 'POST' && !m[1]) return ev('challenge_start', ` plan=${d.plan || (body && body.plan) || ''}`);
     if (method === 'GET' && !step && m[1]) return ev('challenge_open', ` status=${d.status || ''}` + pr());
@@ -1186,6 +1194,7 @@
   }
 
   function downloadCustomCardPng(sc, displayName, theme = 'dark') {
+    try { window.__send && window.__send('share_download_png', { e: `custom ${theme}` }); } catch (e) { /* tracking only */ }
     const cv = renderCustomCardCanvas(sc, displayName, theme);
     if (!cv) return;
     const a = document.createElement('a');
@@ -1827,6 +1836,7 @@
       const save = async (theme) => {
         if (!(await nameBox.ensure())) return;
         await loadQr().catch(() => null);
+        try { window.__send && window.__send('share_download_png', { e: `a=${id} ${layout}` }); } catch (e) { /* tracking only */ }
         pngOf(cardSvg(c, c.tone, { layout, theme }), layout === 'square' ? 1080 : 1200, layout === 'square' ? 1080 : 630).then((b) => saveBlob(b, `managerial-dna-${c.date.slice(0, 10)}-${layout}${fileTheme(theme)}.png`));
       };
       const otherDl = h('button', { class: 'btn ghost', type: 'button', onclick: () => save(otherTheme()) }, otherThemeLabel());

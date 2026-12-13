@@ -33,8 +33,9 @@ export async function buildReport(db, nowMs) {
   const daily = async (where, ...b) => one(db, `SELECT COALESCE(SUM(c),0) FROM (SELECT day, COUNT(DISTINCT vid) c FROM events WHERE ${REAL} AND ${where} AND day>=? AND day<? GROUP BY day)`, ...b, from, today);
   const intro = await daily("name='intro_click'");
   const reqSent = await daily("name='request_sent'");
-  const chStart = await daily("name='challenge_start'");
-  const chDone = await daily("name='challenge_done'");
+  // the AI quiz on /challenge/ (Express sends the same names from /challenge/express/ since 13 Dec 2026: kept apart)
+  const chStart = await daily("name='challenge_start' AND path NOT LIKE '%/challenge/express/%'");
+  const chDone = await daily("name='challenge_done' AND path NOT LIKE '%/challenge/express/%'");
   const cta = await daily("name='cta_click'");   // any button marked cta (Express, examples, tools, request...), not only the request form
   const reqOpen = await daily("name='page_view' AND path IN ('/request/','/uk/request/')");
 
@@ -60,6 +61,21 @@ export async function buildReport(db, nowMs) {
     `SELECT device || ' · ' || os || ' · ' || browser k, COUNT(*) n FROM events WHERE name = 'js_error' AND ${REAL} AND ts >= ? AND ts < ? GROUP BY k ORDER BY n DESC LIMIT 1`
   ).bind(t0, t1).first().catch(() => null) : null;
 
+  // Express growth funnel (Anty 68, owner 13 Dec 2026): attempts by their id in detail ("a=<id> ..."), not by clicks.
+  const ATT = "substr(detail, 3, instr(detail || ' ', ' ') - 3)";
+  const xp = await db.prepare(
+    `SELECT COUNT(DISTINCT CASE WHEN name='challenge_start' THEN ${ATT} END) started, COUNT(DISTINCT CASE WHEN name='challenge_done' THEN ${ATT} END) done
+     FROM events WHERE ${REAL} AND path LIKE '%/challenge/express/%' AND name IN ('challenge_start','challenge_done') AND detail LIKE 'a=%' AND ts >= ? AND ts < ?`
+  ).bind(t0, t1).first().catch(() => null);
+  const xpSrc = await db.prepare(
+    `SELECT COALESCE(NULLIF(utm_source,''), NULLIF(src,''), src_type) k, COUNT(DISTINCT ${ATT}) n FROM events
+     WHERE ${REAL} AND name='challenge_done' AND path LIKE '%/challenge/express/%' AND detail LIKE 'a=%' AND ts >= ? AND ts < ? GROUP BY k ORDER BY n DESC LIMIT 3`
+  ).bind(t0, t1).all().catch(() => null);
+  const shr = await db.prepare(
+    `SELECT SUM(name='share_download_png') png, SUM(name='share_publish' AND detail NOT LIKE '% off') pub, SUM(name='share_copy_link') copy,
+     SUM(name='share_social') social, SUM(name='share_certificate') cert FROM events WHERE ${REAL} AND name LIKE 'share_%' AND ts >= ? AND ts < ?`
+  ).bind(t0, t1).first().catch(() => null);
+
   // Telegram delivery log (notify_log): how many messages to the owner went out this week and how many did not
   const tg = await db.prepare(
     `SELECT COALESCE(SUM(ok),0) sent, COUNT(*)-COALESCE(SUM(ok),0) failed FROM notify_log WHERE ts>=? AND ts<?`
@@ -84,6 +100,11 @@ export async function buildReport(db, nowMs) {
     `People with a visitor id: ${ppl ? ppl.n : '?'}${ppl && ppl.n ? `, of them returning ${ppl.back || 0}` : ''}`,
     `Consultation requests sent: ${reqSent}`,
     `Challenge AI: started ${chStart}, finished ${chDone}`,
+    '',
+    '<b>Managerial DNA (Express)</b>',
+    xp ? `Attempts: started ${xp.started}, finished ${xp.done}` + (xp.started ? ` (${Math.round((xp.done / xp.started) * 100)}%)` : '') : 'Attempts: ?',
+    `Top sources by finishes: ${(xpSrc && xpSrc.results && xpSrc.results.length) ? xpSrc.results.map((r) => `${esc(r.k)} ${r.n}`).join(' · ') : 'none yet'}`,
+    shr ? `Shares: PNG ${shr.png || 0}, public links ${shr.pub || 0}, copied links ${shr.copy || 0}, social ${shr.social || 0}, certificates ${shr.cert || 0}` : 'Shares: ?',
     '',
     '<b>Top pages</b>',
     pages,
