@@ -13,10 +13,19 @@ workers_dev = false
 preview_urls = false
 
 # Workers Logs (owner, 9 Dec 2026: collect logs for the daily security and stability report). Only console output and
-# uncaught errors are kept (free plan, 3 days); per-request invocation logs stay off, so no URLs or headers are stored.
+# uncaught errors are kept (Workers Paid: 7 days); per-request invocation logs stay off. Traces (owner, 13 Dec 2026: "turn on
+# what is free"): timing of every D1 / fetch / service-binding call, 7 days, within the Paid plan's 50 GB/month observability
+# allowance. Query strings are redacted in logs and traces (OAuth codes, attempt ids). Inherited by [env.preview].
+[observability]
+redact_query_string = true
+
 [observability.logs]
 enabled = true
 invocation_logs = false
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
 
 [vars]
 ACCOUNT_ENABLED = "true"   # rollback switch: "false" -> sign-in off everywhere, /me says signed out
