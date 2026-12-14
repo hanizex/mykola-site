@@ -1,0 +1,72 @@
+/* Community landing pages (scripts/build-community.mjs). Builds on style.css and archetype.css (.at-page, .at-sec, .at-pill,
+   .at-card): the community only brings an accent colour (--at-a dark theme, --at-al light theme) and one background motif. */
+.cm-hero { position: relative; padding: clamp(22px, 5vw, 56px) clamp(16px, 4vw, 44px); margin-top: 18px; border: 1px solid var(--line); background: var(--surface); }
+.cm-hero h1 { margin: 16px 0 14px; font-size: clamp(2rem, 5.2vw, 3.3rem); line-height: 1.08; letter-spacing: -.015em; }
+.cm-greet { font-size: clamp(1.02rem, 1.6vw, 1.16rem); line-height: 1.65; max-width: 62ch; margin: 0 0 6px; }
+.cm-sign { margin: 0 0 22px; font-family: var(--font-mono, ui-monospace, monospace); font-size: .78rem; letter-spacing: .06em; color: var(--muted); }
+.cm-cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 22px 0 10px; }
+.cm-cta .btn.ghost { margin-left: 0; }
+/* WOW PM: warm, light surfaces; Product People: a thin grid with a marker accent (references, not their branding) */
+.cm-warm .cm-hero { background: linear-gradient(135deg, color-mix(in srgb, var(--at) 14%, var(--surface)) 0%, var(--surface) 62%); border-top: 4px solid var(--at); }
+.cm-grid .cm-hero { border-top: 4px solid var(--at); background-color: var(--surface);
+  background-image: linear-gradient(color-mix(in srgb, var(--fg) 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--fg) 7%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px; }
+.cm-grid .cm-hero h1 { display: inline; background: linear-gradient(transparent 62%, color-mix(in srgb, var(--at) 42%, transparent) 62%); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.cm-grid .cm-hero h1 + .cm-greet { margin-top: 16px; }
+
+/* 24 situations -> strengths -> where to grow */
+.cm-flow { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; counter-reset: none; }
+.cm-flow li { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px 14px 14px; border: 1px solid var(--line); background: var(--bg, transparent); }
+.cm-flow li + li { border-left: 0; }
+.cm-flow li:not(:last-child)::after { content: ''; position: absolute; right: -9px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%) rotate(45deg); border-top: 1px solid var(--line); border-right: 1px solid var(--line); background: inherit; z-index: 1; }
+.cm-n { flex: 0 0 auto; min-width: 40px; height: 40px; display: grid; place-items: center; font-family: var(--font-head); font-weight: 800; font-size: 1.15rem; color: #0a0d12; background: var(--at); }
+.cm-flow strong { display: block; color: var(--head); line-height: 1.3; }
+.cm-flow small { display: block; color: var(--muted); font-size: .86rem; line-height: 1.45; margin-top: 3px; }
+@media (max-width: 760px) {
+  .cm-flow { grid-template-columns: 1fr; }
+  .cm-flow li + li { border-left: 1px solid var(--line); border-top: 0; }
+  .cm-flow li:not(:last-child)::after { right: auto; left: 26px; top: auto; bottom: -9px; transform: rotate(135deg); }
+}
+
+/* What you get */
+.cm-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; counter-reset: cm; }
+.cm-steps li { counter-increment: cm; border: 1px solid var(--line); padding: 16px; background: var(--surface); }
+.cm-steps li::before { content: counter(cm, decimal-leading-zero); display: block; font-family: var(--font-mono, ui-monospace, monospace); font-size: .75rem; color: var(--at); margin-bottom: 8px; letter-spacing: .1em; }
+.cm-steps strong { display: block; color: var(--head); margin-bottom: 6px; }
+.cm-steps span { color: var(--muted); font-size: .94rem; line-height: 1.55; }
+
+/* Report sample: the real report's sections, framed and marked as a demo */
+.cm-demo { display: inline-block; margin: 0 0 14px; padding: 6px 12px; border: 1px dashed var(--at); color: var(--fg); font-weight: 600; font-size: .92rem; }
+.cm-report { border: 1px solid var(--line); border-left: 4px solid var(--at); padding: clamp(16px, 3vw, 28px); background: var(--surface); }
+.cm-rep-h { margin: 0 0 6px; font-family: var(--font-mono, ui-monospace, monospace); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.cm-report h3 { margin: 18px 0 8px; }
+.cm-sum { font-size: 1.04rem; line-height: 1.6; }
+.cm-strengths { padding-left: 1.3em; margin: 10px 0; }
+.cm-strengths > li { margin: 0 0 10px; }
+.cm-strengths > li::marker { color: var(--at); font-weight: 700; }
+.cm-x summary, .cm-how summary { cursor: pointer; list-style: none; }
+.cm-x summary::-webkit-details-marker, .cm-how summary::-webkit-details-marker { display: none; }
+.cm-x summary { display: block; padding: 2px 0 2px 0; }
+.cm-x summary::after { content: ' + Пояснення'; font-size: .82rem; color: var(--at); white-space: nowrap; }
+.cm-x[open] summary::after { content: ' − Сховати'; }
+.cm-st { display: block; font-weight: 600; color: var(--head); line-height: 1.5; }
+.cm-x .note { display: block; }
+.cm-why { margin: 8px 0 4px; padding: 10px 12px; border-left: 2px solid var(--at); background: color-mix(in srgb, var(--at) 8%, transparent); line-height: 1.6; }
+.cm-why small { display: block; font-family: var(--font-mono, ui-monospace, monospace); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.cm-grow { margin: 16px 0 4px; }
+.cm-grow > summary { display: inline-block; list-style: none; margin-left: 0; }
+.cm-grow > summary::-webkit-details-marker { display: none; }
+.cm-grow-b { margin-top: 12px; }
+.cm-grow-b h4 { margin: 0 0 6px; }
+.cm-themes { padding-left: 1.1em; }
+.cm-how { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+.cm-how summary { color: var(--at); font-weight: 600; }
+.cm-how summary::before { content: '+ '; }
+.cm-how[open] summary::before { content: '− '; }
+.cm-sit { margin-top: 14px; max-width: 70ch; }
+.cm-x summary:focus-visible, .cm-how summary:focus-visible, .cm-grow > summary:focus-visible { outline: 2px solid var(--at); outline-offset: 3px; }
+
+/* Archetype example */
+.cm-arch-card { max-width: 420px; margin-bottom: 14px; }
+.cm-own { margin-top: 36px; }
+@media (prefers-reduced-motion: reduce) { .cm-page *, .cm-page *::before, .cm-page *::after { transition: none !important; } }
