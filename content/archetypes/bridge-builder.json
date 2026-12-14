@@ -1,0 +1,125 @@
+{
+  "id": "AR.11",
+  "slug": "bridge-builder",
+  "date": "2026-12-14",
+  "name": {
+    "uk": "Перемовник",
+    "en": "Negotiator"
+  },
+  "accent": {
+    "dark": "#fb923c",
+    "light": "#c2410c"
+  },
+  "ally": "relationship-architect",
+  "friction": "strategic-architect",
+  "quote": {
+    "uk": "Найбільші втрати часу в компанії відбуваються на стиках між відділами.",
+    "en": "The biggest time losses in a company happen at the seams between departments."
+  },
+  "uk": {
+    "title": "Комунікація та переговори в проєктах: Перемовник | mykola.pp.ua",
+    "description": "Як Перемовник об'єднує різні відділи, знімає міжкомандні бар'єри і синхронізує роботу компанії. Перевірте свій архетип за 10 хв.",
+    "real": "Коли розробка скаржиться на неточні вимоги від продукту, маркетинг дізнається про реліз у день запуску, а підтримка не має відповідей для клієнтів, Перемовник збирає всі задіяні відділи в єдину робочу систему. Він перекладає технічну мову на мову бізнесу і навпаки, прибирає інформаційні розриви і налагоджує прямі контакти між командами, щоб люди вирішували спільні задачі напряму.",
+    "moves": [
+      {
+        "lead": "Синхронізує різні функції навколо спільної цілі.",
+        "text": "Зводить продукт, інженерію, продажі й підтримку в одному інформаційному полі і підтримує ці зв'язки до самого релізу."
+      },
+      {
+        "lead": "Перекладає аргументи між бізнесом і технологією.",
+        "text": "Пояснює інженерам бізнес-контекст задачі, а комерційній команді - технічні обмеження і об'єктивну ціну змін."
+      },
+      {
+        "lead": "Знімає конфлікти, труднощі і непорозуміння на стиках відповідальності.",
+        "text": "Допомагає суміжним відділам домовитись про чіткі правила передачі задач, щоб питання не застрягали між командами."
+      },
+      {
+        "lead": "Формує культуру прямої горизонтальної співпраці.",
+        "text": "Навчає лідів різних напрямків вирішувати робочі питання напряму, без довгих ланцюжків погоджень через керівництво."
+      }
+    ],
+    "where": [
+      "Компанії, що масштабуються, де з'явилися окремі вертикалі (продукт, маркетинг, продажі, підтримка, R&D) і між ними почав втрачатися контекст.",
+      "Мультикомандні програми та великі трансформації, де результат залежить від злагодженої роботи 3 і більше підрозділів.",
+      "Ролі Program Manager, Delivery Director, Head of Product Operations, VP of Operations."
+    ],
+    "normal": "Відділи працюють у спільному контексті, передачі задач між командами проходять гладко, рішення приймаються швидко і без зайвих перекручувань.",
+    "pressure": "Стає єдиною точкою координації між підрозділами, відкриває прямий канал обміну фактами між ключовими людьми, прибирає суперечливі трактування і тримає всі команди в одному узгодженому потоці.",
+    "dilemma": {
+      "q": "Команда продажів пообіцяла великому клієнту нову інтеграцію через місяць, не погодивши це з інженерією. Розробники дізнаються про обіцянку постфактум і відмовляються ламати поточний спринт.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Зібрати лідів продажів і розробки на спільну розмову, розібрати реальні можливості команди, знайти робочий варіант для клієнта і зафіксувати правило попередньої перевірки запитів перед обіцянкою.",
+          "who": "Перемовник",
+          "why": "Знімає конфлікт між відділами і прибирає причину повторення."
+        },
+        {
+          "key": "B",
+          "text": "Перерахувати план спринтів і показати обом сторонам найближчу реалістичну дату поставки інтеграції.",
+          "who": "Майстер планування",
+          "why": "Спирається на точний розрахунок ємності."
+        },
+        {
+          "key": "C",
+          "text": "Провести переговори з клієнтом про поетапний запуск інтеграції, щоб зберегти довіру і зняти тиск із команди.",
+          "who": "Дипломат взаємодії",
+          "why": "Керує очікуваннями клієнта напряму."
+        }
+      ]
+    }
+  },
+  "en": {
+    "title": "Communication & Negotiation in Management: Negotiator | mykola.pp.ua",
+    "description": "How the Negotiator aligns departments, removes cross-team friction, and keeps the whole company in sync. Check your Managerial DNA in 10 minutes.",
+    "real": "When engineering complains about unclear specs, marketing hears about a launch on release day, and support has no answers for customers, the Negotiator brings all involved departments into one unified operating system. They translate between technical and business language, close information gaps, and set up direct horizontal collaboration.",
+    "moves": [
+      {
+        "lead": "Aligns different functions around a shared goal.",
+        "text": "Brings product, engineering, sales, and support into one shared context and maintains those links all the way through release."
+      },
+      {
+        "lead": "Translates between business and technology.",
+        "text": "Explains business context to engineers and technical constraints plus the objective cost of changes to commercial teams."
+      },
+      {
+        "lead": "Resolves conflicts, friction, and misunderstandings at responsibility seams.",
+        "text": "Helps adjacent departments lock clear handoff rules so work does not stall between teams."
+      },
+      {
+        "lead": "Builds direct horizontal collaboration.",
+        "text": "Coaches leads to resolve cross-team issues directly without long management approval chains."
+      }
+    ],
+    "where": [
+      "Scaling companies where separate verticals (product, marketing, sales, support, R&D) lose shared context.",
+      "Multi-team programs spanning 3+ departments.",
+      "Program Manager / Delivery Director / Head of Product Operations / VP of Operations roles."
+    ],
+    "normal": "Departments share context, handoffs run smoothly, and decisions move fast with minimal distortion.",
+    "pressure": "Acts as the single coordination hub across departments, opens a direct fact-sharing channel between key leads, removes conflicting interpretations, and keeps every team in one aligned flow.",
+    "dilemma": {
+      "q": "Sales promised a major client a new integration in one month without checking engineering; developers learn about it afterward and refuse to break the current sprint.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Bring sales and engineering leads together to review real capacity, find a workable option for the client, and lock a pre-commitment check rule going forward.",
+          "who": "Negotiator",
+          "why": "Resolves the conflict between departments and removes the reason it keeps coming back."
+        },
+        {
+          "key": "B",
+          "text": "Recalculate the sprint plan and show both sides the earliest realistic delivery date.",
+          "who": "Planning Lead",
+          "why": "Relies on an exact capacity calculation."
+        },
+        {
+          "key": "C",
+          "text": "Negotiate a phased integration rollout with the client to protect trust and ease team pressure.",
+          "who": "Stakeholder Diplomat",
+          "why": "Manages the client's expectations directly."
+        }
+      ]
+    }
+  }
+}

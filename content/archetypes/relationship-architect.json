@@ -1,0 +1,125 @@
+{
+  "id": "AR.10",
+  "slug": "relationship-architect",
+  "date": "2026-12-14",
+  "name": {
+    "uk": "Дипломат взаємодії",
+    "en": "Stakeholder Diplomat"
+  },
+  "accent": {
+    "dark": "#22d3ee",
+    "light": "#0e7490"
+  },
+  "ally": "team-builder",
+  "friction": "evidence-navigator",
+  "quote": {
+    "uk": "Задоволеність проєктом дорівнює поточній ситуації мінус наші очікування.",
+    "en": "Project satisfaction equals current reality minus our expectations."
+  },
+  "uk": {
+    "title": "Робота зі стейкхолдерами: Дипломат взаємодії | mykola.pp.ua",
+    "description": "Як Дипломат взаємодії узгоджує інтереси стейкхолдерів і будує довгострокову довіру в проєктах. Перевірте свій архетип за 10 хв.",
+    "real": "Коли потреби маркетингу, розробки і замовника розходяться в різні боки, а переписка в загальному чаті починає нагріватися, Дипломат взаємодії заздалегідь проводить необхідні розмови з ключовими сторонами, знаходить спільний інтерес і зводить усіх до взаємних домовленостей, які кожна сторона готова підтримати на ділі.",
+    "moves": [
+      {
+        "lead": "Узгоджує очікування з самого початку.",
+        "text": "Чітко проговорює з кожним стейкхолдером, як виглядає успіх проєкту, які є обмеження і де зона відповідальності кожної сторони."
+      },
+      {
+        "lead": "Проблемні новини приносить разом з варіантами рішень.",
+        "text": "Повідомляє про ризик або затримку одразу, щойно це стало відомо, зберігаючи довіру партнерів."
+      },
+      {
+        "lead": "Добре орієнтується в інтересах компанії",
+        "text": "І розуміє, хто реально приймає рішення, на кого впливають зміни і кого потрібно залучити заздалегідь, щоб проєкт не заблокували у найнезручніший момент."
+      },
+      {
+        "lead": "Формує довгострокові партнерські стосунки з клієнтом та іншими стейкхолдерами.",
+        "text": "Виступає для всіх союзником, з яким легко і надійно співпрацювати."
+      }
+    ],
+    "where": [
+      "Сервісні та аутсорсингові компанії, де утримання ключових клієнтів і розширення контрактів напряму залежать від довіри.",
+      "Великі продуктові компанії з багатьма відділами (продукт, продажі, підтримка, юристи, інженерія), де успіх релізу залежить від крос-функціональної співпраці.",
+      "Ролі Account/Delivery Director, Engagement Manager, Head of PMO, VP of Product."
+    ],
+    "normal": "Прозора комунікація, мінімум конфліктів, стейкхолдери довіряють команді й підтримують її ініціативи.",
+    "pressure": "Бере на себе пряму комунікацію з усіма критичними сторонами, знімає напругу фактами і чітким планом, узгоджує єдину позицію і захищає команду від суперечливих вказівок згори.",
+    "dilemma": {
+      "q": "Віцепрезидент з продажів і технічний директор по-різному бачать пріоритет наступного релізу. Обидва пишуть команді суперечливі повідомлення, і розробники не розуміють, чию задачу робити першою.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Зібрати обох керівників на коротку 20-хвилинну зустріч з фактами по ресурсу, зафіксувати спільний пріоритет і довести єдине рішення до команди.",
+          "who": "Дипломат взаємодії",
+          "why": "Знімає конфлікт очікувань напряму між тими, хто приймає рішення."
+        },
+        {
+          "key": "B",
+          "text": "Показати обом поточний план із реальною ємністю і запропонувати конкретну послідовність виконання обох задач у часі.",
+          "who": "Майстер планування",
+          "why": "Переводить суперечку в площину реалістичного графіка."
+        },
+        {
+          "key": "C",
+          "text": "Звірити обидві задачі з річною ціллю компанії і винести обґрунтовану рекомендацію на затвердження.",
+          "who": "Стратег",
+          "why": "Спирається на головну ціль бізнесу як арбітра."
+        }
+      ]
+    }
+  },
+  "en": {
+    "title": "Working with Stakeholders: Stakeholder Diplomat | mykola.pp.ua",
+    "description": "How the Stakeholder Diplomat aligns competing stakeholders, resolves expectation gaps, and builds long-term trust across teams.",
+    "real": "When marketing, engineering, and client needs pull in different directions and group chats start heating up, the Stakeholder Diplomat holds the necessary conversations with each key party upfront, finds shared ground, and brings everyone to mutual agreements each side backs in practice.",
+    "moves": [
+      {
+        "lead": "Aligns expectations from the very start.",
+        "text": "Clearly defines project success, constraints, and ownership with every stakeholder."
+      },
+      {
+        "lead": "Brings difficult news together with options.",
+        "text": "Reports risks or delays as soon as they appear, preserving partner trust."
+      },
+      {
+        "lead": "Navigates company interests well.",
+        "text": "Knows who makes decisions, who is affected by changes, and who to involve early so work is not blocked at the worst moment."
+      },
+      {
+        "lead": "Builds long-term partnerships with clients and stakeholders.",
+        "text": "Acts as a reliable ally across teams and departments."
+      }
+    ],
+    "where": [
+      "Service and outsourcing companies where retention and expansion depend on client trust.",
+      "Multi-department product companies (product, sales, support, legal, engineering).",
+      "Account/Delivery Director, Engagement Manager, Head of PMO, and VP of Product roles."
+    ],
+    "normal": "Transparent communication, few conflicts, and stakeholders who trust and back the team's initiatives.",
+    "pressure": "Takes direct ownership of communication with all critical parties, lowers tension with facts and a clear plan, aligns one unified decision, and shields the team from conflicting instructions.",
+    "dilemma": {
+      "q": "The VP of Sales and the CTO disagree on next release's priority and send conflicting messages to developers.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Bring both leaders into a 20-minute sync with capacity facts, lock one shared priority, and communicate one clear decision to the team.",
+          "who": "Stakeholder Diplomat",
+          "why": "Resolves the clash of expectations directly between the decision makers."
+        },
+        {
+          "key": "B",
+          "text": "Show both leaders the real capacity plan and propose a concrete sequence delivering both items over time.",
+          "who": "Planning Lead",
+          "why": "Moves the dispute onto a realistic schedule."
+        },
+        {
+          "key": "C",
+          "text": "Compare both items against the company's annual objective and bring a reasoned recommendation for sign-off.",
+          "who": "Strategist",
+          "why": "Uses the main business goal as the referee."
+        }
+      ]
+    }
+  }
+}

@@ -1,12 +1,12 @@
 {
-  "_note": "All 17 Framework v1.0 archetypes (Management_DNA express-framework.json). A page is built only for an archetype with its own <slug>.json in this folder. Core aspects drive the DNA mini-profile; the friction archetype's domain is the pressure blind spot. Ukrainian names of archetypes without a page are drafts until their copy is approved.",
+  "_note": "All 17 Framework v1.0 archetypes (Management_DNA express-framework.json). A page is built only for an archetype with its own <slug>.json in this folder. Core aspects drive the DNA mini-profile; the friction archetype's domain is the pressure blind spot. Display names: owner-approved naming registry of 14 Dec 2026 (Management_DNA research/antigravity/archetype-naming-registry.md).",
   "archetypes": [
     {
       "id": "AR.01",
       "slug": "strategic-architect",
       "name": {
-        "en": "Strategic Architect",
-        "uk": "Стратегічний архітектор"
+        "uk": "Стратег",
+        "en": "Strategist"
       },
       "domain": {
         "id": "SM",
@@ -35,8 +35,8 @@
       "id": "AR.02",
       "slug": "business-navigator",
       "name": {
-        "en": "Business Navigator",
-        "uk": "Бізнес-навігатор"
+        "uk": "Комерційний лідер",
+        "en": "Commercial Lead"
       },
       "domain": {
         "id": "FCM",
@@ -65,8 +65,8 @@
       "id": "AR.03",
       "slug": "value-creator",
       "name": {
-        "en": "Value Creator",
-        "uk": "Творець цінності"
+        "uk": "Продуктовий лідер",
+        "en": "Product Value Lead"
       },
       "domain": {
         "id": "PVM",
@@ -77,17 +77,17 @@
         {
           "id": "PVM.04",
           "en": "Product Discovery",
-          "uk": null
+          "uk": "Дослідження потреб"
         },
         {
           "id": "PVM.05",
           "en": "Value Proposition & Solution Fit",
-          "uk": null
+          "uk": "Ціннісна пропозиція і відповідність рішення"
         },
         {
           "id": "PVM.07",
           "en": "Product Prioritization",
-          "uk": null
+          "uk": "Продуктова пріоритизація"
         }
       ]
     },
@@ -95,8 +95,8 @@
       "id": "AR.04",
       "slug": "master-planner",
       "name": {
-        "en": "Master Planner",
-        "uk": "Майстер планування"
+        "uk": "Майстер планування",
+        "en": "Planning Lead"
       },
       "domain": {
         "id": "PRM",
@@ -107,17 +107,17 @@
         {
           "id": "PRM.03",
           "en": "Estimation",
-          "uk": null
+          "uk": "Оцінювання"
         },
         {
           "id": "PRM.04",
           "en": "Scheduling",
-          "uk": null
+          "uk": "Графік робіт"
         },
         {
           "id": "PRM.11",
           "en": "Integrated Planning & Baselines",
-          "uk": null
+          "uk": "Комплексний план і базові лінії"
         }
       ]
     },
@@ -125,8 +125,8 @@
       "id": "AR.05",
       "slug": "delivery-orchestrator",
       "name": {
-        "en": "Delivery Orchestrator",
-        "uk": "Оркестратор делівері"
+        "uk": "Делівері-лідер",
+        "en": "Delivery Lead"
       },
       "domain": {
         "id": "EDM",
@@ -155,8 +155,8 @@
       "id": "AR.06",
       "slug": "efficiency-architect",
       "name": {
-        "en": "Efficiency Architect",
-        "uk": "Архітектор ефективності"
+        "uk": "Оптимізатор процесів",
+        "en": "Process Optimizer"
       },
       "domain": {
         "id": "POM",
@@ -167,17 +167,17 @@
         {
           "id": "POM.04",
           "en": "Process Performance Analysis",
-          "uk": null
+          "uk": "Аналіз ефективності процесів"
         },
         {
           "id": "POM.05",
           "en": "Lean & Waste Elimination",
-          "uk": null
+          "uk": "Lean і усунення втрат"
         },
         {
           "id": "POM.06",
           "en": "Flow & Bottleneck Management",
-          "uk": null
+          "uk": "Потік і вузькі місця"
         }
       ]
     },
@@ -185,8 +185,8 @@
       "id": "AR.07",
       "slug": "quality-guardian",
       "name": {
-        "en": "Quality Guardian",
-        "uk": "Вартовий якості"
+        "uk": "Менеджер якості",
+        "en": "Quality Lead"
       },
       "domain": {
         "id": "QM",
@@ -197,17 +197,17 @@
         {
           "id": "QM.04",
           "en": "Quality Assurance",
-          "uk": null
+          "uk": "Забезпечення якості"
         },
         {
           "id": "QM.05",
           "en": "Quality Control",
-          "uk": null
+          "uk": "Контроль якості"
         },
         {
           "id": "QM.11",
           "en": "Quality Integration into Delivery",
-          "uk": null
+          "uk": "Якість, вбудована в поставку"
         }
       ]
     },
@@ -215,8 +215,8 @@
       "id": "AR.08",
       "slug": "risk-navigator",
       "name": {
-        "en": "Risk Navigator",
-        "uk": "Навігатор ризиків"
+        "uk": "Ризик-менеджер",
+        "en": "Risk Manager"
       },
       "domain": {
         "id": "RIM",
@@ -227,17 +227,17 @@
         {
           "id": "RIM.02",
           "en": "Risk Identification",
-          "uk": null
+          "uk": "Виявлення ризиків"
         },
         {
           "id": "RIM.03",
           "en": "Qualitative Risk Analysis",
-          "uk": null
+          "uk": "Якісний аналіз ризиків"
         },
         {
           "id": "RIM.05",
           "en": "Risk Response Planning",
-          "uk": null
+          "uk": "Планування реагування на ризики"
         }
       ]
     },
@@ -245,8 +245,8 @@
       "id": "AR.09",
       "slug": "team-builder",
       "name": {
-        "en": "Team Builder",
-        "uk": "Творець команди"
+        "uk": "Творець команди",
+        "en": "Team Builder"
       },
       "domain": {
         "id": "PTM",
@@ -275,8 +275,8 @@
       "id": "AR.10",
       "slug": "relationship-architect",
       "name": {
-        "en": "Relationship Architect",
-        "uk": "Архітектор стосунків"
+        "uk": "Дипломат взаємодії",
+        "en": "Stakeholder Diplomat"
       },
       "domain": {
         "id": "STM",
@@ -287,17 +287,17 @@
         {
           "id": "STM.04",
           "en": "Expectation Management",
-          "uk": null
+          "uk": "Управління очікуваннями"
         },
         {
           "id": "STM.05",
           "en": "Relationship Management",
-          "uk": null
+          "uk": "Управління відносинами"
         },
         {
           "id": "STM.07",
           "en": "Customer Success & Adoption",
-          "uk": null
+          "uk": "Успіх клієнта і впровадження"
         }
       ]
     },
@@ -305,8 +305,8 @@
       "id": "AR.11",
       "slug": "bridge-builder",
       "name": {
-        "en": "Bridge Builder",
-        "uk": "Будівничий мостів"
+        "uk": "Перемовник",
+        "en": "Negotiator"
       },
       "domain": {
         "id": "CN",
@@ -317,17 +317,17 @@
         {
           "id": "CN.03",
           "en": "Active Listening & Understanding",
-          "uk": null
+          "uk": "Активне слухання і розуміння"
         },
         {
           "id": "CN.08",
           "en": "Conflict Resolution",
-          "uk": null
+          "uk": "Вирішення конфліктів"
         },
         {
           "id": "CN.10",
           "en": "Negotiation & Agreement",
-          "uk": null
+          "uk": "Переговори і домовленості"
         }
       ]
     },
@@ -335,8 +335,8 @@
       "id": "AR.12",
       "slug": "governance-architect",
       "name": {
-        "en": "Governance Architect",
-        "uk": "Архітектор управління"
+        "uk": "Системний управлінець",
+        "en": "Governance Lead"
       },
       "domain": {
         "id": "GEC",
@@ -365,8 +365,8 @@
       "id": "AR.13",
       "slug": "transformation-catalyst",
       "name": {
-        "en": "Transformation Catalyst",
-        "uk": "Каталізатор трансформацій"
+        "uk": "Лідер змін",
+        "en": "Change Leader"
       },
       "domain": {
         "id": "CTM",
@@ -395,8 +395,8 @@
       "id": "AR.14",
       "slug": "evidence-navigator",
       "name": {
-        "en": "Evidence Navigator",
-        "uk": "Навігатор доказів"
+        "uk": "Аналітик рішень",
+        "en": "Data-Driven Lead"
       },
       "domain": {
         "id": "MEL",
@@ -425,8 +425,8 @@
       "id": "AR.15",
       "slug": "technology-strategist",
       "name": {
-        "en": "Technology Strategist",
-        "uk": "Технологічний стратег"
+        "uk": "Технологічний стратег",
+        "en": "Tech Strategist"
       },
       "domain": {
         "id": "TM",
@@ -437,17 +437,17 @@
         {
           "id": "TM.03",
           "en": "Software & Solution Architecture",
-          "uk": null
+          "uk": "Архітектура рішень"
         },
         {
           "id": "TM.12",
           "en": "Technology Selection & Economics",
-          "uk": null
+          "uk": "Вибір технологій і їх економіка"
         },
         {
           "id": "TM.13",
           "en": "Engineering Management & Collaboration",
-          "uk": null
+          "uk": "Інженерний менеджмент і співпраця"
         }
       ]
     },
@@ -455,8 +455,8 @@
       "id": "AR.16",
       "slug": "ai-architect",
       "name": {
-        "en": "AI Architect",
-        "uk": "ШІ-архітектор"
+        "uk": "ШІ-інтегратор",
+        "en": "AI Integrator"
       },
       "domain": {
         "id": "AIM",
@@ -485,8 +485,8 @@
       "id": "AR.17",
       "slug": "innovation-pioneer",
       "name": {
-        "en": "Innovation Pioneer",
-        "uk": "Піонер інновацій"
+        "uk": "Новатор",
+        "en": "Innovator"
       },
       "domain": {
         "id": "IE",

@@ -59,7 +59,8 @@ async function pages() {
   }
   // Archetype pages (scripts/build-archetypes.mjs): the hub gets a standard card, each archetype its quote poster.
   const ARC = join(ROOT, 'content', 'archetypes');
-  const arcs = existsSync(ARC) ? (await readdir(ARC)).filter((f) => f.endsWith('.json') && !f.startsWith('_')).map((f) => JSON.parse(readFileSync(join(ARC, f), 'utf8'))) : [];
+  const arcs = existsSync(ARC) ? (await readdir(ARC)).filter((f) => f.endsWith('.json') && !f.startsWith('_')).map((f) => JSON.parse(readFileSync(join(ARC, f), 'utf8')))
+    .filter((a) => existsSync(join(PUB, 'assets', 'archetypes', `${a.slug}-dark.jpg`))) : []; // no portrait yet = no page yet
   const out = [];
   if (arcs.length) {
     out.push({ path: '/archetypes/', card: { kicker: 'Managerial DNA · archetypes', title: 'Managerial DNA archetypes', sub: 'How each archetype works in real tasks, behaves under pressure and handles a work dilemma.' } });

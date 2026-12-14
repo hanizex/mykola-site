@@ -1,0 +1,125 @@
+{
+  "id": "AR.15",
+  "slug": "technology-strategist",
+  "date": "2026-12-14",
+  "name": {
+    "uk": "Технологічний стратег",
+    "en": "Tech Strategist"
+  },
+  "accent": {
+    "dark": "#38bdf8",
+    "light": "#0369a1"
+  },
+  "ally": "strategic-architect",
+  "friction": "value-creator",
+  "quote": {
+    "uk": "Технічний борг створюють слабкі спеціалісти, а повертати доводиться сильним.",
+    "en": "Technical debt is created by weak specialists, and strong ones are the ones who have to pay it back."
+  },
+  "uk": {
+    "title": "Технологічні рішення і техборг: Технологічний стратег | mykola.pp.ua",
+    "description": "Як Технологічний стратег поєднує архітектурні рішення з цілями бізнесу, керує техборгом і обирає стек на роки вперед. Перевірте свій архетип за 10 хв.",
+    "real": "Коли бізнес планує вихід на новий ринок або трикратне зростання навантаження, Технологічний стратег оцінює, які частини системи витримають цей ріст, а які стануть гальмом. Він пов'язує вибір технологій, роботу з технічним боргом і архітектурні рішення з конкретними бізнес-цілями, щоб інженерні інвестиції давали компанії довгострокову конкурентну перевагу.",
+    "moves": [
+      {
+        "lead": "Оцінює технології через бізнес-ефект і вартість володіння.",
+        "text": "Обирає перевірені та зарекомендовані рішення під реальний масштаб продукту, враховуючи вартість підтримки і доступність спеціалістів на ринку."
+      },
+      {
+        "lead": "Керує технічним боргом планово.",
+        "text": "Розділяє борг, з яким можна спокійно жити, і критичні вузькі місця, які потрібно закладати в роудмап уже зараз."
+      },
+      {
+        "lead": "Знаходить технічні воркераунди для швидкої перевірки бізнес-гіпотез.",
+        "text": "Допомагає запустити першу версію простішим і дешевшим технічним шляхом, залишаючи простір для подальшого масштабування."
+      },
+      {
+        "lead": "Закладає архітектурну гнучкість під майбутній ріст.",
+        "text": "Проєктує ключові межі системи так, щоб нові продукти, інтеграції або зміни навантаження не вимагали повного переписування коду."
+      }
+    ],
+    "where": [
+      "Продуктові технологічні компанії на етапі масштабування, зміни архітектури або виходу на великі навантаження.",
+      "Проєкти з високою технічною складністю, застарілим кодом (legacy) або вибором ключової платформи на кілька років уперед.",
+      "Ролі CTO, VP of Engineering, Principal Engineer, Solutions Architect, Technical Delivery Manager."
+    ],
+    "normal": "Архітектура підтримує темп росту бізнесу, техборг контрольований, інженерні рішення зрозумілі й обґрунтовані для керівництва.",
+    "pressure": "Швидко знаходить прагматичний технічний обхід, стабілізує найвразливіший вузол системи, фіксує свідомі тимчасові компроміси і закладає чіткий план їхнього закриття після стабілізації.",
+    "dilemma": {
+      "q": "Ключовий сервіс працює на застарілому моноліті, через що кожна нова фіча займає вдвічі більше часу. Інженери пропонують на 4 місяці зупинити продуктові задачі і повністю переписати систему з нуля.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Виділити найпроблемніший модуль і переносити систему поступово паралельно з розвитком продукту, щоб бізнес продовжував випускати цінні зміни.",
+          "who": "Технологічний стратег",
+          "why": "Поєднує модернізацію архітектури з безперервною роботою бізнесу."
+        },
+        {
+          "key": "B",
+          "text": "Сфокусувати команду на поточних бізнес-цілях кварталу і закласти фіксовані 20% часу на точкове прибирання критичного техборгу.",
+          "who": "Стратег",
+          "why": "Тримає баланс між роудмапом і стабільністю."
+        },
+        {
+          "key": "C",
+          "text": "Провести короткий аудит інцидентів і вузьких місць, щоб за 2 тижні прибрати 2-3 головні технічні гальма без великого переписування.",
+          "who": "Оптимізатор процесів",
+          "why": "Шукає найшвидший важіль для повернення темпу."
+        }
+      ]
+    }
+  },
+  "en": {
+    "title": "Technology Decisions & Architecture: Tech Strategist | mykola.pp.ua",
+    "description": "How the Tech Strategist aligns architecture with business goals, manages technical debt, and chooses scalable tech stacks.",
+    "real": "When the business plans a new market entry or 3x load growth, the Tech Strategist identifies which parts of the system will scale and which will become bottlenecks. They tie tech stack choices, technical debt work, and architectural boundaries to concrete business outcomes.",
+    "moves": [
+      {
+        "lead": "Evaluates technology by business impact and total cost of ownership.",
+        "text": "Picks proven solutions matched to product scale, maintenance cost, and hiring market reality."
+      },
+      {
+        "lead": "Manages technical debt deliberately.",
+        "text": "Separates tolerable debt from urgent bottlenecks that belong on the roadmap now."
+      },
+      {
+        "lead": "Finds pragmatic technical workarounds for fast hypothesis testing.",
+        "text": "Ships version one via a simpler, lower-cost path while leaving room to scale."
+      },
+      {
+        "lead": "Builds architectural flexibility for future growth.",
+        "text": "Designs clean system boundaries so new products, integrations, or load spikes do not require full rewrites."
+      }
+    ],
+    "where": [
+      "Scaling tech companies, architecture transitions, or high-load growth.",
+      "Complex legacy systems or multi-year platform decisions.",
+      "CTO / VP of Engineering / Principal Engineer / Solutions Architect / Technical Delivery Manager roles."
+    ],
+    "normal": "Architecture supports business growth, technical debt stays controlled, and engineering investments are clear to leadership.",
+    "pressure": "Finds a pragmatic technical workaround fast, stabilizes the most vulnerable component, records deliberate temporary trade-offs, and schedules their cleanup right after stabilization.",
+    "dilemma": {
+      "q": "A core service runs on an aging monolith that doubles feature delivery time; engineers propose pausing product work for 4 months to rewrite it from scratch.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Extract the most painful module and modernize incrementally alongside product delivery so the business keeps shipping value.",
+          "who": "Tech Strategist",
+          "why": "Combines modernising the architecture with uninterrupted business operations."
+        },
+        {
+          "key": "B",
+          "text": "Focus on quarterly business goals and reserve a fixed 20% capacity for targeted critical debt cleanup.",
+          "who": "Strategist",
+          "why": "Keeps the balance between the roadmap and stability."
+        },
+        {
+          "key": "C",
+          "text": "Run a short incident and bottleneck audit to remove the top 2-3 technical slowdowns in 2 weeks without a rewrite.",
+          "who": "Process Optimizer",
+          "why": "Looks for the fastest lever to get the pace back."
+        }
+      ]
+    }
+  }
+}

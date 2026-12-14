@@ -1,0 +1,125 @@
+{
+  "id": "AR.08",
+  "slug": "risk-navigator",
+  "date": "2026-12-14",
+  "name": {
+    "uk": "Ризик-менеджер",
+    "en": "Risk Manager"
+  },
+  "accent": {
+    "dark": "#f87171",
+    "light": "#b91c1c"
+  },
+  "ally": "quality-guardian",
+  "friction": "innovation-pioneer",
+  "quote": {
+    "uk": "Шкода від ризика прямо пропорційна вашій неготовності.",
+    "en": "The damage from a risk is directly proportional to your lack of readiness."
+  },
+  "uk": {
+    "title": "Управління ризиками в проєктах: стиль Ризик-менеджера | mykola.pp.ua",
+    "description": "Як Ризик-менеджер приймає зважені рішення в умовах невизначеності: ключові звички, дії під час кризи та робоча дилема.",
+    "real": "Коли всі в команді налаштовані оптимістично і готові запускати складну зміну в прод, Ризик-менеджер спокійно питає: \"Що саме зламається першим, якщо навантаження виросте вдвічі, і як ми відкотимось за 10 хвилин?\". Він перетворює невідомість на конкретний список ризиків, зрозумілий план дій і контрольовану ціну помилки.",
+    "moves": [
+      {
+        "lead": "Називає ризики прямо і завчасно.",
+        "text": "Виносить незручні технічні, юридичні або бізнесові загрози на обговорення, до того, як вони стануться."
+      },
+      {
+        "lead": "Розділяє критичні ризики і дрібний шум.",
+        "text": "Фокусує увагу команди на тих 2-3 сценаріях, які справді можуть зупинити продукт або коштувати великих грошей."
+      },
+      {
+        "lead": "Готує план відкату до запуску.",
+        "text": "Перш ніж натискати кнопку релізу або міняти підрядника, перевіряє, як команда безпечно поверне систему в попередній стан."
+      },
+      {
+        "lead": "Переоцінює залишковий ризик після змін.",
+        "text": "Коли заходи безпеки вже впроваджені, перевіряє, що саме все ще залишається вразливим."
+      }
+    ],
+    "where": [
+      "Фінтех, медичні продукти, безпекові рішення та будь-які системи з високою ціною простою або помилки.",
+      "Великі міграції баз даних, зміна інфраструктури, вихід на нові ринки або робота в умовах воєнної та економічної нестабільності.",
+      "Ролі Delivery Manager, Tech Lead, COO, Security/Compliance Lead, де потрібні холодна голова і точний розрахунок."
+    ],
+    "normal": "Команда працює спокійно і захищено, несподівані збої трапляються рідко, а на кожен критичний випадок уже є перевірений план дій.",
+    "pressure": "Миттєво обмежує зону потенційної шкоди, активує резервний сценарій, переводить команду на чіткі короткі контрольні точки і тримає стейкхолдерів у курсі реальної ситуації і її наслідків.",
+    "dilemma": {
+      "q": "Ключовий сторонній сервіс, через який працює авторизація клієнтів, за останній місяць двічі падав на кілька годин. Команда зайнята новим функціоналом, а підключення до резервного провайдера займе 2 тижні розробки.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Закласти 2 тижні на резервний контур або швидкий фолбек зараз, погодивши це з бізнесом через реальну вартість простою.",
+          "who": "Ризик-менеджер",
+          "why": "Прибирає єдину точку відмови до того, як вона зупинить продукт у піковий момент."
+        },
+        {
+          "key": "B",
+          "text": "Налаштувати алерти і моніторинг на 1 день роботи, а резервного провайдера запланувати на наступний квартал після релізу.",
+          "who": "Майстер планування",
+          "why": "Мінімізує затримку поточного графіка з обмеженою страховкою."
+        },
+        {
+          "key": "C",
+          "text": "Провести переговори з поточним провайдером про SLA і компенсації, паралельно оцінивши альтернативи.",
+          "who": "Дипломат взаємодії",
+          "why": "Вирішує проблему через договірний і партнерський діалог."
+        }
+      ]
+    }
+  },
+  "en": {
+    "title": "Risk & Problem Solving in Projects: Risk Manager | mykola.pp.ua",
+    "description": "How the Risk Manager makes reasoned decisions under uncertainty, prepares rollback plans, and protects critical systems.",
+    "real": "When everyone is optimistic about pushing a complex change to production, the Risk Manager calmly asks: \"What breaks first if traffic doubles, and how do we roll back in 10 minutes?\" They turn unknowns into a clear risk list, concrete mitigation steps, and a controlled cost of failure.",
+    "moves": [
+      {
+        "lead": "Names risks directly and early.",
+        "text": "Brings uncomfortable technical, legal, or business threats into open discussion before they happen."
+      },
+      {
+        "lead": "Separates critical risks from minor noise.",
+        "text": "Focuses the team on the 2-3 scenarios that can genuinely stop the product or cost significant money."
+      },
+      {
+        "lead": "Prepares the rollback plan before launch.",
+        "text": "Verifies how the team safely reverts the system before pushing a release or switching vendors."
+      },
+      {
+        "lead": "Re-evaluates residual risk after changes.",
+        "text": "Checks what remains vulnerable after safeguards are applied."
+      }
+    ],
+    "where": [
+      "Fintech, healthcare, security, and high-downtime-cost systems.",
+      "Major database migrations, infrastructure shifts, or operations under economic/wartime uncertainty.",
+      "Delivery Manager / Tech Lead / COO / Compliance Lead roles."
+    ],
+    "normal": "The team works calmly and safely, surprise outages stay rare, and every critical failure mode has a tested response plan.",
+    "pressure": "Immediately contains the blast radius, activates the fallback path, moves to short verification checkpoints, and keeps stakeholders informed on the real situation and its consequences.",
+    "dilemma": {
+      "q": "A key third-party auth service went down twice for hours last month; the team is busy on new features, and connecting a backup provider takes 2 weeks of engineering work.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Allocate 2 weeks for a backup path or fast fallback now, aligning leadership using the real cost of downtime.",
+          "who": "Risk Manager",
+          "why": "Removes the single point of failure before it stops the product at peak time."
+        },
+        {
+          "key": "B",
+          "text": "Set up alerts and monitoring in 1 day and schedule the backup provider for next quarter after launch.",
+          "who": "Planning Lead",
+          "why": "Keeps the current schedule delay minimal, with limited insurance."
+        },
+        {
+          "key": "C",
+          "text": "Negotiate strict SLA commitments and penalties with the current vendor while evaluating alternatives.",
+          "who": "Stakeholder Diplomat",
+          "why": "Solves the problem through contract terms and partner dialogue."
+        }
+      ]
+    }
+  }
+}

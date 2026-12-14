@@ -2,9 +2,10 @@
   "id": "AR.05",
   "slug": "delivery-orchestrator",
   "date": "2026-12-13",
+  "updated": "2026-12-14",
   "name": {
-    "en": "Delivery Orchestrator",
-    "uk": "Оркестратор делівері"
+    "uk": "Делівері-лідер",
+    "en": "Delivery Lead"
   },
   "accent": {
     "dark": "#f59e0b",
@@ -16,63 +17,10 @@
     "uk": "Війна війною, а доставка - за розкладом!",
     "en": "Come what may, delivery stays on schedule!"
   },
-  "en": {
-    "title": "Delivery Orchestrator - Managerial DNA Archetype | mykola.pp.ua",
-    "description": "How the Delivery Orchestrator works: key management moves, focused control under pressure, and an interactive workplace dilemma.",
-    "real": "When three teams work on the same release, cross-team dependencies start slowing the schedule, and the launch date is already committed to the business, the Delivery Orchestrator takes calm control. They open the critical path, isolate the exact bottleneck where progress stopped, and get the plan back on track within an hour. Their core asset is predictable delivery.",
-    "moves": [
-      {
-        "lead": "Looks for scope to cut before moving a deadline.",
-        "text": "Agrees on a smaller working release before the team burns through overtime."
-      },
-      {
-        "lead": "Pulls hidden dependencies into the open.",
-        "text": "Verifies real handoffs between backend, QA, and stakeholders whenever a status says \"90% done\"."
-      },
-      {
-        "lead": "Removes blockers personally while keeping team ownership intact.",
-        "text": "Separates what requires management escalation from what belongs to the engineer."
-      },
-      {
-        "lead": "Locks agreements in writing.",
-        "text": "Writes down 3 clear items in chat after every conversation: who, what, and by when."
-      }
-    ],
-    "where": [
-      "Hard external dates (fixed-price and fixed-scope contracts, conference launches, regulatory deadlines).",
-      "Multi-team programs with complex cross-department dependencies and friction.",
-      "Service teams where client trust depends on steady cadence."
-    ],
-    "normal": "Calm rhythm, clear and calculated risks, and a team that knows its priorities and has a concrete plan.",
-    "pressure": "Steps into high-focus execution mode. Tracks every critical step, process, and handoff, optimizes the speed of delivering business value, and watches closely to catch any drift off-course and correct it immediately.",
-    "dilemma": {
-      "q": "5 days before release, payment integration fails on edge cases; the team asks for 4 days to stabilize; the commercial director prefers to ship as-is because the date was promised to the client.",
-      "options": [
-        {
-          "key": "A",
-          "text": "Launch on time to a pilot group with a manual fallback on the critical flow and written risk sign-off.",
-          "who": "Delivery Orchestrator",
-          "why": "Keeps the promise through controlled risk limits."
-        },
-        {
-          "key": "B",
-          "text": "Pause release 4 days to finish stabilization despite a tough conversation with leadership.",
-          "who": "Quality Guardian",
-          "why": "Protects product reputation by moving the date."
-        },
-        {
-          "key": "C",
-          "text": "Meet the client directly to check if payments are truly required in iteration one.",
-          "who": "Strategic Architect",
-          "why": "Weighs both schedule and business value."
-        }
-      ]
-    }
-  },
   "uk": {
-    "title": "Оркестратор делівері - архетип Менеджерської ДНК | mykola.pp.ua",
-    "description": "Як працює Оркестратор делівері: ключові управлінські ходи, поведінка під тиском та інтерактивна робоча дилема. Перевірте свій архетип за 10 хв.",
-    "real": "Коли над релізом одночасно працюють три команди, залежності між ними починають гальмувати графік, а дата запуску вже затверджена з бізнесом, Оркестратор делівері бере ситуацію під спокійний контроль. Він відкриває критичний шлях, знаходить конкретне вузьке місце, де все зупинилося, і за годину приводить план до ладу. Його головний актив - передбачуваність постачання.",
+    "title": "Управління поставкою (Delivery): стиль Делівері-лідера | mykola.pp.ua",
+    "description": "Як працює Делівері-лідер: ключові управлінські ходи, поведінка під тиском та інтерактивна робоча дилема. Перевірте свій архетип за 10 хв.",
+    "real": "Коли над релізом одночасно працюють три команди, залежності між ними починають гальмувати графік, а дата запуску вже затверджена з бізнесом, Делівері-лідер бере ситуацію під спокійний контроль. Він відкриває критичний шлях, знаходить конкретне вузьке місце, де все зупинилося, і за годину приводить план до ладу. Його головний актив - передбачуваність постачання.",
     "moves": [
       {
         "lead": "Перш ніж переносити дедлайн - дивиться, який скоуп можна порізати.",
@@ -104,20 +52,73 @@
         {
           "key": "A",
           "text": "Запустити вчасно, але обмежити реліз пілотною групою і вивести критичний флоу на ручний фолбек, зафіксувавши ризики письмово.",
-          "who": "Оркестратор делівері",
+          "who": "Делівері-лідер",
           "why": "Виконує обіцянку через контрольоване обмеження ризику."
         },
         {
           "key": "B",
           "text": "Поставити реліз на паузу на 4 дні і дотиснути якість, навіть ціною жорсткої розмови з бізнесом.",
-          "who": "Вартовий якості",
+          "who": "Менеджер якості",
           "why": "Захищає репутацію продукту ціною зсуву дати."
         },
         {
           "key": "C",
           "text": "Зустрітися з клієнтом напряму і передомовитись про бізнес-ціль релізу, щоб перевірити, чи платежі в першій ітерації справді критичні.",
-          "who": "Стратегічний архітектор",
+          "who": "Стратег",
           "why": "Бере до уваги і графік, і бізнес-цінність."
+        }
+      ]
+    }
+  },
+  "en": {
+    "title": "Delivery & Execution Management: Delivery Lead | mykola.pp.ua",
+    "description": "How the Delivery Lead works: key management moves, focused control under pressure, and an interactive workplace dilemma.",
+    "real": "When three teams work on the same release, cross-team dependencies start slowing the schedule, and the launch date is already committed to the business, the Delivery Lead takes calm control. They open the critical path, isolate the exact bottleneck where progress stopped, and get the plan back on track within an hour. Their core asset is predictable delivery.",
+    "moves": [
+      {
+        "lead": "Looks for scope to cut before moving a deadline.",
+        "text": "Agrees on a smaller working release before the team burns through overtime."
+      },
+      {
+        "lead": "Pulls hidden dependencies into the open.",
+        "text": "Verifies real handoffs between backend, QA, and stakeholders whenever a status says \"90% done\"."
+      },
+      {
+        "lead": "Removes blockers personally while keeping team ownership intact.",
+        "text": "Separates what requires management escalation from what belongs to the engineer."
+      },
+      {
+        "lead": "Locks agreements in writing.",
+        "text": "Writes down 3 clear items in chat after every conversation: who, what, and by when."
+      }
+    ],
+    "where": [
+      "Hard external dates (fixed-price and fixed-scope contracts, conference launches, regulatory deadlines).",
+      "Multi-team programs with complex cross-department dependencies and friction.",
+      "Service teams where client trust depends on steady cadence."
+    ],
+    "normal": "Calm rhythm, clear and calculated risks, and a team that knows its priorities and has a concrete plan.",
+    "pressure": "Steps into high-focus execution mode. Tracks every critical step, process, and handoff, optimizes the speed of delivering business value, and watches closely to catch any drift off-course and correct it immediately.",
+    "dilemma": {
+      "q": "5 days before release, payment integration fails on edge cases; the team asks for 4 days to stabilize; the commercial director prefers to ship as-is because the date was promised to the client.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Launch on time to a pilot group with a manual fallback on the critical flow and written risk sign-off.",
+          "who": "Delivery Lead",
+          "why": "Keeps the promise through controlled risk limits."
+        },
+        {
+          "key": "B",
+          "text": "Pause release 4 days to finish stabilization despite a tough conversation with leadership.",
+          "who": "Quality Lead",
+          "why": "Protects product reputation by moving the date."
+        },
+        {
+          "key": "C",
+          "text": "Meet the client directly to check if payments are truly required in iteration one.",
+          "who": "Strategist",
+          "why": "Weighs both schedule and business value."
         }
       ]
     }

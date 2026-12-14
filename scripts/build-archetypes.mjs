@@ -1,4 +1,4 @@
-// Managerial DNA archetype pages (Anty entries 68-71, owner-approved copy of 13 Dec 2026).
+// Managerial DNA archetype pages (Anty entries 68-78, owner-approved copy of 13-14 Dec 2026).
 //   content/archetypes/_registry.json   all 17 Framework v1.0 archetypes: names, 3 core aspects, domain
 //   content/archetypes/<slug>.json      one approved page (EN + UK copy, poster quote, accents, ally, friction, date)
 //   -> /archetypes/ and /uk/archetypes/ (hub) + /archetypes/<slug>/ and /uk/archetypes/<slug>/
@@ -24,7 +24,7 @@ const T = {
   en: {
     name: 'Mykola Kalakutskyi', locale: 'en_US', pre: '', hub: 'Archetypes', dna: 'Managerial DNA',
     pill: 'MANAGERIAL DNA · ARCHETYPE', real: 'In real work', moves: 'Key moves', where: 'Where they win',
-    modes: 'Normal and pressure mode', normal: 'Normal mode (Strength)', pressure: 'Under pressure (Focused control)',
+    modes: 'Normal state and crisis', normal: 'Normal state', pressure: 'During a crisis',
     profile: 'Archetype DNA profile', profileNote: 'The three core aspects of the Managerial DNA framework behind this archetype, and the area that is easy to underweight under pressure.',
     core: 'Core aspect', blind: 'Under pressure, easy to underweight',
     dilemma: 'Work dilemma: what would you do?', pick: 'Pick an option to see which archetype it reflects.',
@@ -42,7 +42,7 @@ const T = {
   uk: {
     name: 'Микола Калакуцький', locale: 'uk_UA', pre: '/uk', hub: 'Архетипи', dna: 'Менеджерська ДНК',
     pill: 'МЕНЕДЖЕРСЬКА ДНК · АРХЕТИП', real: 'Як це виглядає в реальній роботі', moves: 'Типові управлінські ходи', where: 'Де цей архетип дає максимальний результат',
-    modes: 'Нормальний стан і тиск', normal: 'Нормальний стан (Сила)', pressure: 'Коли обставини тиснуть (Сфокусований контроль)',
+    modes: 'Нормальний стан і криза', normal: 'Нормальний стан', pressure: 'Під час кризи',
     profile: 'ДНК-профіль архетипу', profileNote: 'Три ключові аспекти фреймворку Менеджерської ДНК, на яких стоїть цей архетип, і зона, яку під тиском легко недооцінити.',
     core: 'Ключовий аспект', blind: 'Під тиском легко недооцінити',
     dilemma: 'Робоча дилема: як вчинили б ви?', pick: 'Оберіть варіант, щоб побачити, який архетип за ним стоїть.',
@@ -67,13 +67,20 @@ const isoDay = (d) => `${d}T00:00:00Z`;
 
 const registry = JSON.parse(readFileSync(join(DIR, '_registry.json'), 'utf8')).archetypes;
 const reg = Object.fromEntries(registry.map((a) => [a.slug, a]));
-const pages = readdirSync(DIR).filter((f) => f.endsWith('.json') && !f.startsWith('_')).map((f) => JSON.parse(readFileSync(join(DIR, f), 'utf8')));
+const img = (p, theme, w = '') => `/assets/archetypes/${p.slug}-${theme}${w ? '-' + w : ''}.jpg`;
+const hasLight = (p) => existsSync(join(PUBLIC, img(p, 'light')));
+// An approved page waits for its portrait: without the dark version it is not built yet (its pairs show "page coming soon").
+const waiting = [];
+const pages = readdirSync(DIR).filter((f) => f.endsWith('.json') && !f.startsWith('_')).map((f) => JSON.parse(readFileSync(join(DIR, f), 'utf8')))
+  .filter((p) => existsSync(join(PUBLIC, img(p, 'dark'))) || (waiting.push(p.slug), false));
 // Order: the framework order (AR.01..AR.17), so the hub reads the same way every week.
 pages.sort((a, b) => a.id.localeCompare(b.id));
 const bySlug = Object.fromEntries(pages.map((p) => [p.slug, p]));
 
 // Checks: approved-copy rules (Anty's editorial guide) and data completeness. Fails the build rather than ship a gap.
 const BANNED = /[—–«»]/;
+// Ukrainian lexicon banlist from archetype-editorial-rules.md section 5 (v2, 14 Dec 2026).
+const BANNED_UK = /,\s*а не\s|тінь|хаос|пожеж|вигоран|правила гри|тверез|без зайвої драми|сильні питання|виклик|ще на березі|на стіл|без прикрас|сліпого виконання|не чекає ескалації|Нормальний стан \(Сила\)|Сфокусований контроль/i;
 for (const p of pages) {
   if (!reg[p.slug]) throw new Error(`${p.slug}: not in _registry.json`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date)) throw new Error(`${p.slug}: date must be YYYY-MM-DD`);
@@ -82,13 +89,11 @@ for (const p of pages) {
     for (const k of ['title', 'description', 'real', 'normal', 'pressure']) if (!c[k]) throw new Error(`${p.slug} ${l}: missing ${k}`);
     if (c.dilemma?.options?.length !== 3) throw new Error(`${p.slug} ${l}: the dilemma needs 3 options`);
     if (BANNED.test(JSON.stringify(c) + p.quote[l])) throw new Error(`${p.slug} ${l}: em dash, en dash or guillemets in the copy`);
+    if (l === 'uk') { const m = (JSON.stringify(c) + p.quote.uk).match(BANNED_UK); if (m) throw new Error(`${p.slug} uk: banned phrase "${m[0]}" (editorial rules)`); }
     for (const a of reg[p.slug].aspects) if (!a[l]) throw new Error(`${p.slug}: aspect ${a.id} has no ${l} name in _registry.json`);
   }
   for (const s of [p.ally, p.friction]) if (!reg[s]) throw new Error(`${p.slug}: unknown pair ${s}`);
 }
-const img = (p, theme, w = '') => `/assets/archetypes/${p.slug}-${theme}${w ? '-' + w : ''}.jpg`;
-const hasLight = (p) => existsSync(join(PUBLIC, img(p, 'light')));
-for (const p of pages) if (!existsSync(join(PUBLIC, img(p, 'dark')))) throw new Error(`${p.slug}: missing portrait ${img(p, 'dark')}`);
 
 const pathOf = (slug, l) => `${T[l].pre}/archetypes/${slug}/`;
 const hubPath = (l) => `${T[l].pre}/archetypes/`;
@@ -326,4 +331,4 @@ if (existsSync(llmsFile)) {
   writeFileSync(llmsFile, `${txt.replace(/\s*$/, '')}\n\n${lines.join('\n')}\n`);
 }
 const later = pages.filter((p) => p.date > TODAY).length;
-console.log(`archetypes: ${pages.length} page(s) x 2 languages + hub${later ? ` (${later} scheduled after ${TODAY})` : ''}`);
+console.log(`archetypes: ${pages.length} page(s) x 2 languages + hub${later ? ` (${later} scheduled after ${TODAY})` : ''}${waiting.length ? `; waiting for a portrait: ${waiting.join(', ')}` : ''}`);

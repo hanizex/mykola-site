@@ -1,0 +1,125 @@
+{
+  "id": "AR.03",
+  "slug": "value-creator",
+  "date": "2026-12-14",
+  "name": {
+    "uk": "Продуктовий лідер",
+    "en": "Product Value Lead"
+  },
+  "accent": {
+    "dark": "#f472b6",
+    "light": "#be185d"
+  },
+  "ally": "delivery-orchestrator",
+  "friction": "business-navigator",
+  "quote": {
+    "uk": "Користувачу байдуже, скільки коду ви написали. Йому важливо, чи вирішена його проблема.",
+    "en": "Users do not care how much code you shipped. They care if their problem is solved."
+  },
+  "uk": {
+    "title": "Продукт і цінність для клієнта: Продуктовий лідер | mykola.pp.ua",
+    "description": "Як працює Продуктовий лідер в продукті й бізнесі: пошук реальної потреби, пріоритизація користі та робоча дилема. Перевірте свій архетип за 10 хв.",
+    "real": "Коли замовник приносить готове технічне завдання на велику функцію, Продуктовий лідер спершу з'ясовує, яку саме задачу користувача вона має закрити і як команда перевірить результат після релізу. Він дивиться на продукт очима клієнта і шукає найкоротший шлях до реальної користі, щоб команда витрачала ресурс на речі, за які люди справді готові платити або повертатися знову.",
+    "moves": [
+      {
+        "lead": "Розбирається в реальній потребі клієнта перед стартом розробки.",
+        "text": "Перевіряє, чим користувач користується зараз і де саме втрачає час або гроші."
+      },
+      {
+        "lead": "Перевіряє гіпотезу підходящими засобами якомога швидше.",
+        "text": "Запускає простий прототип або обмежений пілот, щоб побачити реальну реакцію ринку ще до великих витрат."
+      },
+      {
+        "lead": "Міряє успіх зміною поведінки користувача.",
+        "text": "Оцінює реліз за тим, чи почали люди вирішувати свою задачу швидше, простіше або частіше."
+      },
+      {
+        "lead": "Спрощує рішення і прибирає все другорядне",
+        "text": ", залишаючи зрозумілий сценарій, яким зручно користуватися з першого разу."
+      }
+    ],
+    "where": [
+      "Продуктові компанії на етапі пошуку product-market fit або запуску нових напрямків.",
+      "Ролі Product Manager, Product Owner, Founder, де головна відповідальність - перетворювати ідеї на затребуваний продукт.",
+      "Зрілі продукти, у яких беклог перевантажений старими запитами, а метрики росту зупинилися."
+    ],
+    "normal": "Команда чітко розуміє, для кого робить кожну фічу, рішення спираються на реальні інтерв'ю й дані, а продукт стабільно зростає в корисності.",
+    "pressure": "Швидко відсікає все неважливе, зосереджує команду на ключовому сценарії клієнта, особисто перевіряє фідбек перших користувачів і оперативно коригує продукт до досягнення результату.",
+    "dilemma": {
+      "q": "Команда місяць працювала над новим модулем аналітики. За тиждень до релізу три тестові клієнти кажуть, що сам графік їм майже не потрібен, а найбільше часу в них забирає ручний експорт даних у таблицю.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Додати простий експорт у таблицю в поточний реліз, а складну частину графіків відкласти до перевірки реального попиту.",
+          "who": "Продуктовий лідер",
+          "why": "Швидко перебудовує рішення під реальну потребу клієнта."
+        },
+        {
+          "key": "B",
+          "text": "Випустити модуль аналітики за планом, а експорт поставити першим пріоритетом у наступний спринт.",
+          "who": "Делівері-лідер",
+          "why": "Закриває поточне зобов'язання в строк і планує доопрацювання наступним кроком."
+        },
+        {
+          "key": "C",
+          "text": "Провести ще 5-7 коротких інтерв'ю з іншими клієнтами, щоб переконатися, чи це масова потреба, чи запит лише трьох компаній.",
+          "who": "Аналітик рішень",
+          "why": "Збирає достатню вибірку перед зміною плану."
+        }
+      ]
+    }
+  },
+  "en": {
+    "title": "Product & Value Creation: Product Value Lead | mykola.pp.ua",
+    "description": "How the Product Value Lead finds real customer needs, validates value early, and handles product trade-offs. Check your Managerial DNA in 10 minutes.",
+    "real": "When a stakeholder brings a detailed spec for a large feature, the Product Value Lead first clarifies which real user problem it solves and how the team will verify impact after release. They look at the product through the customer's eyes and look for the shortest path to genuine value.",
+    "moves": [
+      {
+        "lead": "Clarifies real customer needs before development starts.",
+        "text": "Checks what users use now and where they lose time or money."
+      },
+      {
+        "lead": "Validates hypotheses as fast as possible with the right tools.",
+        "text": "Runs a lightweight prototype or pilot to see real market reaction before heavy spend."
+      },
+      {
+        "lead": "Measures success by changed user behavior.",
+        "text": "Evaluates releases by whether users solve their task faster, simpler, or more often."
+      },
+      {
+        "lead": "Simplifies solutions and removes secondary clutter",
+        "text": ", leaving a clear workflow that works well from first use."
+      }
+    ],
+    "where": [
+      "Product companies searching for product-market fit or launching new lines.",
+      "Product Manager / Product Owner / Founder roles.",
+      "Mature products with bloated backlogs and stalled growth."
+    ],
+    "normal": "The team knows who every feature serves, decisions rely on real interviews and data, and product usefulness grows steadily.",
+    "pressure": "Cuts unimportant scope fast, focuses the team on the core user workflow, checks early user feedback directly, and adjusts the product until the target outcome lands.",
+    "dilemma": {
+      "q": "After a month building an analytics module, three pilot clients say they barely need the chart and lose most of their time manually exporting data to spreadsheets.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Add simple spreadsheet export to the current release and defer complex charting until real demand is confirmed.",
+          "who": "Product Value Lead",
+          "why": "Quickly reshapes the solution around the client's real need."
+        },
+        {
+          "key": "B",
+          "text": "Ship the analytics module on schedule and put export at the top of the next sprint.",
+          "who": "Delivery Lead",
+          "why": "Meets the current commitment on time and plans the follow-up as the next step."
+        },
+        {
+          "key": "C",
+          "text": "Run 5-7 quick interviews with other clients to check whether this is a broad need or just three accounts.",
+          "who": "Data-Driven Lead",
+          "why": "Collects a big enough sample before changing the plan."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "id": "AR.04",
+  "slug": "master-planner",
+  "date": "2026-12-14",
+  "name": {
+    "uk": "Майстер планування",
+    "en": "Planning Lead"
+  },
+  "accent": {
+    "dark": "#a78bfa",
+    "light": "#6d28d9"
+  },
+  "ally": "risk-navigator",
+  "friction": "value-creator",
+  "quote": {
+    "uk": "Гарний план економить місяці на переробках.",
+    "en": "A good plan saves months of rework."
+  },
+  "uk": {
+    "title": "Планування і ресурси команди: Майстер планування | mykola.pp.ua",
+    "description": "Як працює Майстер планування в складних проєктах: реалістичні графіки, розподіл ресурсів, дії під час кризи та робоча дилема.",
+    "real": "Коли бізнес ставить велику ціль, але ще не має конкретного плану реалізації, Майстер планування розкладає її на конкретні етапи, контрольні точки і реальну пропускну здатність людей. Він визначає, де не вистачає спеціалістів, де сходяться відпустки і зовнішні залежності, і перетворює амбітну ціль на робочий графік, у який вірить сама команда.",
+    "moves": [
+      {
+        "lead": "Рахує реальну ємність команди.",
+        "text": "Враховує підтримку, багфікси, відпустки, хвороби, наявні процеси та залежності між командами та відділами."
+      },
+      {
+        "lead": "Розбиває великі цілі на перевірювані етапи.",
+        "text": "Будує проміжні контрольні точки кожні 2-3 тижні, щоб відхилення було видно заздалегідь."
+      },
+      {
+        "lead": "Відстежує навантаження на ключових людей",
+        "text": "І перерозподіляє задачі, коли на одного спеціаліста сходиться кілька критичних гілок плану."
+      },
+      {
+        "lead": "Розробляє запасний варіант для вузьких місць.",
+        "text": "Враховує необхідний буфер на зовнішні інтеграції, погодження юристів або залежності від партнерів."
+      }
+    ],
+    "where": [
+      "Довгі комплексні проєкти (міграції, запуск нових продуктів, інтеграції з кількома підрядниками).",
+      "Ролі Project Manager, Program Manager, Resource Manager, PMO Lead, де планування відбувається відразу на багатьох рівнях.",
+      "Компанії з кількома паралельними проєктами, які ділять спільний пул людей та/або ресурсів."
+    ],
+    "normal": "Прозорий графік, збалансоване навантаження на людей, замовник і команда заздалегідь бачать реальні строки та ресурси.",
+    "pressure": "Швидко перераховує критичний шлях, переводить план у режим коротких циклів контролю, фіксує оновлені строки і ресурси та тримає кожну ключову залежність на особистому моніторингу.",
+    "dilemma": {
+      "q": "На старті кварталу з'ясовується, що один провідний бекенд-інженер одночасно потрібен у двох пріоритетних проєктах, обидва з яких обіцяні клієнтам на один місяць.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Перерахувати обидва плани по реальній ємності, розвести критичні етапи в часі і заздалегідь узгодити зі стейкхолдерами, який проєкт іде першим.",
+          "who": "Майстер планування",
+          "why": "Знімає ресурсний конфлікт на етапі плану, доки його ще можна вирішити без втрат."
+        },
+        {
+          "key": "B",
+          "text": "Знайти зовнішнього підрядника або перекинути частину задач на іншу команду, щоб утримати обидві дати.",
+          "who": "Делівері-лідер",
+          "why": "Закриває дефіцит ресурсу для збереження графіка."
+        },
+        {
+          "key": "C",
+          "text": "Сісти з бізнесом і перевірити, який із двох проєктів дає більший стратегічний ефект, щоб сфокусувати ресурс на головному.",
+          "who": "Стратег",
+          "why": "Вирішує конфлікт через пріоритет на рівні бізнесу."
+        }
+      ]
+    }
+  },
+  "en": {
+    "title": "Planning & Resource Management: Planning Lead | mykola.pp.ua",
+    "description": "How the Planning Lead turns complex goals into realistic schedules, balances team capacity, and leads during a crisis.",
+    "real": "When leadership sets a big goal without a concrete execution plan yet, the Planning Lead breaks it into concrete stages, checkpoints, and real team capacity. They identify missing skills, vacation overlaps, and external dependencies and turn an ambitious target into a schedule the team trusts.",
+    "moves": [
+      {
+        "lead": "Calculates real team capacity.",
+        "text": "Accounts for support, bugfixes, vacations, sick leave, ongoing processes, and cross-team dependencies."
+      },
+      {
+        "lead": "Breaks big goals into verifiable stages.",
+        "text": "Builds 2-3 week checkpoints so deviations surface early."
+      },
+      {
+        "lead": "Tracks load on key people",
+        "text": "And redistributes work when multiple critical paths converge on one specialist."
+      },
+      {
+        "lead": "Builds contingency options for bottlenecks.",
+        "text": "Accounts for necessary buffers on external integrations, legal sign-off, or partner dependencies."
+      }
+    ],
+    "where": [
+      "Long complex initiatives (migrations, launches, multi-vendor integrations).",
+      "Project / Program / Resource Manager and PMO Lead roles with multi-level planning.",
+      "Organizations sharing a common pool of people and/or resources across parallel projects."
+    ],
+    "normal": "Clear schedule, balanced team load, and early visibility into real dates and capacity for both clients and team.",
+    "pressure": "Recalculates the critical path fast, switches to tight short-cycle check-ins, locks updated dates and capacity, and monitors every critical dependency directly.",
+    "dilemma": {
+      "q": "At quarter start, one lead backend engineer is needed on two priority projects both promised to clients for the same month.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Recalculate both plans against real capacity, sequence the critical stages, and align stakeholders upfront on which ships first.",
+          "who": "Planning Lead",
+          "why": "Resolves the resource conflict at the planning stage, while it can still be fixed without losses."
+        },
+        {
+          "key": "B",
+          "text": "Bring in a contractor or shift tasks to another team to hold both delivery dates.",
+          "who": "Delivery Lead",
+          "why": "Covers the resource gap to keep the schedule."
+        },
+        {
+          "key": "C",
+          "text": "Review both projects with leadership against top business impact to focus capacity on the higher priority.",
+          "who": "Strategist",
+          "why": "Resolves the conflict through a business-level priority."
+        }
+      ]
+    }
+  }
+}

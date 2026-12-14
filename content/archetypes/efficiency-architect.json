@@ -1,0 +1,125 @@
+{
+  "id": "AR.06",
+  "slug": "efficiency-architect",
+  "date": "2026-12-14",
+  "name": {
+    "uk": "Оптимізатор процесів",
+    "en": "Process Optimizer"
+  },
+  "accent": {
+    "dark": "#2dd4bf",
+    "light": "#0f766e"
+  },
+  "ally": "delivery-orchestrator",
+  "friction": "quality-guardian",
+  "quote": {
+    "uk": "Більшість довготривалих зустрічей можна замінити на кілька хвилин переписки в чаті.",
+    "en": "Most long meetings can be replaced by a few minutes of chat."
+  },
+  "uk": {
+    "title": "Оптимізація процесів і операцій в ІТ: Оптимізатор процесів | mykola.pp.ua",
+    "description": "Як Оптимізатор процесів прибирає зайві кроки, скорочує час доставки задач і тримає темп команди. Перевірте свій архетип за 10 хв.",
+    "real": "Коли задача, на яку потрібно два дні розробки, проходить шлях від ідеї до продакшну за три тижні, Оптимізатор процесів розкладає цей маршрут по кроках. Він заміряє, скільки часу задача реально в роботі, скільки чекає в чергах на рев'ю, тестування чи узгодження, і скільки часу втрачається, коли задача повертається на уточнення або доробку. Після цього він прибирає зайві передачі між людьми, автоматизує повторювані кроки і скорочує цикл доставки без збільшення штату.",
+    "moves": [
+      {
+        "lead": "Заміряє реальний час проходження задач.",
+        "text": "Дивиться на час очікування між етапами і повернення на доробку, щоб знайти всі вузькі місця процесу."
+      },
+      {
+        "lead": "Прибирає необов'язкові погодження і дублювання.",
+        "text": "Перевіряє кожен звіт, мітинг і статус: якщо крок не впливає на рішення, його скасовують або спрощують."
+      },
+      {
+        "lead": "Автоматизує рутинні операції.",
+        "text": "Створює шаблони, мінімізує ручну роботу, переводить повторювані перевірки, збірки, релізні чеклисти й звітність у скрипти або готові перевірені інструменти."
+      },
+      {
+        "lead": "Закріплює покращення в робочих стандартах.",
+        "text": "Оновлює короткі інструкції і стежить, щоб новий швидший порядок прижився в щоденній роботі."
+      }
+    ],
+    "where": [
+      "Команди, які активно ростуть, де старі процеси почали гальмувати роботу та заважати більше, ніж приносити користь.",
+      "Сервісні, операційні та продуктові компанії з високою повторюваністю задач і щільною маржинальністю.",
+      "Ролі Operations Manager, Delivery Manager, Agile Coach, Head of PMO, COO."
+    ],
+    "normal": "Короткий цикл доставки, мінімум довгих мітингів і ручної рутини, команда витрачає час на основний результат.",
+    "pressure": "Швидко спрощує маршрут прийняття рішень, прибирає тимчасово неважливі процедури, перерозподіляє вузькі місця і тримає критичний потік задач у русі.",
+    "dilemma": {
+      "q": "Релізний цикл команди розтягнувся до 3 тижнів. Аналіз показує, що сама розробка займає 4 дні, а решту часу задачі стоять у черзі на ручне регресійне тестування і погодження з двома відділами.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Автоматизувати базовий набір регресійних тестів і перевести погодження в асинхронний формат із чітким SLA на відповідь.",
+          "who": "Оптимізатор процесів",
+          "why": "Прибирає системне очікування в самому маршруті задачі."
+        },
+        {
+          "key": "B",
+          "text": "Додати ще одного QA-інженера на найближчий місяць, щоб швидше розібрати поточну чергу.",
+          "who": "Майстер планування",
+          "why": "Закриває дефіцит пропускної здатності ресурсом."
+        },
+        {
+          "key": "C",
+          "text": "Переглянути критерії релізу, щоб випускати дрібні безпечні зміни без повного регресійного прогону.",
+          "who": "Менеджер якості",
+          "why": "Адаптує глибину перевірки під реальний рівень ризику зміни."
+        }
+      ]
+    }
+  },
+  "en": {
+    "title": "Process & Operations Optimization: Process Optimizer | mykola.pp.ua",
+    "description": "How the Process Optimizer removes bottlenecks, cuts cycle time, and automates routine work. Check your Managerial DNA in 10 minutes.",
+    "real": "When a two-day engineering task takes three weeks to reach production, the Process Optimizer maps the full route step by step. They measure active work time against waiting time in review, testing, and approval queues, plus time lost when tasks bounce back for clarification or rework. Then they remove unnecessary handoffs, automate repetitive steps, and shorten delivery cycles without growing headcount.",
+    "moves": [
+      {
+        "lead": "Measures actual lead time.",
+        "text": "Tracks waiting queues between stages and rework loops to find all bottlenecks in the process."
+      },
+      {
+        "lead": "Removes optional approvals and duplication.",
+        "text": "Reviews every report, meeting, and status; removes or simplifies steps that do not inform decisions."
+      },
+      {
+        "lead": "Automates routine operations.",
+        "text": "Builds templates, minimizes manual work, and moves repetitive checks, builds, release checklists, and reporting into scripts or proven tools."
+      },
+      {
+        "lead": "Locks improvements into working standards.",
+        "text": "Updates concise playbooks so the faster flow sticks in daily work."
+      }
+    ],
+    "where": [
+      "Growing teams where legacy processes slow work down and hinder more than they help.",
+      "Service, operations, and product companies with high task repetition and tight margins.",
+      "Operations Manager / Delivery Manager / Agile Coach / Head of PMO / COO roles."
+    ],
+    "normal": "Short delivery cycle, minimal long meetings and manual routine, and a team focused on core output.",
+    "pressure": "Simplifies decision paths fast, pauses non-essential procedures temporarily, clears bottlenecks, and keeps the critical flow moving.",
+    "dilemma": {
+      "q": "Release cycle stretched to 3 weeks; coding takes 4 days while tasks sit in manual regression testing and two-department sign-offs.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Automate the core regression suite and move sign-offs to an async flow with a clear response SLA.",
+          "who": "Process Optimizer",
+          "why": "Removes the built-in waiting from the task's route itself."
+        },
+        {
+          "key": "B",
+          "text": "Add a QA engineer for the next month to clear the current backlog faster.",
+          "who": "Planning Lead",
+          "why": "Covers the throughput gap with extra capacity."
+        },
+        {
+          "key": "C",
+          "text": "Adjust release criteria so small low-risk changes ship without a full regression pass.",
+          "who": "Quality Lead",
+          "why": "Matches the depth of testing to the real risk of the change."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "id": "AR.07",
+  "slug": "quality-guardian",
+  "date": "2026-12-14",
+  "name": {
+    "uk": "Менеджер якості",
+    "en": "Quality Lead"
+  },
+  "accent": {
+    "dark": "#818cf8",
+    "light": "#4338ca"
+  },
+  "ally": "risk-navigator",
+  "friction": "efficiency-architect",
+  "quote": {
+    "uk": "Краще мати Менеджера якості, який всіх бісить своєю прискіпливістю, ніж незадоволених клієнтів.",
+    "en": "Better to have a Quality Lead who annoys everyone with pickiness than unhappy customers."
+  },
+  "uk": {
+    "title": "Якість і стандарти в проєктах: Менеджер якості | mykola.pp.ua",
+    "description": "Як Менеджер якості будує стандарти, запобігає дефектам до релізу і захищає репутацію продукту. Перевірте свій архетип за 10 хв.",
+    "real": "Коли команда готується до випуску великого оновлення і пропонує пропустити частину перевірок заради швидкості, Менеджер якості показує конкретну ціну дефекту на проді: скільки годин підтримки, повернень або втрати довіри клієнтів це коштуватиме. Він вибудовує зрозумілі критерії готовності на кожному етапі, щоб якість була вбудована в процес роботи, а помилки виловлювалися ще до того, як їх побачить користувач.",
+    "moves": [
+      {
+        "lead": "Фіксує чіткі критерії готовності, починаючи з самих ранніх етапів.",
+        "text": "Команда і замовник заздалегідь домовляються про те, що вважається зробленою і перевіреною задачею."
+      },
+      {
+        "lead": "Шукає першопричину дефектів.",
+        "text": "Після критичного багу розбирає з командою, чому помилка пройшла повз перевірки і що змінити в процесі, щоб вона не повторилася."
+      },
+      {
+        "lead": "Будує багаторівневу перевірку продукту.",
+        "text": "Поєднує автотести, інтеграційні та навантажувальні тести, перевірку зручності (usability), код-рев'ю, перевірку крайових кейсів і моніторинг після виходу на прод."
+      },
+      {
+        "lead": "Відстоює стандарти під тиском строків.",
+        "text": "Коли дата тисне, пропонує скоротити обсяг релізу і зберегти якість того, що йде до клієнта."
+      }
+    ],
+    "where": [
+      "Продукти з великою кількістю активних користувачів, де кожен збій миттєво б'є по репутації і навантажує підтримку.",
+      "Регульовані галузі (фінтех, медицина, авіація, безпека, enterprise SaaS), де існують суворі вимоги до надійності та комплаєнсу.",
+      "Ролі QA Lead, Head of Quality, Engineering Manager, Release Manager, Tech Lead."
+    ],
+    "normal": "Стабільні релізи, низький рівень критичних багів після запуску, прозорі стандарти перевірки, яким команда довіряє і може дотримуватися.",
+    "pressure": "Швидко виділяє критичні користувацькі сценарії, вмикає посилену перевірку ключових змін, фіксує список відомих обмежень і організовує оперативне усунення збоїв без втрати контролю над стабільністю системи.",
+    "dilemma": {
+      "q": "За добу до релізу QA знаходить помилку, яка проявляється приблизно у 3% користувачів на старій версії мобільного застосунку і призводить до збою під час оплати.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Перенести запуск на 1-2 дні або вимкнути нову функцію для старої версії через фіча-флаг, доки помилку оплати не виправлять і не перевірять.",
+          "who": "Менеджер якості",
+          "why": "Захищає критичний платіжний сценарій клієнта."
+        },
+        {
+          "key": "B",
+          "text": "Запустити реліз для 10% аудиторії на нових версіях застосунку і паралельно готувати хотфікс для решти.",
+          "who": "Ризик-менеджер",
+          "why": "Обмежує зону потенційного збою контрольованим сегментом."
+        },
+        {
+          "key": "C",
+          "text": "Узгодити з бізнесом тимчасовий банер-попередження для користувачів старої версії і випустити оновлення в запланований день.",
+          "who": "Делівері-лідер",
+          "why": "Тримає зовнішню дату релізу з відкритим обходом проблеми."
+        }
+      ]
+    }
+  },
+  "en": {
+    "title": "Quality & Standards in Management: Quality Lead | mykola.pp.ua",
+    "description": "How the Quality Lead sets clear standards, prevents defects before release, and protects product reputation. Check your Managerial DNA in 10 minutes.",
+    "real": "When a team pushes to skip verification steps to hit a date, the Quality Lead shows the concrete production cost of defects in support hours, churn, and lost trust. They establish clear readiness criteria at each stage so quality is built into daily work and defects are caught before users see them.",
+    "moves": [
+      {
+        "lead": "Sets explicit readiness criteria from the earliest stages.",
+        "text": "The team and stakeholders agree upfront on what counts as done and verified."
+      },
+      {
+        "lead": "Finds the root cause of defects.",
+        "text": "After a critical bug, reviews how it escaped checks and updates the process so it does not repeat."
+      },
+      {
+        "lead": "Builds layered product verification.",
+        "text": "Combines automated tests, integration tests, load tests, usability checks, code reviews, edge-case checks, and post-release monitoring."
+      },
+      {
+        "lead": "Defends standards under deadline pressure.",
+        "text": "Trims release scope rather than cutting verification on what ships to customers."
+      }
+    ],
+    "where": [
+      "High-usage products where outages immediately hit reputation and support load.",
+      "Regulated industries (fintech, healthcare, aviation, security, enterprise SaaS).",
+      "QA Lead / Head of Quality / Engineering Manager / Release Manager / Tech Lead roles."
+    ],
+    "normal": "Stable releases, low post-launch critical bug rates, and transparent verification standards the team trusts and can realistically follow.",
+    "pressure": "Isolates critical user journeys fast, applies targeted verification to key changes, documents known limits clearly, and drives rapid fixes while keeping system stability intact.",
+    "dilemma": {
+      "q": "One day before launch, QA finds a payment failure affecting roughly 3% of users on an older mobile app version.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Delay launch by 1-2 days or disable the feature for the older app version via feature flag until the payment bug is fixed and verified.",
+          "who": "Quality Lead",
+          "why": "Protects the client's critical payment flow."
+        },
+        {
+          "key": "B",
+          "text": "Roll out to 10% of users on newer app versions while preparing a hotfix for the rest.",
+          "who": "Risk Manager",
+          "why": "Limits the area of a possible failure to a controlled segment."
+        },
+        {
+          "key": "C",
+          "text": "Align with leadership on a temporary warning banner for older app users and ship on the planned date.",
+          "who": "Delivery Lead",
+          "why": "Keeps the external release date with an open workaround."
+        }
+      ]
+    }
+  }
+}
