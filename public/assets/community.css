@@ -1,7 +1,8 @@
 /* Community landing pages (scripts/build-community.mjs). Builds on style.css and archetype.css (.at-page, .at-sec, .at-pill,
    .at-card): the community only brings an accent colour (--at-a dark theme, --at-al light theme) and one background motif. */
 .cm-hero { position: relative; padding: clamp(22px, 5vw, 56px) clamp(16px, 4vw, 44px); margin-top: 18px; border: 1px solid var(--line); background: var(--surface); }
-.cm-hero h1 { margin: 16px 0 14px; font-size: clamp(2rem, 5.2vw, 3.3rem); line-height: 1.08; letter-spacing: -.015em; }
+.cm-hero .at-pill { display: table; margin-bottom: 16px; }
+.cm-hero h1 { margin: 0 0 14px; font-size: clamp(2rem, 5.2vw, 3.3rem); line-height: 1.08; letter-spacing: -.015em; }
 .cm-greet { font-size: clamp(1.02rem, 1.6vw, 1.16rem); line-height: 1.65; max-width: 62ch; margin: 0 0 6px; }
 .cm-sign { margin: 0 0 22px; font-family: var(--font-mono, ui-monospace, monospace); font-size: .78rem; letter-spacing: .06em; color: var(--muted); }
 .cm-cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 22px 0 10px; }
