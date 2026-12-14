@@ -40,6 +40,9 @@ export async function onRequestPost({ request, env }) {
   try {
     const ua = request.headers.get('user-agent') || '';
     if (BOT_UA.test(ua) || !env.DB) return done();
+    // Facebook's link checkers (AS32934, Meta Platforms) open a shared link in a normal-looking Chrome or Safari and run
+    // its JavaScript; they are not people (14 Dec 2026: 5 "US visitors" of an archetype page right after a Facebook share).
+    if (Number(request.cf && request.cf.asn) === 32934) return done();
 
     const b = await request.json();
     if (!ALLOWED.has(b.n)) return done();

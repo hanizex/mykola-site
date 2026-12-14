@@ -267,7 +267,9 @@
   let errs = 0;
   const jsErr = (msg, where) => { if (errs++ >= 3) return; send('js_error', { e: (String(msg || 'error') + (where ? ' @ ' + where : '')).slice(0, 300) }); };
   addEventListener('error', (e) => { if (e && e.message) jsErr(e.message, (e.filename || '').replace(location.origin, '') + ':' + (e.lineno || 0) + ':' + (e.colno || 0)); });
-  addEventListener('unhandledrejection', (e) => { const r = e && e.reason; jsErr('unhandled: ' + (r && (r.message || r)) , r && r.stack ? String(r.stack).split('\n')[1] || '' : ''); });
+  // A cancelled page-transition animation (the visitor clicked again or rotated the phone) rejects a promise but changes
+  // nothing on the page: not an error (14 Dec 2026, it was most of the js_error rows).
+  addEventListener('unhandledrejection', (e) => { const r = e && e.reason; if (r && (r.name === 'AbortError' || /^Transition was aborted|Transition was skipped/.test(r.message || ''))) return; jsErr('unhandled: ' + (r && (r.message || r)) , r && r.stack ? String(r.stack).split('\n')[1] || '' : ''); });
 
   send('page_view');
 

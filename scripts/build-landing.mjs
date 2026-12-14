@@ -329,6 +329,7 @@ function page(L) {
   <title>${esc(L.title)}</title>
   <meta name="description" content="${esc(L.description)}">
   <meta name="author" content="${esc(L.name)}">
+  <meta name="msvalidate.01" content="AC35541ACA06511D59680637A26B9CE7">
   <link rel="canonical" href="${home}">
   <link rel="alternate" hreflang="en" href="${en}">
   <link rel="alternate" hreflang="uk" href="${uk}">
