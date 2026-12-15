@@ -1,6 +1,6 @@
 // Write a password-protected page into D1 `private_pages` (served by functions/_lib/private-page.js).
 //   PAGE_PASSWORD='...' node scripts/private-page.mjs put /uk/demo/ private/demo/uk.html [--local]
-// Keeps the current password when PAGE_PASSWORD is not set (the row must exist then). One row write per run.
+// Keeps the current password when PAGE_PASSWORD is not set (the row must exist then). One row write per 20 000 characters.
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,10 +16,16 @@ if (cmd !== 'put' || !path || !file || !path.startsWith('/') || !path.endsWith('
 const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 const html = readFileSync(file, 'utf8');
 const pass = process.env.PAGE_PASSWORD;
-const sql = pass
-  ? `INSERT INTO private_pages (path, html, pass_hash, updated_at) VALUES (${q(path)}, ${q(html)}, ${q(createHash('sha256').update(pass).digest('hex'))}, datetime('now'))
+// D1 refuses statements over 100 KB: write the page in chunks (first statement sets it, the rest append).
+const CHUNK = 20000; // characters; Cyrillic is 2 bytes each in UTF-8
+const parts = [];
+for (let i = 0; i < html.length; i += CHUNK) parts.push(html.slice(i, i + CHUNK));
+const first = parts.shift() || '';
+const head = pass
+  ? `INSERT INTO private_pages (path, html, pass_hash, updated_at) VALUES (${q(path)}, ${q(first)}, ${q(createHash('sha256').update(pass).digest('hex'))}, datetime('now'))
      ON CONFLICT(path) DO UPDATE SET html = excluded.html, pass_hash = excluded.pass_hash, updated_at = excluded.updated_at;`
-  : `UPDATE private_pages SET html = ${q(html)}, updated_at = datetime('now') WHERE path = ${q(path)};`;
+  : `UPDATE private_pages SET html = ${q(first)}, updated_at = datetime('now') WHERE path = ${q(path)};`;
+const sql = [head, ...parts.map((c) => `UPDATE private_pages SET html = html || ${q(c)} WHERE path = ${q(path)};`)].join('\n');
 const dir = mkdtempSync(join(tmpdir(), 'private-page-'));
 const f = join(dir, 'put.sql');
 const schema = 'CREATE TABLE IF NOT EXISTS private_pages (path TEXT PRIMARY KEY, html TEXT NOT NULL, pass_hash TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT (datetime(\'now\')));\n';
