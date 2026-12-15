@@ -127,3 +127,12 @@ ALTER TABLE leads ADD COLUMN device TEXT NOT NULL DEFAULT '';
 ALTER TABLE leads ADD COLUMN screen TEXT NOT NULL DEFAULT '';
 ALTER TABLE leads ADD COLUMN viewport TEXT NOT NULL DEFAULT '';
 ALTER TABLE leads ADD COLUMN tz TEXT NOT NULL DEFAULT '';
+
+-- Password-protected pages (functions/_lib/private-page.js). Content is kept out of the public repo:
+-- written by `node scripts/private-page.mjs put <path> <file>` from a git-ignored file in private/.
+CREATE TABLE IF NOT EXISTS private_pages (
+  path TEXT PRIMARY KEY,
+  html TEXT NOT NULL,
+  pass_hash TEXT NOT NULL,          -- SHA-256 hex of the password
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
