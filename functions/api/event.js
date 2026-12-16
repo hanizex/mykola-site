@@ -10,7 +10,7 @@ const ALLOWED = new Set(['page_view', 'scroll_50', 'cta_click', 'repo_click', 'b
 const AI = ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com', 'claude.ai', 'you.com', 'phind.com'];
 const SEARCH = ['google.', 'bing.com', 'duckduckgo.com', 'yahoo.', 'ecosia.org', 'search.brave.com', 'yandex.'];
 const SOCIAL = ['t.me', 'telegram.org', 'linkedin.com', 'lnkd.in', 'facebook.com', 'x.com', 'twitter.com', 'instagram.com', 'youtube.com'];
-const BOT_UA = /bot|crawl|spider|headless|preview|monitor|curl|wget/i;
+const BOT_UA = /bot|crawl|spider|headless|preview|monitor|curl|wget|ai-search/i; // ai-search: Cloudflare-AI-Search-External (15 Dec 2026)
 // Agent QA tag (site.js ?qa=<name>, owner 9 Dec 2026): stored as src_type 'qa' and src = the agent's name, never counted
 // as a real visit (digest and queries.sql skip it).
 const QA_NAMES = new Set(['claude', 'anty', 'che']);
