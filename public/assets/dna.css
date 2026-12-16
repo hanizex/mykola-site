@@ -1015,14 +1015,14 @@ html[data-theme="light"] .acc-pub-cta { background: color-mix(in srgb, #fbbf24 3
 /* Express start page layout (owner, 17 Dec 2026, second pass): Express, Standard and Deep in one row at the top,
    Custom as one wide block under them, then the privacy link and the attempts */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; }
-main.mx:not(.mx-in) > h1, main.mx:not(.mx-in) > .lead { max-width: 46rem; }
+main.mx:not(.mx-in) > h1, main.wrap.mx:not(.mx-in) > p.lead { max-width: none; }
 .mx-teaser { margin-top: 28px; }
 .mx-teaser ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .mx-teaser li[data-mode="custom"] { grid-column: 1 / -1; }
 main.wrap .mx-teaser li { max-width: none; }
 @media (max-width: 760px) { .mx-teaser ul { grid-template-columns: 1fr; } }
 .mx-teaser li { display: flex; flex-direction: column; gap: 6px; padding: 18px; }
-.mx-teaser li h3 { margin: 4px 0 0; }
+.mx-teaser li h2 { margin: 0; font-size: 1.3rem; line-height: 1.25; }
 .mx-teaser li .note { margin: 0; }
 .mx-teaser li.is-off { opacity: .7; }
 .mx-teaser li.is-box { padding: 0; border: 0; display: block; }
@@ -1039,3 +1039,30 @@ html[data-theme="light"] .mx-fmt-tag.is-free, html[data-theme="light"] .mx-fmt-t
 html[data-theme="light"] .mx-fmt-tag.is-signin { background: #fef3c7; color: #92400e; }
 html[data-theme="light"] .mx-fmt-tag.is-off { background: #e2e8f0; color: #475569; }
 main.mx:not(.mx-in) #mx { margin-top: 24px; }
+
+/* owner, 17 Dec 2026 (third pass): Express carries the gold highlight; Custom is a calm wide card with a big heading */
+.mx-teaser li[data-mode="express"] { border-color: rgba(251, 191, 36, .6); background: linear-gradient(135deg, rgba(251, 191, 36, .12), rgba(139, 92, 246, .08)); }
+.mx-teaser li.is-box .mx-cu { border: 1px solid var(--line, rgba(148, 163, 184, .3)); background: none; padding: 22px; }
+.mx-teaser li.is-box .mx-cu h2 { margin: 0 0 8px; font-size: 1.6rem; line-height: 1.2; }
+.mx-teaser li.is-box .mx-cu .mx-fmt-tag { margin-bottom: 10px; }
+/* attempts: a grid of cards, unfinished first with an accent glow */
+.mx-atts { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+main.wrap .mx-atts li { max-width: none; }
+.mx-att { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--line, rgba(148, 163, 184, .3)); border-radius: 14px; background: var(--surface); }
+.mx-att p { margin: 0; }
+.mx-att-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.mx-att-head strong { font-size: 1.05rem; }
+.mx-att-status { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; opacity: .75; }
+.mx-att-meta { font-size: .9rem; opacity: .8; }
+.mx-att .mx-actions { margin-top: auto; padding-top: 8px; }
+.mx-att.is-live { border-color: var(--accent); background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--surface); box-shadow: 0 0 0 1px var(--accent), 0 0 22px -6px var(--accent); }
+.mx-att.is-live .mx-att-status { color: var(--accent); opacity: 1; }
+.mx-out { margin-top: 28px; }
+/* owner share links: one row per channel */
+.mx-share { margin: 28px 0 0; }
+.mx-share summary { cursor: pointer; color: var(--accent); }
+.mx-share-rows { display: grid; gap: 10px; margin-top: 12px; }
+.mx-share-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.mx-share-row input { width: 100%; min-width: 0; font-family: var(--mono, monospace); font-size: .82rem; padding: 8px 10px; }
+.mx-share-label { font-weight: 600; }
+@media (max-width: 640px) { .mx-share-row { grid-template-columns: minmax(0, 1fr) auto; } .mx-share-label { grid-column: 1 / -1; } }

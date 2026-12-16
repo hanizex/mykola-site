@@ -426,12 +426,19 @@
   // ---------------------------------------------------------------- attempt list
   function dashboard(me) {
     const status = { active: T.statusActive, paused: T.statusPaused, finished: T.statusFinished };
-    const list = me.attempts.length ? h('ul', { class: 'mx-list' }, me.attempts.map((a) => {
+    // owner, 17 Dec 2026: cards in a grid, the mode on each card, unfinished attempts first and highlighted
+    const modeOf = (a) => ((me.plans || []).find((p) => p.version === a.plan) || {}).mode || (/^(standard|deep|custom)/.exec(a.plan || '') || [])[1] || 'express';
+    const ordered = [...me.attempts].sort((x, y) => (x.status === 'finished') - (y.status === 'finished'));
+    const list = me.attempts.length ? h('ul', { class: 'mx-list mx-atts' }, ordered.map((a) => {
       const when = new Date(a.created_at).toLocaleString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
       const del = h('button', { class: 'linkbtn', type: 'button', onclick: () => confirmBox(row, T.confirmDelete, T.confirmYes, async () => { await api('DELETE', `/attempts/${a.id}`); route(); }) }, T.delete);
       const open = a.status === 'finished' ? h('a', { class: 'btn ghost', href: '#r=' + a.id }, T.viewReport) : h('a', { class: 'btn', href: '#a=' + a.id }, T.resume);
       const size = (me.plans || []).find((p) => p.version === a.plan && !p.default);
-      const row = h('li', {}, h('span', {}, `${when} · ${status[a.status] || a.status} · ${fmt(T.shownN, { n: a.shown })}${size ? ' · ' + fmt(T.planTag || '{n}', { n: size.items }) : ''}`), h('span', { class: 'mx-actions' }, open, del));
+      const live = a.status !== 'finished';
+      const row = h('li', { class: live ? 'mx-att is-live' : 'mx-att' },
+        h('p', { class: 'mx-att-head' }, h('strong', {}, (T.modeNames || {})[modeOf(a)] || ''), h('span', { class: 'mx-att-status' }, status[a.status] || a.status)),
+        h('p', { class: 'mx-att-meta' }, `${when} · ${fmt(T.shownN, { n: a.shown })}${size ? ' · ' + fmt(T.planTag || '{n}', { n: size.items }) : ''}`),
+        h('p', { class: 'mx-actions' }, open, del));
       return row;
     })) : say(T.noAttempts);
     // One button per plan the server offers: the default (24 questions) first, then the longer 30-question round.
@@ -460,8 +467,8 @@
       await api('POST', '/logout'); route();
     };
     const out = h('button', { class: 'linkbtn', type: 'button', onclick: () => (me.owner || LINKED.length ? signOut() : confirmBox(outP, T.signOutVisitor, T.confirmSignOut, signOut)) }, T.signOut);
-    const outP = h('p', {}, out);
-    show(privacyLink(), h('h2', {}, T.attemptsH), list, outP, ...(me.owner ? [campaignLinks()] : []));
+    const outP = h('p', { class: 'mx-out' }, out);
+    show(privacyLink(), h('h2', {}, T.attemptsH), list, ...(me.owner ? [campaignLinks()] : []), outP);
     if (GO_CUSTOM) { GO_CUSTOM = false; requestAnimationFrame(() => document.getElementById('custom')?.scrollIntoView({ block: 'start' })); }
   }
 
@@ -522,7 +529,7 @@
       keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;
     });
     draw(); count();
-    const sec = h('section', { class: 'mx-std mx-cu', id: 'custom', 'aria-labelledby': 'mx-cu-h' }, h('p', { class: 'mx-std-tag' }, T.cuTag), h('h3', { id: 'mx-cu-h' }, T.cuH), say(T.cuText),
+    const sec = h('section', { class: 'mx-std mx-cu', id: 'custom', 'aria-labelledby': 'mx-cu-h' }, h('h2', { id: 'mx-cu-h' }, T.cuH), h('p', { class: 'mx-fmt-tag is-on' }, T.cuTag), say(T.cuText),
       chips, h('p', { class: 'mx-cu-label', id: 'mx-cu-dl' }, T.cuDomainsLabel), grid, h('p', { class: 'mx-cu-label', id: 'mx-cu-ll' }, T.cuLengthLabel), lens, h('p', { class: 'mx-cu-label', id: 'mx-cu-diffl' }, diffLabel), diffs, info, h('p', { class: 'mx-start' }, go));
     if (location.hash === '#custom' || qDoms.length) setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
     return sec;
@@ -532,17 +539,20 @@
 
   // M7.2: owner only. Ready campaign links to the start page, copied with one click (no hand-made UTMs). English: owner tool.
   function campaignLinks() {
-    const base = `${location.origin}${location.pathname}`;
-    const links = [['LinkedIn post', 'linkedin', 'post'], ['Telegram channel', 'telegram', 'channel'], ['Direct message', 'peer_dm', 'dm']];
-    const box = h('details', { class: 'mx-rec' }, h('summary', {}, 'Share links (owner)'));
-    for (const [label, source, medium] of links) {
+    const base = `${location.origin}${location.pathname}`, S = T.shareLinks || { h: 'Share links (owner)', copy: 'Copy', copied: 'Copied', items: ['LinkedIn post', 'Telegram channel', 'Direct message'] };
+    const links = [['linkedin', 'post'], ['telegram', 'channel'], ['peer_dm', 'dm']];
+    const box = h('details', { class: 'mx-share' }, h('summary', {}, S.h));
+    const rows = h('div', { class: 'mx-share-rows' });
+    links.forEach(([source, medium], i) => {
       const url = `${base}?utm_source=${source}&utm_medium=${medium}&utm_campaign=m8_launch`;
       const b = h('button', { class: 'btn ghost', type: 'button', onclick: async () => {
-        try { await navigator.clipboard.writeText(url); b.textContent = 'Copied'; } catch (e) { b.textContent = url; }
-        setTimeout(() => { b.textContent = 'Copy ' + label + ' link'; }, 2000);
-      } }, 'Copy ' + label + ' link');
-      box.append(h('p', {}, b, ' ', h('code', {}, url)));
-    }
+        try { await navigator.clipboard.writeText(url); b.textContent = S.copied; } catch (e) { field.select(); }
+        setTimeout(() => { b.textContent = S.copy; }, 2000);
+      } }, S.copy);
+      const field = h('input', { type: 'text', readonly: true, value: url, 'aria-label': S.items[i], onfocus: (e) => e.target.select() });
+      rows.append(h('div', { class: 'mx-share-row' }, h('span', { class: 'mx-share-label' }, S.items[i]), field, b));
+    });
+    box.append(rows);
     return box;
   }
 

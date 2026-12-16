@@ -492,7 +492,7 @@
     "openReportText": "Save this private link to open this report on your phone or another computer in one click. Anyone with the link can open it, so keep it to yourself.",
     "startNote": "Your answers stay private, and you decide later whether to share your result.",
     "privacyShort": "Privacy",
-    "cuTag": "LIVE · 1–18 DOMAINS",
+    "cuTag": "Available · 1–18 domains",
     "cuH": "Custom: your own focus",
     "cuText": "Choose the domains you want to check and how many questions. At your own pace: pause or finish anytime.",
     "cuPresets": {
@@ -508,12 +508,12 @@
       "custom-15-v1": "Focused (15 Q)",
       "custom-30-v1": "Balanced (30 Q)",
       "custom-60-v1": "Thorough (60 Q)",
-      "custom-open-v1": "Open-ended (stop anytime)"
+      "custom-open-v1": "Open-ended"
     },
     "cuSupply": "{f} independent scenarios available for this focus.",
     "cuSupplyShort": "That is fewer than the questions you chose, so the session ends when they run out.",
     "cuNone": "Choose at least one domain.",
-    "cuStart": "Start Custom",
+    "cuStart": "Start",
     "cuTitle": "Managerial DNA (Custom)",
     "cuScope": "Focus: {k} of {t} domains",
     "cuScopeOne": "Focus: {d}",
@@ -619,7 +619,23 @@
     "fmtOff": "Not available",
     "fmtStart": "Start",
     "fmtSignInStart": "Sign in and start",
-    "fmtCustomStart": "Set up"
+    "fmtCustomStart": "Set up",
+    "modeNames": {
+      "express": "Express",
+      "standard": "Standard",
+      "deep": "Deep",
+      "custom": "Custom"
+    },
+    "shareLinks": {
+      "h": "Share links (owner)",
+      "copy": "Copy",
+      "copied": "Copied",
+      "items": [
+        "LinkedIn post",
+        "Telegram channel",
+        "Direct message"
+      ]
+    }
   },
   "uk": {
     "pageTitle": "Менеджерська ДНК (Експрес)",
@@ -1114,7 +1130,7 @@
     "openReportText": "Збережіть це приватне посилання, щоб відкрити цей звіт на телефоні чи іншому комп'ютері в один клік. Хто має посилання, може його відкрити, тож не діліться ним.",
     "startNote": "Ваші відповіді приватні, а ділитися результатом чи ні, вирішуєте ви.",
     "privacyShort": "Конфіденційність",
-    "cuTag": "ДОСТУПНО · 1–18 ДОМЕНІВ",
+    "cuTag": "Доступно · 1–18 доменів",
     "cuH": "Кастомний: ваш власний фокус",
     "cuText": "Оберіть домени, які хочете перевірити, і кількість запитань. У своєму темпі: зупиняйтеся або завершуйте будь-коли.",
     "cuPresets": {
@@ -1130,12 +1146,12 @@
       "custom-15-v1": "Фокус (15)",
       "custom-30-v1": "Баланс (30)",
       "custom-60-v1": "Глибоко (60)",
-      "custom-open-v1": "Без ліміту (стоп будь-коли)"
+      "custom-open-v1": "Без ліміту"
     },
     "cuSupply": "Для цього фокусу доступно незалежних сценаріїв: {f}.",
     "cuSupplyShort": "Це менше, ніж обрана кількість запитань, тож сесія завершиться, коли сценарії закінчаться.",
     "cuNone": "Оберіть хоча б один домен.",
-    "cuStart": "Почати Кастомний",
+    "cuStart": "Почати",
     "cuTitle": "Менеджерська ДНК (Кастомний)",
     "cuScope": "Фокус: {k} з {t} доменів",
     "cuScopeOne": "Фокус: {d}",
@@ -1241,6 +1257,22 @@
     "fmtOff": "Недоступно",
     "fmtStart": "Розпочати",
     "fmtSignInStart": "Увійти й почати",
-    "fmtCustomStart": "Налаштувати"
+    "fmtCustomStart": "Налаштувати",
+    "modeNames": {
+      "express": "Експрес",
+      "standard": "Стандарт",
+      "deep": "Глибокий",
+      "custom": "Кастомний"
+    },
+    "shareLinks": {
+      "h": "Посилання для поширення (власник)",
+      "copy": "Копіювати",
+      "copied": "Скопійовано",
+      "items": [
+        "Пост у LinkedIn",
+        "Telegram-канал",
+        "Особисте повідомлення"
+      ]
+    }
   }
 }

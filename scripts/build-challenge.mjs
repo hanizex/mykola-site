@@ -157,9 +157,8 @@ function expressPage(k) {
     <p class="note"><a href="${u.pre}/challenge/">${u.hub}</a></p>
     <h1 id="mx-title" tabindex="-1">${esc(t.heroTitle)}</h1>
     <p class="lead mx-intro">${esc(t.heroLead)}</p>
-    <section class="mx-intro mx-teaser" id="mx-formats" aria-labelledby="mx-teaser-h">
-      <h2 id="mx-teaser-h" class="sr-only">${esc(t.teaserH)}</h2>
-      <ul>${t.teaser.map(([n, tag, x], i) => `<li data-mode="${['express', 'standard', 'deep', 'custom'][i]}"><p class="mx-fmt-tag ${i ? 'is-signin' : 'is-on'}">${esc(tag)}</p><h3>${esc(n)}</h3><p class="note">${esc(x)}</p><p class="mx-fmt-go"></p></li>`).join('')}</ul>
+    <section class="mx-intro mx-teaser" id="mx-formats" aria-label="${esc(t.teaserH)}">
+      <ul>${t.teaser.map(([n, tag, x], i) => `<li data-mode="${['express', 'standard', 'deep', 'custom'][i]}"><h2>${esc(n)}</h2><p class="mx-fmt-tag ${i ? 'is-signin' : 'is-on'}">${esc(tag)}</p><p class="note">${esc(x)}</p><p class="mx-fmt-go"></p></li>`).join('')}</ul>
     </section>
     <div id="mx" aria-live="polite"><p class="note">${esc(t.loading)}</p></div>
     <noscript><p class="note">${esc(t.noscript)}</p></noscript>
