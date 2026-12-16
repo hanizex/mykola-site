@@ -1030,10 +1030,11 @@
   function renderCustomCardCanvas(sc, displayName, theme = 'dark') {
     // 10 Dec 2026 (owner): a light format for people who use the light theme; same layout, own palette
     const P = theme === 'light' ? {
-      bg0: '#F7FAFD', bg1: '#E4ECF5', grid: 'rgba(8, 112, 150, 0.07)', frame: 'rgba(8, 145, 178, 0.55)', eyebrow: '#0E7490',
-      text: '#0B1628', muted: '#475A75', foot: '#64789A', panel: 'rgba(255, 255, 255, 0.94)', fade: 0.16, track: 'rgba(11, 22, 40, 0.10)',
-      strand: 'rgba(71, 90, 117, 0.55)', logo0: 'rgba(8, 145, 178, 0.18)', logo1: 'rgba(255, 255, 255, 0.98)', glow: 4,
-      acc: ['#0891B2', '#C27C0E', '#7C3AED', '#059669'], lvl: ['#7C3AED', '#B7791F', '#0891B2'],
+      // 16 Dec 2026 (owner): the same light palette as the award card (site light design: slate, cobalt, deep gold)
+      bg0: '#F8FAFC', bg1: '#EDF2F7', grid: 'rgba(148, 163, 184, 0.22)', frame: '#CBD5E1', eyebrow: '#0284C7',
+      text: '#090D16', muted: '#334155', foot: '#52637A', panel: '#FFFFFF', fade: 0.12, track: 'rgba(9, 13, 22, 0.08)',
+      strand: 'rgba(82, 99, 122, 0.5)', logo0: 'rgba(2, 132, 199, 0.16)', logo1: 'rgba(255, 255, 255, 1)', glow: 4,
+      acc: ['#0284C7', '#A16207', '#6D28D9', '#059669'], lvl: ['#6D28D9', '#A16207', '#0284C7'],
     } : {
       bg0: '#05080F', bg1: '#0C1628', grid: 'rgba(0, 229, 255, 0.06)', frame: 'rgba(0, 229, 255, 0.4)', eyebrow: '#00E5FF',
       text: '#F2F6FC', muted: '#9BB0CC', foot: '#6B82A1', panel: 'rgba(16, 28, 48, 0.92)', fade: 0.20, track: 'rgba(255, 255, 255, 0.08)',
@@ -1947,12 +1948,17 @@
   // a soft spotlight behind the header and a vector gold seal (brand ring, 18 dots, star). Pure SVG, no assets.
   // 11 Dec 2026 (owner): a light format of the award for people who use the light theme. cardSvg picks the palette
   // (opts.theme); prestige and scopeStrip read it. The stored link-preview images stay dark.
+  // 16 Dec 2026 (owner): the light palette redrawn in the site's light design; the dark one is unchanged.
   const CARD_DARK = { bg0: '#05080F', bg1: '#0B111E', grid: '#1E293B', gridOp: '.55', frame: '#1E293B', bracket: '#00E5FF', brand: '#00E5FF',
     name: '#ffffff', ph: '#64748b', box: '#0B111E', boxStroke: '#1E293B', bar: '#F59E0B', title: '#ffffff', gold: '#fbbf24', goldSoft: '#fde68a',
-    sub: '#e6edf3', ctx: '#cbd5e1', date: '#94a3b8', seal: '#0b1020', spot: '.16', band: '#ffffff', idle: 'rgba(148,163,184,.25)', qrEdge: 'none' };
-  const CARD_LIGHT = { bg0: '#F8FAFD', bg1: '#E6EDF6', grid: '#CBD5E1', gridOp: '.45', frame: '#CBD5E1', bracket: '#0891B2', brand: '#0E7490',
-    name: '#0B1628', ph: '#94a3b8', box: '#FFFFFF', boxStroke: '#CBD5E1', bar: '#D97706', title: '#0B1628', gold: '#B7791F', goldSoft: '#E9B949',
-    sub: '#334155', ctx: '#334155', date: '#64748b', seal: '#FFFFFF', spot: '.10', band: '#0B1628', idle: 'rgba(100,116,139,.22)', qrEdge: '#CBD5E1' };
+    sub: '#e6edf3', ctx: '#cbd5e1', date: '#94a3b8', seal: '#0b1020', spot: '.16', spotColor: '#60a5fa', band: '#ffffff', bandOp: '.03', bandStroke: null,
+    num: null, idle: 'rgba(148,163,184,.25)', scanned: '#3b82f6', strong: '#10b981', confirmed: null, frameGoldOp: '.45', qrEdge: 'none' };
+  // 16 Dec 2026 (owner): the light award redrawn in the site's light design (white paper, slate hairlines, the cobalt
+  // accent of the site, a deeper gold that reads on white). Cobalt carries the structure, gold only the award marks.
+  const CARD_LIGHT = { bg0: '#F8FAFC', bg1: '#EDF2F7', grid: '#DCE5EE', gridOp: '.8', frame: '#CBD5E1', bracket: null, topBar: '#0284C7', shadow: true, brand: '#0284C7',
+    name: '#090D16', ph: '#94A3B8', box: '#FFFFFF', boxStroke: '#CBD5E1', bar: '#0284C7', title: '#090D16', gold: '#A16207', goldSoft: '#CA8A04',
+    sub: '#334155', ctx: '#334155', date: '#52637A', seal: '#FFFBEB', spot: '.08', spotColor: '#0284C7', band: '#0284C7', bandOp: '.05', bandStroke: '#CBD5E1',
+    num: '#0284C7', idle: '#E2E8F0', scanned: '#0284C7', strong: '#059669', confirmed: '#CA8A04', frameGoldOp: '.35', qrEdge: '#CBD5E1' };
   let CK = CARD_DARK;
   const siteTheme = () => (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
   const otherTheme = () => (siteTheme() === 'light' ? 'dark' : 'light');
@@ -1962,11 +1968,11 @@
   const fileTheme = (theme) => (theme === 'light' ? '-light' : '');
   function prestige(svg, defs, W, H, o = {}) {
     const rg = s('radialGradient', { id: 'mxspot', cx: '0.35', cy: '0', r: '0.75' });
-    rg.append(s('stop', { offset: '0', 'stop-color': '#60a5fa', 'stop-opacity': CK.spot }), s('stop', { offset: '1', 'stop-color': '#60a5fa', 'stop-opacity': '0' }));
+    rg.append(s('stop', { offset: '0', 'stop-color': CK.spotColor, 'stop-opacity': CK.spot }), s('stop', { offset: '1', 'stop-color': CK.spotColor, 'stop-opacity': '0' }));
     defs.append(rg);
     svg.append(s('rect', { width: W, height: H, fill: 'url(#mxspot)' }));
     const m = o.m || 34, arm = o.arm || 46, gold = CK.gold;
-    svg.append(s('rect', { x: m, y: m, width: W - 2 * m, height: H - 2 * m, rx: '14', fill: 'none', stroke: gold, 'stroke-opacity': '.45', 'stroke-width': '1' }));
+    svg.append(s('rect', { x: m, y: m, width: W - 2 * m, height: H - 2 * m, rx: '14', fill: 'none', stroke: gold, 'stroke-opacity': CK.frameGoldOp, 'stroke-width': '1' }));
     for (const [x, y, dx, dy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]])
       svg.append(s('path', { d: `M${x + dx * arm} ${y} H${x} V${y + dy * arm}`, fill: 'none', stroke: gold, 'stroke-width': '3', 'stroke-linecap': 'round' }));
     const cx = o.cx || W - 150, cy = o.cy || 150, r = o.r || 74;
@@ -1998,12 +2004,12 @@
     if (!sc.length) return;
     if (!wide) {   // square: a dark-glass band with the lead on the left and three columns
       const hgt = 70, lead = 220, col = (w - lead) / sc.length;
-      svg.append(s('rect', { x, y, width: w, height: hgt, rx: '12', fill: CK.band, 'fill-opacity': '.03', stroke: gold, 'stroke-opacity': '.22' }));
+      svg.append(s('rect', { x, y, width: w, height: hgt, rx: '12', fill: CK.band, 'fill-opacity': CK.bandOp, stroke: CK.bandStroke || gold, 'stroke-opacity': CK.bandStroke ? '1' : '.22' }));
       wrapPx(T.scopeLead || '', 17, 400, lead - 28).slice(0, 2).forEach((line, j, all) => svg.append(s('text', { x: x + 20, y: y + hgt / 2 + 6 + (j - (all.length - 1) / 2) * 22, fill: CK.date, 'font-family': FONT, 'font-size': '17' }, line)));
       sc.forEach(([n, label], i) => {
         const x0 = x + lead + i * col, mid = x0 + col / 2;
         svg.append(s('rect', { x: x0, y: y + 14, width: 1, height: hgt - 28, fill: gold, 'fill-opacity': '.3' }));
-        svg.append(s('text', { x: mid, y: y + 32, 'text-anchor': 'middle', fill: gold, 'font-family': FONT, 'font-size': '27', 'font-weight': '800' }, n));
+        svg.append(s('text', { x: mid, y: y + 32, 'text-anchor': 'middle', fill: CK.num || gold, 'font-family': FONT, 'font-size': '27', 'font-weight': '800' }, n));
         svg.append(s('text', { x: mid, y: y + 56, 'text-anchor': 'middle', fill: CK.ctx, 'font-family': FONT, 'font-size': '16' }, label));
       });
       return;
@@ -2014,7 +2020,7 @@
     sc.forEach(([n, , short], i) => {
       const x0 = x + i * col;
       if (i) svg.append(s('rect', { x: x0 - 6, y: y + 14, width: 1, height: 40, fill: gold, 'fill-opacity': '.3' }));
-      svg.append(s('text', { x: x0, y: y + 38, fill: gold, 'font-family': FONT, 'font-size': '24', 'font-weight': '800' }, n));
+      svg.append(s('text', { x: x0, y: y + 38, fill: CK.num || gold, 'font-family': FONT, 'font-size': '24', 'font-weight': '800' }, n));
       svg.append(s('text', { x: x0, y: y + 56, fill: CK.ctx, 'font-family': FONT, 'font-size': '12' }, short));
     });
   }
@@ -2037,8 +2043,10 @@
       s('rect', { width: W, height: H, fill: 'url(#mxg)' }),
       s('rect', { width: W, height: H, fill: 'url(#mxgrid)' }),
       s('rect', { x: ins, y: ins, width: fw, height: fh, fill: 'none', stroke: CK.frame, 'stroke-width': '2' }),
-      s('path', { d: `M${ins} ${ins + bk} V${ins} H${ins + bk} M${ins + fw - bk} ${ins} H${ins + fw} V${ins + bk} M${ins} ${ins + fh - bk} V${ins + fh} H${ins + bk} M${ins + fw - bk} ${ins + fh} H${ins + fw} V${ins + fh - bk}`, fill: 'none', stroke: CK.bracket, 'stroke-width': '3' }),
     );
+    if (CK.bracket) svg.append(s('path', { d: `M${ins} ${ins + bk} V${ins} H${ins + bk} M${ins + fw - bk} ${ins} H${ins + fw} V${ins + bk} M${ins} ${ins + fh - bk} V${ins + fh} H${ins + bk} M${ins + fw - bk} ${ins + fh} H${ins + fw} V${ins + fh - bk}`, fill: 'none', stroke: CK.bracket, 'stroke-width': '3' }));
+    if (CK.topBar) svg.append(s('rect', { x: 0, y: 0, width: W, height: square ? 10 : 8, fill: CK.topBar }));   // the site's accent strip
+    if (CK.shadow) { const f = s('filter', { id: 'mxsh', x: '-5%', y: '-10%', width: '110%', height: '130%' }); f.append(s('feDropShadow', { dx: '0', dy: '4', stdDeviation: '8', 'flood-color': '#0F172A', 'flood-opacity': '.08' })); defs.append(f); }
     prestige(svg, defs, W, H, F.seal);   // M6.2/M6.3: certificate-like frame, spotlight and gold seal on both formats
     svg.append(s('text', { x: F.pad, y: F.brandY, fill: CK.brand, 'font-family': FONT, 'font-size': F.brand, 'font-weight': '800', 'letter-spacing': '1.8' }, `${T.cardBrand || 'MANAGERIAL DNA'} · ${(c.mode === 'standard' ? T.cardEditionStd : T.cardEdition) || 'EXPRESS'}`));
     let nameSize = F.name;   // a long name gets smaller, never cut off (M5.2); the seal sits at the top right
@@ -2055,7 +2063,7 @@
     const box = (x, y, w, hgt, it, rows) => {
       const id = 'mxc' + (++clipSeq), inner = w - 2 * padX;
       const clip = s('clipPath', { id }); clip.append(s('rect', { x, y, width: w, height: hgt })); defs.append(clip);
-      svg.append(s('rect', { x, y, width: w, height: hgt, fill: CK.box, 'fill-opacity': '.92', stroke: CK.boxStroke, 'stroke-width': '1.5' }));
+      svg.append(s('rect', { x, y, width: w, height: hgt, fill: CK.box, 'fill-opacity': CK.shadow ? '1' : '.92', stroke: CK.boxStroke, 'stroke-width': '1.5', ...(CK.shadow ? { filter: 'url(#mxsh)' } : {}) }));
       svg.append(s('rect', { x: x, y: y, width: 4, height: hgt, fill: CK.bar }));   // crisp 0px gold accent bar
       const gr = s('g', { 'clip-path': `url(#${id})` }); svg.append(gr);
       const lines = balancedPx(it.title, ts, 800, inner).slice(0, tr);
@@ -2092,7 +2100,7 @@
     // address, signature
     svg.append(s('rect', { x: F.pad, y: F.rule, width: F.barW, height: 1.5, fill: CK.gold, 'fill-opacity': '.55' }));
     const dna = c.dna || [], seg = F.barW / 18;
-    const fillOf = { idle: CK.idle, scanned: '#3b82f6', strong: '#10b981', confirmed: CK.gold };
+    const fillOf = { idle: CK.idle, scanned: CK.scanned, strong: CK.strong, confirmed: CK.confirmed || CK.gold };
     for (let i = 0; i < 18; i++) svg.append(s('rect', { x: F.pad + i * seg + 1.5, y: F.bar, width: seg - 3, height: square ? 10 : 8, rx: '3', fill: fillOf[dna[i]] || fillOf.idle }));
     const date = new Date(c.date).toLocaleDateString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'long' });
     svg.append(s('text', { x: F.pad, y: F.ctxY, fill: CK.ctx, 'font-family': FONT, 'font-size': F.ctx }, fmt((c.mode === 'standard' && T.certContextStd) || T.certContext, { q: c.context.questions, d: c.context.domains_sampled, t: c.context.domains_total })));
