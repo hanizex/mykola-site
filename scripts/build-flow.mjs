@@ -2,7 +2,7 @@
 //   /pay/ /book/ /done/ /privacy/ /terms/        and        /uk/pay/ /uk/book/ /uk/done/ /uk/privacy/ /uk/terms/
 // Logic is identical in both languages (see the inline scripts); only strings and next-step URLs differ.
 
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { siteHeader } from './config.mjs';
@@ -14,15 +14,12 @@ const EMAIL = 'hanizex@gmail.com';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 
-// Managerial DNA service ladder (Anty Entry 87, owner approved 16 Dec 2026). /consult/management-dna/ links here with
-// ?pkg=<id>; the request form then names the package and its price. The prices are also written on the consult pages
-// (public/consult/management-dna/, public/uk/consult/management-dna/): change both together.
-const PKG = {
-  en: { debrief: { name: 'DNA report debrief', price: '2,500 UAH (about €55)' }, deep: { name: 'Deep review and 90-day plan', price: '4,000 UAH (about €90)' },
-    mentoring: { name: 'Monthly mentoring', price: '12,000-16,000 UAH a month (about €270-360)' }, team: { name: 'Team DNA check', price: '25,000-45,000 UAH (about €550-1,000)' } },
-  uk: { debrief: { name: 'Розбір звіту ДНК', price: '2 500 грн' }, deep: { name: 'Глибокий розбір і план на 90 днів', price: '4 000 грн' },
-    mentoring: { name: 'Менторство на місяць', price: '12 000-16 000 грн на місяць' }, team: { name: 'ДНК команди', price: '25 000-45 000 грн' } },
-};
+// Managerial DNA service ladder (content/mdna-packages.json, shown on /consult/management-dna/): the consult page links
+// here with ?pkg=<id>, and the request form then names the package and its price.
+const PKG = Object.fromEntries(['en', 'uk'].map((k) => {
+  const all = JSON.parse(readFileSync(join(ROOT, 'content', 'mdna-packages.json'), 'utf8'));
+  return [k, Object.fromEntries(all[k].items.map((x) => [x.id, { name: x.name, price: x.per ? `${x.price} (${x.per})` : x.price }]))];
+}));
 
 const REQ = {
   en: {

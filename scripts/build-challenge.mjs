@@ -243,6 +243,17 @@ const CONSULT = {
     back: 'Назад до Менеджерської ДНК',
   },
 };
+// The service ladder under the free call (Anty Entry 87, owner approved 16 Dec 2026): content/mdna-packages.json
+const PK = JSON.parse(readFileSync(join(ROOT, 'content', 'mdna-packages.json'), 'utf8'));
+function ladder(k, pre) {
+  const p = PK[k];
+  return `    <h2 style="margin-top:36px">${esc(p.h)}</h2>
+    <p>${esc(p.text)}</p>
+    <div class="pk-grid">
+${p.items.map((x) => `      <section class="pk"><h3>${esc(x.name)}</h3><p class="pk-price">${esc(x.price)}${x.per ? ` <span class="pk-per">${esc(x.per)}</span>` : ''}</p><p class="note">${esc(x.meta)}</p><ul class="tick">${x.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><p class="pk-go"><a class="btn ghost" href="${pre}/request/?pkg=${x.id}" data-ev="cta_click">${esc(p.choose)}</a></p></section>`).join('\n')}
+    </div>
+`;
+}
 function consultPage(k) {
   const u = UI[k], c = CONSULT[k];
   return `<!doctype html>
@@ -268,7 +279,7 @@ function consultPage(k) {
     <div class="panel"><h2 class="sub" style="font-size:1.1rem">${esc(c.coverH)}</h2><ul class="tick">${c.cover.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
     <p style="margin-top:22px"><a class="btn" href="${introLink('mdna-report-b-' + k)}" target="_blank" rel="noopener noreferrer" data-ev="intro_click">${esc(c.cta)}</a></p>
     <p class="note">${esc(c.privacy)}</p>
-    <p class="note">${esc(c.more)} <a href="${u.home}#consult">${esc(c.moreLink)}</a></p>
+${ladder(k, u.pre)}    <p class="note">${esc(c.more)} <a href="${u.home}#consult">${esc(c.moreLink)}</a></p>
     <p class="note"><a href="${u.pre}/challenge/express/">${esc(c.back)}</a></p>
   </main>
   <footer class="site"><div class="wrap">© <span id="y">2026</span> ${esc(u.name)} · <a href="${u.pre}/challenge/">${u.hub}</a> · <a href="${u.privacyPath}">${u.privacy}</a> · <a href="${u.termsPath}">${u.terms}</a></div></footer>

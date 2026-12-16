@@ -1,0 +1,25 @@
+{
+  "_note": "Managerial DNA service ladder (Anty Entry 87, owner approved 16 Dec 2026). Shown on /consult/management-dna/ (scripts/build-challenge.mjs); the request form names the chosen package from ?pkg=<id> (scripts/build-flow.mjs).",
+  "en": {
+    "h": "When 20 minutes is not enough",
+    "text": "Four ways to work with me, built on your Managerial DNA. Choose one, tell me briefly about your situation, and I will reply personally within 1 to 2 working days. We agree the time and payment after that, by invoice or bank transfer. Nothing is paid in advance.",
+    "choose": "Choose",
+    "items": [
+      {"id": "debrief", "name": "DNA report debrief", "price": "2,500 UAH", "per": "about €55", "meta": "45-60 minutes · online · after Express or Standard", "points": ["We go through your report live.", "Your two main blind spots.", "A focus for the next 30 days."]},
+      {"id": "deep", "name": "Deep review and 90-day plan", "price": "4,000 UAH", "per": "about €90", "meta": "90 minutes · online · after Deep or Custom", "points": ["Your full profile across 18 domains.", "A written 90-day development plan.", "A follow-up check of the domains you pick."]},
+      {"id": "mentoring", "name": "Monthly mentoring", "price": "12,000-16,000 UAH", "per": "a month, about €270-360", "meta": "For managers heading for a promotion or a new role", "points": ["4 calls of 60 minutes.", "Telegram support between calls.", "DNA re-checks and Premium access."]},
+      {"id": "team", "name": "Team DNA check", "price": "25,000-45,000 UAH", "per": "about €550-1,000", "meta": "For companies · 5-15 managers", "points": ["Your team takes Managerial DNA.", "A shared map of the team's strengths and gaps.", "A 2-hour workshop for the leaders."]}
+    ]
+  },
+  "uk": {
+    "h": "Коли 20 хвилин замало",
+    "text": "Чотири формати роботи зі мною на основі вашої Менеджерської ДНК. Оберіть формат, коротко опишіть ситуацію, і я відповім особисто протягом 1-2 робочих днів. Час і оплату узгоджуємо після цього, за рахунком або переказом. Нічого не платите наперед.",
+    "choose": "Обрати",
+    "items": [
+      {"id": "debrief", "name": "Розбір звіту ДНК", "price": "2 500 грн", "per": "", "meta": "45-60 хвилин · онлайн · після Експресу чи Стандарту", "points": ["Розбираємо ваш звіт наживо.", "Дві головні сліпі зони.", "Фокус на найближчі 30 днів."]},
+      {"id": "deep", "name": "Глибокий розбір і план на 90 днів", "price": "4 000 грн", "per": "", "meta": "90 хвилин · онлайн · після Глибокого чи Кастомного", "points": ["Повний профіль за 18 доменами.", "Письмовий план розвитку на 90 днів.", "Додаткова перевірка обраних доменів."]},
+      {"id": "mentoring", "name": "Менторство на місяць", "price": "12 000-16 000 грн", "per": "на місяць", "meta": "Для тих, хто йде до підвищення чи нової ролі", "points": ["4 зустрічі по 60 хвилин.", "Підтримка в Telegram між зустрічами.", "Повторні перевірки ДНК і Преміум-доступ."]},
+      {"id": "team", "name": "ДНК команди", "price": "25 000-45 000 грн", "per": "", "meta": "Для компаній · 5-15 менеджерів", "points": ["Команда проходить Менеджерську ДНК.", "Спільна карта сильних сторін і прогалин команди.", "2-годинний воркшоп для керівників."]}
+    ]
+  }
+}
