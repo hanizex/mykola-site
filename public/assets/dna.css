@@ -1019,6 +1019,7 @@ main.mx:not(.mx-in) > h1, main.mx:not(.mx-in) > .lead { max-width: 46rem; }
 .mx-teaser { margin-top: 28px; }
 .mx-teaser ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .mx-teaser li[data-mode="custom"] { grid-column: 1 / -1; }
+main.wrap .mx-teaser li { max-width: none; }
 @media (max-width: 760px) { .mx-teaser ul { grid-template-columns: 1fr; } }
 .mx-teaser li { display: flex; flex-direction: column; gap: 6px; padding: 18px; }
 .mx-teaser li h3 { margin: 4px 0 0; }
