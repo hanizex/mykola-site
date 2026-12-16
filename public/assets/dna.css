@@ -1048,13 +1048,13 @@ main.mx:not(.mx-in) #mx { margin-top: 24px; }
 /* attempts: a grid of cards, unfinished first with an accent glow */
 .mx-atts { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
 main.wrap .mx-atts li { max-width: none; }
-.mx-att { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--line, rgba(148, 163, 184, .3)); border-radius: 14px; background: var(--surface); }
+.mx-att { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 14px 16px; border: 1px solid var(--line, rgba(148, 163, 184, .3)); border-radius: 14px; background: var(--surface); }
 .mx-att p { margin: 0; }
 .mx-att-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .mx-att-head strong { font-size: 1.05rem; }
 .mx-att-status { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; opacity: .75; }
 .mx-att-meta { font-size: .9rem; opacity: .8; }
-.mx-att .mx-actions { margin-top: auto; padding-top: 8px; }
+.mx-att .mx-actions { margin-top: auto; padding-top: 8px; justify-content: flex-start; }
 .mx-att.is-live { border-color: var(--accent); background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--surface); box-shadow: 0 0 0 1px var(--accent), 0 0 22px -6px var(--accent); }
 .mx-att.is-live .mx-att-status { color: var(--accent); opacity: 1; }
 .mx-out { margin-top: 28px; }
