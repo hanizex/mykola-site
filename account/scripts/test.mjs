@@ -35,7 +35,7 @@ const person = `INSERT INTO accounts (id, created_at) VALUES ('${'9'.repeat(32)}
 if (d1(person)) process.exit(1);
 // premium grants: active (stored lowercase, Google returns the same address), ended, not started yet
 const day = 86400e3, iso = (ms) => new Date(Date.now() + ms).toISOString();
-if (d1(`INSERT INTO grants (email, plan, starts_at, ends_at, note, created_at) VALUES ('g-prem@example.com', 'premium', '${iso(-day)}', '${iso(day)}', 'test', '${t0}'), ('g-old@example.com', 'premium', '${iso(-2 * day)}', '${iso(-day)}', 'test', '${t0}'), ('g-later@example.com', 'premium', '${iso(day)}', '${iso(2 * day)}', 'test', '${t0}')`)) process.exit(1);
+if (d1(`INSERT INTO grants (email, plan, starts_at, ends_at, note, created_at, greeting_uk, greeting_en) VALUES ('g-prem@example.com', 'premium', '${iso(-day)}', '${iso(day)}', 'test', '${t0}', 'Вітаємо', 'Congrats'), ('g-old@example.com', 'premium', '${iso(-2 * day)}', '${iso(-day)}', 'test', '${t0}', NULL, NULL), ('g-later@example.com', 'premium', '${iso(day)}', '${iso(2 * day)}', 'test', '${t0}', NULL, NULL)`)) process.exit(1);
 const quiet = ['ignore', 'ignore', 'ignore'];
 if (!d1(`INSERT INTO service_accounts (account_id, name, role, token_hash, created_at, updated_at) VALUES ('${'9'.repeat(32)}', 'test-person', 'admin', '${'e'.repeat(64)}', '${t0}', '${t0}')`, quiet)) { console.error('# trigger missing: a person account became a service account'); failed = 1; }
 if (!d1(`INSERT INTO identities (provider, subject_hash, account_id, created_at) VALUES ('google', '${'8'.repeat(64)}', '${'1'.repeat(32)}', '${t0}')`, quiet)) { console.error('# trigger missing: a service account got a provider identity'); failed = 1; }

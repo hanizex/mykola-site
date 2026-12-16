@@ -1253,6 +1253,16 @@
 
     // Signed in: immediately load and render cumulative Managerial DNA dashboard
     const dnaSlot = el('div', { class: 'acc-dna-slot' }, el('p', { class: 'note panel' }, T.loadingProfile));
+    // premium gift (owner, 16 Dec 2026): at the very top while the grant is active, with the owner's greeting (e.g. a prize);
+    // ends_at is exclusive, so the last day shown is the day before it in Kyiv
+    if (me.premium_until) {
+      const last = new Date(new Date(me.premium_until).getTime() - 1).toLocaleDateString(L === 'uk' ? 'uk-UA' : 'en-GB', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'long', year: 'numeric' });
+      const g = me.premium_greeting && (me.premium_greeting[L] || me.premium_greeting.uk || me.premium_greeting.en);
+      box.prepend(el('section', { class: 'panel acc-gift' },
+        el('p', { class: 'acc-gift-tag' }, L === 'uk' ? '🎁 Подарунок · Преміум' : '🎁 Gift · Premium'),
+        g ? el('h2', {}, g) : '',
+        el('p', {}, L === 'uk' ? `Безлімітний доступ до всіх форматів Менеджерської ДНК до ${last} включно.` : `Unlimited access to every Managerial DNA format until ${last} inclusive.`)));
+    }
     box.append(dnaSlot);
 
     // Account settings block below dashboard
@@ -1274,11 +1284,6 @@
     const gmail = me.emails && me.emails.google;
     if (gmail) settings.append(el('p', { class: 'acc-email' }, el('span', {}, L === 'uk' ? 'Пошта Google:' : 'Google email:'), ' ', el('strong', {}, gmail)));
     else if (me.linked.includes('google')) settings.append(el('p', { class: 'note acc-email' }, L === 'uk' ? 'Пошта Google зʼявиться тут після наступного входу через Google.' : 'Your Google email will appear here after your next Google sign-in.'));
-    // premium grant (owner, 16 Dec 2026): shown to the person themself; ends_at is exclusive, so show the day before it in Kyiv
-    if (me.premium_until) {
-      const last = new Date(new Date(me.premium_until).getTime() - 1).toLocaleDateString(L === 'uk' ? 'uk-UA' : 'en-GB', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'long', year: 'numeric' });
-      settings.append(el('p', { class: 'acc-premium' }, el('strong', {}, L === 'uk' ? 'Преміум' : 'Premium'), ' ', L === 'uk' ? `· безлімітний доступ до Менеджерської ДНК до ${last} включно` : `· unlimited access to Managerial DNA until ${last} inclusive`));
-    }
     if (note && note !== T.ok) settings.prepend(el('p', { class: 'note' }, note));
     const more = av.filter((p) => !me.linked.includes(p));
     if (more.length) {

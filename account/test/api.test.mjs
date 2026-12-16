@@ -169,6 +169,8 @@ test('premium grant: by Google email, only while active, on /me and the internal
   const until = (await info(p.session)).premium_until;
   assert.ok(until && until > new Date().toISOString(), 'active grant');
   assert.equal((await me(p.session)).premium_until, until);
+  assert.deepEqual((await me(p.session)).premium_greeting, { uk: 'Вітаємо', en: 'Congrats' }, 'the greeting, only on /me');
+  assert.equal((await info(p.session)).premium_greeting, undefined);
   for (const who of ['g-old', 'g-later', 'g-none']) assert.equal((await info((await signIn('google', who)).session)).premium_until, null, who);
   assert.equal((await info((await signIn('telegram', 7007)).session)).premium_until, null, 'no Google email, no grant');
 });

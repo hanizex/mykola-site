@@ -1004,3 +1004,8 @@ html[data-theme="light"] .acc-pub-cta { background: color-mix(in srgb, #fbbf24 3
   .mx-wait { animation: none; }
   .mx-wait-fx i { animation-duration: 4s; }
 }
+/* premium gift (account page, 16 Dec 2026) */
+.acc-gift { margin-bottom: 16px; border: 1px solid var(--accent); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%); }
+.acc-gift-tag { margin: 0 0 6px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.acc-gift h2 { margin: 0 0 8px; font-size: 1.35rem; }
+.acc-gift p:last-child { margin: 0; }
