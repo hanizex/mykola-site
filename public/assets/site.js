@@ -25,7 +25,12 @@
       const a = document.createElement('a');
       a.className = signed ? 'acct in' : 'acct';
       if (signed) document.documentElement.classList.add('mk-in');   // M6.6: pages hide signed-out-only lines (.anon-only)
-      a.href = (uk ? '/uk' : '') + '/account/' + (onAccount ? '' : '?return=' + encodeURIComponent(location.pathname + location.hash));
+      // 17 Dec 2026 (owner): signed out, "Sign in" starts Google sign-in at once and comes back to this page. Inside the
+      // LinkedIn app Google refuses its web view, so there the link keeps going to the account page with its hint.
+      const back = location.pathname + (/^\?[A-Za-z0-9\-._~=&%+]*$/.test(location.search) ? location.search : '') + (/^#[A-Za-z0-9\-._~=&%+]*$/.test(location.hash) ? location.hash : '');
+      a.href = !signed && !/LinkedInApp/i.test(navigator.userAgent)
+        ? '/api/auth/google/start?return=' + encodeURIComponent(back)
+        : (uk ? '/uk' : '') + '/account/' + (onAccount ? '' : '?return=' + encodeURIComponent(location.pathname + location.hash));
       a.rel = 'nofollow';   // 14 Dec 2026: the sign-in page is noindex; search engines need not follow it from every page
       a.textContent = signed ? (uk ? 'Акаунт' : 'Account') : (uk ? 'Увійти' : 'Sign in');
       if (onAccount) a.setAttribute('aria-current', 'page');
