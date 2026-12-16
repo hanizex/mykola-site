@@ -1,0 +1,125 @@
+{
+  "id": "AR.12",
+  "slug": "governance-architect",
+  "date": "2026-12-16",
+  "name": {
+    "uk": "Системний управлінець",
+    "en": "Governance Lead"
+  },
+  "accent": {
+    "dark": "#94a3b8",
+    "light": "#475569"
+  },
+  "ally": "risk-navigator",
+  "friction": "innovation-pioneer",
+  "quote": {
+    "uk": "В системному управлінні головне - не пропустити момент, коли зручні стандарти починають перетворюватися на бюрократичні гальма.",
+    "en": "In governance, the key is catching the moment when helpful standards start turning into bureaucratic brakes."
+  },
+  "uk": {
+    "title": "Управління, прозорість та етика: Системний управлінець",
+    "description": "Як Системний управлінець будує прозорі правила прийняття рішень, відповідальність та етику без зайвої бюрократії. Перевірте свій архетип за 10 хв.",
+    "real": "Коли компанія росте і стає незрозуміло, хто має право затверджувати витрати, підписувати контракти, змінювати доступи чи відповідати за помилки перед клієнтом, Системний управлінець наводить порядок у правилах. Він створює зрозумілу матрицю відповідальності, прозорі межі повноважень і чесні етичні стандарти, щоб люди приймали рішення впевнено і без подвійних стандартів.",
+    "moves": [
+      {
+        "lead": "Чітко розділяє зони відповідальності та повноважень.",
+        "text": "Кожен керівник і спеціаліст знає, які рішення може приймати самостійно, а які потребують погодження."
+      },
+      {
+        "lead": "Будує пропорційний контроль без зайвої бюрократії.",
+        "text": "Додає перевірки лише там, де ціна помилки висока (фінанси, безпека даних, юридичні зобов'язання), і залишає простір для швидкості в щоденних задачах."
+      },
+      {
+        "lead": "Дотримується етичних стандартів незалежно від статусу людини.",
+        "text": "Реагує на конфлікти інтересів, порушення приватності або подвійні стандарти однаково для всіх рівнів компанії."
+      },
+      {
+        "lead": "Забезпечує прозорість рішень і підзвітність.",
+        "text": "Фіксує ключові домовленості, причини важливих рішень і відкриті критерії оцінки, щоб у команді зберігалася довіра."
+      }
+    ],
+    "where": [
+      "Компанії, які проходять аудит, готуються до інвестицій, виходять на регульовані ринки або масштабуються на кілька відділів і країн.",
+      "Фінтех, медичні, державні, безпекові та enterprise-проєкти з високими вимогами до комплаєнсу і прозорості.",
+      "Ролі COO, Head of PMO, Governance/Compliance Lead, VP of Operations, General Manager."
+    ],
+    "normal": "Прозорі правила роботи, зрозуміла відповідальність, висока довіра всередині компанії і з боку партнерів, мінімум бюрократичного шуму.",
+    "pressure": "Бере на себе чітку структуру прийняття критичних рішень, фіксує відповідальність за кожен крок, захищає дотримання базових правил безпеки й етики та документує ключові дії для подальшого розбору.",
+    "dilemma": {
+      "q": "Менеджер із продажів пропонує закрити велику угоду цього тижня, але клієнт просить надати тестовий доступ до бази з реальними даними інших клієнтів \"тільки подивитися, як працює продукт\".",
+      "options": [
+        {
+          "key": "A",
+          "text": "Відмовити в передачі реальних даних і оперативно підготувати знеособлений демо-стенд, зафіксувавши чітке правило роботи з даними для всіх продажів.",
+          "who": "Системний управлінець",
+          "why": "Захищає етичні та юридичні межі без винятків."
+        },
+        {
+          "key": "B",
+          "text": "Оцінити юридичні й репутаційні ризики запиту і запропонувати клієнту підписаний NDA з обмеженим пілотом на його власних даних.",
+          "who": "Ризик-менеджер",
+          "why": "Переводить запит у контрольовану зону ризику."
+        },
+        {
+          "key": "C",
+          "text": "Пояснити клієнту обмеження безпеки напряму і узгодити альтернативний формат демонстрації, який закриє його сумніви.",
+          "who": "Дипломат взаємодії",
+          "why": "Зберігає угоду і довіру через чесну комунікацію."
+        }
+      ]
+    }
+  },
+  "en": {
+    "title": "Governance & Integrity in Management: Governance Lead",
+    "description": "How the Governance Lead builds transparent decision rules, clear ownership, and ethical standards without bureaucracy. Check your Managerial DNA in 10 minutes.",
+    "real": "When a company grows and it becomes unclear who can approve spend, sign contracts, change data access, or own client errors, the Governance Lead establishes clear rules. They build a transparent responsibility matrix, defined decision boundaries, and fair ethical standards so people make decisions confidently without double standards.",
+    "moves": [
+      {
+        "lead": "Separates ownership and decision authority clearly.",
+        "text": "Everyone knows which decisions they own independently and which require sign-off."
+      },
+      {
+        "lead": "Applies proportionate controls without bureaucracy.",
+        "text": "Places checks where mistake cost is high (finance, data security, legal) while keeping daily work fast."
+      },
+      {
+        "lead": "Enforces ethical standards regardless of seniority.",
+        "text": "Addresses conflicts of interest, privacy violations, and double standards consistently across all levels."
+      },
+      {
+        "lead": "Maintains transparency and accountability.",
+        "text": "Documents key agreements, rationale, and fair criteria so trust stays intact."
+      }
+    ],
+    "where": [
+      "Companies preparing for audits, fundraising, regulated markets, or multi-country scaling.",
+      "Fintech, healthcare, public-sector, security, and enterprise projects.",
+      "COO / Head of PMO / Governance & Compliance Lead / VP of Operations / General Manager roles."
+    ],
+    "normal": "Transparent working rules, clear ownership, strong internal and partner trust, and minimal bureaucratic noise.",
+    "pressure": "Establishes clear ownership for critical decisions, keeps core security and ethical guardrails intact, and documents key actions cleanly for post-incident review.",
+    "dilemma": {
+      "q": "A sales manager wants to close a big deal this week, but the prospect asks for test access to a database containing real data from other clients \"just to see how the product works.\"",
+      "options": [
+        {
+          "key": "A",
+          "text": "Decline sharing real client data, quickly prepare an anonymized demo environment, and lock a clear data-handling rule for all sales deals.",
+          "who": "Governance Lead",
+          "why": "Protects ethical and legal boundaries with no exceptions."
+        },
+        {
+          "key": "B",
+          "text": "Assess the legal and reputational risk and propose an NDA-backed pilot using the prospect's own data.",
+          "who": "Risk Manager",
+          "why": "Moves the request into a controlled risk zone."
+        },
+        {
+          "key": "C",
+          "text": "Explain security boundaries directly to the prospect and align on an alternative live walkthrough that resolves their concerns.",
+          "who": "Stakeholder Diplomat",
+          "why": "Keeps the deal and the trust through honest communication."
+        }
+      ]
+    }
+  }
+}

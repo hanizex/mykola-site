@@ -101,7 +101,7 @@ function page(k) {
       <p>${esc(u.dnaText)}</p>
       <p><a class="btn" href="${u.pre}/challenge/express/">${esc(u.dnaCta)}</a></p>
       <p class="note anon-only">${esc(u.dnaNote)}</p>
-      <p class="note"><a href="${u.pre}/archetypes/" data-ev="archetype_hub">${k === 'uk' ? 'Архетипи Менеджерської ДНК: як кожен працює в реальних задачах і діє під тиском' : 'Managerial DNA archetypes: how each one works in real tasks and under pressure'} →</a></p>
+      <p class="note"><a href="${u.pre}/archetypes/" data-ev="archetype_hub">${k === 'uk' ? '17 управлінських архетипів: як кожен працює в нормальному стані та під час кризи' : '17 management archetypes: how each one works in normal work and during a crisis'} →</a></p>
     </section>
     <div id="qz" class="quiz tool-card" data-lang="${k}">
       <div id="qz-intro">

@@ -17,7 +17,7 @@
     "en": "Most long meetings can be replaced by a few minutes of chat."
   },
   "uk": {
-    "title": "Оптимізація процесів і операцій в ІТ: Оптимізатор процесів | mykola.pp.ua",
+    "title": "Оптимізація процесів і операцій в ІТ: Оптимізатор процесів",
     "description": "Як Оптимізатор процесів прибирає зайві кроки, скорочує час доставки задач і тримає темп команди. Перевірте свій архетип за 10 хв.",
     "real": "Коли задача, на яку потрібно два дні розробки, проходить шлях від ідеї до продакшну за три тижні, Оптимізатор процесів розкладає цей маршрут по кроках. Він заміряє, скільки часу задача реально в роботі, скільки чекає в чергах на рев'ю, тестування чи узгодження, і скільки часу втрачається, коли задача повертається на уточнення або доробку. Після цього він прибирає зайві передачі між людьми, автоматизує повторювані кроки і скорочує цикл доставки без збільшення штату.",
     "moves": [
@@ -70,7 +70,7 @@
     }
   },
   "en": {
-    "title": "Process & Operations Optimization: Process Optimizer | mykola.pp.ua",
+    "title": "Process & Operations Optimization: Process Optimizer",
     "description": "How the Process Optimizer removes bottlenecks, cuts cycle time, and automates routine work. Check your Managerial DNA in 10 minutes.",
     "real": "When a two-day engineering task takes three weeks to reach production, the Process Optimizer maps the full route step by step. They measure active work time against waiting time in review, testing, and approval queues, plus time lost when tasks bounce back for clarification or rework. Then they remove unnecessary handoffs, automate repetitive steps, and shorten delivery cycles without growing headcount.",
     "moves": [
@@ -105,7 +105,7 @@
           "key": "A",
           "text": "Automate the core regression suite and move sign-offs to an async flow with a clear response SLA.",
           "who": "Process Optimizer",
-          "why": "Removes the built-in waiting from the task's route itself."
+          "why": "Removes systemic waiting time directly from the task workflow."
         },
         {
           "key": "B",

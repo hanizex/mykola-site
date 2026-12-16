@@ -152,7 +152,7 @@ const EN = {
     ],
   },
   challenge: { title: 'Managerial DNA', text: 'Everyone manages something in life. Real-life decision scenarios across 18 management domains find real evidence of your strengths. Plus a 90-second quiz on whether AI can solve your problem. Free.', btn: 'Try it free',
-    links: [['/challenge/express/', 'Express: the short version'], ['/consult/management-dna/', 'Turn your result into a plan'], ['/tools/job-search-engine/', 'Job Search Engine for job seekers']] },
+    links: [['/challenge/express/', 'Express: the short version'], ['/archetypes/', '17 management archetypes'], ['/consult/management-dna/', 'Turn your result into a plan'], ['/tools/job-search-engine/', 'Job Search Engine for job seekers']] },
   footer: { blog: 'Blog', other: 'Українською', privacy: 'Privacy', terms: 'Terms' },
   service: { name: 'One-hour online management consultation', type: 'Management consulting', desc: 'A 60-minute online consultation on project, product, delivery or operational management, startup setup, C-level decisions, PM process audits and interview preparation.' },
   personDesc: 'IT project and delivery manager, consultant, mentor and teacher with 12+ years in IT. Looks for the root cause before choosing tools. Has run 400+ consultation and mentorship sessions since June 2023.',
@@ -247,7 +247,7 @@ const UK = {
     ],
   },
   challenge: { title: 'Менеджерська ДНК', text: 'Кожен чимось управляє у своєму житті. Життєві сценарії рішень у 18 доменах менеджменту знаходять реальні докази ваших сильних сторін. А ще тест на 90 секунд: чи впорається ШІ з вашою проблемою. Безкоштовно.', btn: 'Спробувати безкоштовно',
-    links: [['/uk/challenge/express/', 'Експрес: коротка версія'], ['/uk/consult/management-dna/', 'Перетворіть результат на план'], ['/uk/tools/job-search-engine/', 'Job Search Engine для тих, хто шукає роботу']] },
+    links: [['/uk/challenge/express/', 'Експрес: коротка версія'], ['/uk/archetypes/', '17 управлінських архетипів'], ['/uk/consult/management-dna/', 'Перетворіть результат на план'], ['/uk/tools/job-search-engine/', 'Job Search Engine для тих, хто шукає роботу']] },
   note: 'Сторінки оплати й бронювання поки англійською.',
   footer: { blog: 'Блог', other: 'English', privacy: 'Конфіденційність', terms: 'Умови' },
   service: { name: 'Консультація з менеджменту на одну годину', type: 'Консультування з менеджменту', desc: '60-хвилинна онлайн-консультація з проєктного, продуктового, delivery чи операційного менеджменту, запуску стартапу, рішень рівня C-level, аудиту PM-процесів і підготовки до співбесіди.' },
@@ -421,7 +421,7 @@ function page(L) {
       <h2>${esc(L.challenge.title)}</h2>
       <p>${esc(L.challenge.text)}</p>
       <a class="btn" href="${L.challengePath}" data-ev="challenge_click">${esc(L.challenge.btn)}</a>
-      <p class="note" style="margin-top:14px">${L.challenge.links.map(([h, t]) => `<a href="${h}" data-ev="challenge_click">${esc(t)}</a>`).join(' · ')}</p>
+      <p class="note" style="margin-top:14px">${L.challenge.links.map(([h, t]) => `<a href="${h}" data-ev="${h.includes('/archetypes/') ? 'archetype_hub' : 'challenge_click'}">${esc(t)}</a>`).join(' · ')}</p>
     </section>
 
     <section id="consult" class="reveal">

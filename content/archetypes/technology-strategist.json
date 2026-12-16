@@ -17,7 +17,7 @@
     "en": "Technical debt is created by weak specialists, and strong ones are the ones who have to pay it back."
   },
   "uk": {
-    "title": "Технологічні рішення і техборг: Технологічний стратег | mykola.pp.ua",
+    "title": "Технологічні рішення і техборг: Технологічний стратег",
     "description": "Як Технологічний стратег поєднує архітектурні рішення з цілями бізнесу, керує техборгом і обирає стек на роки вперед. Перевірте свій архетип за 10 хв.",
     "real": "Коли бізнес планує вихід на новий ринок або трикратне зростання навантаження, Технологічний стратег оцінює, які частини системи витримають цей ріст, а які стануть гальмом. Він пов'язує вибір технологій, роботу з технічним боргом і архітектурні рішення з конкретними бізнес-цілями, щоб інженерні інвестиції давали компанії довгострокову конкурентну перевагу.",
     "moves": [
@@ -70,7 +70,7 @@
     }
   },
   "en": {
-    "title": "Technology Decisions & Architecture: Tech Strategist | mykola.pp.ua",
+    "title": "Technology Decisions & Architecture: Tech Strategist",
     "description": "How the Tech Strategist aligns architecture with business goals, manages technical debt, and chooses scalable tech stacks.",
     "real": "When the business plans a new market entry or 3x load growth, the Tech Strategist identifies which parts of the system will scale and which will become bottlenecks. They tie tech stack choices, technical debt work, and architectural boundaries to concrete business outcomes.",
     "moves": [
@@ -105,7 +105,7 @@
           "key": "A",
           "text": "Extract the most painful module and modernize incrementally alongside product delivery so the business keeps shipping value.",
           "who": "Tech Strategist",
-          "why": "Combines modernising the architecture with uninterrupted business operations."
+          "why": "Combines modernizing the architecture with uninterrupted business operations."
         },
         {
           "key": "B",

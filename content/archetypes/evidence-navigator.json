@@ -1,0 +1,125 @@
+{
+  "id": "AR.14",
+  "slug": "evidence-navigator",
+  "date": "2026-12-16",
+  "name": {
+    "uk": "Аналітик рішень",
+    "en": "Data-Driven Lead"
+  },
+  "accent": {
+    "dark": "#60a5fa",
+    "light": "#1d4ed8"
+  },
+  "ally": "innovation-pioneer",
+  "friction": "relationship-architect",
+  "quote": {
+    "uk": "У кожного спеціаліста є сильна думка. Перемогу отримає той, хто краще обґрунтовує свої думки даними.",
+    "en": "Every specialist has a strong opinion. The one who backs it with data wins."
+  },
+  "uk": {
+    "title": "Рішення на основі даних і метрик: Аналітик рішень",
+    "description": "Як Аналітик рішень приймає рішення на основі фактів і метрик, відрізняє кореляцію від причини і перевіряє гіпотези. Перевірте свій архетип за 10 хв.",
+    "real": "Коли на нараді два керівники гаряче сперечаються, чому впала конверсія або яка фіча важливіша для користувачів, Аналітик рішень зупиняє гадання і відкриває реальні цифри: когорти, воронку, записи сесій і результати тестів. Він відділяє припущення від підтверджених фактів і допомагає команді приймати рішення, які можна виміряти і перевірити після запуску.",
+    "moves": [
+      {
+        "lead": "Визначає метрики успіху до старту задачі.",
+        "text": "Фіксує, які саме показники мають змінитися після релізу, щоб команда чесно оцінила результат."
+      },
+      {
+        "lead": "Перевіряє якість самих даних.",
+        "text": "Упевнюється, що аналітика налаштована коректно, вибірка достатня, а висновки не спотворені випадковими сплесками чи ботами."
+      },
+      {
+        "lead": "Відрізняє збіг від реальної причини.",
+        "text": "Ставить уточнюючі запитання до будь-якого графіка і перевіряє гіпотези через A/B-тести або контрольовані порівняння."
+      },
+      {
+        "lead": "Фіксує висновки після кожного експерименту.",
+        "text": "Веде прозору базу знань по перевірених гіпотезах, щоб команда не повторювала вже спростовані припущення."
+      }
+    ],
+    "where": [
+      "Продуктові, e-commerce, SaaS та маркетингові команди з великим потоком користувачів і регулярними експериментами.",
+      "Компанії, які переходять від рішень \"за інтуїцією\" до керованої продуктової та операційної аналітики.",
+      "Ролі Head of Analytics, Product Manager, Growth Manager, Operations Lead, Strategy Lead."
+    ],
+    "normal": "Рішення спираються на чисті й зрозумілі метрики, суперечки швидко вирішуються фактами, команда точно знає, що працює, а що ні.",
+    "pressure": "Швидко відокремлює підтверджені факти від чуток і паніки, визначає ключові індикатори стабілізації і будує короткий щоденний дашборд для точних управлінських рішень.",
+    "dilemma": {
+      "q": "Після редизайну головної сторінки кількість заявок за перші 3 дні впала на 18%. Частина команди вимагає негайно відкотити дизайн назад.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Перевірити коректність трекінгу, структуру трафіку і статистичну значущість за сегментами пристроїв, перш ніж приймати рішення про відкат або точковий фікс.",
+          "who": "Аналітик рішень",
+          "why": "Спочатку знаходить точну причину падіння у фактах."
+        },
+        {
+          "key": "B",
+          "text": "Негайно повернути попередню версію сторінки на 50% трафіку як A/B-тест, щоб зупинити можливу втрату заявок і паралельно зібрати порівняльні дані.",
+          "who": "Ризик-менеджер",
+          "why": "Обмежує потенційні втрати на час розслідування."
+        },
+        {
+          "key": "C",
+          "text": "Зібрати швидкий фідбек від 5 реальних користувачів, які зайшли на нову сторінку, щоб побачити, що саме їх зупиняє.",
+          "who": "Продуктовий лідер",
+          "why": "Доповнює цифри живим розумінням поведінки клієнта."
+        }
+      ]
+    }
+  },
+  "en": {
+    "title": "Data-Driven Management & Learning: Data-Driven Lead",
+    "description": "How the Data-Driven Lead bases decisions on verified data, separates correlation from cause, and validates hypotheses. Check your Managerial DNA in 10 minutes.",
+    "real": "When two leaders argue over why conversion dropped or which feature matters most, the Data-Driven Lead stops the guessing and opens the actual numbers: cohorts, funnel steps, session logs, and test results. They separate assumptions from verified facts so the team makes measurable decisions.",
+    "moves": [
+      {
+        "lead": "Defines success metrics before work starts.",
+        "text": "Locks which metrics must move after launch so results are evaluated honestly."
+      },
+      {
+        "lead": "Verifies data quality first.",
+        "text": "Checks tracking accuracy, sample size, and bot filtering before drawing conclusions."
+      },
+      {
+        "lead": "Separates coincidence from causation.",
+        "text": "Tests hypotheses with A/B splits and controlled comparisons."
+      },
+      {
+        "lead": "Logs learnings after every experiment.",
+        "text": "Keeps a clear record so the team does not repeat disproved assumptions."
+      }
+    ],
+    "where": [
+      "Product, e-commerce, SaaS, and marketing teams with regular traffic and experiments.",
+      "Companies moving from gut-feel choices to disciplined analytics.",
+      "Head of Analytics / Product Manager / Growth Manager / Operations Lead / Strategy Lead roles."
+    ],
+    "normal": "Decisions rely on clean, understandable metrics, debates settle quickly with facts, and the team knows what actually works.",
+    "pressure": "Separates verified facts from rumors and panic fast, identifies key stabilization indicators, and builds a short daily dashboard for accurate decisions.",
+    "dilemma": {
+      "q": "After a homepage redesign, leads drop 18% over the first 3 days; part of the team demands an immediate full rollback.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Check tracking integrity, traffic mix, and statistical significance by device segment before deciding between rollback or a targeted fix.",
+          "who": "Data-Driven Lead",
+          "why": "First finds the exact cause of the drop in the facts."
+        },
+        {
+          "key": "B",
+          "text": "Restore the previous homepage on 50% of traffic immediately as an A/B split to cap potential losses while gathering clean comparison data.",
+          "who": "Risk Manager",
+          "why": "Limits potential losses while the investigation runs."
+        },
+        {
+          "key": "C",
+          "text": "Gather quick feedback from 5 real visitors on the new page to see what actually stops them from submitting.",
+          "who": "Product Value Lead",
+          "why": "Adds a live understanding of client behavior to the numbers."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "id": "AR.02",
+  "slug": "business-navigator",
+  "date": "2026-12-16",
+  "name": {
+    "uk": "Комерційний лідер",
+    "en": "Commercial Lead"
+  },
+  "accent": {
+    "dark": "#eab308",
+    "light": "#a16207"
+  },
+  "ally": "strategic-architect",
+  "friction": "value-creator",
+  "quote": {
+    "uk": "Якщо проєкт красивий, але збитковий - це просто дороге хобі.",
+    "en": "If a project looks great but loses money, it is just an expensive hobby."
+  },
+  "uk": {
+    "title": "Фінанси та комерція в проєктах: Комерційний лідер",
+    "description": "Як Комерційний лідер рахує маржу, окупність і бюджет проєктів, тримає баланс між ростом і витратами. Перевірте свій архетип за 10 хв.",
+    "real": "Коли команда пропонує запустити амбітний новий напрям або найняти ще трьох спеціалістів, Комерційний лідер відкриває таблицю P&L і рахує орієнтовну економіку на старті: скільки це коштуватиме компанії, коли інвестиція окупиться і що буде з маржею, якщо продажі підуть повільніше за оптимістичний прогноз. Він тримає фінансовий пульс проєкту так, щоб технічні та продуктові рішення напряму підсилювали прибутковість бізнесу.",
+    "moves": [
+      {
+        "lead": "Рахує економіку рішень до старту витрат.",
+        "text": "Оцінює орієнтовний бюджет, маржинальність і строк окупності кожної великої ініціативи."
+      },
+      {
+        "lead": "Відстежує реальну рентабельність контрактів і напрямів.",
+        "text": "Бачить, які клієнти або фічі приносять прибуток, а які тихо з'їдають ресурс команди."
+      },
+      {
+        "lead": "Перекладає інженерні запити на мову фінансів.",
+        "text": "Обґрунтовує перед власниками або CFO інвестиції в інструменти, інфраструктуру чи людей через зрозумілі цифри економії або доходу."
+      },
+      {
+        "lead": "Тримає фінансову дисципліну в щоденній роботі.",
+        "text": "Регулярно звіряє план і факт по бюджету, вчасно помічає перевитрати і коригує умови з клієнтами або підрядниками."
+      }
+    ],
+    "where": [
+      "Сервісні, аутсорсингові та продуктові компанії, де маржинальність, юніт-економіка і кешфлоу напряму визначають стійкість бізнесу.",
+      "Проєкти з фіксованим бюджетом, складним ціноутворенням або запуском нових комерційних моделей.",
+      "Ролі Delivery Director, General Manager, Head of Business Unit, COO, Product Director."
+    ],
+    "normal": "Прозорий бюджет, передбачувана маржа, команда розуміє фінансову логіку пріоритетів і раціонально використовує ресурси.",
+    "pressure": "Швидко зупиняє збиткові напрями, переглядає структуру витрат, фокусує команду на проєктах із найшвидшим грошовим потоком і тримає кешфлоу під щоденним контролем.",
+    "dilemma": {
+      "q": "Ключовий аутсорс-клієнт просить знижку 15% на наступні пів року, погрожуючи перевести команду до іншого підрядника. При такій знижці проєкт виходить у нульову маржу.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Переглянути склад команди і формат сервісу під менший бюджет або запропонувати знижку в обмін на довший контракт і гарантований обсяг годин, щоб зберегти позитивну маржу.",
+          "who": "Комерційний лідер",
+          "why": "Захищає економіку контракту через зміну умов."
+        },
+        {
+          "key": "B",
+          "text": "Погодитися на знижку на 2 місяці як тимчасовий жест підтримки, паралельно домовляючись про розширення співпраці на нові напрями.",
+          "who": "Дипломат взаємодії",
+          "why": "Зберігає довгострокове партнерство і довіру клієнта."
+        },
+        {
+          "key": "C",
+          "text": "Оптимізувати внутрішні процеси доставки і автоматизувати частину рутини, щоб знизити собівартість команди на ті самі 15%.",
+          "who": "Оптимізатор процесів",
+          "why": "Повертає маржинальність через підвищення ефективності."
+        }
+      ]
+    }
+  },
+  "en": {
+    "title": "Financial & Commercial Management: Commercial Lead",
+    "description": "How the Commercial Lead manages margins, ROI, and project budgets while balancing growth with profitability. Check your Managerial DNA in 10 minutes.",
+    "real": "When a team proposes an ambitious new track or hiring three more specialists, the Commercial Lead opens the P&L and checks the approximate upfront economics: what it costs, when it pays back, and what happens to margin if sales grow slower than expected. They keep financial discipline tied directly to technical and product decisions.",
+    "moves": [
+      {
+        "lead": "Calculates decision economics before committing spend.",
+        "text": "Estimates approximate budget, margin, and payback for every major initiative."
+      },
+      {
+        "lead": "Tracks real profitability across contracts and product lines.",
+        "text": "Sees which clients or features generate profit and which quietly drain capacity."
+      },
+      {
+        "lead": "Translates engineering requests into financial impact.",
+        "text": "Justifies investments in tools, infrastructure, or hiring with clear savings or revenue numbers."
+      },
+      {
+        "lead": "Keeps financial discipline in daily work.",
+        "text": "Reviews budget plan vs actuals regularly and adjusts terms early."
+      }
+    ],
+    "where": [
+      "Service, outsourcing, and product companies where margin, unit economics, and cash flow determine resilience.",
+      "Fixed-budget projects or new commercial launches.",
+      "Delivery Director / General Manager / Head of Business Unit / COO / Product Director roles."
+    ],
+    "normal": "Transparent budget, predictable margin, and a team that understands the financial logic behind priorities.",
+    "pressure": "Stops loss-making tracks fast, trims non-essential spend, focuses the team on fastest cash-flow projects, and monitors cash flow daily.",
+    "dilemma": {
+      "q": "A key outsourcing client demands a 15% discount for 6 months or threatens to leave; at -15%, project margin hits zero.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Adjust team composition and service scope for the smaller budget, or trade a smaller discount for a longer guaranteed commitment to protect positive margin.",
+          "who": "Commercial Lead",
+          "why": "Protects the contract economics by changing the terms."
+        },
+        {
+          "key": "B",
+          "text": "Offer a 2-month temporary discount as a goodwill bridge while negotiating expansion into new workstreams.",
+          "who": "Stakeholder Diplomat",
+          "why": "Keeps the long-term partnership and the client's trust."
+        },
+        {
+          "key": "C",
+          "text": "Optimize internal delivery workflows and automate routine tasks to reduce delivery cost by 15%.",
+          "who": "Process Optimizer",
+          "why": "Restores the margin through higher efficiency."
+        }
+      ]
+    }
+  }
+}

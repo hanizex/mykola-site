@@ -18,7 +18,7 @@
     "en": "Come what may, delivery stays on schedule!"
   },
   "uk": {
-    "title": "Управління поставкою (Delivery): стиль Делівері-лідера | mykola.pp.ua",
+    "title": "Управління поставкою (Delivery): стиль Делівері-лідера",
     "description": "Як працює Делівері-лідер: ключові управлінські ходи, поведінка під тиском та інтерактивна робоча дилема. Перевірте свій архетип за 10 хв.",
     "real": "Коли над релізом одночасно працюють три команди, залежності між ними починають гальмувати графік, а дата запуску вже затверджена з бізнесом, Делівері-лідер бере ситуацію під спокійний контроль. Він відкриває критичний шлях, знаходить конкретне вузьке місце, де все зупинилося, і за годину приводить план до ладу. Його головний актив - передбачуваність постачання.",
     "moves": [
@@ -71,7 +71,7 @@
     }
   },
   "en": {
-    "title": "Delivery & Execution Management: Delivery Lead | mykola.pp.ua",
+    "title": "Delivery & Execution Management: Delivery Lead",
     "description": "How the Delivery Lead works: key management moves, focused control under pressure, and an interactive workplace dilemma.",
     "real": "When three teams work on the same release, cross-team dependencies start slowing the schedule, and the launch date is already committed to the business, the Delivery Lead takes calm control. They open the critical path, isolate the exact bottleneck where progress stopped, and get the plan back on track within an hour. Their core asset is predictable delivery.",
     "moves": [

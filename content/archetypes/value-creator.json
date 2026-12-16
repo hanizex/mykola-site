@@ -17,7 +17,7 @@
     "en": "Users do not care how much code you shipped. They care if their problem is solved."
   },
   "uk": {
-    "title": "Продукт і цінність для клієнта: Продуктовий лідер | mykola.pp.ua",
+    "title": "Продукт і цінність для клієнта: Продуктовий лідер",
     "description": "Як працює Продуктовий лідер в продукті й бізнесі: пошук реальної потреби, пріоритизація користі та робоча дилема. Перевірте свій архетип за 10 хв.",
     "real": "Коли замовник приносить готове технічне завдання на велику функцію, Продуктовий лідер спершу з'ясовує, яку саме задачу користувача вона має закрити і як команда перевірить результат після релізу. Він дивиться на продукт очима клієнта і шукає найкоротший шлях до реальної користі, щоб команда витрачала ресурс на речі, за які люди справді готові платити або повертатися знову.",
     "moves": [
@@ -70,7 +70,7 @@
     }
   },
   "en": {
-    "title": "Product & Value Creation: Product Value Lead | mykola.pp.ua",
+    "title": "Product & Value Creation: Product Value Lead",
     "description": "How the Product Value Lead finds real customer needs, validates value early, and handles product trade-offs. Check your Managerial DNA in 10 minutes.",
     "real": "When a stakeholder brings a detailed spec for a large feature, the Product Value Lead first clarifies which real user problem it solves and how the team will verify impact after release. They look at the product through the customer's eyes and look for the shortest path to genuine value.",
     "moves": [

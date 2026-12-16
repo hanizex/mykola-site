@@ -18,7 +18,7 @@
     "en": "AI multiplies whatever is in your processes by 100. Both the good and the bad. Plan for it."
   },
   "uk": {
-    "title": "Впровадження ШІ та автоматизації: ШІ-інтегратор | mykola.pp.ua",
+    "title": "Впровадження ШІ та автоматизації: ШІ-інтегратор",
     "description": "Як ШІ-інтегратор готує процеси до впровадження AI, контролює ризики та вимірює результат. Перевірте свій архетип Менеджерської ДНК за 10 хв.",
     "real": "Коли бізнес ставить задачу \"впровадити AI у продукт або операційку\", ШІ-інтегратор починає з того, що вже замірюється в компанії, як це відстежується і як команда зрозуміє, що впровадження дало очікуваний вимірюваний результат. Він складає карту процесів і перевіряє готовність компанії до інновацій: чи процеси взагалі описані, чи виконуються на практиці так само, як на папері, і чи можна доручити їх ШІ так, щоб нічого не зламалося. Лише коли основа готова, він обирає напрямки, де автоматизація реально економить час. Приватність даних він тримає в постійному фокусі і обов'язково додає точку контролю людиною там, де потрібна відповідальність за рішення.",
     "moves": [
@@ -71,7 +71,7 @@
     }
   },
   "en": {
-    "title": "AI & Automation in Management: AI Integrator | mykola.pp.ua",
+    "title": "AI & Automation in Management: AI Integrator",
     "description": "How the AI Integrator prepares workflows for AI adoption, manages rollout risks, and measures real results. Test your Managerial DNA in 10 minutes.",
     "real": "When the business asks to bring AI into the product or operations, the AI Integrator starts by checking what is currently measured, how it is tracked, and how the team will know the rollout delivered a measurable result. They map existing processes and check readiness: are processes actually documented and followed in practice (not just on paper), and can parts be handed to AI without breaking delivery? Only once the foundation is ready do they pick high-leverage automation targets. They keep data privacy in focus and place a human checkpoint wherever someone must own the decision.",
     "moves": [

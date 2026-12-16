@@ -32,10 +32,10 @@ const T = {
     map: 'Allies and tension', ally: 'Best ally', friction: 'Productive friction', soon: 'page coming soon',
     cta: 'Check your Managerial DNA', ctaNote: 'Free, about 10 minutes, no sign-up needed to start.',
     others: 'Other archetypes', all: 'All archetypes',
-    hubTitle: 'Managerial DNA archetypes | mykola.pp.ua',
-    hubDesc: 'Archetypes of the Managerial DNA framework: how each one works in real tasks, behaves under pressure and handles a work dilemma. New archetypes every week.',
+    hubTitle: '17 Management Archetypes of Managerial DNA',
+    hubDesc: 'Archetypes of the Managerial DNA framework: how each one works in real tasks, in normal work and during a crisis, and how it handles a work dilemma.',
     hubH1: 'Managerial DNA archetypes',
-    hubLead: 'The Managerial DNA framework describes 17 management archetypes. Each page shows how the archetype works in real tasks, how it behaves under pressure, and a work dilemma you can try yourself.',
+    hubLead: 'The Managerial DNA framework describes 17 management archetypes. Each page shows how the archetype works in real tasks, how it behaves in normal work and during a crisis, and a work dilemma you can try yourself.',
     hubMore: (n) => `${n} more archetypes are on the way, a few every week.`,
     other: { label: 'UA', title: 'Читати українською' }, privacy: 'Privacy', terms: 'Terms',
   },
@@ -50,10 +50,10 @@ const T = {
     map: 'Союзники і тертя', ally: 'Найкращий союзник', friction: 'Продуктивне тертя', soon: 'сторінка готується',
     cta: 'Перевірити свою Менеджерську ДНК', ctaNote: 'Безкоштовно, близько 10 хвилин, почати можна без реєстрації.',
     others: 'Інші архетипи', all: 'Усі архетипи',
-    hubTitle: 'Архетипи Менеджерської ДНК | mykola.pp.ua',
-    hubDesc: 'Архетипи фреймворку Менеджерської ДНК: як кожен працює в реальних задачах, діє під тиском і розв\'язує робочу дилему. Нові архетипи щотижня.',
+    hubTitle: '17 управлінських архетипів Менеджерської ДНК',
+    hubDesc: 'Архетипи фреймворку Менеджерської ДНК: як кожен працює в реальних задачах, в нормальному стані та під час кризи, і як розв\'язує робочу дилему.',
     hubH1: 'Архетипи Менеджерської ДНК',
-    hubLead: 'Фреймворк Менеджерської ДНК описує 17 управлінських архетипів. На сторінці кожного: як він працює в реальних задачах, як діє, коли обставини тиснуть, і робоча дилема, яку можна спробувати самому.',
+    hubLead: 'Фреймворк Менеджерської ДНК описує 17 управлінських архетипів. На сторінці кожного: як він працює в реальних задачах, як діє в нормальному стані та під час кризи, і робоча дилема, яку можна спробувати самому.',
     hubMore: (n) => `Ще ${n} архетипів на підході, кілька щотижня.`,
     other: { label: 'EN', title: 'Read in English' }, privacy: 'Конфіденційність', terms: 'Умови',
   },
@@ -294,7 +294,7 @@ function hub(l) {
     <h1>${t.hubH1}</h1>
     <p class="lead">${t.hubLead}</p>
     <div class="at-grid">${pages.map((q) => card(q, l)).join('')}</div>
-    <p class="note">${t.hubMore(registry.length - live.length)}</p>
+    ${registry.length > live.length ? `<p class="note">${t.hubMore(registry.length - live.length)}</p>` : ''}
     <section class="at-sec at-cta"><p><a class="btn" href="${T[l].pre}/challenge/express/?utm_source=archetype&utm_medium=site&utm_campaign=hub#start" data-ev="challenge_click">${t.cta} →</a></p><p class="note">${t.ctaNote}</p></section>
   </main>
   ${footer(l)}

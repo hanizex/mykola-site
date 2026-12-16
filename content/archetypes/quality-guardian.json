@@ -17,7 +17,7 @@
     "en": "Better to have a Quality Lead who annoys everyone with pickiness than unhappy customers."
   },
   "uk": {
-    "title": "Якість і стандарти в проєктах: Менеджер якості | mykola.pp.ua",
+    "title": "Якість і стандарти в проєктах: Менеджер якості",
     "description": "Як Менеджер якості будує стандарти, запобігає дефектам до релізу і захищає репутацію продукту. Перевірте свій архетип за 10 хв.",
     "real": "Коли команда готується до випуску великого оновлення і пропонує пропустити частину перевірок заради швидкості, Менеджер якості показує конкретну ціну дефекту на проді: скільки годин підтримки, повернень або втрати довіри клієнтів це коштуватиме. Він вибудовує зрозумілі критерії готовності на кожному етапі, щоб якість була вбудована в процес роботи, а помилки виловлювалися ще до того, як їх побачить користувач.",
     "moves": [
@@ -70,7 +70,7 @@
     }
   },
   "en": {
-    "title": "Quality & Standards in Management: Quality Lead | mykola.pp.ua",
+    "title": "Quality & Standards in Management: Quality Lead",
     "description": "How the Quality Lead sets clear standards, prevents defects before release, and protects product reputation. Check your Managerial DNA in 10 minutes.",
     "real": "When a team pushes to skip verification steps to hit a date, the Quality Lead shows the concrete production cost of defects in support hours, churn, and lost trust. They establish clear readiness criteria at each stage so quality is built into daily work and defects are caught before users see them.",
     "moves": [
@@ -111,7 +111,7 @@
           "key": "B",
           "text": "Roll out to 10% of users on newer app versions while preparing a hotfix for the rest.",
           "who": "Risk Manager",
-          "why": "Limits the area of a possible failure to a controlled segment."
+          "why": "Contains potential failure within a controlled rollout segment."
         },
         {
           "key": "C",

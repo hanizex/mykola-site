@@ -1,0 +1,125 @@
+{
+  "id": "AR.13",
+  "slug": "transformation-catalyst",
+  "date": "2026-12-16",
+  "name": {
+    "uk": "Лідер змін",
+    "en": "Change Leader"
+  },
+  "accent": {
+    "dark": "#c084fc",
+    "light": "#7e22ce"
+  },
+  "ally": "team-builder",
+  "friction": "quality-guardian",
+  "quote": {
+    "uk": "Люди чинять опір змінам тоді, коли не розуміють, навіщо це їм і що з ними буде завтра.",
+    "en": "People resist change when they do not understand why it matters to them and what happens to them tomorrow."
+  },
+  "uk": {
+    "title": "Управління змінами в компанії: Лідер змін",
+    "description": "Як Лідер змін впроваджує нові процеси, долає опір команди і доводить трансформації до результату. Перевірте свій архетип за 10 хв.",
+    "real": "Коли компанія змінює організаційну структуру, переходить на нову платформу або переглядає спосіб роботи кількох відділів, Лідер змін починає з пояснення причин і конкретної вигоди для людей. Він знаходить перших прихильників усередині команд, розбирає страхи і практичні незручності на реальних прикладах і веде трансформацію поетапно, доки новий спосіб роботи не стане звичним.",
+    "moves": [
+      {
+        "lead": "Пояснює логіку змін простими словами.",
+        "text": "Чітко проговорює з командою, що саме змінюється, навіщо це потрібно компанії і як зміниться щоденна робота людей."
+      },
+      {
+        "lead": "Працює з опором через діалог і практику.",
+        "text": "Збирає реальні зауваження скептиків, прибирає об'єктивні перешкоди і залучає неформальних лідерів до формування нового процесу."
+      },
+      {
+        "lead": "Впроваджує зміни через пілотні групи.",
+        "text": "Спочатку обкатує новий підхід на одній команді, фіксує перші зрозумілі результати і лише потім масштабує на решту компанії."
+      },
+      {
+        "lead": "Доводить перехід до закріплення.",
+        "text": "Підтримує людей у перші тижні після запуску, оновлює інструкції і не дає системі тихо відкотитися до старих звичок."
+      }
+    ],
+    "where": [
+      "Компанії в період реорганізації, злиття, швидкого масштабування або переходу на нові інструменти та бізнес-моделі.",
+      "Ситуації, коли попередні спроби оновити процеси саботувалися або зупинялися на пів дорозі.",
+      "Ролі Transformation Lead, Change Manager, Head of PMO, Delivery Director, COO."
+    ],
+    "normal": "Команда спокійно сприймає оновлення, люди розуміють сенс змін і активно долучаються до покращення процесів.",
+    "pressure": "Швидко пояснює команді нові реалії, бере на себе пряму комунікацію щодо непопулярних рішень, прибирає невизначеність і допомагає людям адаптуватися до нових умов роботи.",
+    "dilemma": {
+      "q": "Керівництво вирішило перевести три продуктові команди на нову систему планування і звітності. Тімліди незадоволені, вважають це зайвою бюрократією і продовжують вести задачі по-старому.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Запустити пілот з одним найвідкритішим тімлідом, прибрати зайві поля в системі за його фідбеком і показати іншим командам реальну економію часу на живому прикладі.",
+          "who": "Лідер змін",
+          "why": "Знімає опір через залучення і доведену користь."
+        },
+        {
+          "key": "B",
+          "text": "Спростити саму процедуру звітності і автоматизувати збір статусів із трекера, щоб ліди взагалі не заповнювали таблиці вручну.",
+          "who": "Оптимізатор процесів",
+          "why": "Прибирає саму причину дискомфорту через автоматизацію."
+        },
+        {
+          "key": "C",
+          "text": "Провести відкриту сесію з усіма лідами, вислухати їхні аргументи і спільно сформувати правила роботи, які влаштують і команди, і керівництво.",
+          "who": "Перемовник",
+          "why": "Синхронізує очікування між рівнями управління."
+        }
+      ]
+    }
+  },
+  "en": {
+    "title": "Navigating Change in Organizations: Change Leader",
+    "description": "How the Change Leader introduces new processes, works through team resistance, and makes transformations stick. Check your Managerial DNA in 10 minutes.",
+    "real": "When a company restructures, moves to a new platform, or changes how departments work, the Change Leader starts by explaining the real reasons and practical benefits for people. They recruit early adopters, address concrete friction on real examples, and roll out the transition in stages until the new way of working becomes routine.",
+    "moves": [
+      {
+        "lead": "Explains the logic of change in plain words.",
+        "text": "Clarifies what changes, why the company needs it, and how daily work shifts."
+      },
+      {
+        "lead": "Works through resistance with dialogue and practice.",
+        "text": "Gathers real skeptic feedback, removes practical blockers, and involves informal leaders early."
+      },
+      {
+        "lead": "Validates changes via pilot groups.",
+        "text": "Proves the new approach on one team first before scaling company-wide."
+      },
+      {
+        "lead": "Sees the transition through to adoption.",
+        "text": "Supports people during the first weeks after launch so teams do not quietly slide back to old habits."
+      }
+    ],
+    "where": [
+      "Companies going through reorganization, mergers, rapid scaling, or platform/model shifts.",
+      "Environments where earlier process upgrades stalled halfway.",
+      "Transformation Lead / Change Manager / Head of PMO / Delivery Director / COO roles."
+    ],
+    "normal": "The team adopts updates calmly, understands why changes happen, and actively contributes to improving workflows.",
+    "pressure": "Explains new realities directly, owns communication on tough decisions, removes uncertainty, and helps people adapt fast.",
+    "dilemma": {
+      "q": "Leadership decides to move three product teams to a new planning and reporting system; team leads see it as extra bureaucracy and keep working the old way.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Run a pilot with the most open team lead, cut unnecessary fields using their feedback, and show the other teams real time savings on a live example.",
+          "who": "Change Leader",
+          "why": "Removes resistance through involvement and proven benefit."
+        },
+        {
+          "key": "B",
+          "text": "Simplify reporting and automate status collection from the issue tracker so leads stop filling tables manually.",
+          "who": "Process Optimizer",
+          "why": "Removes the cause of the discomfort itself through automation."
+        },
+        {
+          "key": "C",
+          "text": "Hold an open working session with all leads to align on shared rules that work for both teams and leadership.",
+          "who": "Negotiator",
+          "why": "Aligns expectations between management levels."
+        }
+      ]
+    }
+  }
+}

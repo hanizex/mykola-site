@@ -47,17 +47,17 @@
         {
           "id": "FCM.05",
           "en": "Investment Appraisal",
-          "uk": null
+          "uk": "Оцінка інвестицій"
         },
         {
           "id": "FCM.06",
           "en": "Profitability & Unit Economics",
-          "uk": null
+          "uk": "Прибутковість і юніт-економіка"
         },
         {
           "id": "FCM.08",
           "en": "Commercial Models & Pricing",
-          "uk": null
+          "uk": "Комерційні моделі та ціноутворення"
         }
       ]
     },
@@ -117,7 +117,7 @@
         {
           "id": "PRM.11",
           "en": "Integrated Planning & Baselines",
-          "uk": "Комплексний план і базові лінії"
+          "uk": "Комплексний план і базові орієнтири"
         }
       ]
     },
@@ -297,7 +297,7 @@
         {
           "id": "STM.07",
           "en": "Customer Success & Adoption",
-          "uk": "Успіх клієнта і впровадження"
+          "uk": "Успіх клієнта і засвоєння продукту"
         }
       ]
     },
@@ -347,17 +347,17 @@
         {
           "id": "GEC.02",
           "en": "Roles & Decision Rights",
-          "uk": null
+          "uk": "Ролі та права прийняття рішень"
         },
         {
           "id": "GEC.03",
           "en": "Policies & Internal Controls",
-          "uk": null
+          "uk": "Правила та внутрішній контроль"
         },
         {
           "id": "GEC.12",
           "en": "Proportional Governance & Tailoring",
-          "uk": null
+          "uk": "Пропорційне управління без бюрократії"
         }
       ]
     },
@@ -377,17 +377,17 @@
         {
           "id": "CTM.03",
           "en": "Change Impact & Readiness",
-          "uk": null
+          "uk": "Оцінка впливу змін і готовність"
         },
         {
           "id": "CTM.08",
           "en": "Adoption & Capability Development",
-          "uk": null
+          "uk": "Закріплення змін і розвиток навичок"
         },
         {
           "id": "CTM.09",
           "en": "Transformation Execution",
-          "uk": null
+          "uk": "Реалізація трансформацій"
         }
       ]
     },
@@ -407,17 +407,17 @@
         {
           "id": "MEL.05",
           "en": "Data Quality & Reliability",
-          "uk": null
+          "uk": "Якість і достовірність даних"
         },
         {
           "id": "MEL.06",
           "en": "Statistical & Analytical Literacy",
-          "uk": null
+          "uk": "Аналітична та статистична грамотність"
         },
         {
           "id": "MEL.12",
           "en": "Evidence-based Decision Making",
-          "uk": null
+          "uk": "Рішення на основі даних"
         }
       ]
     },
@@ -497,17 +497,17 @@
         {
           "id": "IE.02",
           "en": "Ideation & Creative Problem Solving",
-          "uk": null
+          "uk": "Генерація ідей і нестандартні рішення"
         },
         {
           "id": "IE.04",
           "en": "Experiment Design",
-          "uk": null
+          "uk": "Дизайн експериментів"
         },
         {
           "id": "IE.06",
           "en": "Experiment Analysis & Learning",
-          "uk": null
+          "uk": "Аналіз експериментів і висновки"
         }
       ]
     }

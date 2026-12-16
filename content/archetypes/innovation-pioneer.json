@@ -1,0 +1,125 @@
+{
+  "id": "AR.17",
+  "slug": "innovation-pioneer",
+  "date": "2026-12-16",
+  "name": {
+    "uk": "Новатор",
+    "en": "Innovator"
+  },
+  "accent": {
+    "dark": "#fb7185",
+    "light": "#be123c"
+  },
+  "ally": "value-creator",
+  "friction": "risk-navigator",
+  "quote": {
+    "uk": "Як дізнатися, що компанія розвивається? У неї багато провалених гіпотез та експериментів.",
+    "en": "How do you know a company is growing? It has plenty of failed hypotheses and experiments."
+  },
+  "uk": {
+    "title": "Інновації та експерименти в продукті: Новатор",
+    "description": "Як Новатор запускає сміливі експерименти, тестує нові ідеї швидко і знаходить точки росту для бізнесу. Перевірте свій архетип за 10 хв.",
+    "real": "Коли продукт роками рухається за інерцією, а конкуренти починають забирати ринок новими підходами, Новатор ставить під сумнів звичні обмеження. Він швидко формулює кілька нестандартних гіпотез, відбирає найперспективнішу і за тиждень збирає робочий прототип, щоб перевірити ідею на реальних користувачах, поки інші ще обговорюють презентацію.",
+    "moves": [
+      {
+        "lead": "Регулярно запускає короткі контрольовані експерименти.",
+        "text": "Виділяє обмежений час і бюджет на перевірку сміливих ідей, щоб швидко дізнатися, що справді працює."
+      },
+      {
+        "lead": "Приносить у команду нові підходи з інших індустрій.",
+        "text": "Стежить за технологічними та ринковими трендами і адаптує робочі механіки під задачі свого продукту."
+      },
+      {
+        "lead": "Ставиться до невдалих гіпотез як до даних.",
+        "text": "Швидко зупиняє експеримент, який не дав результату, фіксує висновки і переходить до наступної ідеї."
+      },
+      {
+        "lead": "Заохочує ініціативу в команді.",
+        "text": "Дає людям простір пропонувати нестандартні рішення і підтримує перші кроки в їхній перевірці."
+      }
+    ],
+    "where": [
+      "Стартапи, R&D-підрозділи та продуктові команди, які шукають нові канали росту, бізнес-моделі або проривні функції.",
+      "Зрілі компанії, яким потрібне оновлення продукту на висококонкурентному ринку.",
+      "Ролі Founder, Head of Innovation, Product Lead, R&D Manager, Growth Lead."
+    ],
+    "normal": "У команді постійно народжуються нові робочі ідеї, короткі експерименти дають свіжі точки росту, продукт випереджає ринок.",
+    "pressure": "Швидко знаходить нестандартний вихід там, де звичні інструменти перестали працювати, запускає антикризові пілоти і допомагає бізнесу адаптувати продукт під нові умови.",
+    "dilemma": {
+      "q": "Основний канал залучення клієнтів подорожчав вдвічі. Команда маркетингу пропонує збільшити бюджет на стару рекламу, а один із менеджерів пропонує за 10 днів запустити інтерактивний безкоштовний інструмент як новий канал лідів.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Виділити 10 днів і обмежений ресурс на швидкий запуск інтерактивного інструменту з чіткою метрикою успіху, щоб перевірити новий канал на реальному трафіку.",
+          "who": "Новатор",
+          "why": "Тестує новий важіль росту з обмеженим бюджетом."
+        },
+        {
+          "key": "B",
+          "text": "Порівняти орієнтовну вартість залучення ліда в обох варіантах і розподілити бюджет на користь вищої окупності.",
+          "who": "Комерційний лідер",
+          "why": "Спирається на точний фінансовий розрахунок."
+        },
+        {
+          "key": "C",
+          "text": "Проаналізувати дані конверсії за останні 6 місяців, щоб спочатку точно зрозуміти, на якому етапі воронки втрачається трафік.",
+          "who": "Аналітик рішень",
+          "why": "Спершу перевіряє першопричину в цифрах."
+        }
+      ]
+    }
+  },
+  "en": {
+    "title": "Innovation & Experimentation: Innovator",
+    "description": "How the Innovator runs fast experiments, tests bold ideas on real users, and unlocks new growth channels. Check your Managerial DNA in 10 minutes.",
+    "real": "When a product runs on inertia while competitors take share with new approaches, the Innovator questions standard assumptions. They frame several bold hypotheses, pick the strongest candidate, and build a working prototype in a week to test it on real users while others are still polishing slides.",
+    "moves": [
+      {
+        "lead": "Runs short controlled experiments regularly.",
+        "text": "Caps time and budget to learn quickly what actually works."
+      },
+      {
+        "lead": "Brings fresh mechanics from outside industries.",
+        "text": "Adapts working patterns from other markets to product challenges."
+      },
+      {
+        "lead": "Treats failed hypotheses as useful data.",
+        "text": "Stops weak experiments fast, records lessons, and moves to the next test."
+      },
+      {
+        "lead": "Encourages team initiative.",
+        "text": "Gives teammates room to pitch and test unconventional ideas."
+      }
+    ],
+    "where": [
+      "Startups, R&D teams, and product units searching for new growth channels, business models, or breakout features.",
+      "Mature companies refreshing products in crowded markets.",
+      "Founder / Head of Innovation / Product Lead / R&D Manager / Growth Lead roles."
+    ],
+    "normal": "The team regularly tests fresh ideas, short experiments unlock new growth levers, and the product stays ahead of the market.",
+    "pressure": "Finds unconventional paths when standard playbooks stop working, launches rapid turnaround pilots, and helps adapt the product to new conditions.",
+    "dilemma": {
+      "q": "Your main acquisition channel doubled in cost; marketing suggests increasing ad spend, while one manager proposes launching a free interactive tool in 10 days as a new lead channel.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Allocate 10 days and capped resources to ship the interactive tool with a clear success metric and test it on real traffic.",
+          "who": "Innovator",
+          "why": "Tests a new growth lever on a limited budget."
+        },
+        {
+          "key": "B",
+          "text": "Compare estimated cost per lead across both options and allocate budget to the higher ROI path.",
+          "who": "Commercial Lead",
+          "why": "Relies on an exact financial calculation."
+        },
+        {
+          "key": "C",
+          "text": "Analyze 6 months of funnel conversion data first to pinpoint exactly where traffic is leaking.",
+          "who": "Data-Driven Lead",
+          "why": "First checks the root cause in the numbers."
+        }
+      ]
+    }
+  }
+}

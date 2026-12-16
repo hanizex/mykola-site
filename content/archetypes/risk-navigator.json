@@ -17,7 +17,7 @@
     "en": "The damage from a risk is directly proportional to your lack of readiness."
   },
   "uk": {
-    "title": "Управління ризиками в проєктах: стиль Ризик-менеджера | mykola.pp.ua",
+    "title": "Управління ризиками в проєктах: стиль Ризик-менеджера",
     "description": "Як Ризик-менеджер приймає зважені рішення в умовах невизначеності: ключові звички, дії під час кризи та робоча дилема.",
     "real": "Коли всі в команді налаштовані оптимістично і готові запускати складну зміну в прод, Ризик-менеджер спокійно питає: \"Що саме зламається першим, якщо навантаження виросте вдвічі, і як ми відкотимось за 10 хвилин?\". Він перетворює невідомість на конкретний список ризиків, зрозумілий план дій і контрольовану ціну помилки.",
     "moves": [
@@ -70,7 +70,7 @@
     }
   },
   "en": {
-    "title": "Risk & Problem Solving in Projects: Risk Manager | mykola.pp.ua",
+    "title": "Risk & Problem Solving in Projects: Risk Manager",
     "description": "How the Risk Manager makes reasoned decisions under uncertainty, prepares rollback plans, and protects critical systems.",
     "real": "When everyone is optimistic about pushing a complex change to production, the Risk Manager calmly asks: \"What breaks first if traffic doubles, and how do we roll back in 10 minutes?\" They turn unknowns into a clear risk list, concrete mitigation steps, and a controlled cost of failure.",
     "moves": [
