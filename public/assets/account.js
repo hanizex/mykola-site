@@ -374,14 +374,14 @@
 
   // Render cumulative DNA card canvas (1200x630, praise-first: strengths only, never weaknesses, no avatars)
   // DNA double helix (two strands and base pairs), the same mark as the Express seal, drawn on a canvas
-  function drawHelix(ctx, cx, cy, h, w, color) {
+  function drawHelix(ctx, cx, cy, h, w, color, rung = '#fde68a') {
     const turns = 1.25, N = 28;
     const xAt = (t, ph) => cx + w * Math.sin(t * 2 * Math.PI * turns + ph);
     const yAt = (t) => cy - h / 2 + t * h;
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#fde68a';
+    ctx.strokeStyle = rung;
     ctx.globalAlpha = 0.8;
     ctx.lineWidth = Math.max(1, h * 0.035);
     for (let k = 1; k < 9; k++) {
@@ -415,7 +415,21 @@
   // Cumulative DNA card canvas (1200x630). Praise-first: strengths only, never weaknesses; no avatars.
   // 9 Dec 2026 (owner via Anty entry 53, 2.5): helix logo, "ЗАГАЛЬНИЙ ПРОФІЛЬ" wording, domain codes around the radar,
   // the 18-segment DNA strip with competency depth, competencies observed, titles in the chosen style.
-  function renderCumulativeCardCanvas(profile, displayName) {
+  // 16 Dec 2026 (owner): a light format for the light theme, in the site's light design (as the result card): slate paper,
+  // cobalt accent, deep gold for confirmed strengths. The stored public image stays dark (theme omitted).
+  const PCARD = {
+    dark: { bg0: '#05080F', bg1: '#0C1628', grid: 'rgba(0, 229, 255, 0.06)', frame: 'rgba(0, 229, 255, 0.35)', top: null, logoFill: 'rgba(11, 16, 32, 0.8)', gold: '#fbbf24', rung: '#fde68a',
+      eyebrow: '#00E5FF', name: '#F2F6FC', meta: '#9BB0CC', ring: 'rgba(155, 176, 204, 0.2)', spoke: 'rgba(155, 176, 204, 0.14)', radarFill: 'rgba(0, 229, 255, 0.22)', radar: '#00E5FF',
+      code: '#B7C8E0', codeOff: '#5B6F8C', panel: 'rgba(16, 28, 48, 0.9)', panelLine: 'rgba(0, 229, 255, 0.45)', confirmed: '#F5B700', accent: '#00E5FF', text: '#B7C8E0', label: '#6D85A8',
+      track: 'rgba(148, 163, 184, 0.18)', node: {}, shadow: null },
+    light: { bg0: '#F8FAFC', bg1: '#EDF2F7', grid: 'rgba(148, 163, 184, 0.22)', frame: '#CBD5E1', top: '#0284C7', logoFill: '#FFFBEB', gold: '#A16207', rung: '#CA8A04',
+      eyebrow: '#0284C7', name: '#090D16', meta: '#334155', ring: 'rgba(82, 99, 122, 0.22)', spoke: 'rgba(82, 99, 122, 0.16)', radarFill: 'rgba(2, 132, 199, 0.16)', radar: '#0284C7',
+      code: '#334155', codeOff: '#94A3B8', panel: '#FFFFFF', panelLine: '#CBD5E1', confirmed: '#A16207', accent: '#0284C7', text: '#334155', label: '#52637A',
+      track: 'rgba(148, 163, 184, 0.3)', node: { scanned: ['rgba(2, 132, 199, 0.6)'], probed: ['rgba(100, 116, 139, 0.3)'], '': ['#E2E8F0'] }, shadow: 'rgba(15, 23, 42, 0.08)' },
+  };
+  const pageTheme = () => (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+  function renderCumulativeCardCanvas(profile, displayName, theme = 'dark') {
+    const P = PCARD[theme] || PCARD.dark;
     const W = 1200;
     const H = 630;
     const canvas = document.createElement('canvas');
@@ -425,44 +439,45 @@
     if (!ctx) return null;
 
     const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#05080F');
-    bg.addColorStop(1, '#0C1628');
+    bg.addColorStop(0, P.bg0);
+    bg.addColorStop(1, P.bg1);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.strokeStyle = 'rgba(0, 229, 255, 0.06)';
+    ctx.strokeStyle = P.grid;
     ctx.lineWidth = 1;
     for (let x = 0; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
     for (let y = 0; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 
-    ctx.strokeStyle = 'rgba(0, 229, 255, 0.35)';
+    ctx.strokeStyle = P.frame;
     ctx.lineWidth = 2;
     ctx.strokeRect(24, 24, W - 48, H - 48);
+    if (P.top) { ctx.fillStyle = P.top; ctx.fillRect(0, 0, W, 8); }   // the site's accent strip
 
     // Header: helix mark + eyebrow, name, summary
     ctx.beginPath();
     ctx.arc(80, 86, 30, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(11, 16, 32, 0.8)';
+    ctx.fillStyle = P.logoFill;
     ctx.fill();
-    ctx.strokeStyle = '#fbbf24';
+    ctx.strokeStyle = P.gold;
     ctx.lineWidth = 2;
     ctx.stroke();
-    drawHelix(ctx, 80, 86, 36, 8, '#fbbf24');
+    drawHelix(ctx, 80, 86, 36, 8, P.gold, P.rung);
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#00E5FF';
+    ctx.fillStyle = P.eyebrow;
     ctx.font = '600 15px "JetBrains Mono", monospace';
     ctx.fillText(L === 'uk' ? 'ЗАГАЛЬНИЙ ПРОФІЛЬ МЕНЕДЖЕРСЬКОЇ ДНК' : 'MANAGERIAL DNA · OVERALL PROFILE', 126, 72);
 
-    ctx.fillStyle = '#F2F6FC';
+    ctx.fillStyle = P.name;
     ctx.font = '700 36px "Exo 2", sans-serif';
     const titleName = (displayName || '').trim() || (L === 'uk' ? 'Мій профіль управлінця' : 'My Managerial Profile');
     ctx.fillText(titleName.slice(0, 40), 126, 112);
 
     const s = profile.summary;
     const unitsObserved = profile.domains.reduce((n, d) => n + (d.units_observed || 0), 0);
-    ctx.fillStyle = '#9BB0CC';
+    ctx.fillStyle = P.meta;
     ctx.font = '500 17px Inter, sans-serif';
     const metaLine = L === 'uk'
       ? `${s.domains_explored} доменів досліджено  ·  ${unitsObserved} компетенцій  ·  ${s.unique_items_answered} рішень  ·  ${s.attempts_count} тестів`
@@ -478,7 +493,7 @@
     [0.25, 0.5, 0.75, 1].forEach((f) => {
       ctx.beginPath();
       ctx.arc(rx, ry, rMax * f, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(155, 176, 204, 0.2)';
+      ctx.strokeStyle = P.ring;
       ctx.lineWidth = 1;
       ctx.stroke();
     });
@@ -486,7 +501,7 @@
       ctx.beginPath();
       ctx.moveTo(rx, ry);
       ctx.lineTo(rx + rMax * Math.cos(ang(i)), ry + rMax * Math.sin(ang(i)));
-      ctx.strokeStyle = 'rgba(155, 176, 204, 0.14)';
+      ctx.strokeStyle = P.spoke;
       ctx.stroke();
     });
     ctx.beginPath();
@@ -497,9 +512,9 @@
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
     ctx.closePath();
-    ctx.fillStyle = 'rgba(0, 229, 255, 0.22)';
+    ctx.fillStyle = P.radarFill;
     ctx.fill();
-    ctx.strokeStyle = '#00E5FF';
+    ctx.strokeStyle = P.radar;
     ctx.lineWidth = 2.5;
     ctx.stroke();
     ctx.font = '600 13px "JetBrains Mono", monospace';
@@ -507,7 +522,7 @@
     profile.domains.forEach((d, i) => {
       const a = ang(i), c = Math.cos(a);
       ctx.textAlign = Math.abs(c) < 0.18 ? 'center' : c > 0 ? 'left' : 'right';
-      ctx.fillStyle = d.score !== null ? '#B7C8E0' : '#5B6F8C';
+      ctx.fillStyle = d.score !== null ? P.code : P.codeOff;
       ctx.fillText(d.id, rx + (rMax + 14) * c, ry + (rMax + 14) * Math.sin(a));
     });
     ctx.textAlign = 'left';
@@ -518,23 +533,27 @@
     genes.forEach((g, idx) => {
       const gx = 56 + (idx % 2) * 340;
       const gy = 188 + Math.floor(idx / 2) * 138;
-      ctx.fillStyle = 'rgba(16, 28, 48, 0.9)';
+      const top = g.level === 'confirmed' || g.level === 'extraordinary';
+      ctx.save();
+      if (P.shadow) { ctx.shadowColor = P.shadow; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4; }
+      ctx.fillStyle = P.panel;
       ctx.fillRect(gx, gy, 320, 124);
-      ctx.strokeStyle = g.level === 'confirmed' || g.level === 'extraordinary' ? '#F5B700' : 'rgba(0, 229, 255, 0.45)';
+      ctx.restore();
+      ctx.strokeStyle = top ? P.confirmed : P.panelLine;
       ctx.lineWidth = 1.5;
       ctx.strokeRect(gx, gy, 320, 124);
 
-      ctx.fillStyle = g.level === 'confirmed' || g.level === 'extraordinary' ? '#F5B700' : '#00E5FF';
+      ctx.fillStyle = top ? P.confirmed : P.accent;
       ctx.font = '600 12px "JetBrains Mono", monospace';
       ctx.fillText(levelLabel(g.level, idx).toUpperCase(), gx + 16, gy + 26);
 
-      ctx.fillStyle = '#F2F6FC';
+      ctx.fillStyle = P.name;
       ctx.font = '700 21px "Exo 2", sans-serif';
       let gTitle = titleOf(g);
       while (gTitle.length > 4 && ctx.measureText(gTitle).width > 290) gTitle = gTitle.slice(0, -2).trimEnd() + '…';
       ctx.fillText(gTitle, gx + 16, gy + 54);
 
-      ctx.fillStyle = '#B7C8E0';
+      ctx.fillStyle = P.text;
       ctx.font = '400 14px Inter, sans-serif';
       const lines = [];
       let line = '';
@@ -550,12 +569,12 @@
     // 18-segment DNA strip: level colour, stars, aura, competency depth bar, code under each segment
     const sx = 56, sw = W - 112, gap = 6, sy = 494, sh = 26;
     const cw = (sw - gap * (n - 1)) / n;
-    ctx.fillStyle = '#6D85A8';
+    ctx.fillStyle = P.label;
     ctx.font = '600 12px "JetBrains Mono", monospace';
     ctx.fillText(L === 'uk' ? 'СМУГА ДНК · 18 ДОМЕНІВ' : 'DNA STRIP · 18 DOMAINS', sx, sy - 12);
     profile.domains.forEach((d, i) => {
       const x = sx + i * (cw + gap);
-      const st = stripState(d), aura = stripAura(d), cols = CARD_NODE[st] || CARD_NODE[''];
+      const st = stripState(d), aura = stripAura(d), cols = P.node[st] || CARD_NODE[st] || P.node[''] || CARD_NODE[''];
       let fill = cols[0];
       if (cols.length > 1) {
         const gr = ctx.createLinearGradient(x, sy, x + cw, sy + sh);
@@ -586,11 +605,11 @@
       }
       if (d.hard_strong_families > 0) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x + cw - 5, sy + 5, 2.2, 0, Math.PI * 2); ctx.fill(); }
       if (d.has_written4) { ctx.fillStyle = '#e0f2fe'; ctx.fillRect(x + 3, sy + sh - 7, 4, 4); }
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.18)';
+      ctx.fillStyle = P.track;
       ctx.fillRect(x, sy + sh + 5, cw, 3);
-      ctx.fillStyle = '#00E5FF';
+      ctx.fillStyle = P.accent;
       ctx.fillRect(x, sy + sh + 5, cw * covRatio(d), 3);
-      ctx.fillStyle = d.score !== null ? '#B7C8E0' : '#5B6F8C';
+      ctx.fillStyle = d.score !== null ? P.code : P.codeOff;
       ctx.font = '600 12px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
@@ -599,18 +618,21 @@
     });
 
     // Footer
-    ctx.fillStyle = '#6D85A8';
+    ctx.fillStyle = P.label;
     ctx.font = '500 14px "JetBrains Mono", monospace';
     ctx.fillText(`mykola.pp.ua/challenge/express/  ·  ${fmtDate(new Date().toISOString())}`, 56, H - 42);
     return canvas;
   }
 
+  if (location.hostname === 'localhost') window.__accCard = renderCumulativeCardCanvas;   // local visual checks only
+
   function downloadCumulativeCard(profile, displayName) {
     try { window.__send && window.__send('share_download_png', { e: 'profile' }); } catch (e) { /* tracking only */ }
-    const canvas = renderCumulativeCardCanvas(profile, displayName);
+    const theme = pageTheme();
+    const canvas = renderCumulativeCardCanvas(profile, displayName, theme);
     if (!canvas) return;
     const a = document.createElement('a');
-    a.download = 'managerial-dna-profile.png';
+    a.download = `managerial-dna-profile${theme === 'light' ? '-light' : ''}.png`;
     a.href = canvas.toDataURL('image/png');
     a.click();
   }
@@ -817,7 +839,7 @@
     let onName = () => {};
     if (!PUB) {
     const drawCard = () => {
-      const c = renderCumulativeCardCanvas(profile, currentName);
+      const c = renderCumulativeCardCanvas(profile, currentName, pageTheme());
       if (!c) return;
       c.setAttribute('role', 'img');
       c.setAttribute('aria-label', L === 'uk' ? 'Попередній перегляд карти профілю' : 'Profile map preview');
@@ -825,6 +847,7 @@
     };
     drawCard();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawCard).catch(() => {});
+    new MutationObserver(() => { if (cardBox.isConnected) drawCard(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });   // the theme switch redraws the card
     onName = () => drawCard();
     nameListeners.add(onName);
 
