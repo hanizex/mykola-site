@@ -255,7 +255,6 @@
     const m = location.hash.match(/^#([ar])=([0-9a-f]{32})$/);
     // The intro (hero and the list of assessments) shows only on the start screen, not inside an attempt or a report.
     for (const el of document.querySelectorAll('.mx-intro')) el.hidden = !!m;
-    if (!m) { try { sampleCard(); } catch (e) { /* the sample is decoration */ } } else document.getElementById('mx-sample')?.setAttribute('hidden', '');
     root.closest('main')?.classList.toggle('mx-in', !!m);   // M5.7: compact header inside an attempt or a report
     moreBox()?.replaceChildren();
     title.textContent = m ? T.expressTitle : T.heroTitle;
@@ -312,6 +311,10 @@
       return prov && !IS_OWNER ? `/api/auth/${prov}/start?return=${encodeURIComponent(location.pathname + location.search + '#go=' + mode)}` : null;
     };
     for (const li of box.querySelectorAll('li[data-mode]')) {
+      if (!li.mxOrig) li.mxOrig = [...li.childNodes].map((n) => n.cloneNode(true));
+      li.classList.remove('is-box');
+      li.replaceChildren(...li.mxOrig.map((n) => n.cloneNode(true)));
+      if (li.dataset.mode === 'custom' && me && me.custom && me.authenticated) { li.classList.add('is-box'); li.replaceChildren(customBox(me.custom)); continue; }
       const mode = li.dataset.mode, tag = li.querySelector('.mx-fmt-tag'), go = li.querySelector('.mx-fmt-go');
       let state = 'off', btn = null;
       if (me && mode === 'express') {
@@ -361,16 +364,13 @@
       if (dailyLimit(s)) return;
       route();
     } }, T.startOpen);
-    // M6.4 (owner, with the correction of 3 Dec 2026): a calm line under Start instead of a consent wall at the finish;
-    // nothing is agreed here (the name is stored only when typed, a public page only on Share)
-    const startNote = T.startNote ? h('p', { class: 'note mx-start-note' }, T.startNote, ' ', cfg.privacy ? h('a', { href: cfg.privacy }, T.privacyShort) : '') : '';
-    const signed = LINKED.length > 0;   // M6.6: a signed-in person never sees "without signing up" or "tied to this browser"
-    show(h('h2', {}, signed ? T.accessOpenTitleIn : T.accessOpenTitle), say(signed ? T.accessOpenTextIn : T.accessOpenText), errorMsg ? h('p', { class: 'mx-err', id: 'mx-err', role: 'alert' }, errorMsg) : '', h('p', { class: 'mx-start' }, go), startNote);
+    // owner, 17 Dec 2026: the format cards above start everything; this area keeps errors, the privacy link and recovery
+    show(errorMsg ? h('p', { class: 'mx-err', id: 'mx-err', role: 'alert' }, errorMsg) : '', errorMsg ? h('p', { class: 'mx-start' }, go) : '', privacyLink());
     // M5.7: the secondary links (sign-in, recovery, privacy) go below the benefit pills
     // M6.3: the old recovery form stays reachable at #recover; the owner signs in with Google like anyone (no code box)
     const showRec = location.hash === '#recover' || errorFrom === 'recovery';
     // owner, 17 Dec 2026: Standard, Deep and sign-in live on the format cards above; no separate boxes here
-    more(showRec ? recoveryForm(errorFrom === 'recovery') : '', privacyLink(), h('p', {}, h('a', { href: cfg.hub }, T.toHub)));
+    more(showRec ? recoveryForm(errorFrom === 'recovery') : '');
     if (errorMsg) go.focus();   // no focus ring on a fresh page
   }
   // Closed mode (EXPRESS_OPEN off): only the owner's Google sign-in opens Express; recovery codes still work.
@@ -453,8 +453,6 @@
       return b;
     };
     // Separate Express, Standard (90 Q), Deep (180 Q), and Custom (1-18 domains) into clear blocks
-    // owner, 17 Dec 2026: the Express-30 button is gone; Standard and Deep start from the format cards
-    const start = (plans.filter((p) => p.default).length ? plans.filter((p) => p.default) : plans.filter((p) => !p.mode || p.mode === 'express').slice(0, 1)).map(startBtn);
     // A visitor's account lives only in this browser's cookie, so signing out is confirmed first.
     // Signed in to the site account: sign out of it too (the attempts stay in the account). Anonymous: this browser forgets them.
     const signOut = async () => {
@@ -463,7 +461,7 @@
     };
     const out = h('button', { class: 'linkbtn', type: 'button', onclick: () => (me.owner || LINKED.length ? signOut() : confirmBox(outP, T.signOutVisitor, T.confirmSignOut, signOut)) }, T.signOut);
     const outP = h('p', {}, out);
-    show(say(fmt(T.dashIntro, { n: me.plan.items, m: me.plan.minutes })), h('p', { class: 'mx-start' }, start), me.custom ? customBox(me.custom) : '', h('h2', {}, T.attemptsH), list, outP, ...(me.owner ? [campaignLinks()] : []), privacyLink());
+    show(privacyLink(), h('h2', {}, T.attemptsH), list, outP, ...(me.owner ? [campaignLinks()] : []));
     if (GO_CUSTOM) { GO_CUSTOM = false; requestAnimationFrame(() => document.getElementById('custom')?.scrollIntoView({ block: 'start' })); }
   }
 

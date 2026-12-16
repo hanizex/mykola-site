@@ -155,23 +155,14 @@ function expressPage(k) {
   ${siteHeader(k, { current: 'challenge', otherPath: cfg.other, otherId: 'mx-lang' })}
   <main class="wrap mx">
     <p class="note"><a href="${u.pre}/challenge/">${u.hub}</a></p>
-    <div class="mx-top">
-    <div class="mx-top-main">
     <h1 id="mx-title" tabindex="-1">${esc(t.heroTitle)}</h1>
     <p class="lead mx-intro">${esc(t.heroLead)}</p>
-    <div id="mx" aria-live="polite"><p class="note">${esc(t.loading)}</p></div>
-    <noscript><p class="note">${esc(t.noscript)}</p></noscript>
-    <div class="mx-intro">
-      <ul class="mx-pills">${t.heroPills.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-      <p class="note">${esc(t.heroAnyone)}</p>
-    </div>
-    </div>
-    <figure id="mx-sample" class="mx-intro mx-sample" hidden></figure>
-    </div>
     <section class="mx-intro mx-teaser" id="mx-formats" aria-labelledby="mx-teaser-h">
-      <h2 id="mx-teaser-h">${esc(t.teaserH)}</h2>
+      <h2 id="mx-teaser-h" class="sr-only">${esc(t.teaserH)}</h2>
       <ul>${t.teaser.map(([n, tag, x], i) => `<li data-mode="${['express', 'standard', 'deep', 'custom'][i]}"><p class="mx-fmt-tag ${i ? 'is-signin' : 'is-on'}">${esc(tag)}</p><h3>${esc(n)}</h3><p class="note">${esc(x)}</p><p class="mx-fmt-go"></p></li>`).join('')}</ul>
     </section>
+    <div id="mx" aria-live="polite"><p class="note">${esc(t.loading)}</p></div>
+    <noscript><p class="note">${esc(t.noscript)}</p></noscript>
     <div id="mx-more" class="mx-intro"></div>
   </main>
   <footer class="site"><div class="wrap">© <span id="y">2026</span> ${esc(u.name)} · <a href="${u.pre}/challenge/">${u.hub}</a> · <a href="${u.privacyPath}">${u.privacy}</a> · <a href="${u.termsPath}">${u.terms}</a></div></footer>
