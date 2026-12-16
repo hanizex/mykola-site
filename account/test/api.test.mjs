@@ -149,9 +149,9 @@ test('service accounts: token sign-in, roles, disabled, never the owner, never l
   assert.equal(t.status, 200); assert.equal(t.body.role, 'tester');
   const ts = cookieVal(t.headers, 'mk_s');
   assert.match(t.headers.get('set-cookie'), /Max-Age=86400/, 'a one-day session');
-  assert.deepEqual(await info(ts), { account_id: '1'.repeat(32), owner: false, role: 'tester', service: 'test-tester', display_name: null, avatar_url: null });
+  assert.deepEqual(await info(ts), { account_id: '1'.repeat(32), owner: false, role: 'tester', service: 'test-tester', display_name: null, avatar_url: null, premium_until: null });
   const a = await svcIn(process.env.SVC_ADMIN);
-  assert.deepEqual(await info(cookieVal(a.headers, 'mk_s')), { account_id: '2'.repeat(32), owner: false, role: 'admin', service: 'test-admin', display_name: null, avatar_url: null });
+  assert.deepEqual(await info(cookieVal(a.headers, 'mk_s')), { account_id: '2'.repeat(32), owner: false, role: 'admin', service: 'test-admin', display_name: null, avatar_url: null, premium_until: null });
   // signed in as a service account, a Google sign-in (even the owner's) makes a separate person account
   const o = await signIn('google', 'g-owner', { session: ts });
   const oi = await info(o.session);
@@ -161,4 +161,14 @@ test('service accounts: token sign-in, roles, disabled, never the owner, never l
   assert.equal((await info(cookieVal(fresh.headers, 'mk_s'))).role, 'tester', 'the service account is unchanged');
   // a person (not superadmin) has no role
   assert.equal((await info((await signIn('google', 'g-plain')).session)).role, null);
+});
+
+test('premium grant: by Google email, only while active, on /me and the internal lookup', async () => {
+  const info = async (session) => (await req('GET', '/internal/session', { 'x-session': session.split('=')[1] })).body;
+  const p = await signIn('google', 'g-prem');
+  const until = (await info(p.session)).premium_until;
+  assert.ok(until && until > new Date().toISOString(), 'active grant');
+  assert.equal((await me(p.session)).premium_until, until);
+  for (const who of ['g-old', 'g-later', 'g-none']) assert.equal((await info((await signIn('google', who)).session)).premium_until, null, who);
+  assert.equal((await info((await signIn('telegram', 7007)).session)).premium_until, null, 'no Google email, no grant');
 });

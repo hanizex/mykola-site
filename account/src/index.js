@@ -94,6 +94,17 @@ async function emailsOf(env, accountId) {
     return {};
   }
 }
+// premium (migration 0006): the end of an active grant for one of this account's Google emails, or null
+async function premiumOf(env, accountId) {
+  try {
+    const t = now();
+    const r = await env.DB.prepare(`SELECT max(g.ends_at) AS ends_at FROM grants g JOIN identities i ON lower(i.email) = g.email
+      WHERE i.account_id = ? AND g.plan = 'premium' AND g.starts_at <= ? AND g.ends_at > ?`).bind(accountId, t, t).first();
+    return r?.ends_at || null;
+  } catch (_) {
+    return null;
+  }
+}
 async function profileOf(env, accountId) {
   try {
     const r = await env.DB.prepare('SELECT display_name, avatar_url FROM accounts WHERE id = ?').bind(accountId).first();
@@ -106,8 +117,8 @@ async function profileOf(env, accountId) {
 async function me(env, req) {
   const id = await accountOf(env, cookieOf(req, SESSION_COOKIE));
   if (!id) return json({ signed_in: false, linked: [], available: available(env) }, 200, req.headers.get('cookie')?.includes(`${HINT_COOKIE}=1`) ? [hintCookie(0)] : []);
-  const [{ role }, prof] = await Promise.all([roleOf(env, id), profileOf(env, id)]);
-  return json({ signed_in: true, owner: role === 'superadmin', linked: await linkedOf(env, id), emails: await emailsOf(env, id), display_name: prof.display_name, avatar_url: prof.avatar_url, available: available(env) });
+  const [{ role }, prof, premium] = await Promise.all([roleOf(env, id), profileOf(env, id), premiumOf(env, id)]);
+  return json({ signed_in: true, owner: role === 'superadmin', linked: await linkedOf(env, id), emails: await emailsOf(env, id), display_name: prof.display_name, avatar_url: prof.avatar_url, premium_until: premium, available: available(env) });
 }
 
 async function start(env, req, url, provider) {
@@ -217,8 +228,8 @@ export default {
       if (url.pathname === '/internal/session' && req.method === 'GET') {
         const id = on(env) ? await accountOf(env, req.headers.get('x-session')) : null;
         if (!id) return json({ error: 'no_session' }, 401);
-        const [{ role, service }, prof] = await Promise.all([roleOf(env, id), profileOf(env, id)]);
-        return json({ account_id: id, owner: role === 'superadmin', role, service, display_name: prof.display_name, avatar_url: prof.avatar_url });
+        const [{ role, service }, prof, premium] = await Promise.all([roleOf(env, id), profileOf(env, id), premiumOf(env, id)]);
+        return json({ account_id: id, owner: role === 'superadmin', role, service, display_name: prof.display_name, avatar_url: prof.avatar_url, premium_until: premium });
       }
       const path = url.pathname.startsWith('/api/auth/') ? url.pathname.slice('/api/auth'.length).replace(/\/+$/, '') : null;
       if (!path) return json({ error: 'not_found' }, 404);
