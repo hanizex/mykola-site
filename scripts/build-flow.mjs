@@ -14,6 +14,16 @@ const EMAIL = 'hanizex@gmail.com';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 
+// Managerial DNA service ladder (Anty Entry 87, owner approved 16 Dec 2026). /consult/management-dna/ links here with
+// ?pkg=<id>; the request form then names the package and its price. The prices are also written on the consult pages
+// (public/consult/management-dna/, public/uk/consult/management-dna/): change both together.
+const PKG = {
+  en: { debrief: { name: 'DNA report debrief', price: '2,500 UAH (about €55)' }, deep: { name: 'Deep review and 90-day plan', price: '4,000 UAH (about €90)' },
+    mentoring: { name: 'Monthly mentoring', price: '12,000-16,000 UAH a month (about €270-360)' }, team: { name: 'Team DNA check', price: '25,000-45,000 UAH (about €550-1,000)' } },
+  uk: { debrief: { name: 'Розбір звіту ДНК', price: '2 500 грн' }, deep: { name: 'Глибокий розбір і план на 90 днів', price: '4 000 грн' },
+    mentoring: { name: 'Менторство на місяць', price: '12 000-16 000 грн на місяць' }, team: { name: 'ДНК команди', price: '25 000-45 000 грн' } },
+};
+
 const REQ = {
   en: {
     title: 'Request a consultation', h1: 'Request a consultation',
@@ -22,7 +32,9 @@ const REQ = {
     next: 'What happens next', nextList: ['I read your request and reply personally within 1 to 2 working days.', 'I send a payment link and a few time slots, or ask a clarifying question, or suggest a free intro call if we are not a fit yet.', 'You pay, pick a time and send any context. Then we meet online.'],
     send: 'Send request', sending: 'Sending...', note: 'I use these details only to reply to you. See the <a href="/privacy/">privacy page</a> and the <a href="/terms/">terms</a>.',
     thanksH: 'Thank you', thanks: 'I got your request and will write to you personally within 1 to 2 working days. If you do not hear from me, write to ' + EMAIL + '.',
-    prefillNote: 'Filled in from your quiz result. Edit anything you like. Nothing is sent until you press Send.',
+    prefillNote: 'Filled in from your choice. Edit anything you like. Nothing is sent until you press Send.',
+    pkgLead: 'Package: {name}, {price}. Tell me briefly about your situation. I will reply personally within 1 to 2 working days to agree the time and payment. Nothing is paid in advance.',
+    pkgMsg: 'Package: {name} ({price}).\nMy situation: ',
     errName: 'Please enter your name.', errContact: 'Please enter an email or a Telegram @username, or a LinkedIn profile link.', errLi: 'Please paste a link to your LinkedIn profile.', errMsg: 'Please describe the problem in a few words (at least 10 characters).', errSend: 'Could not send the request. Please try again, or write to ' + EMAIL + '.',
   },
   uk: {
@@ -32,7 +44,9 @@ const REQ = {
     next: 'Що буде далі', nextList: ['Я читаю ваш запит і відповідаю особисто протягом 1-2 робочих днів.', 'Надсилаю посилання на оплату та кілька слотів, або уточнююче запитання, або пропоную безкоштовне знайомство, якщо ми ще не підходимо одне одному.', 'Ви сплачуєте, обираєте час і надсилаєте контекст. Потім зустрічаємося онлайн.'],
     send: 'Надіслати запит', sending: 'Надсилаю...', note: 'Ці дані потрібні лише для відповіді вам. Див. <a href="/uk/privacy/">конфіденційність</a> та <a href="/uk/terms/">умови</a>.',
     thanksH: 'Дякую', thanks: 'Я отримав ваш запит і напишу вам особисто протягом 1-2 робочих днів. Якщо відповіді не буде, напишіть на ' + EMAIL + '.',
-    prefillNote: 'Заповнено з вашого результату в тесті. Редагуйте що завгодно. Нічого не надсилається, доки ви не натиснете «Надіслати».',
+    prefillNote: 'Заповнено за вашим вибором. Редагуйте що завгодно. Нічого не надсилається, доки ви не натиснете «Надіслати».',
+    pkgLead: 'Пакет: {name}, {price}. Коротко опишіть свою ситуацію. Я відповім особисто протягом 1-2 робочих днів, і ми узгодимо час та оплату. Нічого не платите наперед.',
+    pkgMsg: 'Пакет: {name} ({price}).\nМоя ситуація: ',
     errName: 'Будь ласка, вкажіть ім\'я.', errContact: 'Вкажіть email або Telegram @username, або посилання на профіль у LinkedIn.', errLi: 'Будь ласка, вставте посилання на ваш профіль у LinkedIn.', errMsg: 'Опишіть проблему кількома словами (щонайменше 10 символів).', errSend: 'Не вдалося надіслати запит. Спробуйте ще раз або напишіть на ' + EMAIL + '.',
   },
 };
@@ -323,7 +337,7 @@ const requestPage = (c) => { const r = REQ[c.lang], w = WEBMCP[c.lang]; return s
   otherPath: c.lang === 'uk' ? '/request/' : '/uk/request/',
   alts: [{ l: 'en', h: '/request/' }, { l: 'uk', h: '/uk/request/' }, { l: 'x-default', h: '/request/' }],
   body: `    <h1 style="font-size:2rem">${esc(r.h1)}</h1>
-    <p class="lead">${esc(r.lead)}</p>
+    <p class="lead" id="rq-lead">${esc(r.lead)}</p>
     <form id="rq" class="panel" autocomplete="on" novalidate toolname="request_consultation" tooldescription="${esc(w.tool)}">
       <p style="margin:0 0 6px"><label for="n"><strong>${esc(r.name)}</strong></label></p>
       <input id="n" name="name" toolparamdescription="${esc(w.name)}" type="text" maxlength="80" autocomplete="name" required>
@@ -343,7 +357,7 @@ const requestPage = (c) => { const r = REQ[c.lang], w = WEBMCP[c.lang]; return s
     <div class="panel" id="nx" style="margin-top:18px"><h2 style="font-size:1.1rem">${esc(r.next)}</h2><ol class="steps">${r.nextList.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>
     <div id="ok" class="panel" hidden><h2>${esc(r.thanksH)}</h2><p>${esc(r.thanks)}</p></div>`,
   script: `  <script>
-    const CFG = ${JSON.stringify({ lang: c.lang, errName: r.errName, errContact: r.errContact, errLi: r.errLi, errMsg: r.errMsg, errSend: r.errSend, send: r.send, sending: r.sending })};
+    const CFG = ${JSON.stringify({ lang: c.lang, errName: r.errName, errContact: r.errContact, errLi: r.errLi, errMsg: r.errMsg, errSend: r.errSend, send: r.send, sending: r.sending, pkg: PKG[c.lang], pkgLead: r.pkgLead, pkgMsg: r.pkgMsg })};
     // The page the person came from on this site (path and query only, e.g. /uk/?src=mdna_report&v=a): tells the owner which
     // button led to the request (first-touch source alone misses it: the report is rarely the first page of a visit).
     const from = () => { try { const u = new URL(document.referrer); return u.origin === location.origin ? (u.pathname + u.search).slice(0, 120) : ''; } catch (e) { return ''; } };
@@ -354,6 +368,9 @@ const requestPage = (c) => { const r = REQ[c.lang], w = WEBMCP[c.lang]; return s
       const show = (m, el) => { f.querySelectorAll('[aria-invalid]').forEach((x) => x.removeAttribute('aria-invalid')); err.hidden = false; err.textContent = m; if (el) { el.after(err); el.setAttribute('aria-invalid', 'true'); el.focus(); } else { document.getElementById('ts').before(err); } err.scrollIntoView({ block: 'nearest' }); };
       // LinkedIn: a bare handle ("name", "@name", "in/name") becomes the profile link.
       const liUrl = (v) => { v = v.replace(/\\s+/g, ''); if (!v || /linkedin\\.com\\//i.test(v)) return v; const h = v.match(/^@?(?:in\\/)?([A-Za-z0-9_%.-]{3,100})\\/?$/); return h ? 'https://www.linkedin.com/in/' + h[1] : v; };
+      // ?pkg=<id> from the Managerial DNA consult page: the lead and the message name the package and its price
+      const pk = CFG.pkg[new URLSearchParams(location.search).get('pkg')], fillP = (t) => t.replace('{name}', () => pk.name).replace('{price}', () => pk.price);
+      if (pk) { document.getElementById('rq-lead').textContent = fillP(CFG.pkgLead); if (!f.m.value) { f.m.value = fillP(CFG.pkgMsg); document.getElementById('pf').hidden = false; } }
       try { const q = sessionStorage.getItem('qz_result'); if (q && !f.m.value) { f.m.value = q.slice(0, 1000); document.getElementById('pf').hidden = false; } } catch (x) { /* ignore */ }
       // Turnstile (12 Dec 2026): a token before sending; usually invisible, a checkbox only when Cloudflare is unsure.
       // Previews use Cloudflare's always-pass test key. No token in 30 s: sent without one (the server decides).
