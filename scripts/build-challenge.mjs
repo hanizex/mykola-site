@@ -1,4 +1,5 @@
-// Managerial DNA hub: the Express-24 card plus a client-side AI quiz generated from content/challenge.json.
+// Managerial DNA hub: the Express card. The AI quiz (content/challenge.json, public/assets/challenge.js) was taken off the
+// page on 16 Dec 2026 (owner: it did not work; a better one will live outside Managerial DNA). Its content is kept.
 //   /challenge/  and  /uk/challenge/
 // The quiz runs fully in the browser; answers are never sent. Only start/finish counts are posted by public/assets/challenge.js.
 
@@ -25,7 +26,7 @@ const UI = {
     lang: 'en', hub: 'Managerial DNA', pre: '', home: '/', other: '/uk/challenge/', otherLabel: 'UA', otherHl: 'uk', otherTitle: 'Читати українською', name: 'Mykola Kalakutskyi',
     cv: 'CV', cvPath: '/cv/', blog: 'Blog', blogPath: '/blog/', privacy: 'Privacy', privacyPath: '/privacy/', terms: 'Terms', termsPath: '/terms/', footOther: 'Українською',
     title: 'Managerial DNA: management tools by Mykola Kalakutskyi',
-    desc: 'Managerial DNA tools: Express-24 (real-life decision scenarios across 18 management domains) and a free 6-question quiz on whether AI can solve your work problem.',
+    desc: 'Managerial DNA tools: Express-24 (real-life decision scenarios across 18 management domains), Standard, Deep and Custom formats, and 17 management archetypes.',
     hubLead: 'Tools that find real evidence of your strengths.',
     dnaTitle: 'Managerial DNA (Express, Standard, Deep & Custom)', dnaText: 'Everyone manages something in life. Built on 18 management domains, 12 cross-cutting capabilities (36 facets) and 900 competencies. Start Express (24/30 questions) with no sign-in, or sign in for Standard (90 questions), Deep (180 questions), and Custom (1–18 domains).', dnaCta: 'Discover my DNA', dnaNote: 'Express starts without signing up. Standard, Deep, and Custom save to your free account.',
     quizH: 'Can AI solve your problem?',
@@ -40,7 +41,7 @@ const UI = {
     lang: 'uk', hub: 'Менеджерська ДНК', pre: '/uk', home: '/uk/', other: '/challenge/', otherLabel: 'EN', otherHl: 'en', otherTitle: 'Read in English', name: 'Микола Калакуцький',
     cv: 'Резюме', cvPath: '/uk/cv/', blog: 'Блог', blogPath: '/uk/blog/', privacy: 'Конфіденційність', privacyPath: '/uk/privacy/', terms: 'Умови', termsPath: '/uk/terms/', footOther: 'English',
     title: 'Менеджерська ДНК: інструменти для менеджерів від Миколи Калакуцького',
-    desc: 'Інструменти «Менеджерська ДНК»: Експрес-24 (життєві сценарії рішень у 18 доменах менеджменту) і безкоштовний тест із 6 запитань: чи вирішить ШІ вашу робочу проблему.',
+    desc: 'Інструменти «Менеджерська ДНК»: Експрес-24 (життєві сценарії рішень у 18 доменах менеджменту), формати Стандарт, Глибокий і Кастомний та 17 управлінських архетипів.',
     hubLead: 'Інструменти, що знаходять реальні докази ваших сильних сторін.',
     dnaTitle: 'Менеджерська ДНК (Експрес, Стандарт, Глибокий і Кастомний)', dnaText: 'Кожен чимось управляє у своєму житті. У базі 18 управлінських доменів, 12 наскрізних навичок (36 граней) і 900 компетенцій. Почніть Експрес (24/30 запитань) без реєстрації або увійдіть для Стандарту (90 запитань), Глибокого аналізу (180 запитань) і Кастомного режиму (1–18 доменів).', dnaCta: 'Дізнатися свою ДНК', dnaNote: 'Експрес доступний без входу. Стандарт, Глибокий і Кастомний зберігаються у вашому безкоштовному акаунті.',
     quizH: 'Чи вирішить ШІ вашу проблему?',
@@ -103,22 +104,9 @@ function page(k) {
       <p class="note anon-only">${esc(u.dnaNote)}</p>
       <p class="note"><a href="${u.pre}/archetypes/" data-ev="archetype_hub">${k === 'uk' ? '17 управлінських архетипів: як кожен працює в нормальному стані та під час кризи' : '17 management archetypes: how each one works in normal work and during a crisis'} →</a></p>
     </section>
-    <div id="qz" class="quiz tool-card" data-lang="${k}">
-      <div id="qz-intro">
-        <h2 class="tool-h">${esc(u.quizH)}</h2>
-        <p class="lead">${esc(intro.lead)}</p>
-        <p><button class="btn ghost" type="button" id="qz-start" data-ev="challenge_start">${esc(intro.start)}</button></p>
-        <p class="note">${esc(Q.disclaimer[k])}</p>
-        <noscript><p class="note">${esc(u.noscript)}</p></noscript>
-      </div>
-      <div id="qz-q" hidden></div>
-      <div id="qz-res" hidden></div>
-    </div>
   </main>
   <footer class="site"><div class="wrap">© <span id="y">2026</span> ${esc(u.name)} · <a href="${u.cvPath}">${u.cv}</a> · <a href="${u.blogPath}">${u.blog}</a> · <a href="${u.other}" hreflang="${u.otherHl}" lang="${u.otherHl}">${u.footOther}</a> · <a href="${u.privacyPath}">${u.privacy}</a> · <a href="${u.termsPath}">${u.terms}</a></div></footer>
-  <script>window.__QUIZ = ${JSON.stringify(cfg).replace(/</g, '\\u003c')};</script>
   <script src="/assets/site.js" defer></script>
-  <script src="/assets/challenge.js" defer></script>
 </body>
 </html>
 `;

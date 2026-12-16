@@ -32,7 +32,7 @@ const FIXED = {
   '/uk/': { kicker: 'Микола Калакуцький', title: 'Я вирішую ті проблеми, які ШІ не може', sub: 'IT project і delivery менеджер, консультант, ментор. 400+ сесій. Безкоштовне знайомство.' },
   '/cv/': { kicker: 'CV · open to EU-remote roles', title: 'Mykola Kalakutskyi', sub: 'Project, Delivery & Program Manager. 12+ years in IT, 18 teams built from scratch.' },
   '/uk/cv/': { kicker: 'Резюме', title: 'Микола Калакуцький', sub: 'Project, Delivery & Program Manager. 12+ років в IT, 18 команд з нуля.' },
-  '/challenge/': { kicker: 'Managerial DNA · free', title: 'Discover your Managerial DNA', sub: 'Real-life decision scenarios across 18 management domains. Plus a 90-second AI quiz.' },
+  '/challenge/': { kicker: 'Managerial DNA · free', title: 'Discover your Managerial DNA', sub: 'Real-life decision scenarios across 18 management domains. Plus 17 management archetypes.' },
   '/pm-interview-prep/': { kicker: 'PM interview prep', title: 'Find the weak spots before the interviewer does', sub: 'Mock interview, CV and story review, written next steps. One hour, EUR 50.' },
   '/uk/pm-interview-prep/': { kicker: 'Підготовка до співбесіди на PM', title: 'Знайдіть слабкі місця раніше, ніж інтерв\'юер', sub: 'Пробна співбесіда, розбір резюме й історії, письмові наступні кроки. Година, EUR 50.' },
   '/examples/': { kicker: 'Examples of feedback', title: 'Real feedback, in full', sub: 'Feedback after mock interviews and consultations, plus advice messages. Anonymised.' },
@@ -47,7 +47,7 @@ const FIXED = {
   '/uk/tools/job-search-engine/hosted/': { kicker: 'Онлайн трекер JSE', title: 'Налаштування онлайн трекера', sub: 'Claude і ChatGPT через конектор, Gemini та інші копіюванням. Безкоштовно на час тесту.' },
   '/tools/job-search-engine/demo/': { kicker: 'JSE demo', title: 'Try the job tracker', sub: 'Invented data. Your changes stay in your browser.' },
   '/uk/tools/job-search-engine/demo/': { kicker: 'Демо JSE', title: 'Спробуйте трекер вакансій', sub: 'Вигадані дані. Ваші зміни лишаються у вашому браузері.' },
-  '/uk/challenge/': { kicker: 'Менеджерська ДНК · безкоштовно', title: 'Відкрийте свою Менеджерську ДНК', sub: 'Життєві сценарії рішень у 18 доменах менеджменту. І тест про ШІ на 90 секунд.' },
+  '/uk/challenge/': { kicker: 'Менеджерська ДНК · безкоштовно', title: 'Відкрийте свою Менеджерську ДНК', sub: 'Життєві сценарії рішень у 18 доменах менеджменту. І 17 управлінських архетипів.' },
 };
 
 async function pages() {
