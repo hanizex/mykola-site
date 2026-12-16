@@ -221,6 +221,7 @@
 
   // ---------------------------------------------------------------- router
   let MODE = 'express';   // the mode of the report on screen (S1: Standard has the same report and card, no public page yet)
+  let GO_CUSTOM = false;
   let OPEN = false, IS_OWNER = false, AUTH = { google: false, telegram: false }, LINKED = [], FLASH = null, SAVED_NAME = '';   // from /me
   const readNameCookie = () => {
     const m = document.cookie.match(/(?:^|;\s*)mdna_name=([^;]+)/);
@@ -261,11 +262,26 @@
     show(say(T.loading));
     // sign-in belongs to the whole site (/api/auth, owner 3 Dec 2026): which providers are on and which this person linked
     const [me, acc] = await Promise.all([api('GET', '/me'), fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
-    if (me.status === 503 || me.status === 0 || me.status >= 500) return unavailable();
+    if (me.status === 503 || me.status === 0 || me.status >= 500) { formats(null); return unavailable(); }
     OPEN = !!me.data.open; IS_OWNER = !!me.data.owner;
     if (me.data.display_name) writeNameCookie(me.data.display_name);
     else SAVED_NAME = readNameCookie();
     AUTH = (acc && acc.available) || { google: false, telegram: false }; LINKED = acc && acc.signed_in ? acc.linked : [];
+    formats(me.data);
+    // #go=<mode> (owner, 17 Dec 2026): back from Google after "Sign in and start" on a format card; Standard and Deep
+    // open question 1 at once, Custom opens its settings
+    const goM = location.hash.match(/^#go=(standard|deep|custom)$/);
+    if (goM) {
+      history.replaceState(null, '', location.pathname + location.search);
+      if (LINKED.length) FLASH = T.signedIn;
+      const gp = (me.data.plans || []).find((p) => p.mode === goM[1] && !p.sign_in);
+      if (gp) {
+        const s = await api('POST', '/attempts', { locale: L, plan: gp.version, ...takeSrc() });
+        if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }
+        if (dailyLimit(s)) return;
+      }
+      if (goM[1] === 'custom') GO_CUSTOM = true;
+    }
     // #start (owner, 9 Dec 2026): "Start with the Express assessment" on a shared profile opens question 1 of the default
     // round at once; without open access it falls back to the usual start screen
     if (location.hash === '#start') {
@@ -284,6 +300,43 @@
     return dashboard(me.data);
   }
   window.addEventListener('hashchange', route);
+
+  // Format cards (owner, 17 Dec 2026): each card says whether it starts now, needs sign-in or is not available, and holds
+  // the one button that does it. Sign-in goes straight to Google (Telegram if Google is off) and comes back to start.
+  function formats(me) {
+    const box = document.getElementById('mx-formats');
+    if (!box) return;
+    const plans = (me && me.plans) || [];
+    const signHref = (mode) => {
+      const prov = AUTH.google ? 'google' : AUTH.telegram ? 'telegram' : null;
+      return prov && !IS_OWNER ? `/api/auth/${prov}/start?return=${encodeURIComponent(location.pathname + location.search + '#go=' + mode)}` : null;
+    };
+    for (const li of box.querySelectorAll('li[data-mode]')) {
+      const mode = li.dataset.mode, tag = li.querySelector('.mx-fmt-tag'), go = li.querySelector('.mx-fmt-go');
+      let state = 'off', btn = null;
+      if (me && mode === 'express') {
+        if (me.authenticated || me.open) { state = 'free'; btn = h('a', { class: 'btn', href: '#start' }, T.fmtStart); }
+      } else if (me && (mode === 'standard' || mode === 'deep')) {
+        const p = plans.find((x) => x.mode === mode);
+        if (p && !p.sign_in && me.authenticated) {
+          state = 'on';
+          btn = h('button', { class: 'btn', type: 'button', onclick: async () => {
+            btn.disabled = true;
+            const r = await api('POST', '/attempts', { locale: L, plan: p.version, ...takeSrc() });
+            if (r.status !== 200) { btn.disabled = false; return dailyLimit(r) || root.prepend(say(T.error, 'note mx-err')); }
+            keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;
+          } }, T.fmtStart);
+        } else if (!LINKED.length && signHref(mode)) { state = 'signin'; btn = h('a', { class: 'btn', href: signHref(mode) }, T.fmtSignInStart); }
+      } else if (me && mode === 'custom') {
+        if (me.custom && me.authenticated) { state = 'on'; btn = h('a', { class: 'btn', href: '#custom', onclick: (e) => { e.preventDefault(); document.getElementById('custom')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, T.fmtCustomStart); }
+        else if (!LINKED.length && signHref(mode)) { state = 'signin'; btn = h('a', { class: 'btn', href: signHref(mode) }, T.fmtSignInStart); }
+      }
+      tag.className = 'mx-fmt-tag is-' + state;
+      tag.textContent = { free: T.fmtFree, on: T.fmtOn, signin: T.fmtSignIn, off: T.fmtOff }[state];
+      li.classList.toggle('is-off', state === 'off');
+      go.replaceChildren(...(btn ? [btn] : []));
+    }
+  }
 
   function unavailable() {
     show(say(T.unavailable), h('p', {}, h('a', { href: cfg.hub }, T.toHub)));
@@ -312,18 +365,12 @@
     // nothing is agreed here (the name is stored only when typed, a public page only on Share)
     const startNote = T.startNote ? h('p', { class: 'note mx-start-note' }, T.startNote, ' ', cfg.privacy ? h('a', { href: cfg.privacy }, T.privacyShort) : '') : '';
     const signed = LINKED.length > 0;   // M6.6: a signed-in person never sees "without signing up" or "tied to this browser"
-    const signHref = `${L === 'uk' ? '/uk' : ''}/account/?return=${encodeURIComponent(location.pathname)}`;
-    const stdCard = !signed ? h('section', { class: 'mx-std', 'aria-labelledby': 'mx-std-open-h' },
-      h('p', { class: 'mx-std-tag' }, T.stdTag), h('h3', { id: 'mx-std-open-h' }, T.stdH), say(fmt(T.stdText, { n: 90, m: 40 })),
-      h('p', { class: 'mx-start' }, h('a', { class: 'btn', href: signHref }, T.stdSignIn))) : '';
-    const deepCard = !signed ? h('section', { class: 'mx-std', 'aria-labelledby': 'mx-deep-open-h' },
-      h('p', { class: 'mx-std-tag' }, T.deepTag), h('h3', { id: 'mx-deep-open-h' }, T.deepH), say(fmt(T.deepText, { n: 180, m: 80 })),
-      h('p', { class: 'mx-start' }, h('a', { class: 'btn', href: signHref }, T.deepSignIn))) : '';
     show(h('h2', {}, signed ? T.accessOpenTitleIn : T.accessOpenTitle), say(signed ? T.accessOpenTextIn : T.accessOpenText), errorMsg ? h('p', { class: 'mx-err', id: 'mx-err', role: 'alert' }, errorMsg) : '', h('p', { class: 'mx-start' }, go), startNote);
     // M5.7: the secondary links (sign-in, recovery, privacy) go below the benefit pills
     // M6.3: the old recovery form stays reachable at #recover; the owner signs in with Google like anyone (no code box)
     const showRec = location.hash === '#recover' || errorFrom === 'recovery';
-    more(stdCard, deepCard, saveBox('return'), showRec ? recoveryForm(errorFrom === 'recovery') : '', privacyLink(), h('p', {}, h('a', { href: cfg.hub }, T.toHub)));
+    // owner, 17 Dec 2026: Standard, Deep and sign-in live on the format cards above; no separate boxes here
+    more(showRec ? recoveryForm(errorFrom === 'recovery') : '', privacyLink(), h('p', {}, h('a', { href: cfg.hub }, T.toHub)));
     if (errorMsg) go.focus();   // no focus ring on a fresh page
   }
   // Closed mode (EXPRESS_OPEN off): only the owner's Google sign-in opens Express; recovery codes still work.
@@ -406,15 +453,8 @@
       return b;
     };
     // Separate Express, Standard (90 Q), Deep (180 Q), and Custom (1-18 domains) into clear blocks
-    const start = plans.filter((p) => p.mode !== 'standard' && p.mode !== 'deep').map(startBtn);
-    const stdPlan = plans.find((p) => p.mode === 'standard');
-    const stdBox = stdPlan ? h('section', { class: 'mx-std', 'aria-labelledby': 'mx-std-h' },
-      h('p', { class: 'mx-std-tag' }, T.stdTag), h('h3', { id: 'mx-std-h' }, T.stdH), say(fmt(T.stdText, { n: stdPlan.items, m: stdPlan.minutes })),
-      h('p', { class: 'mx-start' }, (() => { const b = startBtn(stdPlan); b.className = 'btn'; b.textContent = stdPlan.sign_in ? T.stdSignIn : T.stdStart; return b; })())) : '';
-    const deepPlan = plans.find((p) => p.mode === 'deep') || (!LINKED.length ? { mode: 'deep', items: 180, minutes: 80, sign_in: true } : null);
-    const deepBox = deepPlan ? h('section', { class: 'mx-std', 'aria-labelledby': 'mx-deep-h' },
-      h('p', { class: 'mx-std-tag' }, T.deepTag), h('h3', { id: 'mx-deep-h' }, T.deepH), say(fmt(T.deepText, { n: deepPlan.items, m: deepPlan.minutes })),
-      h('p', { class: 'mx-start' }, (() => { const b = startBtn(deepPlan); b.className = 'btn'; b.textContent = deepPlan.sign_in ? T.deepSignIn : T.deepStart; return b; })())) : '';
+    // owner, 17 Dec 2026: the Express-30 button is gone; Standard and Deep start from the format cards
+    const start = (plans.filter((p) => p.default).length ? plans.filter((p) => p.default) : plans.filter((p) => !p.mode || p.mode === 'express').slice(0, 1)).map(startBtn);
     // A visitor's account lives only in this browser's cookie, so signing out is confirmed first.
     // Signed in to the site account: sign out of it too (the attempts stay in the account). Anonymous: this browser forgets them.
     const signOut = async () => {
@@ -423,7 +463,8 @@
     };
     const out = h('button', { class: 'linkbtn', type: 'button', onclick: () => (me.owner || LINKED.length ? signOut() : confirmBox(outP, T.signOutVisitor, T.confirmSignOut, signOut)) }, T.signOut);
     const outP = h('p', {}, out);
-    show(say(fmt(T.dashIntro, { n: me.plan.items, m: me.plan.minutes })), h('p', { class: 'mx-start' }, start), stdBox, deepBox, me.custom ? customBox(me.custom) : '', h('h2', {}, T.attemptsH), list, outP, ...(me.owner ? [campaignLinks()] : []), privacyLink());
+    show(say(fmt(T.dashIntro, { n: me.plan.items, m: me.plan.minutes })), h('p', { class: 'mx-start' }, start), me.custom ? customBox(me.custom) : '', h('h2', {}, T.attemptsH), list, outP, ...(me.owner ? [campaignLinks()] : []), privacyLink());
+    if (GO_CUSTOM) { GO_CUSTOM = false; requestAnimationFrame(() => document.getElementById('custom')?.scrollIntoView({ block: 'start' })); }
   }
 
   // Private Custom preview (Che's Custom handoff, Anty's brief, 5 Dec 2026): presets, a domain grid with plain-language names

@@ -2,6 +2,8 @@
    Loads after style.css on pages that use these classes (scripts/finalize-html.mjs adds the link). Rules whose order
    against a later common rule matters stay in style.css. */
 .mx { max-width: 46rem; }
+/* owner, 17 Dec 2026: the Express start page uses the full site width; inside an attempt or a report it stays narrow */
+main.mx:not(.mx-in) { max-width: var(--max); }
 .mx-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0; }
 .mx-form label { flex-basis: 100%; font-weight: 600; }
 .mx-rec { margin: 10px 0 20px; }
@@ -1009,3 +1011,29 @@ html[data-theme="light"] .acc-pub-cta { background: color-mix(in srgb, #fbbf24 3
 .acc-gift-tag { margin: 0 0 6px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .acc-gift h2 { margin: 0 0 8px; font-size: 1.35rem; }
 .acc-gift p:last-child { margin: 0; }
+
+/* Express start page layout (owner, 17 Dec 2026): hero and start on the left, the sample card on the right,
+   then the four format cards in one row, each with its status and its own button */
+@media (min-width: 960px) {
+  main.mx:not(.mx-in) .mx-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: 48px; align-items: start; }
+  main.mx:not(.mx-in) .mx-top .mx-sample, main.mx:not(.mx-in) .mx-top .mx-sample.wide { max-width: 100%; margin-top: 8px; }
+}
+main.mx:not(.mx-in) .mx-top-main { max-width: 46rem; }
+.mx-teaser { margin-top: 48px; }
+.mx-teaser ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .mx-teaser ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .mx-teaser ul { grid-template-columns: 1fr; } }
+.mx-teaser li { display: flex; flex-direction: column; gap: 6px; padding: 18px; }
+.mx-teaser li h3 { margin: 4px 0 0; }
+.mx-teaser li .note { margin: 0; }
+.mx-teaser li.is-off { opacity: .7; }
+.mx-fmt-go { margin: auto 0 0; padding-top: 12px; }
+.mx-fmt-go:empty { display: none; }
+.mx-fmt-go .btn { width: 100%; text-align: center; justify-content: center; }
+.mx-fmt-tag { align-self: flex-start; margin: 0; padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.mx-fmt-tag.is-free, .mx-fmt-tag.is-on { background: rgba(52, 211, 153, .15); color: #34d399; }
+.mx-fmt-tag.is-signin { background: rgba(251, 191, 36, .16); color: #fbbf24; }
+.mx-fmt-tag.is-off { background: rgba(148, 163, 184, .16); color: #94a3b8; }
+html[data-theme="light"] .mx-fmt-tag.is-free, html[data-theme="light"] .mx-fmt-tag.is-on { background: #d1fae5; color: #047857; }
+html[data-theme="light"] .mx-fmt-tag.is-signin { background: #fef3c7; color: #92400e; }
+html[data-theme="light"] .mx-fmt-tag.is-off { background: #e2e8f0; color: #475569; }

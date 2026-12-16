@@ -148,7 +148,7 @@
     "deepH": "Deep: full 180-question analysis",
     "deepText": "{n} questions across all 18 domains, about {m} min. High-depth diagnostic covering every domain in detail. Pause anytime and continue across devices.",
     "deepStart": "Start Deep",
-    "deepSignIn": "Sign in and start Deep",
+    "deepSignIn": "Sign in and start",
     "deepTitle": "Managerial DNA (Deep)",
     "startDeepSignIn": "Deep: {n} questions (sign in first)",
     "accessOpenTitleIn": "Your Managerial DNA",
@@ -183,26 +183,26 @@
       "Add your own words to any answer"
     ],
     "heroAnyone": "Compare results with friends, teammates, or family. You don't need \"Manager\" in your job title.",
-    "teaserH": "Assessments",
+    "teaserH": "Choose a format",
     "teaser": [
       [
-        "Express (24 / 30 questions)",
-        "Live · free · no sign-in",
+        "Express (24 questions)",
+        "Free · no sign-in",
         "A fast check across all 18 management domains. Shareable result card."
       ],
       [
         "Standard (90 questions)",
-        "Live · sign in",
+        "Sign-in needed",
         "Adaptive 90-question diagnostic across all 18 domains. Difficulty adjusts per domain."
       ],
       [
         "Deep (180 questions)",
-        "Live · sign in",
+        "Sign-in needed",
         "Full 180-question deep analysis across all 18 domains. Pause and continue anytime."
       ],
       [
         "Custom (1–18 domains)",
-        "Live · sign in",
+        "Sign-in needed",
         "Pick the exact management domains and question count you want to focus on."
       ]
     ],
@@ -612,7 +612,14 @@
       "msH": "Management style",
       "msNote": "Neutral preferences, not scores: neither side is better than the other.",
       "tableH": "Technical data table"
-    }
+    },
+    "fmtFree": "Available · free",
+    "fmtOn": "Available",
+    "fmtSignIn": "Sign-in needed",
+    "fmtOff": "Not available",
+    "fmtStart": "Start",
+    "fmtSignInStart": "Sign in and start",
+    "fmtCustomStart": "Set up"
   },
   "uk": {
     "pageTitle": "Менеджерська ДНК (Експрес)",
@@ -764,7 +771,7 @@
     "deepH": "Глибокий аналіз: повні 180 запитань",
     "deepText": "{n} запитань у всіх 18 доменах, близько {m} хв. Глибока діагностика з детальним покриттям кожного домену. Пауза будь-коли з продовженням на будь-якому пристрої.",
     "deepStart": "Почати Глибокий",
-    "deepSignIn": "Увійти й почати Глибокий",
+    "deepSignIn": "Увійти й почати",
     "deepTitle": "Менеджерська ДНК (Глибокий)",
     "startDeepSignIn": "Глибокий: {n} запитань (спершу увійдіть)",
     "accessOpenTitleIn": "Ваша Менеджерська ДНК",
@@ -799,26 +806,26 @@
       "Найцінніші знахідки потраплять у звіт"
     ],
     "heroAnyone": "Порівнюйте результати з друзями, колегами чи близькими. Бути керівником не обов'язково.",
-    "teaserH": "Оцінювання",
+    "teaserH": "Оберіть формат",
     "teaser": [
       [
-        "Експрес (24 / 30 запитань)",
-        "Доступно · безкоштовно · без входу",
+        "Експрес (24 запитання)",
+        "Безкоштовно · без входу",
         "Швидкий зріз у всіх 18 сферах управління. Картка результату, якою можна поділитися."
       ],
       [
         "Стандарт (90 запитань)",
-        "Доступно · потрібен вхід",
+        "Потрібен вхід",
         "Адаптивна діагностика на 90 запитань у всіх 18 доменах. Складність підлаштовується під ваші відповіді."
       ],
       [
         "Глибокий аналіз (180 запитань)",
-        "Доступно · потрібен вхід",
+        "Потрібен вхід",
         "Повна глибока діагностика на 180 запитань у всіх 18 доменах. Пауза й продовження будь-коли."
       ],
       [
         "Кастомний (1–18 доменів)",
-        "Доступно · потрібен вхід",
+        "Потрібен вхід",
         "Оберіть конкретні управлінські домени та кількість запитань для вашого фокусу."
       ]
     ],
@@ -1227,6 +1234,13 @@
       "msH": "Стиль управління",
       "msNote": "Нейтральні вподобання, не оцінки: жоден бік не кращий за інший.",
       "tableH": "Таблиця технічних даних"
-    }
+    },
+    "fmtFree": "Доступно · безкоштовно",
+    "fmtOn": "Доступно",
+    "fmtSignIn": "Потрібен вхід",
+    "fmtOff": "Недоступно",
+    "fmtStart": "Розпочати",
+    "fmtSignInStart": "Увійти й почати",
+    "fmtCustomStart": "Налаштувати"
   }
 }
