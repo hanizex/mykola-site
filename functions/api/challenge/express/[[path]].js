@@ -1,4 +1,4 @@
-import { turnstile } from '../../../_lib/turnstile.js';
+import { turnstileVerdict } from '../../../_lib/turnstile.js';
 import { sendTelegram } from '../../../_lib/telegram.js';
 // /api/challenge/express/* -> the private Managerial DNA (Express) Worker through the service binding EXPRESS
 // (production: mdna-express, previews: mdna-express-preview). The Worker checks the owner session on every request;
@@ -36,16 +36,20 @@ export async function onRequest({ request, env, waitUntil }) {
       status: 503, headers: { 'content-type': 'application/json', 'cache-control': 'private, no-store' },
     });
   }
-  // Capacity plan 0.5 (12 Dec 2026): a new anonymous account needs a Cloudflare Turnstile token (the secret TURNSTILE_WIDGET
-  // is set per Pages environment). A token Cloudflare rejects is refused; when Turnstile itself cannot be reached the
-  // request goes on (a check that is down never locks people out). Signed-in people never pass here.
+  // Capacity plan 0.5 (12 Dec 2026), softened by the owner on 17 Dec 2026: a new anonymous account asks for a Cloudflare
+  // Turnstile token, but only a token Cloudflare calls forged (invalid-input-response) is refused. No token (the check did
+  // not load or finish in the browser, e.g. Samsung Internet, blockers, slow networks), an expired or duplicate token, or
+  // Turnstile being down: the person goes on, and the reason is logged. Rate limits per IP and account and the daily start
+  // limit stay. Signed-in people never pass here.
   if (request.method === 'POST' && /\/api\/challenge\/express\/visitor$/.test(new URL(request.url).pathname) && env.TURNSTILE_WIDGET) {
-    let token = '';
-    try { token = String((await request.clone().json()).ts || ''); } catch (e) { /* no body */ }
-    const verdict = await turnstile(env.TURNSTILE_WIDGET, token, request.headers.get('cf-connecting-ip'));
-    if (verdict === false) {
+    let token = '', why = '';
+    try { const b = await request.clone().json(); token = String(b.ts || ''); why = String(b.ts_err || '').slice(0, 40); } catch (e) { /* no body */ }
+    const v = await turnstileVerdict(env.TURNSTILE_WIDGET, token, request.headers.get('cf-connecting-ip'));
+    if (v && !v.success && v.codes.includes('invalid-input-response')) {
+      console.warn(JSON.stringify({ gate: 'refused', codes: v.codes }));
       return new Response(JSON.stringify({ error: 'bot_check' }), { status: 403, headers: { 'content-type': 'application/json', 'cache-control': 'private, no-store' } });
     }
+    if (!v || !v.success) console.log(JSON.stringify({ gate: 'soft_pass', codes: v ? v.codes : ['unreachable'], client: why || null }));
   }
   const res = await env.EXPRESS.fetch(request);
   if (res.headers.get('x-mdna-public') !== 'created') return res;

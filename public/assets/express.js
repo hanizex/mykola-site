@@ -97,7 +97,7 @@
   function journey(method, path, body, r) {
     const send = window.__send; if (!send || !r) return;
     const ok = r.status === 200, d = r.data || {};
-    if (path === '/visitor') return send(ok ? 'challenge_gate' : 'challenge_fail', { e: ok ? 'gate ok' : `gate ${r.status} ${d.error || d.detail || ''}`.trimEnd().slice(0, 300) });
+    if (path === '/visitor') { const w = body && body.ts_err ? ` ts=${body.ts_err}` : ''; return send(ok ? 'challenge_gate' : 'challenge_fail', { e: (ok ? 'gate ok' + w : `gate ${r.status} ${d.error || d.detail || ''}`.trimEnd() + w).slice(0, 300) }); }
     if (path === '/me' && !ok) return send('challenge_fail', { e: `me ${r.status} ${d.error || ''}`.trimEnd().slice(0, 300) });
     const m = path.match(/^\/attempts(?:\/([0-9a-f-]{8,64})(\/[a-z]+)?)?(?:\?|$)/); if (!m) return;
     const id = m[1] || d.attempt_id || '', step = m[2] || '', p = d.progress || {};
@@ -126,7 +126,12 @@
       try {
         r = await fetch(API + path, { method, credentials: 'same-origin', headers: { 'content-type': 'application/json' },
           body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout(/\/finish$/.test(path) ? 60000 : 15000) : undefined });
-      } catch (e) { return { status: 0, data: { error: 'network' } }; }
+      } catch (e) {
+        // owner, 17 Dec 2026: a dropped connection (a phone waking a background tab, a weak network) is asked again twice
+        // (about 1.5 and 3 s) for reads and for the new-visitor call, instead of showing "not available" at once
+        if (tries < 2 && (method === 'GET' || path === '/visitor')) { await new Promise((ok) => setTimeout(ok, 1500 * (tries + 1))); continue; }
+        return { status: 0, data: { error: 'network' } };
+      }
       let data = null;
       try { data = await r.json(); } catch (e) { /* empty */ }
       if (r.status === 503 && data && data.error === 'busy' && tries < 3) {
@@ -154,19 +159,20 @@
   // Capacity plan 0.5 (12 Dec 2026): Cloudflare Turnstile before a new anonymous account. Usually invisible; a check box
   // appears (bottom centre) only when Cloudflare is unsure. Previews use Cloudflare's always-pass test key.
   const TS_KEY = /\.pages\.dev$|^localhost$|^127\./.test(location.hostname) ? '1x00000000000000000000AA' : '0x4AAAAAAGr_ANWk8kXfxt7a';
-  let tsLoad = null;
+  let tsLoad = null, tsWhy = '';
   const turnstileToken = () => new Promise((resolve) => {
     let settled = false;
-    const done = (t) => { if (!settled) { settled = true; resolve(t || ''); } };
-    setTimeout(() => done(''), 30000);
+    // owner, 17 Dec 2026: the check never holds a person for long; without a token the server lets them go on (reason logged)
+    const done = (t, why) => { if (!settled) { settled = true; tsWhy = t ? '' : (why || 'none'); resolve(t || ''); } };
+    setTimeout(() => done('', 'timeout'), 8000);
     const run = () => {
       let box = document.getElementById('mx-ts');
       if (!box) { box = document.createElement('div'); box.id = 'mx-ts'; box.className = 'mx-ts'; document.body.append(box); }
       box.replaceChildren();
       try {
         window.turnstile.render(box, { sitekey: TS_KEY, appearance: 'interaction-only', language: L === 'uk' ? 'uk' : 'en',
-          callback: (t) => { done(t); setTimeout(() => box.replaceChildren(), 500); }, 'error-callback': () => done(''), 'timeout-callback': () => done('') });
-      } catch (e) { done(''); }
+          callback: (t) => { done(t); setTimeout(() => box.replaceChildren(), 500); }, 'error-callback': (code) => done('', 'error ' + String(code || '').slice(0, 20)), 'timeout-callback': () => done('', 'widget_timeout') });
+      } catch (e) { done('', 'render'); }
     };
     if (window.turnstile) return run();
     tsLoad = tsLoad || new Promise((ok, no) => {
@@ -174,9 +180,9 @@
       s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = ok; s.onerror = no;
       document.head.append(s);
     });
-    tsLoad.then(run, () => { tsLoad = null; done(''); });
+    tsLoad.then(run, () => { tsLoad = null; done('', 'script_blocked'); });
   });
-  const newVisitor = async () => api('POST', '/visitor', { ts: await turnstileToken() });
+  const newVisitor = async () => { const ts = await turnstileToken(); return api('POST', '/visitor', tsWhy ? { ts, ts_err: tsWhy } : { ts }); };
   // capacity plan 0.2: a start refused by the daily limit says so (instead of a silent return to the start page)
   const dailyLimit = (r) => {
     if (r.status !== 429 || r.data?.error !== 'daily_limit') return false;
