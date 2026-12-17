@@ -250,6 +250,11 @@
     if (ref === location.hostname) ref = '';
     touch = { r: ref, s: q.get('utm_source') || q.get('src') || '', m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '', lp: location.pathname };
     store.set('ft', JSON.stringify(touch));
+  } else if (!touch.s && !touch.c && q.get('utm_source')) {
+    // The visit began without a source (Telegram sends no referrer) and now follows a tagged link, such as a community
+    // landing button into Express: the session takes that campaign, keeping the original referrer and landing page.
+    touch = { ...touch, s: q.get('utm_source'), m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '' };
+    store.set('ft', JSON.stringify(touch));
   }
   window.__touch = touch; // used by pay/book pages when creating an order
 
