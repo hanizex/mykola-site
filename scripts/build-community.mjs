@@ -106,7 +106,9 @@ function bodyV2(p) {
   const v = p.v2;
   const ex = (where) => `/uk/challenge/express/?utm_source=community&amp;utm_medium=landing&amp;utm_campaign=${p.slug}&amp;utm_content=${where}#start`;
   const img = (t, w) => `/assets/community/${p.slug}-dna-${t}${w ? '-' + w : ''}.jpg`;
-  const pic = (t) => `<img class="theme-img-${t}" src="${img(t)}" srcset="${img(t, '768')} 768w, ${img(t)} 1344w" sizes="(max-width: 960px) 100vw, 560px" alt="${esc(v.alt)}" width="1344" height="756" decoding="async"${t === 'dark' ? ' fetchpriority="high"' : ''}>`;
+  // full-size width per theme (16:9); the 768 copy serves phones
+  const W = (t) => (v.art && v.art[t]) || 1344;
+  const pic = (t) => `<img class="theme-img-${t}" src="${img(t)}" srcset="${img(t, '768')} 768w, ${img(t)} ${W(t)}w" sizes="(max-width: 960px) 100vw, 600px" alt="${esc(v.alt)}" width="${W(t)}" height="${Math.round(W(t) * 9 / 16)}" decoding="async"${t === 'dark' ? ' fetchpriority="high"' : ''}>`;
   const bar = (text, btn) => `<div class="cm-bar"><p class="cm-bar-text">${esc(text)}</p>${btn}</div>`;
   const signIn = `/api/auth/google/start?return=${encodeURIComponent('/uk/challenge/express/')}`;
   return `<section class="cm2-hero" aria-labelledby="cm-h1">
@@ -159,7 +161,7 @@ function page(p) {
 </head>
 <body>
   ${siteHeader('uk', { current: 'challenge' })}
-  <main class="wrap at-page cm-page cm-${p.style || 'warm'}${p.layout === 'v2' ? ' cm-v2' : ''}" style="--at-a:${p.accent.dark};--at-al:${p.accent.light}">
+  <main class="wrap at-page cm-page cm-${p.style || 'warm'}${p.layout === 'v2' ? ' cm-v2' : ''}" style="--at-a:${p.accent.dark};--at-al:${p.accent.light}${p.layout === 'v2' && p.v2.edge ? `;--cm-lav:${p.v2.edge}` : ''}">
     ${p.layout === 'v2' ? bodyV2(p) : `<section class="cm-hero" aria-labelledby="cm-h1">
       <span class="at-pill">${esc(p.tag.toUpperCase())} · СПІЛЬНОТА</span>
       <h1 id="cm-h1">Ваші сильні сторони в менеджменті</h1>
