@@ -28,6 +28,9 @@ const BANNED = /[—–«»]|,\s*а не\s|тінь|хаос|пожеж|виго
 const cta = (slug, where) => `<a class="btn" href="/uk/challenge/express/?utm_source=community&amp;utm_medium=landing&amp;utm_campaign=${slug}&amp;utm_content=${where}#start" data-ev="challenge_click">Почати Експрес‑24 →</a>`;
 
 const pages = existsSync(DIR) ? readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(join(DIR, f), 'utf8'))) : [];
+// "production": false keeps a page on preview only: release.mjs sets RELEASE_TARGET, and a production build skips it
+const PROD = process.env.RELEASE_TARGET === 'production';
+for (let i = pages.length - 1; i >= 0; i--) if (PROD && pages[i].production === false) pages.splice(i, 1);
 for (const p of pages) {
   for (const k of ['slug', 'tag', 'title', 'description', 'greeting', 'archetype']) if (!p[k]) throw new Error(`community ${p.slug}: missing ${k}`);
   if (p.layout === 'v2') {

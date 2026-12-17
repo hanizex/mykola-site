@@ -18,6 +18,7 @@ const opt = (name, dflt) => { const i = argv.indexOf(name); return i >= 0 ? argv
 const name = argv[0], target = TARGETS[name];
 if (!target) { console.error('usage: node scripts/release.mjs preview|production [--ref <git ref>] [--dry-run]'); process.exit(2); }
 const ref = opt('--ref', 'origin/main'), dry = argv.includes('--dry-run');
+process.env.RELEASE_TARGET = name;   // generators may hold preview-only pages out of production (build-community.mjs)
 const wrangler = (process.env.WRANGLER || 'npx --yes wrangler@4.168.0').split(' ');
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // the main checkout (also when this runs from a git worktree): it holds node_modules and sits next to job-search-automation
