@@ -41,7 +41,6 @@
   },
   "archetype": "value-creator",
   "layout": "v2",
-  "production": false,
   "v2": {
     "edge": "#F48CE3",
     "art": {
