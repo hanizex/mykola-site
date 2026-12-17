@@ -31,7 +31,7 @@ const pages = existsSync(DIR) ? readdirSync(DIR).filter((f) => f.endsWith('.json
 for (const p of pages) {
   for (const k of ['slug', 'tag', 'title', 'description', 'greeting', 'archetype']) if (!p[k]) throw new Error(`community ${p.slug}: missing ${k}`);
   if (p.layout === 'v2') {
-    for (const k of ['pill', 'h1', 'intro', 'alt', 'cta', 'micro', 'div1', 'whyH', 'why', 'div2', 'helpH', 'help', 'div3', 'note']) if (!p.v2 || !p.v2[k]) throw new Error(`community ${p.slug}: v2 missing ${k}`);
+    for (const k of ['pill', 'h1', 'intro', 'alt', 'div1', 'whyH', 'why', 'div2', 'helpH', 'help', 'div3', 'note']) if (!p.v2 || !p.v2[k]) throw new Error(`community ${p.slug}: v2 missing ${k}`);
     for (const t of ['dark', 'light']) for (const w of ['', '-768']) if (!existsSync(join(PUBLIC, 'assets', 'community', `${p.slug}-dna-${t}${w}.jpg`))) throw new Error(`community ${p.slug}: hero image ${t}${w} missing`);
   }
   if (p.sample.strengths.length < 2) throw new Error(`community ${p.slug}: the sample needs at least 2 strengths`);
@@ -108,13 +108,13 @@ function bodyV2(p) {
   const signIn = `/api/auth/google/start?return=${encodeURIComponent('/uk/challenge/express/')}`;
   return `<section class="cm2-hero" aria-labelledby="cm-h1">
       <div class="cm2-copy">
-        <span class="at-pill cm2-pill">${esc(v.pill)}</span>
         <h1 id="cm-h1">${esc(v.h1)}</h1>
         <p class="cm-greet">${esc(v.intro)}</p>
-        <p class="cm-cta"><a class="btn cm2-go" href="${ex('hero')}" data-ev="challenge_click">${esc(v.cta)}</a></p>
-        <p class="note cm2-micro">${esc(v.micro)}</p>
       </div>
-      <figure class="cm2-art">${pic('dark')}${pic('light')}</figure>
+      <div class="cm2-side">
+        <figure class="cm2-art">${pic('dark')}${pic('light')}</figure>
+        <span class="at-pill cm2-pill">${esc(v.pill)}</span>
+      </div>
     </section>
     ${bar(v.div1[0], `<a class="btn cm2-go" href="${ex('divider1')}" data-ev="challenge_click">${esc(v.div1[1])}</a>`)}
     <section class="at-sec cm2-why" aria-labelledby="cm-why-h">
