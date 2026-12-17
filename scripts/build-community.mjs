@@ -30,6 +30,10 @@ const cta = (slug, where) => `<a class="btn" href="/uk/challenge/express/?utm_so
 const pages = existsSync(DIR) ? readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(join(DIR, f), 'utf8'))) : [];
 for (const p of pages) {
   for (const k of ['slug', 'tag', 'title', 'description', 'greeting', 'archetype']) if (!p[k]) throw new Error(`community ${p.slug}: missing ${k}`);
+  if (p.layout === 'v2') {
+    for (const k of ['pill', 'h1', 'intro', 'alt', 'cta', 'micro', 'div1', 'whyH', 'why', 'div2', 'helpH', 'help', 'div3', 'note']) if (!p.v2 || !p.v2[k]) throw new Error(`community ${p.slug}: v2 missing ${k}`);
+    for (const t of ['dark', 'light']) for (const w of ['', '-768']) if (!existsSync(join(PUBLIC, 'assets', 'community', `${p.slug}-dna-${t}${w}.jpg`))) throw new Error(`community ${p.slug}: hero image ${t}${w} missing`);
+  }
   if (p.sample.strengths.length < 2) throw new Error(`community ${p.slug}: the sample needs at least 2 strengths`);
   const m = JSON.stringify(p).match(BANNED);
   if (m) throw new Error(`community ${p.slug}: banned wording "${m[0]}" (editorial rules)`);
@@ -92,6 +96,40 @@ function archetype(p) {
     </section>`.replace(/«|»/g, '"');
 }
 
+// V2 (Anty Entry 90, owner approved copy and artwork 17 Dec 2026): a personal page for the community with a Dark/Light
+// hero artwork, three CTA dividers (the shared profile's gold bar with the community's lavender) and a plain co-creation ask.
+// Express links carry utm_source=community&utm_campaign=<slug>; the last divider signs in with Google (signed in: all modes).
+function bodyV2(p) {
+  const v = p.v2;
+  const ex = (where) => `/uk/challenge/express/?utm_source=community&amp;utm_medium=landing&amp;utm_campaign=${p.slug}&amp;utm_content=${where}#start`;
+  const img = (t, w) => `/assets/community/${p.slug}-dna-${t}${w ? '-' + w : ''}.jpg`;
+  const pic = (t) => `<img class="theme-img-${t}" src="${img(t)}" srcset="${img(t, '768')} 768w, ${img(t)} 1344w" sizes="(max-width: 960px) 100vw, 560px" alt="${esc(v.alt)}" width="1344" height="756" decoding="async"${t === 'dark' ? ' fetchpriority="high"' : ''}>`;
+  const bar = (text, btn) => `<div class="cm-bar"><p class="cm-bar-text">${esc(text)}</p>${btn}</div>`;
+  const signIn = `/api/auth/google/start?return=${encodeURIComponent('/uk/challenge/express/')}`;
+  return `<section class="cm2-hero" aria-labelledby="cm-h1">
+      <div class="cm2-copy">
+        <span class="at-pill cm2-pill">${esc(v.pill)}</span>
+        <h1 id="cm-h1">${esc(v.h1)}</h1>
+        <p class="cm-greet">${esc(v.intro)}</p>
+        <p class="cm-cta"><a class="btn cm2-go" href="${ex('hero')}" data-ev="challenge_click">${esc(v.cta)}</a></p>
+        <p class="note cm2-micro">${esc(v.micro)}</p>
+      </div>
+      <figure class="cm2-art">${pic('dark')}${pic('light')}</figure>
+    </section>
+    ${bar(v.div1[0], `<a class="btn cm2-go" href="${ex('divider1')}" data-ev="challenge_click">${esc(v.div1[1])}</a>`)}
+    <section class="at-sec cm2-why" aria-labelledby="cm-why-h">
+      <h2 id="cm-why-h">${esc(v.whyH)}</h2>
+      <ol class="cm-steps">${v.why.map((x) => `<li><span>${esc(x)}</span></li>`).join('')}</ol>
+    </section>
+    ${bar(v.div2[0], `<a class="btn cm2-go" href="${ex('divider2')}" data-ev="challenge_click">${esc(v.div2[1])}</a>`)}
+    <section class="at-sec cm2-help" aria-labelledby="cm-help-h">
+      <h2 id="cm-help-h">${esc(v.helpH)}</h2>
+      <ol class="cm2-list">${v.help.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+    </section>
+    ${bar(v.div3[0], `<a class="btn cm2-go anon-only" href="${signIn}" rel="nofollow" data-ev="cta_click">${esc(v.div3[1])}</a><a class="btn cm2-go in-only" href="/uk/challenge/express/" data-ev="cta_click">${esc(v.div3[2])}</a>`)}
+    <p class="note cm-own">${esc(v.note)}</p>`;
+}
+
 function page(p) {
   const path = `/uk/community/${p.slug}/`;
   return `<!doctype html>
@@ -118,8 +156,8 @@ function page(p) {
 </head>
 <body>
   ${siteHeader('uk', { current: 'challenge' })}
-  <main class="wrap at-page cm-page cm-${p.style || 'warm'}" style="--at-a:${p.accent.dark};--at-al:${p.accent.light}">
-    <section class="cm-hero" aria-labelledby="cm-h1">
+  <main class="wrap at-page cm-page cm-${p.style || 'warm'}${p.layout === 'v2' ? ' cm-v2' : ''}" style="--at-a:${p.accent.dark};--at-al:${p.accent.light}">
+    ${p.layout === 'v2' ? bodyV2(p) : `<section class="cm-hero" aria-labelledby="cm-h1">
       <span class="at-pill">${esc(p.tag.toUpperCase())} · СПІЛЬНОТА</span>
       <h1 id="cm-h1">Ваші сильні сторони в менеджменті</h1>
       <p class="cm-greet">${esc(p.greeting)}</p>
@@ -131,7 +169,7 @@ function page(p) {
     ${gets}
     ${sample(p)}
     ${archetype(p)}
-    <p class="note cm-own">Це особисте запрошення від учасника спільноти ${esc(p.tag)}. Сторінка не є партнерством чи рекомендацією адміністраторів спільноти.</p>
+    <p class="note cm-own">Це особисте запрошення від учасника спільноти ${esc(p.tag)}. Сторінка не є партнерством чи рекомендацією адміністраторів спільноти.</p>`}
   </main>
   <footer class="site"><div class="wrap">© ${new Date().getFullYear()} ${NAME} · <a href="/uk/challenge/">Менеджерська ДНК</a> · <a href="/uk/archetypes/">Архетипи</a> · <a href="${CHANNEL}" rel="noopener">Telegram</a> · <a href="/uk/privacy/">Конфіденційність</a> · <a href="/uk/terms/">Умови</a></div></footer>
   <script src="/assets/site.js" defer></script>

@@ -71,3 +71,35 @@
 .cm-arch-card { max-width: 420px; margin-bottom: 14px; }
 .cm-own { margin-top: 36px; }
 @media (prefers-reduced-motion: reduce) { .cm-page *, .cm-page *::before, .cm-page *::after { transition: none !important; } }
+
+/* V2 community page (WOW PM, Anty Entry 90): hero copy + Dark/Light artwork, three gold CTA bars with a lavender edge,
+   a six-item grid and a plain co-creation list. Lavender #9688D4 and butter gold #FCE46D are WOW PM accents. */
+.cm-v2 { --cm-gold: #FCE46D; --cm-lav: #9688D4; }
+.cm2-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(20px, 4vw, 48px); align-items: center; margin-top: 18px;
+  padding: clamp(20px, 4vw, 44px); border: 1px solid var(--line); border-top: 4px solid var(--cm-lav); background: linear-gradient(135deg, color-mix(in srgb, var(--cm-lav) 12%, var(--surface)) 0%, var(--surface) 65%); }
+.cm2-hero h1 { margin: 0 0 14px; font-size: clamp(1.8rem, 3.6vw, 2.7rem); line-height: 1.12; letter-spacing: -.01em; }
+.cm2-pill { display: table; margin-bottom: 16px; border-color: var(--cm-lav); }
+.cm2-art { margin: 0; aspect-ratio: 1344 / 756; border: 1px solid var(--line); overflow: hidden; background: var(--surface); }
+.cm2-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cm2-micro { margin: 4px 0 0; }
+.cm-v2 .btn.cm2-go { background: var(--cm-gold); border-color: var(--cm-gold); color: #17130a; }
+.cm-v2 .btn.cm2-go:hover, .cm-v2 .btn.cm2-go:focus-visible { background: #f5d63d; border-color: #f5d63d; color: #17130a; }
+@media (max-width: 960px) { .cm2-hero { grid-template-columns: 1fr; } .cm2-art { order: -1; } }
+/* CTA bars: the shared profile's bar (gold tint, thin border, thick left edge) with a lavender edge and a corner + */
+.cm-bar { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 28px 0;
+  padding: 16px 20px 16px 18px; border: 1px solid color-mix(in srgb, var(--cm-gold) 70%, var(--line)); border-left: 4px solid var(--cm-lav);
+  background: color-mix(in srgb, var(--cm-gold) 14%, var(--surface)); }
+html[data-theme="light"] .cm-bar { background: color-mix(in srgb, var(--cm-gold) 32%, var(--surface)); }
+.cm-bar::after { content: '+'; position: absolute; right: 6px; top: 2px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; line-height: 1; color: var(--cm-lav); }
+.cm-bar-text { flex: 1 1 320px; margin: 0; font-family: var(--font-head, 'Exo 2', sans-serif); font-size: 1.1rem; font-weight: 600; text-wrap: balance; color: var(--head); }
+.cm-bar .btn { margin: 0; }
+html:not(.mk-in) .in-only { display: none; }
+@media (max-width: 520px) { .cm-bar .btn { width: 100%; text-align: center; } }
+.cm2-why .cm-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cm2-why .cm-steps li::before { color: var(--at); }
+.cm2-why .cm-steps span { color: var(--fg); font-size: 1rem; }
+@media (max-width: 900px) { .cm2-why .cm-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .cm2-why .cm-steps { grid-template-columns: 1fr; } }
+main.wrap .cm-v2 li, main.wrap.cm-v2 li, main.wrap.cm-v2 p.cm-greet { max-width: none; }
+.cm2-list { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; font-size: 1.04rem; line-height: 1.6; }
+.cm2-list li::marker { color: var(--at); font-weight: 700; }
