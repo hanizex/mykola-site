@@ -35,7 +35,7 @@ for (const p of pages) {
   for (const k of ['slug', 'tag', 'title', 'description', 'greeting', 'archetype']) if (!p[k]) throw new Error(`community ${p.slug}: missing ${k}`);
   if (p.layout === 'v2') {
     for (const k of ['pill', 'h1', 'intro', 'alt', 'div1', 'whyH', 'why', 'div2', 'helpH', 'help', 'div3', 'note']) if (!p.v2 || !p.v2[k]) throw new Error(`community ${p.slug}: v2 missing ${k}`);
-    for (const t of ['dark', 'light']) for (const w of ['', '-768']) if (!existsSync(join(PUBLIC, 'assets', 'community', `${p.slug}-dna-${t}${w}.jpg`))) throw new Error(`community ${p.slug}: hero image ${t}${w} missing`);
+    for (const t of ['dark', 'light']) for (const w of ['', '-768']) if (!existsSync(join(PUBLIC, 'assets', 'community', `${p.v2.img || p.slug + '-dna'}-${t}${w}.jpg`))) throw new Error(`community ${p.slug}: hero image ${t}${w} missing`);
   }
   if (p.sample.strengths.length < 2) throw new Error(`community ${p.slug}: the sample needs at least 2 strengths`);
   const m = JSON.stringify(p).match(BANNED);
@@ -105,7 +105,7 @@ function archetype(p) {
 function bodyV2(p) {
   const v = p.v2;
   const ex = (where) => `/uk/challenge/express/?utm_source=community&amp;utm_medium=landing&amp;utm_campaign=${p.slug}&amp;utm_content=${where}#start`;
-  const img = (t, w) => `/assets/community/${p.slug}-dna-${t}${w ? '-' + w : ''}.jpg`;
+  const img = (t, w) => `/assets/community/${v.img || p.slug + '-dna'}-${t}${w ? '-' + w : ''}.jpg`;
   // full-size width per theme (16:9); the 768 copy serves phones
   const W = (t) => (v.art && v.art[t]) || 1344;
   const pic = (t) => `<img class="theme-img-${t}" src="${img(t)}" srcset="${img(t, '768')} 768w, ${img(t)} ${W(t)}w" sizes="(max-width: 960px) 100vw, 600px" alt="${esc(v.alt)}" width="${W(t)}" height="${Math.round(W(t) * 9 / 16)}" decoding="async"${t === 'dark' ? ' fetchpriority="high"' : ''}>`;
