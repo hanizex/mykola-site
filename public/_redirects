@@ -17,3 +17,6 @@
 /tools/job-search-engine/tracker/ /tools/job-search-engine/hosted/ 301
 /uk/tools/job-search-engine/tracker /uk/tools/job-search-engine/hosted/ 301
 /uk/tools/job-search-engine/tracker/ /uk/tools/job-search-engine/hosted/ 301
+
+# WOW PM unicorn/logo artwork removed at the community request (17 Dec 2026): old URLs point to the neutral art.
+/assets/community/wow-pm-dna-* /assets/community/wow-pm-neutral-dna-:splat 301
