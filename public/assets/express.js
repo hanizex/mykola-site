@@ -425,8 +425,8 @@
       const w = H * (0.045 + 0.012 * v), r = H * (0.035 + 0.012 * v);
       const lvl = 'is-l' + v + (v > 0 && v === best[k] ? ' is-top' : '') + (flash && flash.has(k + i) ? ' is-new' : '');
       hg.setAttribute('class', 'x10-hx-h ' + lvl);
-      if (v > 0) hg.append(s('circle', { class: 'x10-hx-aura', cx: x, cy: y0, r: String(r * (1.6 + 0.45 * v)), fill: c, opacity: String(0.25 + 0.11 * v), filter: `url(#${uid}b)` }));
-      hg.append(s('line', { x1: x, y1: y0, x2: x, y2: y1, stroke: c, 'stroke-opacity': v > 0 ? '1' : on ? '.6' : '1', 'stroke-width': String(w), 'stroke-linecap': 'round' }));
+      if (v > 0) hg.append(s('circle', { class: 'x10-hx-aura', cx: x, cy: y0, r: String(r * (1.4 + 0.35 * v)), fill: c, opacity: String(0.2 + 0.1 * v), filter: `url(#${uid}b)` }));
+      hg.append(s('line', { x1: x, y1: y0, x2: x, y2: y1, stroke: c, 'stroke-opacity': v > 0 ? '1' : on ? '.45' : '1', 'stroke-width': String(w), 'stroke-linecap': 'round' }));
       hg.append(s('circle', { class: 'x10-hx-node', cx: x, cy: y0, r: String(r), fill: c, 'fill-opacity': v > 0 || on ? '1' : '.6' }));
       if (v >= 4) hg.append(s('circle', { class: 'x10-hx-core', cx: x, cy: y0, r: String(r * 0.45), fill: '#fff', opacity: '.85' }));
       return hg;
