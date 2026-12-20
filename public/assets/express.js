@@ -545,37 +545,42 @@
     svg.append(s('rect', { width: W, height: H, fill: 'url(#mxg)' }));
     if (CK.topBar) svg.append(s('rect', { x: 0, y: 0, width: W, height: 10, fill: CK.topBar }));
     prestige(svg, defs, W, H, { cx: W - 150, cy: 150, r: 74, m: 34 });
-    svg.append(s('text', { x: pad, y: 118, fill: CK.brand, 'font-family': FONT, 'font-size': 26, 'font-weight': '800', 'letter-spacing': '1.8' }, `${T.cardBrand || 'MANAGERIAL DNA'} · EXPRESS`));
-    svg.append(s('text', { x: pad, y: 160, fill: CK.date, 'font-family': FONT, 'font-size': 22, 'font-weight': '600', 'letter-spacing': '1.4' }, T.x10CardLabel));
-    const kicker = (y, t) => svg.append(s('text', { x: pad, y, fill: CK.gold, 'font-family': FONT, 'font-size': 24, 'font-weight': '700', 'letter-spacing': '1.2' }, t.toUpperCase()));
-    const word = (x, y, lv, pal, size) => svg.append(s('text', { x, y, fill: pal[Math.max(1, lv)], 'font-family': FONT, 'font-size': size, 'font-weight': '700' }, x10Word(lv)));
+    // 20 Dec 2026 (owner): one reading order and few colours. White names, slate secondary text; blue means archetype,
+    // amber means domain (the same two colours as the helix). Each result is a tile of the same size and type; the leading
+    // one in a row is filled, the second only outlined. Two results sit side by side, one takes the full width.
+    const light = theme === 'light';
+    const ACC = { a: light ? '#2563EB' : '#5B9BF8', d: light ? '#D97706' : '#F59E0B' };
+    const muted = CK.date;
+    svg.append(s('text', { x: pad, y: 118, fill: CK.title, 'font-family': FONT, 'font-size': 26, 'font-weight': '800', 'letter-spacing': '1.8' }, `${T.cardBrand || 'MANAGERIAL DNA'} · EXPRESS`));
+    svg.append(s('text', { x: pad, y: 160, fill: muted, 'font-family': FONT, 'font-size': 22, 'font-weight': '600', 'letter-spacing': '1.4' }, T.x10CardLabel));
     const archs = d.archetypes.slice(0, 2), doms = d.domains.slice(0, 2);
-    let y = 250;
-    if (archs.length) {
-      kicker(y, archs.length > 1 ? T.x10ArchH : T.x10ArchH1);
-      const [a0, a1] = archs;
-      for (const line of wrapPx(a0.name, 68, 800, W - 2 * pad - 40).slice(0, 2)) { y += 76; svg.append(s('text', { x: pad, y, fill: CK.title, 'font-family': FONT, 'font-size': 68, 'font-weight': '800' }, line)); }
-      y += 44; word(pad, y, a0.level, HX_A, 28);
-      if (a1) { y += 58; svg.append(s('text', { x: pad, y, fill: CK.title, 'font-family': FONT, 'font-size': 44, 'font-weight': '800' }, wrapPx(a1.name, 44, 800, W - 2 * pad)[0])); y += 38; word(pad, y, a1.level, HX_A, 26); }
-      y += 60;
-    } else if (!doms.length) {
-      y += 60; svg.append(s('text', { x: pad, y, fill: CK.title, 'font-family': FONT, 'font-size': 52, 'font-weight': '800' }, T.x10NoPatternH));
-      y += 70;
-    }
-    if (doms.length) {
-      kicker(y, doms.length > 1 ? T.x10DomH : T.x10DomH1);
-      for (const x of doms) {
-        y += 52; svg.append(s('text', { x: pad, y, fill: CK.title, 'font-family': FONT, 'font-size': 38, 'font-weight': '700' }, wrapPx(x.name, 38, 700, W - 2 * pad)[0]));
-        y += 34; word(pad, y, x.level, HX_D, 24);
-      }
-    }
+    const gap = 24, TH = 196;
+    const row = (y, list, k, head) => {
+      const c = ACC[k];
+      svg.append(s('rect', { x: pad, y: y - 19, width: 6, height: 22, rx: 3, fill: c }));
+      svg.append(s('text', { x: pad + 18, y, fill: muted, 'font-family': FONT, 'font-size': 22, 'font-weight': '700', 'letter-spacing': '1.6' }, head.toUpperCase()));
+      const top = y + 22, tw = list.length > 1 ? (W - 2 * pad - gap) / 2 : W - 2 * pad;
+      list.forEach((x, i) => {
+        const tx = pad + i * (tw + gap);
+        svg.append(s('rect', { x: tx, y: top, width: tw, height: TH, rx: 20, fill: c, 'fill-opacity': i === 0 ? (light ? '.10' : '.14') : '0', stroke: c, 'stroke-opacity': i === 0 ? '.9' : '.35', 'stroke-width': i === 0 ? '2' : '1.5' }));
+        const lines = wrapPx(x.name, 40, 800, tw - 56).slice(0, 2);
+        lines.forEach((ln, j) => svg.append(s('text', { x: tx + 28, y: top + 66 + j * 48, fill: CK.title, 'font-family': FONT, 'font-size': 40, 'font-weight': '800' }, ln)));
+        svg.append(s('text', { x: tx + 28, y: top + TH - 30, fill: muted, 'font-family': FONT, 'font-size': 22, 'font-weight': '600' }, x10Word(x.level)));
+        for (let p = 0; p < 5; p++) svg.append(s('circle', { cx: tx + tw - 36 - (4 - p) * 22, cy: top + TH - 38, r: 6, fill: c, 'fill-opacity': p < x.level ? '1' : '.18' }));
+      });
+      return top + TH;
+    };
+    let y = 262;
+    if (archs.length) y = row(y, archs, 'a', archs.length > 1 ? T.x10ArchH : T.x10ArchH1) + 74;
+    if (doms.length) y = row(y, doms, 'd', doms.length > 1 ? T.x10DomH : T.x10DomH1) + 74;
+    if (!archs.length && !doms.length) svg.append(s('text', { x: pad, y: 360, fill: CK.title, 'font-family': FONT, 'font-size': 52, 'font-weight': '800' }, T.x10NoPatternH));
     // the person's own helix along the bottom, the same one that grew during the test (no labels)
     if (d.helix) {
       const hg = x10HelixG(defs, d.helix, { W: W - 2 * pad + 40, H: 120, still: true, uid: 'x10c', idle: theme === 'light' ? 'rgba(100,116,139,.3)' : 'rgba(148,163,184,.28)' });
-      hg.setAttribute('transform', `translate(${pad - 20} ${H - 280})`);
+      hg.setAttribute('transform', `translate(${pad - 20} ${H - 252})`);
       svg.append(hg);
     }
-    svg.append(s('text', { x: pad, y: H - 70, fill: CK.date, 'font-family': FONT, 'font-size': 22 }, T.x10CardFoot));
+    svg.append(s('text', { x: pad, y: H - 64, fill: muted, 'font-family': FONT, 'font-size': 22 }, T.x10CardFoot));
     return svg;
   }
 
