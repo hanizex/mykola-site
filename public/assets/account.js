@@ -718,7 +718,7 @@
       : x.more > 0 ? el('span', { class: 'acc-x10-new is-more' }, uk ? 'більше підтверджень' : 'more support') : '');
     const tile = (x, k, i) => el('article', { class: `acc-x10-tile is-${k}${i === 0 ? ' is-lead' : ''}` },
       el('h4', {}, x.name?.[L] || x.name?.en || x.id, ' ', badge(x)),
-      el('p', { class: 'note' }, fmt(uk ? (x.decisions === 1 ? 'На користь: {n} рішення' : 'На користь: {n} рішень') : (x.decisions === 1 ? '{n} decision in favour' : '{n} decisions in favour'), { n: x.decisions })));
+      el('p', { class: 'note' }, fmt(uk ? ((x.decisions % 10 >= 1 && x.decisions % 10 <= 4 && (x.decisions % 100 < 11 || x.decisions % 100 > 14)) ? 'На користь: {n} рішення' : 'На користь: {n} рішень') : (x.decisions === 1 ? '{n} decision in favour' : '{n} decisions in favour'), { n: x.decisions })));
     const block = (head, list, k) => (list.length ? el('div', { class: 'acc-x10-block' }, el('h3', {}, head), el('div', { class: 'acc-x10-row' }, ...list.map((x, i) => tile(x, k, i)))) : '');
     return el('section', { class: 'panel acc-x10' },
       el('p', { class: 'eyebrow' }, uk ? 'ЕКСПРЕС · УПРАВЛІНСЬКІ СХИЛЬНОСТІ' : 'EXPRESS · MANAGEMENT PREFERENCES'),
@@ -726,8 +726,8 @@
       el('p', { class: 'note' }, uk ? 'За всіма вашими спробами Експрес: архетипи й сфери, на користь яких ви найчастіше ухвалювали рішення.' : 'Across all your Express attempts: the archetypes and domains your decisions favour most often.'),
       block(uk ? 'Архетипи' : 'Archetypes', e.archetypes, 'a'),
       block(uk ? 'Сфери управління' : 'Management domains', e.domains, 'd'),
+      !PUB && onlyExpress ? el('p', { class: 'note acc-x10-next' }, uk ? 'Щоб підтвердити конкретні компетенції й управлінські стилі, пройдіть Оптимальний, Стандарт або Глибокий аналіз.' : 'To confirm specific competencies and management styles, take Optimal, Standard or Deep.') : '',
       PUB ? '' : el('p', { class: 'cta-row' },
-        onlyExpress ? el('span', { class: 'note' }, uk ? 'Щоб підтвердити конкретні компетенції й управлінські стилі, пройдіть Оптимальний, Стандарт або Глибокий аналіз. ' : 'To confirm specific competencies and management styles, take Optimal, Standard or Deep. ') : '',
         el('a', { class: onlyExpress ? 'btn' : 'btn ghost', href: `${PRE}/challenge/express/` }, onlyExpress ? (uk ? 'Обрати наступне оцінювання' : 'Choose the next assessment') : (uk ? 'Пройти Експрес ще раз' : 'Take Express again'))));
   }
 

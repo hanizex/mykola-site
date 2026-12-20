@@ -1127,3 +1127,4 @@ main.wrap .mx-atts li { max-width: none; }
 .acc-x10-tile .note { margin: 0; }
 .acc-x10-new { font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #10b981; color: #04130d; }
 .acc-x10-new.is-more { background: transparent; color: #10b981; border: 1px solid #10b981; }
+.acc-x10-next { margin: 18px 0 0; }
