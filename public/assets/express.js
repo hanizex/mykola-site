@@ -585,7 +585,7 @@
       h('h2', {}, T.x10ReportH),
       say(T.x10ReportLead),
       partial ? h('p', { class: 'note x10-partial' }, fmt(T.x10Answered, { a: d.answered, t: d.total }), '. ', T.x10Partial) : '',
-      h('section', { class: 'x10-card-wrap', 'aria-label': T.x10CardH }, cardBox, share),
+      h('section', { class: 'x10-card-wrap', 'aria-label': T.x10CardH }, cardBox, T.x10Basis ? h('p', { class: 'note x10-basis' }, T.x10Basis) : '', share),   // Anty entry 96: what the levels rest on
       x10Layer(d.archetypes.length > 1 ? T.x10ArchH : T.x10ArchH1, d.archetypes),
       x10Layer(d.domains.length > 1 ? T.x10DomH : T.x10DomH1, d.domains),
       d.choices && d.choices.length ? h('section', { class: 'x10-layer' }, h('h3', {}, T.x10NoPatternH), say(T.x10NoPattern),
