@@ -706,7 +706,7 @@
     const light = theme === 'light';
     const ACC = { a: light ? '#2563EB' : '#5B9BF8', d: light ? '#D97706' : '#F59E0B' };
     const muted = CK.date;
-    svg.append(s('text', { x: pad, y: G.brandY, fill: CK.title, 'font-family': FONT, 'font-size': wide ? 22 : 26, 'font-weight': '800', 'letter-spacing': '1.8' }, `${T.cardBrand || 'MANAGERIAL DNA'} · EXPRESS`));
+    svg.append(s('text', { x: pad, y: G.brandY, fill: CK.title, 'font-family': FONT, 'font-size': wide ? 22 : 26, 'font-weight': '800', 'letter-spacing': '1.8' }, `${T.cardBrand || 'MANAGERIAL DNA'} · ${T.x10Edition || 'EXPRESS'}`));
     if (o.name) svg.append(s('text', { x: pad, y: G.subY + 4, fill: CK.title, 'font-family': FONT, 'font-size': wide ? 28 : 34, 'font-weight': '700' }, wrapPx(o.name, wide ? 28 : 34, 700, W - 2 * pad - 2 * G.seal.r - 60)[0]));
     else svg.append(s('text', { x: pad, y: G.subY, fill: muted, 'font-family': FONT, 'font-size': wide ? 18 : 22, 'font-weight': '600', 'letter-spacing': '1.4' }, T.x10CardLabel));
     const archs = d.archetypes.slice(0, 2), doms = d.domains.slice(0, 2);
@@ -723,7 +723,7 @@
         svg.append(s('rect', { x: tx, y: top, width: tw, height: TH, rx: wide ? 16 : 20, fill: c, 'fill-opacity': i === 0 ? (light ? '.10' : '.14') : '0', stroke: c, 'stroke-opacity': i === 0 ? '.9' : '.35', 'stroke-width': i === 0 ? '2' : '1.5', ...(live && i === 0 ? { class: 'x10-tile-lead' } : {}) }));
         // the largest size at which the whole name fits (two lines at the first size, then up to G.lines)
         let fs = G.fs[0], lines = wrapPx(x.name, fs, 800, tw - 2 * ip);
-        for (const f of G.fs.slice(1)) { if (lines.length <= (fs === G.fs[0] ? 2 : G.lines)) break; fs = f; lines = wrapPx(x.name, fs, 800, tw - 2 * ip); }
+        for (const f of G.fs.slice(1)) { if (lines.length <= (fs === G.fs[0] ? (wide ? 1 : 2) : G.lines)) break; fs = f; lines = wrapPx(x.name, fs, 800, tw - 2 * ip); }
         lines.slice(0, Math.max(2, G.lines)).forEach((ln, j) => svg.append(s('text', { x: tx + ip, y: top + (wide ? 14 : 22) + fs * 1.1 + j * fs * 1.18, fill: CK.title, 'font-family': FONT, 'font-size': fs, 'font-weight': '800' }, ln)));
         svg.append(s('text', { x: tx + ip, y: top + TH - (wide ? 18 : 30), fill: muted, 'font-family': FONT, 'font-size': G.word, 'font-weight': '600' }, x10Word(x.level)));
         // owner, 20 Dec 2026: only the lit dots, one per level, no empty places, so nothing hints at a maximum; on screen
@@ -2462,7 +2462,8 @@
       svg.append(s('path', { d, fill: 'none', stroke: gold, 'stroke-width': (r * 0.045).toFixed(1), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
     }
     const ar = r - 14, q = Math.SQRT1_2 * ar, arc = s('path', { id: 'mxseal', d: `M ${cx - q} ${cy + q} A ${ar} ${ar} 0 1 1 ${cx + q} ${cy + q}`, fill: 'none' }); defs.append(arc);   // text on 270 degrees over the top
-    const t = s('text', { fill: gold, 'font-family': FONT, 'font-size': '11', 'font-weight': '700', 'letter-spacing': '1.5' });
+    const k = Math.min(1, r / 74);   // a smaller seal (the wide Express card) keeps the whole ring text
+    const t = s('text', { fill: gold, 'font-family': FONT, 'font-size': (11 * k).toFixed(1), 'font-weight': '700', 'letter-spacing': (1.5 * k).toFixed(2) });
     const tp = s('textPath', { href: '#mxseal', startOffset: '50%', 'text-anchor': 'middle' }, T.cardSeal || 'MANAGERIAL DNA · 2026'); t.append(tp); svg.append(t);
   }
   // M6.3 (owner): the gold award design on both formats, and 1-4 traits. Square: 1-3 stacked rows, 4 in a 2x2 grid.
