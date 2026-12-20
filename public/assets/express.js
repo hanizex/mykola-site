@@ -377,7 +377,9 @@
     return false;
   }
   async function x10Attempt(id, st) {
-    X10.id = id; X10.revision = st.revision; X10.prog = st.progress;
+    X10.id = id; X10.revision = st.revision; X10.prog = st.progress; X10.cur = null;
+    // reopened to answer skipped questions: every question already has an answer or a skip
+    X10.more = st.status === 'active' && st.progress.skipped > 0 && st.progress.states.every((x) => x === 'answered' || x === 'skipped');
     title.textContent = T.x10Title || T.expressTitle;
     if (st.status === 'finished') { location.hash = '#r=' + id; return; }
     return x10Next(st.current ? null : undefined, st.current);
@@ -385,7 +387,7 @@
   async function x10Next(seq, given) {
     let cur = given;
     if (!cur) {
-      const r = await apiTry('POST', `/attempts/${X10.id}/next`, Number.isInteger(seq) ? { seq } : {});
+      const r = await apiTry('POST', `/attempts/${X10.id}/next`, Number.isInteger(seq) ? { seq } : X10.more ? { skipped: true, after: X10.cur ? X10.cur.seq : 0 } : {});
       if (r.status !== 200) return show(say(T.error, 'note mx-err'));
       X10.prog = r.data.progress || X10.prog;
       if (r.data.done) return x10Finish();
@@ -409,8 +411,8 @@
       X10.revision = r.data.revision; X10.prog = r.data.progress;
       window.__send && window.__send(choice ? 'challenge_answer' : 'challenge_skip', { e: `a=${X10.id} n=${n}/10${note.value.trim() ? ' written' : ''}` });
       // after a change of an earlier answer, go on with the first open question; all ten done: finish
-      if (r.data.done) return x10Finish();
-      return x10Next();
+      if (r.data.done && !X10.more) return x10Finish();
+      return x10Next();   // in "answer more", the next skipped one; none left: the server says done and the result is updated
     };
     const opts = h('div', { class: 'x10-opts', role: 'group', 'aria-label': q.prompt }, ...q.options.map((o) =>
       h('button', { type: 'button', class: 'x10-opt' + (q.choice === o.id ? ' is-on' : ''), 'aria-pressed': q.choice === o.id ? 'true' : 'false', onclick: () => send(o.id) }, o.label)));
@@ -461,7 +463,7 @@
     const again = h('button', { type: 'button', class: 'btn' + (partial ? ' ghost' : ''), onclick: async (e) => { e.target.disabled = true; await x10Start((await api('GET', '/me')).data); } }, T.x10Again);
     const more = partial ? h('button', { type: 'button', class: 'btn', onclick: async () => {
       const r = await api('POST', `/attempts/${id}/reopen`, {});
-      if (r.status === 200) { location.hash = '#a=' + id; route(); }
+      if (r.status === 200) location.hash = '#a=' + id;   // hashchange opens the first skipped question
     } }, T.x10AnswerMore) : '';
     const celeb = CELEBRATE === id; CELEBRATE = null;
     show(
