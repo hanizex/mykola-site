@@ -560,11 +560,10 @@
     location.hash = '#r=' + X10.id;
   }
 
-  const x10Word = (lv) => (T.x10Levels || [])[Math.max(1, Math.min(5, lv)) - 1] || '';
   function x10Layer(hd, list) {
     if (!list.length) return '';
     return h('section', { class: 'x10-layer' }, h('h3', {}, hd), ...list.map((x) => h('article', { class: 'x10-item' },
-      h('h4', {}, x.name, ' ', h('span', { class: 'x10-lvl is-l' + x.level }, x10Word(x.level))),
+      h('h4', {}, x.name),   // owner, 20 Dec 2026: no level words, praise or nothing
       h('details', {}, h('summary', {}, T.x10Why), h('ul', { class: 'x10-ex' }, ...x.examples.map((e) => h('li', {}, h('span', { class: 'x10-exq' }, e.prompt), ' ', h('strong', {}, '→ ' + e.choice))))))));
   }
   async function x10Report(id, d) {
@@ -585,7 +584,7 @@
       h('h2', {}, T.x10ReportH),
       say(T.x10ReportLead),
       partial ? h('p', { class: 'note x10-partial' }, fmt(T.x10Answered, { a: d.answered, t: d.total }), '. ', T.x10Partial) : '',
-      h('section', { class: 'x10-card-wrap', 'aria-label': T.x10CardH }, cardBox, T.x10Basis ? h('p', { class: 'note x10-basis' }, T.x10Basis) : '', share),   // Anty entry 96: what the levels rest on
+      h('section', { class: 'x10-card-wrap', 'aria-label': T.x10CardH }, cardBox, share),   // Anty entry 96: what the levels rest on
       x10Layer(d.archetypes.length > 1 ? T.x10ArchH : T.x10ArchH1, d.archetypes),
       x10Layer(d.domains.length > 1 ? T.x10DomH : T.x10DomH1, d.domains),
       d.choices && d.choices.length ? h('section', { class: 'x10-layer' }, h('h3', {}, T.x10NoPatternH), say(T.x10NoPattern),
@@ -723,9 +722,9 @@
         svg.append(s('rect', { x: tx, y: top, width: tw, height: TH, rx: wide ? 16 : 20, fill: c, 'fill-opacity': i === 0 ? (light ? '.10' : '.14') : '0', stroke: c, 'stroke-opacity': i === 0 ? '.9' : '.35', 'stroke-width': i === 0 ? '2' : '1.5', ...(live && i === 0 ? { class: 'x10-tile-lead' } : {}) }));
         // the largest size at which the whole name fits (two lines at the first size, then up to G.lines)
         let fs = G.fs[0], lines = wrapPx(x.name, fs, 800, tw - 2 * ip);
-        for (const f of G.fs.slice(1)) { if (lines.length <= (fs === G.fs[0] ? (wide ? 1 : 2) : G.lines)) break; fs = f; lines = wrapPx(x.name, fs, 800, tw - 2 * ip); }
+        for (const f of G.fs.slice(1)) { if (lines.length <= (fs === G.fs[0] ? 2 : G.lines)) break; fs = f; lines = wrapPx(x.name, fs, 800, tw - 2 * ip); }
         lines.slice(0, Math.max(2, G.lines)).forEach((ln, j) => svg.append(s('text', { x: tx + ip, y: top + (wide ? 14 : 22) + fs * 1.1 + j * fs * 1.18, fill: CK.title, 'font-family': FONT, 'font-size': fs, 'font-weight': '800' }, ln)));
-        svg.append(s('text', { x: tx + ip, y: top + TH - (wide ? 18 : 30), fill: muted, 'font-family': FONT, 'font-size': G.word, 'font-weight': '600' }, x10Word(x.level)));
+        // owner, 20 Dec 2026: no level word under the name (praise or nothing); the lit dots stay
         // owner, 20 Dec 2026: only the lit dots, one per level, no empty places, so nothing hints at a maximum; on screen
         // they light up one after another
         const pr = wide ? 5 : 6, ps = wide ? 18 : 22;

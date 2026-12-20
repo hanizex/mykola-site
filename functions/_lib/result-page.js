@@ -74,7 +74,8 @@ ${P.bullets.map((b) => `          <li>${esc(b)}</li>`).join('\n')}
     const uk = lang === 'uk';
     const items = d.items.map((i) => ({
       title: (uk && i.title_uk) || i.title,
-      level: (uk && i.level_uk) || LEVELS[lang][i.level_key] || i.level,   // Express 10 carries its own level words
+      // Express 10 (owner, 20 Dec 2026): no level words at all, praise or nothing; older snapshots carry words, ignored here
+      level: d.mode === 'express10' ? '' : ((uk && i.level_uk) || LEVELS[lang][i.level_key] || i.level),
       // M5.5: the praise line when the snapshot has one (public-v3), otherwise the domain as before
       sub: uk ? (i.praise_uk || DOMAINS_UK[i.domain_id] || i.sub_uk || i.sub) : (i.praise || i.sub),
     }));
@@ -90,13 +91,13 @@ ${P.bullets.map((b) => `          <li>${esc(b)}</li>`).join('\n')}
       : isCu
         ? P.customContext(d.context?.strong_count ?? 0, d.context?.competencies_explored ?? items.length, date)
         : P.context(d.context.questions, d.context.domains_sampled, d.context.domains_total, date);
-    const summary = items.map((i) => `${i.title} (${i.level}, ${i.sub})`).join('; ');
+    const summary = items.map((i) => `${i.title} (${[i.level, i.sub].filter(Boolean).join(', ')})`).join('; ');
     // with the card image the card is the summary (its alt text carries it); without it, the list
     const left = d.images && d.images.wide
       ? `      <img class="r-card" src="/r/${esc(d.code)}/wide.jpg" width="1200" height="630" alt="${esc(P.alt(d.display_name, summary, context))}">`
       : `      <div>
         <ul class="r-items">
-${items.map((i) => `          <li><strong>${esc(i.title)}</strong><br><span class="tool-tag">${esc(i.level)}</span> <span class="note">${esc(i.sub)}</span></li>`).join('\n')}
+${items.map((i) => `          <li><strong>${esc(i.title)}</strong><br>${i.level ? `<span class="tool-tag">${esc(i.level)}</span> ` : ''}<span class="note">${esc(i.sub)}</span></li>`).join('\n')}
         </ul>
         <p class="note">${esc(context)}</p>
       </div>`;
