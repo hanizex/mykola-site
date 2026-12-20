@@ -602,6 +602,10 @@
         for (const f of [34, 30]) { if (lines.length <= (fs === 40 ? 2 : 3)) break; fs = f; lines = wrapPx(x.name, fs, 800, tw - 56); }
         lines.slice(0, 3).forEach((ln, j) => svg.append(s('text', { x: tx + 28, y: top + 22 + fs * 1.1 + j * fs * 1.18, fill: CK.title, 'font-family': FONT, 'font-size': fs, 'font-weight': '800' }, ln)));
         svg.append(s('text', { x: tx + 28, y: top + TH - 30, fill: muted, 'font-family': FONT, 'font-size': 22, 'font-weight': '600' }, x10Word(x.level)));
+        // owner, 20 Dec 2026: only the lit dots, one per level, no empty places, so nothing hints at a maximum; on screen
+        // they light up one after another
+        for (let p = 0; p < x.level; p++) svg.append(s('circle', { cx: tx + tw - 36 - p * 22, cy: top + TH - 38, r: 6, fill: c,
+          ...(live ? { class: 'x10-pip', style: `animation-delay:${(0.5 + rowN * 0.5 + i * 0.25 + (x.level - 1 - p) * 0.15).toFixed(2)}s` } : {}) }));
       });
       rowN++;
       return top + TH;
