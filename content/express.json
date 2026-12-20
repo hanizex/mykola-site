@@ -1,7 +1,7 @@
 {
   "en": {
     "pageTitle": "Managerial DNA (Express)",
-    "pageDesc": "Discover your Managerial DNA: real-life decision scenarios across 18 management domains. Free, at your own pace.",
+    "pageDesc": "Discover your Managerial DNA: real-life decision scenarios across 18 management domains. At your own pace.",
     "loading": "Loading…",
     "noscript": "This tool needs JavaScript.",
     "unavailable": "Express is not available right now. Please try again a little later.",
@@ -187,12 +187,12 @@
     "teaser": [
       [
         "Express (10 questions)",
-        "Free · no sign-in",
+        "No account needed",
         "10 management situations, about 10 minutes. Shows your closest archetypes and management domains. A text report and a card you can share."
       ],
       [
         "Optimal (24 questions)",
-        "Free · no sign-in",
+        "Sign-in needed",
         "A broader scan across all 18 management domains, about 30 minutes. A result card you can share."
       ],
       [
@@ -618,7 +618,7 @@
       "msNote": "Neutral preferences, not scores: neither side is better than the other.",
       "tableH": "Technical data table"
     },
-    "fmtFree": "Available · free",
+    "fmtFree": "No account needed",
     "fmtOn": "Available",
     "fmtSignIn": "Sign-in needed",
     "fmtOff": "Not available",
@@ -675,7 +675,7 @@
   },
   "uk": {
     "pageTitle": "Менеджерська ДНК (Експрес)",
-    "pageDesc": "Відкрийте свою Менеджерську ДНК: життєві сценарії рішень у 18 доменах менеджменту. Безкоштовно, у вашому темпі.",
+    "pageDesc": "Відкрийте свою Менеджерську ДНК: життєві сценарії рішень у 18 доменах менеджменту. У вашому темпі.",
     "loading": "Завантаження…",
     "noscript": "Для цього інструмента потрібен JavaScript.",
     "unavailable": "Експрес зараз недоступний. Спробуйте трохи пізніше.",
@@ -862,12 +862,12 @@
     "teaser": [
       [
         "Експрес (10 запитань)",
-        "Безкоштовно · без входу",
+        "Без акаунту",
         "10 управлінських ситуацій, близько 10 хвилин. Покаже ваші найближчі архетипи та сфери управління. Текстовий звіт і картка, якою можна поділитися."
       ],
       [
         "Оптимальний (24 запитання)",
-        "Безкоштовно · без входу",
+        "Потрібен вхід",
         "Ширший зріз у всіх 18 сферах управління, близько 30 хвилин. Картка результату, якою можна поділитися."
       ],
       [
@@ -1292,7 +1292,7 @@
       "msNote": "Нейтральні вподобання, не оцінки: жоден бік не кращий за інший.",
       "tableH": "Таблиця технічних даних"
     },
-    "fmtFree": "Доступно · безкоштовно",
+    "fmtFree": "Без акаунту",
     "fmtOn": "Доступно",
     "fmtSignIn": "Потрібен вхід",
     "fmtOff": "Недоступно",

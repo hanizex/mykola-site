@@ -275,6 +275,7 @@
     formats(me.data);
     // #go=<mode> (owner, 17 Dec 2026): back from Google after "Sign in and start" on a format card; Standard and Deep
     // open question 1 at once, Custom opens its settings
+    if (location.hash === '#go=optimal') location.hash = '#start-optimal';
     const goM = location.hash.match(/^#go=(standard|deep|custom)$/);
     if (goM) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -339,7 +340,9 @@
       if (me && mode === 'express') {
         if (me.authenticated || me.open) { state = 'free'; btn = h('a', { class: 'btn', href: '#start' }, T.fmtStart); }
       } else if (me && mode === 'optimal') {
-        if (me.authenticated || me.open) { state = 'free'; btn = h('a', { class: 'btn', href: '#start-optimal' }, T.fmtStart); }
+        // owner, 20 Dec 2026: only Express is open without an account; Optimal measures competencies, so it needs one
+        if (LINKED.length && (me.authenticated || me.open)) { state = 'on'; btn = h('a', { class: 'btn', href: '#start-optimal' }, T.fmtStart); }
+        else if (signHref(mode)) { state = 'signin'; btn = h('a', { class: 'btn', href: signHref(mode), 'data-si': 'express_card' }, T.fmtSignInStart); }
       } else if (me && (mode === 'standard' || mode === 'deep')) {
         const p = plans.find((x) => x.mode === mode);
         if (p && !p.sign_in && me.authenticated) {
@@ -599,8 +602,6 @@
         for (const f of [34, 30]) { if (lines.length <= (fs === 40 ? 2 : 3)) break; fs = f; lines = wrapPx(x.name, fs, 800, tw - 56); }
         lines.slice(0, 3).forEach((ln, j) => svg.append(s('text', { x: tx + 28, y: top + 22 + fs * 1.1 + j * fs * 1.18, fill: CK.title, 'font-family': FONT, 'font-size': fs, 'font-weight': '800' }, ln)));
         svg.append(s('text', { x: tx + 28, y: top + TH - 30, fill: muted, 'font-family': FONT, 'font-size': 22, 'font-weight': '600' }, x10Word(x.level)));
-        for (let p = 0; p < 5; p++) svg.append(s('circle', { cx: tx + tw - 36 - (4 - p) * 22, cy: top + TH - 38, r: 6, fill: c, 'fill-opacity': p < x.level ? '1' : '.18',
-          ...(live && p < x.level ? { class: 'x10-pip', style: `animation-delay:${(0.5 + rowN * 0.5 + i * 0.25 + p * 0.12).toFixed(2)}s` } : {}) }));
       });
       rowN++;
       return top + TH;
