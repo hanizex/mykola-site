@@ -419,7 +419,7 @@
     const best = { d: top('d'), a: top('a') };
     const half = (k, i, x, y0, y1) => {
       const v = hx[k][i], pal = k === 'd' ? HX_D : HX_A, on = i < reached;
-      const hg = s('g', { class: 'x10-hx-h' });
+      const hg = s('g', { class: 'x10-hx-h', 'data-k': k + i });
       if (v === null) { hg.append(s('line', { x1: x, y1: y0, x2: x, y2: y1, stroke: idle, 'stroke-width': String(H * 0.03), 'stroke-dasharray': '2 4', 'stroke-linecap': 'round' })); return hg; }
       const c = v > 0 ? pal[v] : on ? pal[0] : idle;
       const w = H * (0.045 + 0.012 * v), r = H * (0.035 + 0.012 * v);
@@ -439,6 +439,30 @@
     }
     return g;
   }
+  async function x10Fly(from, back, up, down) {
+    const hxEl = root.querySelector('.x10-helix');
+    if (!hxEl || !from || (!up.size && !down.size) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const node = (k) => { const n = hxEl.querySelector(`[data-k="${k}"] .x10-hx-node`); if (!n) return null; const b = n.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+    const inside = (el) => { const b = el.getBoundingClientRect(); return [b.left + b.width * (0.15 + Math.random() * 0.7), b.top + b.height * (0.25 + Math.random() * 0.5)]; };
+    const jobs = [];
+    const fly = (a, b, k, delay) => {
+      const c = k[0] === 'd' ? HX_D[2] : HX_A[2];
+      const el = h('i', { class: 'x10-spark', style: `--c:${c}` });
+      document.body.append(el);
+      const mx = (a[0] + b[0]) / 2 + (Math.random() - 0.5) * 120, my = Math.min(a[1], b[1]) - 30 - Math.random() * 70;
+      const an = el.animate([
+        { transform: `translate(${a[0]}px,${a[1]}px) scale(.3)`, opacity: 0 },
+        { transform: `translate(${mx}px,${my}px) scale(1.2)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(${b[0]}px,${b[1]}px) scale(.5)`, opacity: 0.9 }],
+      { duration: 700 + Math.random() * 200, delay, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'both' });
+      jobs.push(an.finished.catch(() => {}).then(() => el.remove()));
+    };
+    let i = 0;
+    for (const k of down) { const p = node(k); if (p) for (let j = 0; j < 2; j++) fly(p, inside(back), k, i++ * 50); }
+    const t0 = down.size ? 250 : 0; i = 0;
+    for (const k of up) { const p = node(k); if (p) for (let j = 0; j < 3; j++) fly(inside(from), p, k, t0 + i++ * 45); }
+    await Promise.all(jobs);
+  }
   function x10Helix(p, seq) {
     const hx = X10.hx || { d: Array(18).fill(0), a: Array(18).fill(0) };
     const done = (p.states || []).filter((x) => x === 'answered' || x === 'skipped').length;
@@ -447,26 +471,33 @@
     const defs = s('defs', {}); svg.append(defs);
     svg.append(x10HelixG(defs, hx, { W, H, reached: Math.round(done * 1.8), front: Math.min(17, Math.floor((seq - 1) * 1.8)), flash: X10.flash, uid: 'x10q' }));
     X10.flash = null;
-    return svg;
+    const hd = document.querySelector('header.site');
+    const top = hd && getComputedStyle(hd).position === 'sticky' ? hd.offsetHeight : 0;
+    return h('div', { class: 'x10-helix-wrap', style: `top:${top}px` }, svg);
   }
   function x10Question(q) {
     const p = X10.prog || { total: 10, states: [] }, n = q.seq;
     const note = h('textarea', { class: 'x10-note', maxlength: '2000', rows: '3', placeholder: T.x10NotePh }, q.note || '');
     const noteBox = h('details', { class: 'x10-note-box', ...(q.note ? { open: '' } : {}) }, h('summary', {}, T.x10NoteToggle), note);
-    const send = async (choice) => {
+    const send = async (choice, btn) => {
       for (const b of root.querySelectorAll('button')) b.disabled = true;
       const r = await apiTry('POST', `/attempts/${X10.id}/answer`, { seq: n, revision: X10.revision, choice, note: note.value });
-      if (r.status === 409 && r.data && r.data.revision !== undefined) { X10.revision = r.data.revision; return send(choice); }
+      if (r.status === 409 && r.data && r.data.revision !== undefined) { X10.revision = r.data.revision; return send(choice, btn); }
       if (r.status !== 200) { for (const b of root.querySelectorAll('button')) b.disabled = false; return root.prepend(say(T.error, 'note mx-err')); }
       X10.revision = r.data.revision; X10.prog = r.data.progress;
-      if (r.data.helix) { X10.flash = x10Rise(X10.hx, r.data.helix); X10.hx = r.data.helix; }
+      if (r.data.helix) {
+        const up = x10Rise(X10.hx, r.data.helix), down = x10Rise(r.data.helix, X10.hx);
+        // sparks fly from the chosen answer to the genes it strengthens; after a change, the old answer's sparks come back
+        await x10Fly(btn, root.querySelector('.x10-opt.is-on') || btn, up, down);
+        X10.flash = up; X10.hx = r.data.helix;
+      }
       window.__send && window.__send(choice ? 'challenge_answer' : 'challenge_skip', { e: `a=${X10.id} n=${n}/10${note.value.trim() ? ' written' : ''}` });
       // after a change of an earlier answer, go on with the first open question; all ten done: finish
       if (r.data.done && !X10.more) return x10Finish();
       return x10Next();   // in "answer more", the next skipped one; none left: the server says done and the result is updated
     };
     const opts = h('div', { class: 'x10-opts', role: 'group', 'aria-label': q.prompt }, ...q.options.map((o) =>
-      h('button', { type: 'button', class: 'x10-opt' + (q.choice === o.id ? ' is-on' : ''), 'aria-pressed': q.choice === o.id ? 'true' : 'false', onclick: () => send(o.id) }, o.label)));
+      h('button', { type: 'button', class: 'x10-opt' + (q.choice === o.id ? ' is-on' : ''), 'aria-pressed': q.choice === o.id ? 'true' : 'false', onclick: (e) => send(o.id, e.currentTarget) }, o.label)));
     const prevSeq = (() => { for (let i = n - 1; i >= 1; i--) if (p.states[i - 1] && p.states[i - 1] !== 'new') return i; return null; })();
     const answered = p.answered || 0;
     window.__send && window.__send('challenge_question', { e: `a=${X10.id} n=${n - 1}/10 q=${n}` });
@@ -477,7 +508,7 @@
       opts, noteBox,
       h('p', { class: 'x10-nav' },
         prevSeq ? h('button', { type: 'button', class: 'btn ghost', onclick: () => x10Next(prevSeq) }, '← ' + T.x10Back) : '',
-        h('button', { type: 'button', class: 'btn ghost', onclick: () => send(null) }, T.x10Skip)),
+        h('button', { type: 'button', class: 'btn ghost', onclick: (e) => send(null, e.currentTarget) }, T.x10Skip)),
       answered >= 1 ? h('p', { class: 'note' }, h('a', { href: '#', onclick: (e) => { e.preventDefault(); x10Finish(); } }, T.x10FinishNow)) : '',
       answered >= 3 ? saveBox('progress') : '');
   }
@@ -500,12 +531,12 @@
   }
   async function x10Report(id, d) {
     title.textContent = T.x10Title || T.expressTitle;
-    let theme = document.documentElement.classList.contains('light') ? 'light' : 'dark';
+    // the card follows the site theme (the one switch in the header); on screen it moves, the PNG is the still frame
     const cardBox = h('div', { class: 'x10-card' });
-    const draw = () => { cardBox.replaceChildren(x10CardSvg(d, theme)); };
-    draw();
-    const themeBtn = (t, label) => h('button', { type: 'button', class: 'btn ghost', onclick: () => { theme = t; draw(); } }, label);
+    const draw = () => { cardBox.replaceChildren(x10CardSvg(d, siteTheme(), true)); };
+    draw(); onTheme(() => { if (cardBox.isConnected) draw(); });
     const png = h('button', { type: 'button', class: 'btn', onclick: async () => {
+      const theme = siteTheme();
       const blob = await pngOf(x10CardSvg(d, theme), 1080, 1080);
       saveBlob(blob, `managerial-dna-express-${theme}.png`);
       window.__send && window.__send('share_download_png', { e: `a=${id} express10 ${theme}` });
@@ -521,7 +552,7 @@
       h('h2', {}, T.x10ReportH),
       say(T.x10ReportLead),
       partial ? h('p', { class: 'note x10-partial' }, fmt(T.x10Answered, { a: d.answered, t: d.total }), '. ', T.x10Partial) : '',
-      h('section', { class: 'x10-card-wrap', 'aria-label': T.x10CardH }, cardBox, h('p', { class: 'mx-start' }, png, themeBtn('dark', T.x10Dark), themeBtn('light', T.x10Light))),
+      h('section', { class: 'x10-card-wrap', 'aria-label': T.x10CardH }, cardBox, h('p', { class: 'mx-start' }, png)),
       x10Layer(d.archetypes.length > 1 ? T.x10ArchH : T.x10ArchH1, d.archetypes),
       x10Layer(d.domains.length > 1 ? T.x10DomH : T.x10DomH1, d.domains),
       d.choices && d.choices.length ? h('section', { class: 'x10-layer' }, h('h3', {}, T.x10NoPatternH), say(T.x10NoPattern),
@@ -534,7 +565,7 @@
 
   // The Express card: square, the DNA seal top right (same as every card), the leading archetype as the hero, up to
   // three closest domains as bars with their share of possible choices, and how many decisions it rests on.
-  function x10CardSvg(d, theme) {
+  function x10CardSvg(d, theme, live) {
     CK = theme === 'light' ? CARD_LIGHT : CARD_DARK;
     const W = 1080, H = 1080, pad = 72;
     const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, width: String(W), height: String(H), role: 'img', 'aria-label': T.x10CardLabel });
@@ -562,27 +593,41 @@
       const top = y + 22, tw = list.length > 1 ? (W - 2 * pad - gap) / 2 : W - 2 * pad;
       list.forEach((x, i) => {
         const tx = pad + i * (tw + gap);
-        svg.append(s('rect', { x: tx, y: top, width: tw, height: TH, rx: 20, fill: c, 'fill-opacity': i === 0 ? (light ? '.10' : '.14') : '0', stroke: c, 'stroke-opacity': i === 0 ? '.9' : '.35', 'stroke-width': i === 0 ? '2' : '1.5' }));
+        svg.append(s('rect', { x: tx, y: top, width: tw, height: TH, rx: 20, fill: c, 'fill-opacity': i === 0 ? (light ? '.10' : '.14') : '0', stroke: c, 'stroke-opacity': i === 0 ? '.9' : '.35', 'stroke-width': i === 0 ? '2' : '1.5', ...(live && i === 0 ? { class: 'x10-tile-lead' } : {}) }));
         // the largest size at which the whole name fits: 40 px in two lines, else 34 px, else 30 px in three
         let fs = 40, lines = wrapPx(x.name, fs, 800, tw - 56);
         for (const f of [34, 30]) { if (lines.length <= (fs === 40 ? 2 : 3)) break; fs = f; lines = wrapPx(x.name, fs, 800, tw - 56); }
         lines.slice(0, 3).forEach((ln, j) => svg.append(s('text', { x: tx + 28, y: top + 22 + fs * 1.1 + j * fs * 1.18, fill: CK.title, 'font-family': FONT, 'font-size': fs, 'font-weight': '800' }, ln)));
         svg.append(s('text', { x: tx + 28, y: top + TH - 30, fill: muted, 'font-family': FONT, 'font-size': 22, 'font-weight': '600' }, x10Word(x.level)));
-        for (let p = 0; p < 5; p++) svg.append(s('circle', { cx: tx + tw - 36 - (4 - p) * 22, cy: top + TH - 38, r: 6, fill: c, 'fill-opacity': p < x.level ? '1' : '.18' }));
+        for (let p = 0; p < 5; p++) svg.append(s('circle', { cx: tx + tw - 36 - (4 - p) * 22, cy: top + TH - 38, r: 6, fill: c, 'fill-opacity': p < x.level ? '1' : '.18',
+          ...(live && p < x.level ? { class: 'x10-pip', style: `animation-delay:${(0.5 + rowN * 0.5 + i * 0.25 + p * 0.12).toFixed(2)}s` } : {}) }));
       });
+      rowN++;
       return top + TH;
     };
+    let rowN = 0;
     let y = 262;
     if (archs.length) y = row(y, archs, 'a', archs.length > 1 ? T.x10ArchH : T.x10ArchH1) + 70;
     if (doms.length) y = row(y, doms, 'd', doms.length > 1 ? T.x10DomH : T.x10DomH1) + 74;
     if (!archs.length && !doms.length) svg.append(s('text', { x: pad, y: 360, fill: CK.title, 'font-family': FONT, 'font-size': 52, 'font-weight': '800' }, T.x10NoPatternH));
     // the person's own helix along the bottom, the same one that grew during the test (no labels)
     if (d.helix) {
-      const hg = x10HelixG(defs, d.helix, { W: W - 2 * pad + 40, H: 120, still: true, uid: 'x10c', idle: theme === 'light' ? 'rgba(100,116,139,.3)' : 'rgba(148,163,184,.28)' });
+      const hg = x10HelixG(defs, d.helix, { W: W - 2 * pad + 40, H: 120, still: !live, uid: 'x10c', idle: theme === 'light' ? 'rgba(100,116,139,.3)' : 'rgba(148,163,184,.28)' });
       hg.setAttribute('transform', `translate(${pad - 20} ${H - 252})`);
       svg.append(hg);
     }
     svg.append(s('text', { x: pad, y: H - 64, fill: muted, 'font-family': FONT, 'font-size': 22 }, T.x10CardFoot));
+    if (live) {   // a slow light sweep across the card, on screen only
+      const cp = s('clipPath', { id: 'x10clip' }); cp.append(s('rect', { width: W, height: H, rx: 0 })); defs.append(cp);
+      const lg = s('linearGradient', { id: 'x10sh', x1: '0', y1: '0', x2: '1', y2: '0' });
+      lg.append(s('stop', { offset: '0', 'stop-color': '#fff', 'stop-opacity': '0' }), s('stop', { offset: '.5', 'stop-color': '#fff', 'stop-opacity': light ? '.35' : '.07' }), s('stop', { offset: '1', 'stop-color': '#fff', 'stop-opacity': '0' }));
+      defs.append(lg);
+      const sg = s('g', { 'clip-path': 'url(#x10clip)' });
+      const rg = s('g', { transform: 'rotate(18)' });
+      rg.append(s('rect', { class: 'x10-sheen', x: -360, y: -300, width: 260, height: H + 600, fill: 'url(#x10sh)' }));
+      sg.append(rg);
+      svg.append(sg);
+    }
     return svg;
   }
 
