@@ -442,28 +442,63 @@
     }
     return g;
   }
+  // Sparks (owner, 20 Dec 2026). A new answer: they fly from the chosen answer to the genes it strengthens. A changed
+  // answer: the sparks of the genes that lose support travel along their strand of the helix to the genes that gain it
+  // (domain to domain, archetype to archetype); new genes with no partner get sparks from the answer, a gene with no
+  // partner lets its sparks fade where it stands.
   async function x10Fly(from, back, up, down) {
     const hxEl = root.querySelector('.x10-helix');
     if (!hxEl || !from || (!up.size && !down.size) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const W = 720, H = 120, pad = W * 0.03, step = (W - 2 * pad) / 17, cy = H / 2, amp = H * 0.34;
+    const R = hxEl.getBoundingClientRect(), sc = Math.min(R.width / W, R.height / H);
+    const ox = R.left + (R.width - W * sc) / 2, oy = R.top + (R.height - H * sc) / 2;
+    const scr = (x, y) => [ox + x * sc, oy + y * sc];
+    const gx = (k) => pad + Number(k.slice(1)) * step;
+    const strandY = (k, x) => cy + (k[0] === 'd' ? 1 : -1) * amp * Math.sin(((x - pad) / step + 0.5) * Math.PI / 3);
     const node = (k) => { const n = hxEl.querySelector(`[data-k="${k}"] .x10-hx-node`); if (!n) return null; const b = n.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
     const inside = (el) => { const b = el.getBoundingClientRect(); return [b.left + b.width * (0.15 + Math.random() * 0.7), b.top + b.height * (0.25 + Math.random() * 0.5)]; };
     const jobs = [];
-    const fly = (a, b, k, delay) => {
-      const c = k[0] === 'd' ? HX_D[2] : HX_A[2];
-      const el = h('i', { class: 'x10-spark', style: `--c:${c}` });
+    const spark = (k, frames, opts) => {
+      const el = h('i', { class: 'x10-spark', style: `--c:${k[0] === 'd' ? HX_D[2] : HX_A[2]}` });
       document.body.append(el);
-      const mx = (a[0] + b[0]) / 2 + (Math.random() - 0.5) * 120, my = Math.min(a[1], b[1]) - 30 - Math.random() * 70;
-      const an = el.animate([
-        { transform: `translate(${a[0]}px,${a[1]}px) scale(.3)`, opacity: 0 },
-        { transform: `translate(${mx}px,${my}px) scale(1.2)`, opacity: 1, offset: 0.45 },
-        { transform: `translate(${b[0]}px,${b[1]}px) scale(.5)`, opacity: 0.9 }],
-      { duration: 600 + Math.random() * 180, delay, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'both' });
+      const an = el.animate(frames, { fill: 'both', ...opts });
       jobs.push(an.finished.catch(() => {}).then(() => el.remove()));
     };
-    let i = 0;
-    for (const k of down) { const p = node(k); if (p) for (let j = 0; j < 2; j++) fly(p, inside(back), k, i++ * 50); }
-    const t0 = down.size ? 250 : 0; i = 0;
-    for (const k of up) { const p = node(k); if (p) for (let j = 0; j < 3; j++) fly(inside(from), p, k, t0 + i++ * 45); }
+    const arc = (a, b, k, delay) => {
+      const mx = (a[0] + b[0]) / 2 + (Math.random() - 0.5) * 120, my = Math.min(a[1], b[1]) - 30 - Math.random() * 70;
+      spark(k, [{ transform: `translate(${a[0]}px,${a[1]}px) scale(.3)`, opacity: 0 },
+        { transform: `translate(${mx}px,${my}px) scale(1.2)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(${b[0]}px,${b[1]}px) scale(.5)`, opacity: 0.9 }],
+      { duration: 600 + Math.random() * 180, delay, easing: 'cubic-bezier(.45,0,.25,1)' });
+    };
+    const along = (k0, k1, delay) => {   // follows the strand from one gene to another
+      const x0 = gx(k0), x1 = gx(k1), n = 24, fr = [];
+      for (let i = 0; i <= n; i++) {
+        const t = i / n, e = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t), x = x0 + (x1 - x0) * e;
+        const [px, py] = scr(x, strandY(k0, x));
+        fr.push({ transform: `translate(${px}px,${py}px) scale(${(0.7 + 0.5 * Math.sin(Math.PI * t)).toFixed(2)})`, opacity: i === 0 ? 0.4 : 1 });
+      }
+      spark(k0, fr, { duration: 550 + Math.abs(x1 - x0) * 1.1, delay, easing: 'linear' });
+    };
+    const fade = (p, k, delay) => spark(k, [{ transform: `translate(${p[0]}px,${p[1]}px) scale(1)`, opacity: 1 },
+      { transform: `translate(${p[0]}px,${p[1] - 26}px) scale(.2)`, opacity: 0 }], { duration: 650, delay, easing: 'ease-out' });
+    let d = 0;
+    for (const L of ['d', 'a']) {
+      const U = [...up].filter((k) => k[0] === L), D = [...down].filter((k) => k[0] === L);
+      if (D.length && U.length) {
+        // every losing gene sends its sparks to the nearest gaining one; every gaining one gets at least one stream
+        const got = new Set();
+        for (const k0 of D) {
+          const k1 = U.reduce((m, k) => (Math.abs(gx(k) - gx(k0)) < Math.abs(gx(m) - gx(k0)) ? k : m), U[0]);
+          got.add(k1); for (let j = 0; j < 3; j++) along(k0, k1, d++ * 60);
+        }
+        for (const k1 of U) if (!got.has(k1)) { const k0 = D[Math.floor(Math.random() * D.length)]; for (let j = 0; j < 3; j++) along(k0, k1, d++ * 60); }
+      } else if (U.length) {
+        for (const k of U) { const p = node(k); if (p) for (let j = 0; j < 3; j++) arc(inside(from), p, k, d++ * 45); }
+      } else {
+        for (const k of D) { const p = node(k); if (p) for (let j = 0; j < 2; j++) fade(p, k, d++ * 50); }
+      }
+    }
     await Promise.all(jobs);
   }
   function x10Helix(p, seq) {
