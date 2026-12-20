@@ -293,7 +293,20 @@
       history.replaceState(null, '', location.pathname + location.search);
       const ok = me.data.authenticated || (OPEN && (await newVisitor()).status === 200);
       if (ok) {
+        const me2 = me.data.authenticated ? me.data : (await api('GET', '/me')).data;   // a new visitor: its own plans
+        if (x10Plan(me2)) { if (await x10Start(me2)) return; else return; }
         const s = await api('POST', '/attempts', { locale: L, ...takeSrc() });
+        if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }
+        if (dailyLimit(s)) return;
+      }
+      return route();
+    }
+    // #start-optimal (owner, 20 Dec 2026): the former 24-question Express, now called Optimal
+    if (location.hash === '#start-optimal') {
+      history.replaceState(null, '', location.pathname + location.search);
+      const ok = me.data.authenticated || (OPEN && (await newVisitor()).status === 200);
+      if (ok) {
+        const s = await api('POST', '/attempts', { locale: L, plan: 'express-24-v2', ...takeSrc() });
         if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }
         if (dailyLimit(s)) return;
       }
@@ -325,6 +338,8 @@
       let state = 'off', btn = null;
       if (me && mode === 'express') {
         if (me.authenticated || me.open) { state = 'free'; btn = h('a', { class: 'btn', href: '#start' }, T.fmtStart); }
+      } else if (me && mode === 'optimal') {
+        if (me.authenticated || me.open) { state = 'free'; btn = h('a', { class: 'btn', href: '#start-optimal' }, T.fmtStart); }
       } else if (me && (mode === 'standard' || mode === 'deep')) {
         const p = plans.find((x) => x.mode === mode);
         if (p && !p.sign_in && me.authenticated) {
@@ -345,6 +360,175 @@
       li.classList.toggle('is-off', state === 'off');
       go.replaceChildren(...(btn ? [btn] : []));
     }
+  }
+
+  // ---------------------------------------------------------------- Express 10 (Che PR #5, owner 20 Dec 2026)
+  // Ten questions, one at a time: a tap answers and moves on; Back changes an earlier answer, Skip leaves one out. The
+  // finish opens the text report (domains and archetypes with the person's own choices) and the Express card, which is
+  // drawn here and differs from the cards of the other modes (same DNA seal and light/dark palettes).
+  const X10 = { id: null, revision: 0, prog: null, cur: null };
+  const isX10 = (plan) => /^express10/.test(plan || '');
+  const x10Plan = (me) => ((me && me.plans) || []).find((p) => p.mode === 'express10') || null;
+  async function x10Start(me) {
+    const p = x10Plan(me);
+    const r = await api('POST', '/attempts', { locale: L, ...(p ? { plan: p.version } : {}), ...takeSrc() });
+    if (r.status === 200) { keepCode(r.data); location.hash = '#a=' + r.data.attempt_id; return true; }
+    dailyLimit(r) || show(say(T.error, 'note mx-err'));
+    return false;
+  }
+  async function x10Attempt(id, st) {
+    X10.id = id; X10.revision = st.revision; X10.prog = st.progress;
+    title.textContent = T.x10Title || T.expressTitle;
+    if (st.status === 'finished') { location.hash = '#r=' + id; return; }
+    return x10Next(st.current ? null : undefined, st.current);
+  }
+  async function x10Next(seq, given) {
+    let cur = given;
+    if (!cur) {
+      const r = await apiTry('POST', `/attempts/${X10.id}/next`, Number.isInteger(seq) ? { seq } : {});
+      if (r.status !== 200) return show(say(T.error, 'note mx-err'));
+      X10.prog = r.data.progress || X10.prog;
+      if (r.data.done) return x10Finish();
+      cur = r.data.current;
+    }
+    X10.cur = cur;
+    return x10Question(cur);
+  }
+  function x10Dots(p, seq) {
+    return h('ol', { class: 'x10-dots', 'aria-hidden': 'true' }, ...p.states.map((st, i) => h('li', { class: 'is-' + st + (i + 1 === seq ? ' is-now' : '') })));
+  }
+  function x10Question(q) {
+    const p = X10.prog || { total: 10, states: [] }, n = q.seq;
+    const note = h('textarea', { class: 'x10-note', maxlength: '2000', rows: '3', placeholder: T.x10NotePh }, q.note || '');
+    const noteBox = h('details', { class: 'x10-note-box', ...(q.note ? { open: '' } : {}) }, h('summary', {}, T.x10NoteToggle), note);
+    const send = async (choice) => {
+      for (const b of root.querySelectorAll('button')) b.disabled = true;
+      const r = await apiTry('POST', `/attempts/${X10.id}/answer`, { seq: n, revision: X10.revision, choice, note: note.value });
+      if (r.status === 409 && r.data && r.data.revision !== undefined) { X10.revision = r.data.revision; return send(choice); }
+      if (r.status !== 200) { for (const b of root.querySelectorAll('button')) b.disabled = false; return root.prepend(say(T.error, 'note mx-err')); }
+      X10.revision = r.data.revision; X10.prog = r.data.progress;
+      window.__send && window.__send(choice ? 'challenge_answer' : 'challenge_skip', { e: `a=${X10.id} n=${n}/10${note.value.trim() ? ' written' : ''}` });
+      // after a change of an earlier answer, go on with the first open question; all ten done: finish
+      if (r.data.done) return x10Finish();
+      return x10Next();
+    };
+    const opts = h('div', { class: 'x10-opts', role: 'group', 'aria-label': q.prompt }, ...q.options.map((o) =>
+      h('button', { type: 'button', class: 'x10-opt' + (q.choice === o.id ? ' is-on' : ''), 'aria-pressed': q.choice === o.id ? 'true' : 'false', onclick: () => send(o.id) }, o.label)));
+    const prevSeq = (() => { for (let i = n - 1; i >= 1; i--) if (p.states[i - 1] && p.states[i - 1] !== 'new') return i; return null; })();
+    const answered = p.answered || 0;
+    window.__send && window.__send('challenge_question', { e: `a=${X10.id} n=${n - 1}/10 q=${n}` });
+    show(
+      x10Dots(p, n),
+      h('p', { class: 'x10-count' }, fmt(T.x10Q, { n, t: p.total || 10 })),
+      h('h2', { class: 'x10-prompt' }, q.prompt),
+      opts, noteBox,
+      h('p', { class: 'x10-nav' },
+        prevSeq ? h('button', { type: 'button', class: 'btn ghost', onclick: () => x10Next(prevSeq) }, '← ' + T.x10Back) : '',
+        h('button', { type: 'button', class: 'btn ghost', onclick: () => send(null) }, T.x10Skip)),
+      answered >= 1 ? h('p', { class: 'note' }, h('a', { href: '#', onclick: (e) => { e.preventDefault(); x10Finish(); } }, T.x10FinishNow)) : '',
+      answered >= 3 ? saveBox('progress') : '');
+  }
+  async function x10Finish() {
+    show(say(T.x10Finishing));
+    const r = await apiTry('POST', `/attempts/${X10.id}/finish`, { revision: X10.revision });
+    if (r.status !== 200 && !(r.status === 409 && r.data && r.data.error === 'stale')) return show(say(T.error, 'note mx-err'));
+    if (r.status === 409) { const st = await api('GET', `/attempts/${X10.id}`); X10.revision = st.data.revision; return x10Finish(); }
+    window.__send && window.__send('challenge_done', { e: `a=${X10.id} plan=express10` });
+    CELEBRATE = X10.id;
+    location.hash = '#r=' + X10.id;
+  }
+
+  function x10Layer(hd, list) {
+    if (!list.length) return '';
+    return h('section', { class: 'x10-layer' }, h('h3', {}, hd), ...list.map((x) => h('article', { class: 'x10-item' },
+      h('h4', {}, x.name, ' ', h('span', { class: 'x10-lvl is-' + x.level }, x.level === 'consistent' ? T.x10Consistent : T.x10Emerging), x.tied ? h('span', { class: 'x10-lvl' }, T.x10Tied) : ''),
+      h('p', { class: 'note' }, fmt(T.x10HitsOf, { h: x.hits, o: x.of || x.hits })),
+      h('details', {}, h('summary', {}, T.x10Why), h('ul', { class: 'x10-ex' }, ...x.examples.map((e) => h('li', {}, h('span', { class: 'x10-exq' }, e.prompt), ' ', h('strong', {}, '→ ' + e.choice))))))));
+  }
+  async function x10Report(id, d) {
+    title.textContent = T.x10Title || T.expressTitle;
+    let theme = document.documentElement.classList.contains('light') ? 'light' : 'dark';
+    const cardBox = h('div', { class: 'x10-card' });
+    const draw = () => { cardBox.replaceChildren(x10CardSvg(d, theme)); };
+    draw();
+    const themeBtn = (t, label) => h('button', { type: 'button', class: 'btn ghost', onclick: () => { theme = t; draw(); } }, label);
+    const png = h('button', { type: 'button', class: 'btn', onclick: async () => {
+      const blob = await pngOf(x10CardSvg(d, theme), 1080, 1080);
+      saveBlob(blob, `managerial-dna-express-${theme}.png`);
+      window.__send && window.__send('share_download_png', { e: `a=${id} express10 ${theme}` });
+    } }, T.x10Png);
+    const partial = d.answered < 10;
+    const again = h('button', { type: 'button', class: 'btn' + (partial ? ' ghost' : ''), onclick: async (e) => { e.target.disabled = true; await x10Start((await api('GET', '/me')).data); } }, T.x10Again);
+    const more = partial ? h('button', { type: 'button', class: 'btn', onclick: async () => {
+      const r = await api('POST', `/attempts/${id}/reopen`, {});
+      if (r.status === 200) { location.hash = '#a=' + id; route(); }
+    } }, T.x10AnswerMore) : '';
+    const celeb = CELEBRATE === id; CELEBRATE = null;
+    show(
+      h('h2', {}, T.x10ReportH),
+      say(T.x10ReportLead),
+      partial ? h('p', { class: 'note x10-partial' }, fmt(T.x10Answered, { a: d.answered, t: d.total }), '. ', T.x10Partial) : '',
+      h('section', { class: 'x10-card-wrap', 'aria-label': T.x10CardH }, cardBox, h('p', { class: 'mx-start' }, png, themeBtn('dark', T.x10Dark), themeBtn('light', T.x10Light))),
+      x10Layer(T.x10ArchH, d.archetypes),
+      x10Layer(T.x10DomH, d.domains),
+      d.choices && d.choices.length ? h('section', { class: 'x10-layer' }, h('h3', {}, T.x10NoPatternH), say(T.x10NoPattern),
+        h('ul', { class: 'x10-ex' }, ...d.choices.map((e) => h('li', {}, h('span', { class: 'x10-exq' }, e.prompt), ' ', h('strong', {}, '→ ' + e.choice))))) : '',
+      h('p', { class: 'mx-start' }, more, again),
+      say(T.x10AgainNote),
+      d.card && d.card.saveProgress ? saveBox('result') : '');
+    if (celeb) celebrate(cardBox, 'express');
+  }
+
+  // The Express card: square, the DNA seal top right (same as every card), the leading archetype as the hero, up to
+  // three closest domains as bars with their share of possible choices, and how many decisions it rests on.
+  function x10CardSvg(d, theme) {
+    CK = theme === 'light' ? CARD_LIGHT : CARD_DARK;
+    const W = 1080, H = 1080, pad = 72;
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, width: String(W), height: String(H), role: 'img', 'aria-label': T.x10CardLabel });
+    const defs = s('defs', {});
+    const g = s('linearGradient', { id: 'mxg', x1: '0', y1: '0', x2: '1', y2: '1' });
+    g.append(s('stop', { offset: '0', 'stop-color': CK.bg0 }), s('stop', { offset: '1', 'stop-color': CK.bg1 }));
+    defs.append(g); svg.append(defs);
+    svg.append(s('rect', { width: W, height: H, fill: 'url(#mxg)' }));
+    // a soft helix ribbon across the card: the Express signature (the other cards have a grid and boxes)
+    for (const [ph, op] of [[0, '.18'], [Math.PI, '.12']]) {
+      let dd = ''; for (let i = 0; i <= 60; i++) { const x = (i / 60) * W, y = 760 + 70 * Math.sin((i / 60) * 4 * Math.PI + ph); dd += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }
+      svg.append(s('path', { d: dd, fill: 'none', stroke: CK.brand, 'stroke-opacity': op, 'stroke-width': '3' }));
+    }
+    if (CK.topBar) svg.append(s('rect', { x: 0, y: 0, width: W, height: 10, fill: CK.topBar }));
+    prestige(svg, defs, W, H, { cx: W - 150, cy: 150, r: 74, m: 34 });
+    svg.append(s('text', { x: pad, y: 118, fill: CK.brand, 'font-family': FONT, 'font-size': 26, 'font-weight': '800', 'letter-spacing': '1.8' }, `${T.cardBrand || 'MANAGERIAL DNA'} · EXPRESS`));
+    svg.append(s('text', { x: pad, y: 160, fill: CK.date, 'font-family': FONT, 'font-size': 22, 'font-weight': '600', 'letter-spacing': '1.4' }, T.x10CardLabel));
+    const arch = d.archetypes[0], doms = d.domains.slice(0, 3);
+    let y = 300;
+    if (arch) {
+      svg.append(s('text', { x: pad, y, fill: CK.gold, 'font-family': FONT, 'font-size': 24, 'font-weight': '700', 'letter-spacing': '1.2' }, (T.x10CardArch || 'Archetype').toUpperCase()));
+      y += 22;
+      for (const line of wrapPx(arch.name, 76, 800, W - 2 * pad - 40).slice(0, 2)) { y += 84; svg.append(s('text', { x: pad, y, fill: CK.title, 'font-family': FONT, 'font-size': 76, 'font-weight': '800' }, line)); }
+      y += 52;
+      svg.append(s('text', { x: pad, y, fill: CK.sub, 'font-family': FONT, 'font-size': 26 }, `${arch.level === 'consistent' ? T.x10Consistent : T.x10Emerging} · ${fmt(T.x10HitsOf, { h: arch.hits, o: arch.of || arch.hits })}`));
+      y += 70;
+    } else if (!doms.length) {
+      y += 60; svg.append(s('text', { x: pad, y, fill: CK.title, 'font-family': FONT, 'font-size': 52, 'font-weight': '800' }, T.x10NoPatternH));
+      y += 70;
+    }
+    if (doms.length) {
+      svg.append(s('text', { x: pad, y, fill: CK.gold, 'font-family': FONT, 'font-size': 24, 'font-weight': '700', 'letter-spacing': '1.2' }, (T.x10CardDoms || 'Closest domains').toUpperCase()));
+      y += 24;
+      const bw = W - 2 * pad;
+      for (const x of doms) {
+        y += 56;
+        const name = wrapPx(x.name, 32, 700, bw - 140)[0];
+        svg.append(s('text', { x: pad, y, fill: CK.title, 'font-family': FONT, 'font-size': 32, 'font-weight': '700' }, name));
+        svg.append(s('text', { x: W - pad, y, fill: CK.sub, 'font-family': FONT, 'font-size': 26, 'text-anchor': 'end' }, `${x.hits}/${x.of || x.hits}`));
+        y += 18;
+        const frac = Math.max(0.08, Math.min(1, x.hits / (x.of || x.hits || 1)));
+        svg.append(s('rect', { x: pad, y, width: bw, height: 12, rx: 6, fill: CK.idle }), s('rect', { x: pad, y, width: bw * frac, height: 12, rx: 6, fill: x.level === 'consistent' ? CK.strong : CK.scanned }));
+        y += 12;
+      }
+    }
+    svg.append(s('text', { x: pad, y: H - 70, fill: CK.date, 'font-family': FONT, 'font-size': 22 }, T.x10CardFoot));
+    return svg;
   }
 
   function unavailable() {
@@ -579,6 +763,7 @@
     const s = await api('GET', `/attempts/${id}`);
     if (s.status === 404) { location.hash = ''; return; }
     if (s.status !== 200) return show(say(T.error, 'note mx-err'));
+    if (s.data.mode === 'express10') return x10Attempt(id, s.data);
     A = { id, revision: s.data.revision, status: s.data.status, scope: s.data.scope || null };
     if (/^standard-/.test(s.data.progress?.plan_version || '')) title.textContent = T.standardTitle || T.expressTitle;   // S1
     if (/^deep-/.test(s.data.progress?.plan_version || '')) title.textContent = T.deepTitle || T.expressTitle;
@@ -1026,6 +1211,7 @@
     if (r.status !== 200) return show(say(T.error, 'note mx-err'));
     const d = r.data;
     if (d.status !== 'ready') return show(say(T.partialNote));
+    if (d.mode === 'express10') return x10Report(id, d);
     MODE = d.mode || 'express';
     if (MODE === 'custom') { const celeb = CELEBRATE === id; CELEBRATE = null; customReport(id, d); if (celeb) celebrate(root.querySelector('.mx-cu-card') || root, 'custom'); return; }
     if (MODE === 'standard') title.textContent = T.standardTitle || T.expressTitle;

@@ -1066,3 +1066,29 @@ main.wrap .mx-atts li { max-width: none; }
 .mx-share-row input { width: 100%; min-width: 0; font-family: var(--mono, monospace); font-size: .82rem; padding: 8px 10px; }
 .mx-share-label { font-weight: 600; }
 @media (max-width: 640px) { .mx-share-row { grid-template-columns: minmax(0, 1fr) auto; } .mx-share-label { grid-column: 1 / -1; } }
+
+/* Express 10 (20 Dec 2026): one question at a time, big tap targets, the report and its card */
+.x10-dots { list-style: none; display: flex; gap: 6px; padding: 0; margin: 0 0 10px; }
+.x10-dots li { flex: 1; height: 6px; border-radius: 999px; background: var(--line); }
+.x10-dots li.is-answered { background: var(--accent, #0284C7); }
+.x10-dots li.is-skipped { background: #94A3B8; }
+.x10-dots li.is-now { outline: 2px solid var(--accent, #0284C7); outline-offset: 2px; }
+.x10-count { margin: 0; font-size: .85rem; opacity: .75; }
+.x10-prompt { font-size: 1.3rem; line-height: 1.35; margin: .4em 0 .8em; }
+.x10-opts { display: grid; gap: 10px; }
+.x10-opt { text-align: left; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--card, transparent); color: inherit; font: inherit; line-height: 1.4; cursor: pointer; }
+.x10-opt:hover, .x10-opt:focus-visible { border-color: var(--accent, #0284C7); }
+.x10-opt.is-on { border-color: var(--accent, #0284C7); box-shadow: inset 0 0 0 1px var(--accent, #0284C7); }
+.x10-note-box { margin: 12px 0 0; }
+.x10-note-box summary { cursor: pointer; font-size: .9rem; opacity: .8; }
+.x10-note { width: 100%; margin-top: 8px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; }
+.x10-nav { display: flex; gap: 10px; justify-content: space-between; margin-top: 16px; }
+.x10-card svg { width: 100%; height: auto; max-width: 540px; display: block; border-radius: 14px; }
+.x10-layer { margin-top: 24px; }
+.x10-item { padding: 12px 0; border-top: 1px solid var(--line); }
+.x10-item h4 { margin: 0 0 4px; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.x10-lvl { font-size: .78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); opacity: .85; }
+.x10-lvl.is-consistent { border-color: #10b981; color: #10b981; }
+.x10-ex { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+.x10-exq { opacity: .75; }
+.x10-partial { border-left: 3px solid var(--accent, #0284C7); padding-left: 10px; }
