@@ -82,6 +82,30 @@ export async function buildReport(db, nowMs) {
      WHERE ${REAL} AND path LIKE '%/archetypes/%' AND ts >= ? AND ts < ?`
   ).bind(t0, t1).first().catch(() => null);
 
+  // Channel funnel (Anty 93, owner 19 Dec 2026): per visit (sid), keyed by the visit's campaign, else its source, else the
+  // source type. People who reached each step; Q1 = answered at least one question.
+  const CH = "COALESCE(NULLIF(utm_campaign,''), NULLIF(utm_source,''), CASE WHEN src_type IN ('direct','') THEN 'direct' ELSE src_type END)";
+  const chan = await db.prepare(
+    `SELECT ${CH} k, COUNT(DISTINCT CASE WHEN name='page_view' THEN sid END) views, COUNT(DISTINCT CASE WHEN name='challenge_click' THEN sid END) clicks,
+     COUNT(DISTINCT CASE WHEN name='challenge_answer' THEN sid END) q1, COUNT(DISTINCT CASE WHEN name='challenge_done' THEN sid END) done,
+     COUNT(DISTINCT CASE WHEN name='auth_signin_complete' THEN sid END) signin, COUNT(DISTINCT CASE WHEN name IN ('share_publish','share_download_png','share_copy_link','share_social') THEN sid END) shares,
+     COUNT(DISTINCT CASE WHEN name='consult_click' THEN sid END) consult
+     FROM events WHERE ${REAL} AND sid != '' AND ts >= ? AND ts < ? GROUP BY k ORDER BY views DESC LIMIT 10`
+  ).bind(t0, t1).all().catch(() => null);
+  // Retention snapshot: signed-in Express finishers of the last 30 days, how many went on to Standard, Deep or Custom within
+  // 7 and 30 days of their first finish, and people (account, else browser) seen on 2+ days this week.
+  const ret = await db.prepare(
+    `WITH f AS (SELECT aid, MIN(ts) t FROM events WHERE ${REAL} AND aid != '' AND name='challenge_done' AND ts >= ? AND ts < ? GROUP BY aid),
+     g AS (SELECT f.aid, MIN(e.ts) - f.t d FROM f JOIN events e ON e.aid = f.aid AND e.name='challenge_start' AND e.detail NOT LIKE '%plan=express%' AND e.ts > f.t GROUP BY f.aid)
+     SELECT (SELECT COUNT(*) FROM f) fin, (SELECT COUNT(*) FROM g WHERE d <= 7*86400) p7, (SELECT COUNT(*) FROM g WHERE d <= 30*86400) p30`
+  ).bind(t1 - 30 * DAY, t1).first().catch(() => null);
+  const back = await one(db,
+    `SELECT COUNT(*) FROM (SELECT CASE WHEN aid != '' THEN aid ELSE did END p FROM events WHERE ${REAL} AND (aid != '' OR did != '') AND ts >= ? AND ts < ? GROUP BY p HAVING COUNT(DISTINCT day) >= 2)`, t0, t1).catch(() => '?');
+  const si = await db.prepare(
+    `SELECT SUM(name='auth_signin_start') st, SUM(name='auth_signin_complete') ok, SUM(name='auth_signin_failed') bad, SUM(name='auth_signin_abandoned') gone
+     FROM events WHERE ${REAL} AND name LIKE 'auth_signin_%' AND ts >= ? AND ts < ?`
+  ).bind(t0, t1).first().catch(() => null);
+
   // Telegram delivery log (notify_log): how many messages to the owner went out this week and how many did not. Production
   // only: previews have no Telegram secrets on purpose (tests never message the owner), so their rows are not failures.
   const tg = await db.prepare(
@@ -113,6 +137,11 @@ export async function buildReport(db, nowMs) {
     `Top sources by finishes: ${(xpSrc && xpSrc.results && xpSrc.results.length) ? xpSrc.results.map((r) => `${esc(r.k)} ${r.n}`).join(' · ') : 'none yet'}`,
     shr ? `Shares: PNG ${shr.png || 0}, public links ${shr.pub || 0}, copied links ${shr.copy || 0}, social ${shr.social || 0}, certificates ${shr.cert || 0}` : 'Shares: ?',
     arc ? `Archetype pages: ${arc.views || 0} views (${arc.people || 0} people), dilemma answers ${arc.picks || 0}, shares ${arc.shares || 0}, on to Express ${arc.toExpress || 0}` : 'Archetype pages: ?',
+    '',
+    '<b>Channels</b> (visits: views · Express clicks · Q1 · done · sign-ins · shares · consult)',
+    (chan && chan.results && chan.results.length) ? chan.results.map((r) => `${esc(r.k)}: ${r.views} · ${r.clicks} · ${r.q1} · ${r.done} · ${r.signin} · ${r.shares} · ${r.consult}`).join('\n') : 'no data',
+    si ? `Sign-in: started ${si.st || 0}, completed ${si.ok || 0}, failed ${si.bad || 0}, abandoned ${si.gone || 0}` : 'Sign-in: ?',
+    ret ? `<b>Retention</b>: signed-in finishers (30 days) ${ret.fin || 0}, went on to Standard/Deep/Custom ${ret.p7 || 0} in 7d, ${ret.p30 || 0} in 30d; people back on 2+ days this week ${back}` : `<b>Retention</b>: ?; people back on 2+ days this week ${back}`,
     '',
     '<b>Top pages</b>',
     pages,

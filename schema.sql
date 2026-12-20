@@ -136,3 +136,6 @@ CREATE TABLE IF NOT EXISTS private_pages (
   pass_hash TEXT NOT NULL,          -- SHA-256 hex of the password
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- utm_content of the visit's first touch (Anty 93, 20 Dec 2026): landing button position, partner placement.
+ALTER TABLE events ADD COLUMN utm_content TEXT NOT NULL DEFAULT '';

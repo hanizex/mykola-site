@@ -65,7 +65,7 @@ test('a signed-in person is the same account on every device; the owner is marke
   assert.equal(lastEvent()[COL.role], 'tester'); assert.equal(lastEvent()[COL.env], 'preview');
   assert.deepEqual(lastEvent().slice(COL.ip, COL.ip + 5), ['85.130.12.201', 'Sofia', 'Sofia-Capital', 8866, 'A1 Bulgaria'], 'full IP and network on every event');
   await event({ request: post('https://mykola.pp.ua/api/event', ev('js_error', { e: 'TypeError: x is undefined @ /assets/site.js:10:5', dv: { sc: '412x915@2.63', vp: '412x780', tz: 'Europe/Sofia' } })), env });
-  assert.deepEqual(lastEvent().slice(COL.ip + 6), ['Chrome 131', 'Android 14', 'mobile', '412x915@2.63', '412x780', 'Europe/Sofia', 'TypeError: x is undefined @ /assets/site.js:10:5'], 'device and error text');
+  assert.deepEqual(lastEvent().slice(COL.ip + 6), ['Chrome 131', 'Android 14', 'mobile', '412x915@2.63', '412x780', 'Europe/Sofia', 'TypeError: x is undefined @ /assets/site.js:10:5', ''], 'device, error text and utm_content');
 });
 const form = { name: 'Test Person', contact: '@someone_x', msg: 'A problem with my team, ten chars+', ms: 5000, l: 'uk', t: { r: 'l.facebook.com', s: 'fb' }, f: '/uk/?src=mdna_report&v=a', s: '0123456789abcdef', cs: '' };
 test('a request is stored as a lead with its history and the Telegram message says so', async () => {

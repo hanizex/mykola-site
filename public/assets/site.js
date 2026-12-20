@@ -248,12 +248,12 @@
     let ref = '';
     try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) { /* ignore */ }
     if (ref === location.hostname) ref = '';
-    touch = { r: ref, s: q.get('utm_source') || q.get('src') || '', m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '', lp: location.pathname };
+    touch = { r: ref, s: q.get('utm_source') || q.get('src') || '', m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '', u: q.get('utm_content') || '', lp: location.pathname };
     store.set('ft', JSON.stringify(touch));
   } else if (!touch.s && !touch.c && q.get('utm_source')) {
     // The visit began without a source (Telegram sends no referrer) and now follows a tagged link, such as a community
     // landing button into Express: the session takes that campaign, keeping the original referrer and landing page.
-    touch = { ...touch, s: q.get('utm_source'), m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '' };
+    touch = { ...touch, s: q.get('utm_source'), m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '', u: q.get('utm_content') || '' };
     store.set('ft', JSON.stringify(touch));
   }
   window.__touch = touch; // used by pay/book pages when creating an order
@@ -294,7 +294,30 @@
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-ev]');
     if (el) send(el.getAttribute('data-ev'));
+    // Sign-in (Anty 93, owner 19 Dec 2026): which button started it. The visit's first touch (sessionStorage) survives the
+    // Google round trip in this tab, so the result event below keeps the campaign of the visit.
+    const au = e.target.closest('a[href*="/api/auth/"][href*="/start"]');
+    if (au) {
+      const where = au.dataset.si ? au.dataset.si.replace(/[^a-z_]/g, '').slice(0, 20) : au.closest('header.site') ? 'header' : /\/account\//.test(location.pathname) ? 'account'
+        : /\/challenge\//.test(location.pathname) ? 'express_card' : /\/community\//.test(location.pathname) ? 'community' : 'other';
+      const prov = (au.getAttribute('href').match(/\/api\/auth\/([a-z]+)\//) || [])[1] || '';
+      store.set('si', JSON.stringify({ w: where, p: prov, t: Date.now() }));
+      send('auth_signin_start', { e: `src=${where} p=${prov}` });
+    }
   });
+  // The result of a started sign-in, on the first page after it: complete (signed in now), failed (#signin=failed) or
+  // abandoned (back without signing in). Older than 30 minutes: dropped without an event.
+  try {
+    const si = JSON.parse(store.get('si') || 'null');
+    if (si && !/\/api\//.test(location.pathname)) {
+      store.set('si', '');
+      if (Date.now() - si.t < 1800000) {
+        const ok = /(?:^|;\s*)mk_in=1(?:;|$)/.test(document.cookie) && !/#signin=failed/.test(location.hash);
+        const res = ok ? 'auth_signin_complete' : /#signin=failed/.test(location.hash) ? 'auth_signin_failed' : 'auth_signin_abandoned';
+        send(res, { e: `src=${si.w} p=${si.p} s=${Math.round((Date.now() - si.t) / 1000)}` });
+      }
+    }
+  } catch (e) { /* tracking only */ }
 })();
 
 // Cross-document view transitions (style.css @view-transition): a skipped transition rejects its promises; nothing waits

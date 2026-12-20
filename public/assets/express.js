@@ -335,10 +335,10 @@
             if (r.status !== 200) { btn.disabled = false; return dailyLimit(r) || root.prepend(say(T.error, 'note mx-err')); }
             keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;
           } }, T.fmtStart);
-        } else if (!LINKED.length && signHref(mode)) { state = 'signin'; btn = h('a', { class: 'btn', href: signHref(mode) }, T.fmtSignInStart); }
+        } else if (!LINKED.length && signHref(mode)) { state = 'signin'; btn = h('a', { class: 'btn', href: signHref(mode), 'data-si': 'express_card' }, T.fmtSignInStart); }
       } else if (me && mode === 'custom') {
         if (me.custom && me.authenticated) { state = 'on'; btn = h('a', { class: 'btn', href: '#custom', onclick: (e) => { e.preventDefault(); document.getElementById('custom')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, T.fmtCustomStart); }
-        else if (!LINKED.length && signHref(mode)) { state = 'signin'; btn = h('a', { class: 'btn', href: signHref(mode) }, T.fmtSignInStart); }
+        else if (!LINKED.length && signHref(mode)) { state = 'signin'; btn = h('a', { class: 'btn', href: signHref(mode), 'data-si': 'express_card' }, T.fmtSignInStart); }
       }
       tag.className = 'mx-fmt-tag is-' + state;
       tag.textContent = { free: T.fmtFree, on: T.fmtOn, signin: T.fmtSignIn, off: T.fmtOff }[state];
@@ -397,7 +397,8 @@
       return h('p', { class: 'note mx-saved' }, T.reportSaved, ' ', h('a', { href: (L === 'uk' ? '/uk' : '') + '/account/' }, T.manageAccount));
     }
     const inLinkedIn = /LinkedInApp/i.test(navigator.userAgent);
-    const btns = [AUTH.google ? h('a', { class: 'btn', href: authHref('google') }, T.withGoogle) : '', AUTH.telegram ? h('a', { class: 'btn ghost', href: authHref('telegram') }, T.withTelegram) : ''];
+    const si = kind === 'result' ? 'post_report' : kind === 'return' ? 'return' : 'in_test';   // sign-in source for the statistics (site.js)
+    const btns = [AUTH.google ? h('a', { class: 'btn', href: authHref('google'), 'data-si': si }, T.withGoogle) : '', AUTH.telegram ? h('a', { class: 'btn ghost', href: authHref('telegram'), 'data-si': si }, T.withTelegram) : ''];
     return h('section', { class: 'mx-save' }, h('h4', {}, kind === 'result' ? T.saveResultH : kind === 'return' ? T.signInReturnH : T.saveProgressH), say(kind === 'return' ? T.signInReturnText : T.saveBenefit),
       h('p', { class: 'mx-start' }, ...btns.filter(Boolean)), inLinkedIn && AUTH.google ? say(T.linkedInHint, 'note') : '', say(T.signInPrivacy, 'note'));
   }
@@ -1683,6 +1684,7 @@
     const href = v === 'b' ? `${cfg.consultPage}?src=mdna_report&v=b` : `${cfg.home}?src=mdna_report&v=a#consult`;
     const go = h('a', { class: 'btn', href, target: '_blank', rel: 'noopener', 'data-variant': v, onclick: () => {
       try { fetch(`${API}/attempts/${id}/consult`, { method: 'POST', credentials: 'same-origin', keepalive: true }); } catch (e) { /* the link still opens */ }
+      try { window.__send && window.__send('consult_click', { e: `a=${id} mode=${MODE} v=${v} basis=${basis || ''}` }); } catch (e) { /* tracking only */ }
     } }, T.consultBtn);
     return h('section', { class: 'mx-consult', 'aria-labelledby': 'mx-consult-h' },
       h('h3', { id: 'mx-consult-h' }, basis === 'finding' ? T.consultFindingH : basis === 'topic' ? T.consultTopicH : domain ? fmt(T.consultH, { domain }) : T.consultHNone),
