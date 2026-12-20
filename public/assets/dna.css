@@ -1107,7 +1107,7 @@ main.wrap .mx-atts li { max-width: none; }
 .x10-partial { border-left: 3px solid var(--accent, #0284C7); padding-left: 10px; }
 /* Express 10: the helix stays in view while answering; sparks fly from the answer to the genes; the live card moves */
 .x10-helix-wrap { position: sticky; z-index: 5; background: var(--bg, #0a0d12); margin: 0 -4px; padding: 4px 4px 0; }
-.x10-spark { position: fixed; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none; z-index: 60;
+.x10-spark { position: fixed; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none; z-index: 60;
   background: radial-gradient(circle, #fff 0 25%, var(--c) 55%, transparent 72%); box-shadow: 0 0 14px 4px var(--c); }
 .x10-card .x10-tile-lead { animation: x10lead 3.2s ease-in-out infinite; }
 .x10-card .x10-pip { animation: x10pip .5s ease-out both; transform-box: fill-box; transform-origin: center; }

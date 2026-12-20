@@ -454,7 +454,7 @@
         { transform: `translate(${a[0]}px,${a[1]}px) scale(.3)`, opacity: 0 },
         { transform: `translate(${mx}px,${my}px) scale(1.2)`, opacity: 1, offset: 0.45 },
         { transform: `translate(${b[0]}px,${b[1]}px) scale(.5)`, opacity: 0.9 }],
-      { duration: 700 + Math.random() * 200, delay, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'both' });
+      { duration: 600 + Math.random() * 180, delay, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'both' });
       jobs.push(an.finished.catch(() => {}).then(() => el.remove()));
     };
     let i = 0;
