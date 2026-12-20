@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#04132a">
+  <meta name="robots" content="noindex,follow">
+  <title>100 подарунків для Миколи</title>
+  <meta name="description" content="Різдвяна колекція для Миколи. Відкривай коробочки з безкоштовними курсами, інструментами й сюрпризами.">
+  <link rel="canonical" href="https://mykola.pp.ua/christmas/">
+  <meta property="og:title" content="100 подарунків для Миколи">
+  <meta property="og:description" content="Сто різдвяних сюрпризів для роботи, творчості й відпочинку.">
+  <meta property="og:image" content="https://mykola.pp.ua/christmas/night.webp">
+  <meta property="og:url" content="https://mykola.pp.ua/christmas/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f8ce81' d='M16 0L19 10L28 4L22 13L32 16L22 19L28 28L19 22L16 32L13 22L4 28L10 19L0 16L10 13L4 4L13 10Z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./winter.css">
+  <script defer src="./catalog.js"></script>
+  <script defer src="./winter.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+ <symbol id="star" viewBox="0 0 40 40"><path fill="currentColor" stroke="none" d="M20 0l3 13 10-6-6 10 13 3-13 3 6 10-10-6-3 13-3-13-10 6 6-10L0 20l13-3L7 7l10 6z"/><path d="M20 9l2 9 9 2-9 2-2 9-2-9-9-2 9-2z" stroke="none" fill="#192844"/></symbol>
+ <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.8 13C-3 6 6-1 12 6c6-7 15 0 8.2 7Z"/></symbol>
+ <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2q3 0 5 4l4 6q1.5 2 4 2h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-6q1.5-3 4-3h3m-3-3 3 3-3 3"/></symbol>
+ <symbol id="box" viewBox="0 0 24 24"><path d="M4 12v9h16v-9M2 8h20v4H2zM12 8v13M12 8C1 8 5-5 12 8c7-13 11 0 0 0Z"/></symbol>
+ <symbol id="flake" viewBox="0 0 24 24"><path d="M12 1v22M9 4l3 3 3-3M9 20l3-3 3 3M2.5 6.5l19 11M3.5 10.5l4-1.1-1-4M17.5 18.6l-1-4 4-1.1M2.5 17.5l19-11M3.5 13.5l4 1.1-1 4M17.5 5.4l-1 4 4 1.1"/></symbol>
+ <symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.3"/><circle cx="16" cy="17" r="2.3"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="exit" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</svg>
+<a class="skip" href="#main">До подарунків</a>
+<header>
+ <div id="snow" aria-hidden="true"></div>
+ <div class="top">
+  <div class="brand"><svg aria-hidden="true"><use href="#star"/></svg>Різдво 2026</div>
+  <button class="glass" id="favorites" aria-pressed="false" aria-label="Обране"><svg aria-hidden="true"><use href="#heart"/></svg><span>Обране</span><b>0</b></button>
+  <button class="glass" id="weather" aria-pressed="true" aria-label="Снігопад" title="Снігопад"><svg aria-hidden="true"><use href="#flake"/></svg></button>
+ </div>
+ <div class="hero">
+  <h1>100 подарунків<em>для Миколи</em></h1>
+  <p>Обери коробочку або довірся різдвяній магії</p>
+  <button class="gold" id="luck"><svg aria-hidden="true"><use href="#shuffle"/></svg><span>Відкрити навмання</span></button>
+ </div>
+</header>
+<main id="main">
+ <div class="controls">
+  <div class="progress">
+   <div role="status"><svg aria-hidden="true"><use href="#box"/></svg>Відкрито <strong id="amount">0</strong><span>з 100</span></div>
+   <div class="track"><i id="bar"></i></div>
+  </div>
+  <div class="filters">
+   <div class="group" role="group" aria-label="Стан подарунків">
+    <button aria-pressed="true" data-mode="all">Усі</button>
+    <button aria-pressed="false" data-mode="closed">Запаковані</button>
+    <button aria-pressed="false" data-mode="open">Відкриті</button>
+   </div>
+   <label class="picker"><svg aria-hidden="true"><use href="#tune"/></svg><span id="topicText">Усі теми</span><svg aria-hidden="true"><use href="#down"/></svg><select id="topic" aria-label="Тема подарунка"><option value="">Усі теми</option></select></label>
+  </div>
+ </div>
+ <div id="status" hidden><span></span><button>Показати всі</button></div>
+ <p id="complete" hidden>Ти відкрив усі 100 подарунків! З Різдвом, Миколо!</p>
+ <noscript>Увімкни JavaScript, щоб відкрити коробочки.</noscript>
+ <section id="grid" aria-label="Різдвяні подарунки"></section>
+ <div id="empty" hidden><p></p><button class="gold">До всіх подарунків</button></div>
+ <footer>
+  <svg aria-hidden="true"><use href="#star"/></svg>
+  <p id="memory">Відкриті й обрані подарунки зберігаються в цьому браузері.</p>
+  <details><summary>Як перевірено подарунки й доступ з України</summary>
+   <p>20 грудня 2026 року перевірено 100 посилань і описи безкоштовного доступу на сторінках джерел. У кожній коробочці є умови та пряме посилання. У добірці немає обов’язкових платних підписок або пробних періодів.</p>
+   <p>Українські платформи та відкриті міжнародні ресурси перевірено за опублікованими умовами. Доступ з української IP-адреси й реєстрацію в кожному сервісі не тестували. Окремі провайдери, зокрема edX, можуть обмежувати доступ на тимчасово окупованих територіях. Квоти й умови можуть змінюватися.</p>
+  </details>
+  <a href="#main">На початок колекції ↑</a>
+ </footer>
+</main>
+<dialog aria-labelledby="giftName">
+ <button class="glass" id="close" aria-label="Закрити" autofocus><svg aria-hidden="true"><use href="#exit"/></svg></button>
+ <div class="art" aria-hidden="true"></div>
+ <div id="num"></div>
+ <h2 id="giftName"></h2>
+ <div id="source"></div>
+ <p id="story"></p>
+ <div class="terms"><strong>Як отримати безкоштовно</strong><p id="terms"></p><a id="proof" target="_blank" rel="noopener noreferrer" hidden>Умови сертифікації ↗</a></div>
+ <div class="actions">
+  <a class="gold" id="visit" target="_blank" rel="noopener noreferrer">До подарунка<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  <button id="save" aria-pressed="false" class="glass"><svg aria-hidden="true"><use href="#heart"/></svg><span>В обране</span></button>
+ </div>
+ <button id="next"><svg aria-hidden="true"><use href="#shuffle"/></svg>Ще один сюрприз</button>
+</dialog>
+</body>
+</html>
