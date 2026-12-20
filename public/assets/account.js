@@ -708,10 +708,38 @@
       svg);
   }
 
+  // Express 10 in the profile (owner, 20 Dec 2026): the archetypes and domains with the most decisions in their favour
+  // across the person's Express attempts, and what is new or stronger since the attempt before. Only counts of supporting
+  // decisions, never a share of a maximum. With no competency assessment yet, it invites to one that confirms them.
+  function express10Section(e, onlyExpress) {
+    if (!e || (!e.archetypes.length && !e.domains.length)) return '';
+    const uk = L === 'uk';
+    const badge = (x) => (x.new ? el('span', { class: 'acc-x10-new' }, uk ? 'нове' : 'new')
+      : x.more > 0 ? el('span', { class: 'acc-x10-new is-more' }, uk ? 'більше підтверджень' : 'more support') : '');
+    const tile = (x, k, i) => el('article', { class: `acc-x10-tile is-${k}${i === 0 ? ' is-lead' : ''}` },
+      el('h4', {}, x.name?.[L] || x.name?.en || x.id, ' ', badge(x)),
+      el('p', { class: 'note' }, fmt(uk ? (x.decisions === 1 ? 'На користь: {n} рішення' : 'На користь: {n} рішень') : (x.decisions === 1 ? '{n} decision in favour' : '{n} decisions in favour'), { n: x.decisions })));
+    const block = (head, list, k) => (list.length ? el('div', { class: 'acc-x10-block' }, el('h3', {}, head), el('div', { class: 'acc-x10-row' }, ...list.map((x, i) => tile(x, k, i)))) : '');
+    return el('section', { class: 'panel acc-x10' },
+      el('p', { class: 'eyebrow' }, uk ? 'ЕКСПРЕС · УПРАВЛІНСЬКІ СХИЛЬНОСТІ' : 'EXPRESS · MANAGEMENT PREFERENCES'),
+      el('h2', { class: 'acc-h2' }, uk ? 'Ваш управлінський стиль' : 'Your management style'),
+      el('p', { class: 'note' }, uk ? 'За всіма вашими спробами Експрес: архетипи й сфери, на користь яких ви найчастіше ухвалювали рішення.' : 'Across all your Express attempts: the archetypes and domains your decisions favour most often.'),
+      block(uk ? 'Архетипи' : 'Archetypes', e.archetypes, 'a'),
+      block(uk ? 'Сфери управління' : 'Management domains', e.domains, 'd'),
+      PUB ? '' : el('p', { class: 'cta-row' },
+        onlyExpress ? el('span', { class: 'note' }, uk ? 'Щоб підтвердити конкретні компетенції й управлінські стилі, пройдіть Оптимальний, Стандарт або Глибокий аналіз. ' : 'To confirm specific competencies and management styles, take Optimal, Standard or Deep. ') : '',
+        el('a', { class: onlyExpress ? 'btn' : 'btn ghost', href: `${PRE}/challenge/express/` }, onlyExpress ? (uk ? 'Обрати наступне оцінювання' : 'Choose the next assessment') : (uk ? 'Пройти Експрес ще раз' : 'Take Express again'))));
+  }
+
   function renderProfile(profile) {
     const wrap = el('div', { class: 'acc-dna' });
     const s = profile.summary;
 
+    // Only Express 10 so far: what it shows, and the way to confirm competencies
+    if (!s.attempts_count && profile.express10) {
+      wrap.append(express10Section(profile.express10, true));
+      return wrap;
+    }
     // Empty state: signed in, 0 finished tests yet
     if (!s.attempts_count) {
       // an empty account shows one button (owner, 9 Dec 2026)
@@ -990,6 +1018,7 @@
         highlightsBar || milestonesRow ? el('div', { class: 'acc-hl-row' }, highlightsBar, milestonesRow) : '',
         profile.genes?.length ? genesGrid : ''
       ),
+      express10Section(profile.express10, false),
       cardSection,
       PUB ? pubCta(fmt(L === 'uk' ? 'Перевіряються {u} компетенцій в {d} управлінських доменах' : '{u} competencies across {d} managerial domains are assessed', { u: unitsTotal, d: s.domains_total || 18 }),
         L === 'uk' ? 'Дізнайся свою Менеджерську ДНК' : 'Discover your Managerial DNA', `${PRE}/challenge/express/?src=${PUB.src}`) : ''

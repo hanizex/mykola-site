@@ -573,12 +573,7 @@
     const cardBox = h('div', { class: 'x10-card' });
     const draw = () => { cardBox.replaceChildren(x10CardSvg(d, siteTheme(), true)); };
     draw(); onTheme(() => { if (cardBox.isConnected) draw(); });
-    const png = h('button', { type: 'button', class: 'btn', onclick: async () => {
-      const theme = siteTheme();
-      const blob = await pngOf(x10CardSvg(d, theme), 1080, 1080);
-      saveBlob(blob, `managerial-dna-express-${theme}.png`);
-      window.__send && window.__send('share_download_png', { e: `a=${id} express10 ${theme}` });
-    } }, T.x10Png);
+    const share = x10Share(id, d);
     const partial = d.answered < 10;
     const again = h('button', { type: 'button', class: 'btn' + (partial ? ' ghost' : ''), onclick: async (e) => { e.target.disabled = true; await x10Start((await api('GET', '/me')).data); } }, T.x10Again);
     const more = partial ? h('button', { type: 'button', class: 'btn', onclick: async () => {
@@ -590,7 +585,7 @@
       h('h2', {}, T.x10ReportH),
       say(T.x10ReportLead),
       partial ? h('p', { class: 'note x10-partial' }, fmt(T.x10Answered, { a: d.answered, t: d.total }), '. ', T.x10Partial) : '',
-      h('section', { class: 'x10-card-wrap', 'aria-label': T.x10CardH }, cardBox, h('p', { class: 'mx-start' }, png)),
+      h('section', { class: 'x10-card-wrap', 'aria-label': T.x10CardH }, cardBox, share),
       x10Layer(d.archetypes.length > 1 ? T.x10ArchH : T.x10ArchH1, d.archetypes),
       x10Layer(d.domains.length > 1 ? T.x10DomH : T.x10DomH1, d.domains),
       d.choices && d.choices.length ? h('section', { class: 'x10-layer' }, h('h3', {}, T.x10NoPatternH), say(T.x10NoPattern),
@@ -603,60 +598,155 @@
 
   // The Express card: square, the DNA seal top right (same as every card), the leading archetype as the hero, up to
   // three closest domains as bars with their share of possible choices, and how many decisions it rests on.
-  function x10CardSvg(d, theme, live) {
+  // Sharing one Express result (owner, 20 Dec 2026): as in the other modes, the public page of this one attempt only (opt-in,
+  // name or initials, revocable), its link to copy or post, and the PNG to do anything with. The page's two card images
+  // (wide for link previews, square) carry the name and the page's QR code.
+  function x10Share(id, d) {
+    const el = h('div', { class: 'mx-share x10-share' });
+    let pub = null;
+    const msg = h('p', { class: 'note', role: 'status' });
+    const pageUrl = (src) => `${location.origin}${L === 'uk' ? '/uk' : ''}${pub.path}${src ? '?src=' + src : ''}`;
+    const counted = (channel) => api('POST', `/attempts/${id}/share`, { channel }).catch(() => {});
+    const top = (d.archetypes[0] || d.domains[0] || {}).name || '';
+    const cardOpts = (src) => (pub ? { name: pub.snapshot.display_name, qr: pageUrl(src) } : {});
+    const wait = (on) => { el.querySelectorAll('button, input').forEach((b) => { b.disabled = on; }); msg.textContent = on ? T.publicWorking : ''; };
+    async function upload() {
+      await loadQr();
+      for (const [size, w, hh] of [['wide', 1200, 630], ['square', 1080, 1080]]) {
+        const blob = await pngOf(x10CardSvg(d, 'dark', false, { layout: size, ...cardOpts('qr') }), w, hh, 'image/jpeg');
+        await fetch(`${API}/attempts/${id}/image?size=${size}`, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'image/jpeg' }, body: blob });
+      }
+    }
+    async function publish(body) {
+      wait(true);
+      const r = await api('POST', `/attempts/${id}/public`, { locale: L, ...body });
+      if (r.status === 200 && r.data.public) { pub = r.data.public; try { await upload(); } catch (e) { /* the page works without images */ } }
+      wait(false);
+      draw();
+      if (r.status !== 200) msg.textContent = T.error;
+    }
+    const png = () => h('button', { type: 'button', class: pub ? 'btn' : 'btn ghost', onclick: async () => {
+      const theme = siteTheme();
+      if (pub) await loadQr().catch(() => null);
+      saveBlob(await pngOf(x10CardSvg(d, theme, false, cardOpts('png')), 1080, 1080), `managerial-dna-express-${theme}.png`);
+      counted('png_square');
+      window.__send && window.__send('share_download_png', { e: `a=${id} express10 ${theme}` });
+    } }, T.x10Png);
+    function draw() {
+      if (!pub) {
+        const name = h('input', { type: 'text', id: 'x10-name', maxlength: '40', autocomplete: 'name', value: readNameCookie() || SAVED_NAME || '' });
+        const full = h('input', { type: 'checkbox', id: 'x10-full', checked: true });
+        const search = h('input', { type: 'checkbox', id: 'x10-search', checked: true });
+        const go = h('button', { type: 'button', class: 'btn', onclick: () => {
+          const nm = name.value.trim();
+          if (!nm) { msg.textContent = T.x10NameNeeded; name.focus(); return; }
+          try { document.cookie = `mdna_name=${encodeURIComponent(nm)}; path=/; max-age=31536000; samesite=lax`; } catch (e) { /* ignore */ }
+          publish({ name: nm, show_name: full.checked, searchable: search.checked });
+        } }, T.publicCreate);
+        el.replaceChildren(h('h4', {}, T.shareH),
+          h('p', {}, h('label', { for: 'x10-name' }, T.x10NameLabel), h('br'), name),
+          h('p', {}, h('label', { for: 'x10-full' }, full, ' ', T.x10FullName)),
+          h('p', {}, h('label', { for: 'x10-search' }, search, ' ', T.searchable)),
+          h('p', { class: 'mx-share-row' }, go, png()), say(T.shareNote), msg);
+        return;
+      }
+      const copy = h('button', { class: 'btn ghost', type: 'button', onclick: async () => {
+        try { await navigator.clipboard.writeText(fmt(T.x10ShareText, { title: top, url: pageUrl('link') })); copy.textContent = T.copied; } catch (e) { /* no clipboard */ }
+        counted('copy');
+      } }, T.copyLink);
+      const liHref = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(pageUrl('li'));
+      const fbHref = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(pageUrl('fb'));
+      const tgHref = 'https://t.me/share/url?url=' + encodeURIComponent(pageUrl('tg')) + '&text=' + encodeURIComponent(fmt(T.x10ShareText, { title: top, url: '' }).trim());
+      const net = (href, label, ch) => h('a', { class: 'btn ghost', href, target: '_blank', rel: 'noopener', onclick: () => {
+        counted(ch);
+        if (ch === 'fb') try { navigator.clipboard.writeText(fmt(T.x10ShareText, { title: top, url: pageUrl('fb') })); } catch (e) { /* ignore */ }
+      } }, label);
+      const search = h('input', { type: 'checkbox', id: 'x10-search', checked: !!pub.searchable, onchange: async () => {
+        wait(true); const r = await api('POST', `/attempts/${id}/public`, { searchable: search.checked }); wait(false);
+        if (r.status === 200 && r.data.public) pub = r.data.public; else msg.textContent = T.error;
+        draw();
+      } });
+      const off = h('button', { class: 'linkbtn', type: 'button', onclick: async () => {
+        wait(true); const r = await api('DELETE', `/attempts/${id}/public`); wait(false);
+        if (r.status === 200) { pub = null; draw(); } else msg.textContent = T.error;
+      } }, T.publicOff);
+      el.replaceChildren(h('h4', {}, T.shareH),
+        h('p', {}, T.publicOn, ' ', h('a', { href: pageUrl(), target: '_blank', rel: 'noopener', onclick: () => counted('open_page') }, T.viewOnline)),
+        h('p', { class: 'mx-share-url' }, h('code', {}, pageUrl())),
+        h('p', { class: 'mx-share-row' }, copy, net(liHref, T.liOpen, 'li_open'), net(fbHref, T.fbShare, 'fb'), net(tgHref, T.tgShare, 'tg')),
+        h('p', { class: 'mx-share-row' }, png()), say(T.shareNote),
+        h('p', {}, h('label', { for: 'x10-search' }, search, ' ', T.searchable)), h('p', {}, off), msg);
+    }
+    api('GET', `/attempts/${id}/public`).then((r) => { pub = r.status === 200 ? r.data.public : null; draw(); }).catch(() => {});
+    draw();
+    return el;
+  }
+
+  // o.layout: 'square' (1080, the saved PNG and the page) or 'wide' (1200x630, link previews); o.name: the name or initials
+  // on a public card; o.qr: the public page's link as a QR code (both only on cards made for sharing)
+  function x10CardSvg(d, theme, live, o = {}) {
     CK = theme === 'light' ? CARD_LIGHT : CARD_DARK;
-    const W = 1080, H = 1080, pad = 72;
+    const wide = o.layout === 'wide';
+    const G = wide
+      ? { W: 1200, H: 630, pad: 56, brandY: 70, subY: 106, seal: { cx: 1200 - 104, cy: 92, r: 50, m: 22 }, rowY: 160, TH: 118, gapY: 40, fs: [30, 26, 22], lines: 2, word: 19, kick: 18, helixH: 84, helixY: 630 - 160, footY: 630 - 30, foot: 17, qr: 116 }
+      : { W: 1080, H: 1080, pad: 72, brandY: 118, subY: 160, seal: { cx: 1080 - 150, cy: 150, r: 74, m: 34 }, rowY: 262, TH: 210, gapY: 70, fs: [40, 34, 30], lines: 3, word: 22, kick: 22, helixH: 120, helixY: 1080 - 252, footY: 1080 - 64, foot: 22, qr: 150 };
+    const { W, H, pad } = G;
+    const qrW = o.qr ? G.qr + 24 : 0;   // the QR tile sits bottom right; the helix and the footer keep clear of it
     const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, width: String(W), height: String(H), role: 'img', 'aria-label': T.x10CardLabel });
     const defs = s('defs', {});
     const g = s('linearGradient', { id: 'mxg', x1: '0', y1: '0', x2: '1', y2: '1' });
     g.append(s('stop', { offset: '0', 'stop-color': CK.bg0 }), s('stop', { offset: '1', 'stop-color': CK.bg1 }));
     defs.append(g); svg.append(defs);
     svg.append(s('rect', { width: W, height: H, fill: 'url(#mxg)' }));
-    if (CK.topBar) svg.append(s('rect', { x: 0, y: 0, width: W, height: 10, fill: CK.topBar }));
-    prestige(svg, defs, W, H, { cx: W - 150, cy: 150, r: 74, m: 34 });
+    if (CK.topBar) svg.append(s('rect', { x: 0, y: 0, width: W, height: wide ? 8 : 10, fill: CK.topBar }));
+    prestige(svg, defs, W, H, G.seal);
     // 20 Dec 2026 (owner): one reading order and few colours. White names, slate secondary text; blue means archetype,
     // amber means domain (the same two colours as the helix). Each result is a tile of the same size and type; the leading
     // one in a row is filled, the second only outlined. Two results sit side by side, one takes the full width.
     const light = theme === 'light';
     const ACC = { a: light ? '#2563EB' : '#5B9BF8', d: light ? '#D97706' : '#F59E0B' };
     const muted = CK.date;
-    svg.append(s('text', { x: pad, y: 118, fill: CK.title, 'font-family': FONT, 'font-size': 26, 'font-weight': '800', 'letter-spacing': '1.8' }, `${T.cardBrand || 'MANAGERIAL DNA'} · EXPRESS`));
-    svg.append(s('text', { x: pad, y: 160, fill: muted, 'font-family': FONT, 'font-size': 22, 'font-weight': '600', 'letter-spacing': '1.4' }, T.x10CardLabel));
+    svg.append(s('text', { x: pad, y: G.brandY, fill: CK.title, 'font-family': FONT, 'font-size': wide ? 22 : 26, 'font-weight': '800', 'letter-spacing': '1.8' }, `${T.cardBrand || 'MANAGERIAL DNA'} · EXPRESS`));
+    if (o.name) svg.append(s('text', { x: pad, y: G.subY + 4, fill: CK.title, 'font-family': FONT, 'font-size': wide ? 28 : 34, 'font-weight': '700' }, wrapPx(o.name, wide ? 28 : 34, 700, W - 2 * pad - 2 * G.seal.r - 60)[0]));
+    else svg.append(s('text', { x: pad, y: G.subY, fill: muted, 'font-family': FONT, 'font-size': wide ? 18 : 22, 'font-weight': '600', 'letter-spacing': '1.4' }, T.x10CardLabel));
     const archs = d.archetypes.slice(0, 2), doms = d.domains.slice(0, 2);
-    const gap = 24, TH = 210;
+    const gap = wide ? 20 : 24, TH = G.TH;
+    let rowN = 0;
     const row = (y, list, k, head) => {
       const c = ACC[k];
-      svg.append(s('rect', { x: pad, y: y - 19, width: 6, height: 22, rx: 3, fill: c }));
-      svg.append(s('text', { x: pad + 18, y, fill: muted, 'font-family': FONT, 'font-size': 22, 'font-weight': '700', 'letter-spacing': '1.6' }, head.toUpperCase()));
-      const top = y + 22, tw = list.length > 1 ? (W - 2 * pad - gap) / 2 : W - 2 * pad;
+      svg.append(s('rect', { x: pad, y: y - G.kick + 3, width: 6, height: G.kick, rx: 3, fill: c }));
+      svg.append(s('text', { x: pad + 18, y, fill: muted, 'font-family': FONT, 'font-size': G.kick, 'font-weight': '700', 'letter-spacing': '1.6' }, head.toUpperCase()));
+      const top = y + (wide ? 14 : 22), tw = list.length > 1 ? (W - 2 * pad - gap) / 2 : W - 2 * pad;
+      const ip = wide ? 22 : 28;
       list.forEach((x, i) => {
         const tx = pad + i * (tw + gap);
-        svg.append(s('rect', { x: tx, y: top, width: tw, height: TH, rx: 20, fill: c, 'fill-opacity': i === 0 ? (light ? '.10' : '.14') : '0', stroke: c, 'stroke-opacity': i === 0 ? '.9' : '.35', 'stroke-width': i === 0 ? '2' : '1.5', ...(live && i === 0 ? { class: 'x10-tile-lead' } : {}) }));
-        // the largest size at which the whole name fits: 40 px in two lines, else 34 px, else 30 px in three
-        let fs = 40, lines = wrapPx(x.name, fs, 800, tw - 56);
-        for (const f of [34, 30]) { if (lines.length <= (fs === 40 ? 2 : 3)) break; fs = f; lines = wrapPx(x.name, fs, 800, tw - 56); }
-        lines.slice(0, 3).forEach((ln, j) => svg.append(s('text', { x: tx + 28, y: top + 22 + fs * 1.1 + j * fs * 1.18, fill: CK.title, 'font-family': FONT, 'font-size': fs, 'font-weight': '800' }, ln)));
-        svg.append(s('text', { x: tx + 28, y: top + TH - 30, fill: muted, 'font-family': FONT, 'font-size': 22, 'font-weight': '600' }, x10Word(x.level)));
+        svg.append(s('rect', { x: tx, y: top, width: tw, height: TH, rx: wide ? 16 : 20, fill: c, 'fill-opacity': i === 0 ? (light ? '.10' : '.14') : '0', stroke: c, 'stroke-opacity': i === 0 ? '.9' : '.35', 'stroke-width': i === 0 ? '2' : '1.5', ...(live && i === 0 ? { class: 'x10-tile-lead' } : {}) }));
+        // the largest size at which the whole name fits (two lines at the first size, then up to G.lines)
+        let fs = G.fs[0], lines = wrapPx(x.name, fs, 800, tw - 2 * ip);
+        for (const f of G.fs.slice(1)) { if (lines.length <= (fs === G.fs[0] ? 2 : G.lines)) break; fs = f; lines = wrapPx(x.name, fs, 800, tw - 2 * ip); }
+        lines.slice(0, Math.max(2, G.lines)).forEach((ln, j) => svg.append(s('text', { x: tx + ip, y: top + (wide ? 14 : 22) + fs * 1.1 + j * fs * 1.18, fill: CK.title, 'font-family': FONT, 'font-size': fs, 'font-weight': '800' }, ln)));
+        svg.append(s('text', { x: tx + ip, y: top + TH - (wide ? 18 : 30), fill: muted, 'font-family': FONT, 'font-size': G.word, 'font-weight': '600' }, x10Word(x.level)));
         // owner, 20 Dec 2026: only the lit dots, one per level, no empty places, so nothing hints at a maximum; on screen
         // they light up one after another
-        for (let p = 0; p < x.level; p++) svg.append(s('circle', { cx: tx + tw - 36 - p * 22, cy: top + TH - 38, r: 6, fill: c,
+        const pr = wide ? 5 : 6, ps = wide ? 18 : 22;
+        for (let p = 0; p < x.level; p++) svg.append(s('circle', { cx: tx + tw - ip - 8 - p * ps, cy: top + TH - (wide ? 24 : 38), r: pr, fill: c,
           ...(live ? { class: 'x10-pip', style: `animation-delay:${(0.5 + rowN * 0.5 + i * 0.25 + (x.level - 1 - p) * 0.15).toFixed(2)}s` } : {}) }));
       });
       rowN++;
       return top + TH;
     };
-    let rowN = 0;
-    let y = 262;
-    if (archs.length) y = row(y, archs, 'a', archs.length > 1 ? T.x10ArchH : T.x10ArchH1) + 70;
-    if (doms.length) y = row(y, doms, 'd', doms.length > 1 ? T.x10DomH : T.x10DomH1) + 74;
-    if (!archs.length && !doms.length) svg.append(s('text', { x: pad, y: 360, fill: CK.title, 'font-family': FONT, 'font-size': 52, 'font-weight': '800' }, T.x10NoPatternH));
+    let y = G.rowY;
+    if (archs.length) y = row(y, archs, 'a', archs.length > 1 ? T.x10ArchH : T.x10ArchH1) + G.gapY;
+    if (doms.length) y = row(y, doms, 'd', doms.length > 1 ? T.x10DomH : T.x10DomH1) + G.gapY;
+    if (!archs.length && !doms.length) svg.append(s('text', { x: pad, y: G.rowY + 100, fill: CK.title, 'font-family': FONT, 'font-size': wide ? 40 : 52, 'font-weight': '800' }, T.x10NoPatternH));
     // the person's own helix along the bottom, the same one that grew during the test (no labels)
     if (d.helix) {
-      const hg = x10HelixG(defs, d.helix, { W: W - 2 * pad + 40, H: 120, still: !live, uid: 'x10c', idle: theme === 'light' ? 'rgba(100,116,139,.3)' : 'rgba(148,163,184,.28)' });
-      hg.setAttribute('transform', `translate(${pad - 20} ${H - 252})`);
+      const hg = x10HelixG(defs, d.helix, { W: W - 2 * pad + 40 - qrW, H: G.helixH, still: !live, uid: 'x10c' + (wide ? 'w' : ''), idle: light ? 'rgba(100,116,139,.3)' : 'rgba(148,163,184,.28)' });
+      hg.setAttribute('transform', `translate(${pad - 20} ${G.helixY})`);
       svg.append(hg);
     }
-    svg.append(s('text', { x: pad, y: H - 64, fill: muted, 'font-family': FONT, 'font-size': 22 }, T.x10CardFoot));
+    svg.append(s('text', { x: pad, y: G.footY, fill: muted, 'font-family': FONT, 'font-size': G.foot }, wide || !o.qr ? T.x10CardFoot : T.x10CardFoot.replace(/\s*·\s*mykola\.pp\.ua$/, '')));
+    if (o.qr) svg.append(qrNode(o.qr, W - pad - G.qr, H - (wide ? 28 : 44) - G.qr, G.qr));
     if (live) {   // a slow light sweep across the card, on screen only
       const cp = s('clipPath', { id: 'x10clip' }); cp.append(s('rect', { width: W, height: H, rx: 0 })); defs.append(cp);
       const lg = s('linearGradient', { id: 'x10sh', x1: '0', y1: '0', x2: '1', y2: '0' });
@@ -758,7 +848,7 @@
   function dashboard(me) {
     const status = { active: T.statusActive, paused: T.statusPaused, finished: T.statusFinished };
     // owner, 17 Dec 2026: cards in a grid, the mode on each card, unfinished attempts first and highlighted
-    const modeOf = (a) => ((me.plans || []).find((p) => p.version === a.plan) || {}).mode || (/^(standard|deep|custom)/.exec(a.plan || '') || [])[1] || 'express';
+    const modeOf = (a) => ((me.plans || []).find((p) => p.version === a.plan) || {}).mode || (/^(standard|deep|custom|express10)/.exec(a.plan || '') || [])[1] || 'express';   // 'express': the 24/30-question rounds, now called Optimal
     const ordered = [...me.attempts].sort((x, y) => (x.status === 'finished') - (y.status === 'finished'));
     const list = me.attempts.length ? h('ul', { class: 'mx-list mx-atts' }, ordered.map((a) => {
       const when = new Date(a.created_at).toLocaleString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
@@ -908,6 +998,7 @@
     if (/^standard-/.test(s.data.progress?.plan_version || '')) title.textContent = T.standardTitle || T.expressTitle;   // S1
     if (/^deep-/.test(s.data.progress?.plan_version || '')) title.textContent = T.deepTitle || T.expressTitle;
     if (A.scope) title.textContent = T.cuTitle;   // Custom: the scope line stays above every question
+    if (/^express-/.test(s.data.progress?.plan_version || '')) title.textContent = T.optimalTitle || T.expressTitle;   // the former Express (owner, 20 Dec 2026)
     if (s.data.status === 'finished') { location.hash = '#r=' + id; return; }
     let current = s.data.current;
     if (s.data.locale !== L) {   // the attempt was last used in the other language: follow this page
@@ -1355,6 +1446,7 @@
     MODE = d.mode || 'express';
     if (MODE === 'custom') { const celeb = CELEBRATE === id; CELEBRATE = null; customReport(id, d); if (celeb) celebrate(root.querySelector('.mx-cu-card') || root, 'custom'); return; }
     if (MODE === 'standard') title.textContent = T.standardTitle || T.expressTitle;
+    if (MODE === 'express') title.textContent = T.optimalTitle || T.expressTitle;
     CELEB_NOW = CELEBRATE === id ? id : null; CELEBRATE = null;   // M6.8: only the report that the automatic finish opened
     if (d.v2 && !d.v2.preview) {
       show(...renderV2(id, d), h('p', {}, h('a', { href: location.pathname }, T.backToList)));

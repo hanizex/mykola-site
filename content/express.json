@@ -175,6 +175,7 @@
     "levelZero": "Rare result · Express",
     "heroTitle": "Discover your Managerial DNA",
     "expressTitle": "Managerial DNA (Express)",
+    "optimalTitle": "Managerial DNA (Optimal)",
     "heroLead": "Everyone manages something: a home, a project, a study plan, or a team. Answer real decision scenarios, see your managerial DNA come alive, and get a result worth sharing. Pause anytime.",
     "heroPills": [
       "Real dilemmas that make you think",
@@ -283,7 +284,7 @@
     "finishFewConfirm": "You have {q} answers. A card is guaranteed from {n}; with fewer it opens only if a strong signal is already there. Finish anyway?",
     "nameNeeded": "Type the name to show on your final result.",
     "consentNeeded": "Tick the box to agree to show your name on the final result.",
-    "cardEdition": "EXPRESS",
+    "cardEdition": "OPTIMAL",
     "pngSquareHint": "Square: best for LinkedIn and phones.",
     "halfway": "Halfway there! Your result card is guaranteed now. Keep going for a sharper report.",
     "fbShare": "Share on Facebook",
@@ -626,7 +627,8 @@
     "fmtSignInStart": "Sign in and start",
     "fmtCustomStart": "Set up",
     "modeNames": {
-      "express": "Express",
+      "express": "Optimal",
+      "express10": "Express",
       "standard": "Standard",
       "deep": "Deep",
       "custom": "Custom"
@@ -669,6 +671,10 @@
     "x10Dark": "Dark",
     "x10Light": "Light",
     "x10Png": "Save image",
+    "x10NameLabel": "Your name on the public page",
+    "x10NameNeeded": "Please enter your name first.",
+    "x10FullName": "Show my full name (otherwise initials)",
+    "x10ShareText": "My management archetype in Managerial DNA: {title}. What is yours? {url}",
     "fmtExpress10": "Express (10 questions)",
     "x10ProfileH": "Your profile across all Express attempts",
     "x10Answered": "Answered: {a} of {t}"
@@ -851,6 +857,7 @@
     "levelZero": "Рідкісний результат · Експрес",
     "heroTitle": "Відкрийте свою Менеджерську ДНК",
     "expressTitle": "Менеджерська ДНК (Експрес)",
+    "optimalTitle": "Менеджерська ДНК (Оптимальний)",
     "heroLead": "Усі ми чимось керуємо: домом, навчанням, власною справою чи командою. Пройдіть реальні управлінські сценарії, дізнайтесь свої сильні грані та отримайте результат, яким хочеться поділитися. Пауза будь-коли.",
     "heroPills": [
       "Реальні дилеми, над якими цікаво подумати",
@@ -957,7 +964,7 @@
     "finishFewConfirm": "Відповідей у вас: {q}. Картку гарантовано після {n}; з меншою кількістю вона відкриється, лише якщо сильний сигнал уже є. Усе одно завершити?",
     "nameNeeded": "Введіть ім'я, яке показати у фінальному результаті.",
     "consentNeeded": "Поставте позначку, щоб погодитися показати своє ім'я у фінальному результаті.",
-    "cardEdition": "ЕКСПРЕС",
+    "cardEdition": "ОПТИМАЛЬНИЙ",
     "pngSquareHint": "Квадратна: найкраще для LinkedIn і смартфонів.",
     "halfway": "Половина позаду! Картку вже гарантовано. Продовжуйте, і звіт буде точнішим.",
     "fbShare": "Поділитися у Facebook",
@@ -1300,7 +1307,8 @@
     "fmtSignInStart": "Увійти й почати",
     "fmtCustomStart": "Налаштувати",
     "modeNames": {
-      "express": "Експрес",
+      "express": "Оптимальний",
+      "express10": "Експрес",
       "standard": "Стандарт",
       "deep": "Глибокий",
       "custom": "Кастомний"
@@ -1343,6 +1351,10 @@
     "x10Dark": "Темна",
     "x10Light": "Світла",
     "x10Png": "Зберегти картинку",
+    "x10NameLabel": "Ваше ім’я на публічній сторінці",
+    "x10NameNeeded": "Спершу введіть ім’я.",
+    "x10FullName": "Показувати повне ім’я (інакше ініціали)",
+    "x10ShareText": "Мій управлінський архетип у Менеджерській ДНК: «{title}». А який у тебе? {url}",
     "fmtExpress10": "Експрес (10 запитань)",
     "x10ProfileH": "Ваш профіль за всіма спробами Експрес",
     "x10Answered": "Відповідей: {a} з {t}"

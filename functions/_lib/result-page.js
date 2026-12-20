@@ -74,7 +74,7 @@ ${P.bullets.map((b) => `          <li>${esc(b)}</li>`).join('\n')}
     const uk = lang === 'uk';
     const items = d.items.map((i) => ({
       title: (uk && i.title_uk) || i.title,
-      level: LEVELS[lang][i.level_key] || i.level,
+      level: (uk && i.level_uk) || LEVELS[lang][i.level_key] || i.level,   // Express 10 carries its own level words
       // M5.5: the praise line when the snapshot has one (public-v3), otherwise the domain as before
       sub: uk ? (i.praise_uk || DOMAINS_UK[i.domain_id] || i.sub_uk || i.sub) : (i.praise || i.sub),
     }));
@@ -82,9 +82,10 @@ ${P.bullets.map((b) => `          <li>${esc(b)}</li>`).join('\n')}
     const date = new Date(d.date + 'T12:00:00Z').toLocaleDateString(P.dateLocale, { dateStyle: 'long', timeZone: 'UTC' });
     const isCu = d.mode === 'custom';
     const isCum = d.mode === 'cumulative';
+    const isE10 = d.mode === 'express10';   // Express 10 (owner, 20 Dec 2026): archetypes and domains, no counts
     const cuDom = isCu ? ((uk ? d.domain_label?.uk : d.domain_label?.en) || '') : '';
     const cuTitle = isCu ? ((uk ? d.scope_title?.uk : d.scope_title?.en) || cuDom || first.title) : first.title;
-    const context = isCum
+    const context = isE10 ? P.x10Context(date) : isCum
       ? P.cumContext(d.context?.completed_attempts ?? 1, d.context?.questions ?? 0, d.context?.strong_domains ?? items.length, date)
       : isCu
         ? P.customContext(d.context?.strong_count ?? 0, d.context?.competencies_explored ?? items.length, date)

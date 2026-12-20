@@ -20,7 +20,7 @@ export const PAGE = {
     ctaGeneric: 'Check your own Managerial DNA',
     bullets: ['Real decision scenarios across 18 management domains', 'Free, and you can pause at any time', 'No sign-up to start'],
     button: 'Discover my DNA',
-    explore: 'Explore Express, Standard and the 18 domain checks',
+    explore: 'Explore Express, Optimal, Standard and the 18 domain checks',
     foot: 'Scenario-based self-assessment shared by the participant.',
     desc: 'Which title would you get: Grand Strategist, Crisis Tamer, or AI Vanguard? Real-life decision dilemmas, free.',   // M6.4 hook, variant 1 (Anty)
     alt: (n, s, c) => `Managerial DNA final result of ${n}: ${s}. ${c}.`,
@@ -28,6 +28,7 @@ export const PAGE = {
     customHeading: (n, k, dom) => (k === 1 ? `${n} · Domain Specialist: ${dom}` : `${n} · Focused Managerial DNA`),
     customContext: (strong, comp, date) => `Focused session · ${strong} strong answers · ${comp} competencies · ${date}`,
     cumHeading: (n) => `${n} · Cumulative Managerial DNA`,
+    x10Context: (date) => `Express assessment of management archetype and style, ${date}`,
     cumContext: (tests, q, strong, date) => `Combined across ${tests} assessments · ${q} unique decisions · ${strong} strong domains · ${date}`,
     goneTitle: 'Result not available | Managerial DNA', goneDesc: 'This final result is not public, or its owner turned the link off.',
     goneH: 'This result is not available', goneLead: 'It is not public, or its owner turned the link off.',
@@ -39,7 +40,7 @@ export const PAGE = {
     ctaGeneric: 'Перевірте свою Менеджерську ДНК',
     bullets: ['Реальні управлінські сценарії у 18 доменах', 'Безкоштовно, швидко, можна ставити на паузу будь-коли', 'Без реєстрації на старті'],
     button: 'Дізнатися свою ДНК',
-    explore: 'Експрес, Стандарт і 18 перевірок за доменами',
+    explore: 'Експрес, Оптимальний, Стандарт і 18 перевірок за доменами',
     foot: 'Сценарна самооцінка, якою поділився учасник.',
     desc: 'А який титул випаде вам: «Гранд-стратег», «Приборкувач криз» чи «ШІ-авангард»? Реальні життєві дилеми, безкоштовно.',   // M6.4 hook, variant 1 (Anty)
     alt: (n, s, c) => `Фінальний результат Менеджерської ДНК: ${n}: ${s}. ${c}.`,
@@ -47,6 +48,7 @@ export const PAGE = {
     customHeading: (n, k, dom) => (k === 1 ? `${n} · Спеціаліст домену: ${dom}` : `${n} · Фокусована Менеджерська ДНК`),
     customContext: (strong, comp, date) => `Фокусний раунд · ${strong} сильних відповідей · ${comp} компетенцій · ${date}`,
     cumHeading: (n) => `Сукупна Менеджерська ДНК: ${n}`,
+    x10Context: (date) => `Експрес-оцінка управлінського архетипу та стилю менеджменту, ${date}`,
     cumContext: (tests, q, strong, date) => `Обʼєднано за ${tests} тестами · ${q} унікальних рішень · ${strong} сильних доменів · ${date}`,
     goneTitle: 'Результат недоступний | Менеджерська ДНК', goneDesc: 'Цей фінальний результат не публічний, або власник вимкнув посилання.',
     goneH: 'Цей результат недоступний', goneLead: 'Він не публічний, або власник вимкнув посилання.',

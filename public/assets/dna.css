@@ -1116,3 +1116,14 @@ main.wrap .mx-atts li { max-width: none; }
 @keyframes x10pip { 0% { transform: scale(0); fill-opacity: 0; } 70% { transform: scale(1.5); } 100% { transform: scale(1); } }
 @keyframes x10sheen { 0% { transform: translateX(0); } 45%, 100% { transform: translateX(1900px); } }
 @media (prefers-reduced-motion: reduce) { .x10-card * { animation: none !important; } }
+/* account: Express 10 preferences (owner, 20 Dec 2026): blue = archetype, amber = domain, as on the Express card */
+.acc-x10-block { margin-top: 14px; }
+.acc-x10-block h3 { font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; opacity: .75; margin: 0 0 8px; }
+.acc-x10-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.acc-x10-tile { padding: 14px 16px; border-radius: 14px; border: 1.5px solid; }
+.acc-x10-tile.is-a { border-color: rgba(91,155,248,.45); } .acc-x10-tile.is-a.is-lead { background: rgba(91,155,248,.12); border-color: #5B9BF8; }
+.acc-x10-tile.is-d { border-color: rgba(245,158,11,.45); } .acc-x10-tile.is-d.is-lead { background: rgba(245,158,11,.12); border-color: #F59E0B; }
+.acc-x10-tile h4 { margin: 0 0 6px; font-size: 1.05rem; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.acc-x10-tile .note { margin: 0; }
+.acc-x10-new { font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #10b981; color: #04130d; }
+.acc-x10-new.is-more { background: transparent; color: #10b981; border: 1px solid #10b981; }
