@@ -554,7 +554,7 @@
     svg.append(s('text', { x: pad, y: 118, fill: CK.title, 'font-family': FONT, 'font-size': 26, 'font-weight': '800', 'letter-spacing': '1.8' }, `${T.cardBrand || 'MANAGERIAL DNA'} · EXPRESS`));
     svg.append(s('text', { x: pad, y: 160, fill: muted, 'font-family': FONT, 'font-size': 22, 'font-weight': '600', 'letter-spacing': '1.4' }, T.x10CardLabel));
     const archs = d.archetypes.slice(0, 2), doms = d.domains.slice(0, 2);
-    const gap = 24, TH = 196;
+    const gap = 24, TH = 210;
     const row = (y, list, k, head) => {
       const c = ACC[k];
       svg.append(s('rect', { x: pad, y: y - 19, width: 6, height: 22, rx: 3, fill: c }));
@@ -563,15 +563,17 @@
       list.forEach((x, i) => {
         const tx = pad + i * (tw + gap);
         svg.append(s('rect', { x: tx, y: top, width: tw, height: TH, rx: 20, fill: c, 'fill-opacity': i === 0 ? (light ? '.10' : '.14') : '0', stroke: c, 'stroke-opacity': i === 0 ? '.9' : '.35', 'stroke-width': i === 0 ? '2' : '1.5' }));
-        const lines = wrapPx(x.name, 40, 800, tw - 56).slice(0, 2);
-        lines.forEach((ln, j) => svg.append(s('text', { x: tx + 28, y: top + 66 + j * 48, fill: CK.title, 'font-family': FONT, 'font-size': 40, 'font-weight': '800' }, ln)));
+        // the largest size at which the whole name fits: 40 px in two lines, else 34 px, else 30 px in three
+        let fs = 40, lines = wrapPx(x.name, fs, 800, tw - 56);
+        for (const f of [34, 30]) { if (lines.length <= (fs === 40 ? 2 : 3)) break; fs = f; lines = wrapPx(x.name, fs, 800, tw - 56); }
+        lines.slice(0, 3).forEach((ln, j) => svg.append(s('text', { x: tx + 28, y: top + 22 + fs * 1.1 + j * fs * 1.18, fill: CK.title, 'font-family': FONT, 'font-size': fs, 'font-weight': '800' }, ln)));
         svg.append(s('text', { x: tx + 28, y: top + TH - 30, fill: muted, 'font-family': FONT, 'font-size': 22, 'font-weight': '600' }, x10Word(x.level)));
         for (let p = 0; p < 5; p++) svg.append(s('circle', { cx: tx + tw - 36 - (4 - p) * 22, cy: top + TH - 38, r: 6, fill: c, 'fill-opacity': p < x.level ? '1' : '.18' }));
       });
       return top + TH;
     };
     let y = 262;
-    if (archs.length) y = row(y, archs, 'a', archs.length > 1 ? T.x10ArchH : T.x10ArchH1) + 74;
+    if (archs.length) y = row(y, archs, 'a', archs.length > 1 ? T.x10ArchH : T.x10ArchH1) + 70;
     if (doms.length) y = row(y, doms, 'd', doms.length > 1 ? T.x10DomH : T.x10DomH1) + 74;
     if (!archs.length && !doms.length) svg.append(s('text', { x: pad, y: 360, fill: CK.title, 'font-family': FONT, 'font-size': 52, 'font-weight': '800' }, T.x10NoPatternH));
     // the person's own helix along the bottom, the same one that grew during the test (no labels)
