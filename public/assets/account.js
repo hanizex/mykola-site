@@ -149,7 +149,7 @@
   const modeLabel = (m) => T.modes[m] || m;
   const confLabel = (c) => T.conf[c] || c;
   const stateLabel = (s) => T.states[s] || s;
-  const bandLabel = (b) => (T.bands && T.bands[b]) || stateLabel(b);
+  const bandLabel = (b) => (T.bands && b in T.bands ? T.bands[b] : stateLabel(b));   // '' for the non-praise bands
   const levelLabel = (lvl, idx = 0) => {
     const list = T.geneSynonyms && T.geneSynonyms[lvl];
     if (Array.isArray(list) && list.length) return list[idx % list.length];
@@ -163,10 +163,7 @@
     if (s >= 2.9) return { text: u.high || 'High', cls: 'is-confirmed' };
     if (s >= 2.4) return { text: u.strong || 'Strong', cls: 'is-strong' };
     if (s >= 1.9) return { text: u.solid || 'Solid', cls: 'is-developing' };
-    if (s >= 1.4) return { text: u.growing || 'Growing', cls: 'is-developing' };
-    if (s >= 0.9) return { text: u.starter || 'Starter', cls: 'is-weak' };
-    if (s >= 0.4) return { text: u.early || 'Early', cls: 'is-weak' };
-    return { text: u.unproven || 'Unproven', cls: 'is-idle' };
+    return null;   // praise or nothing (owner, 21 Dec 2026)
   };
   const fmtScore = (v) => (v === null || v === undefined ? 'N/A' : `${Number(v).toFixed(1)} / 4`);
   const scoreRatio = (v) => (v === null || v === undefined ? 0 : Math.max(0, Math.min(1, Number(v) / 4)));
@@ -332,7 +329,7 @@
         class: `dna-node-group is-${d.state}${d.id === selectedId ? ' is-selected' : ''}`,
         tabindex: '0',
         role: 'button',
-        'aria-label': `${d.name[L] || d.name.en}: ${d.score !== null ? `${fmtScore(d.score)} (${bandLabel(d.band)})` : T.unexplored}; ${compText(d)}`,
+        'aria-label': `${d.name[L] || d.name.en}: ${d.score !== null ? `${fmtScore(d.score)}${bandLabel(d.band) ? ` (${bandLabel(d.band)})` : ''}` : T.unexplored}; ${compText(d)}`,
       });
       g.append(svgEl('title', {}, `${d.id} · ${d.name?.[L] || d.id} · ${compText(d)}`));
       // coverage track + the observed share of it, from the start of the domain's sector
@@ -758,9 +755,9 @@
     const unitsTotal = profile.domains.reduce((n, d) => n + (d.units_total || 0), 0);
     const kpis = el('div', { class: 'acc-kpis' },
       el('div', { class: 'acc-kpi is-comp' },
-        el('strong', {}, String(unitsObserved), el('small', {}, ` / ${unitsTotal}`)),
+        el('strong', {}, String(unitsObserved)),
         el('span', {}, L === 'uk' ? 'компетенцій спостережено' : 'competencies observed')),
-      el('div', { class: 'acc-kpi' }, el('strong', {}, `${s.domains_explored}/${s.domains_total}`), el('span', {}, T.kpiDomains)),
+      el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.domains_explored)), el('span', {}, T.kpiDomains)),
       el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.attempts_count)), el('span', {}, T.kpiTests)),
       el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.unique_items_answered)), el('span', {}, T.kpiQuestions)),
       el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.strong_domains_count)), el('span', {}, T.kpiStrong))
@@ -797,7 +794,7 @@
         onclick: () => startQuickSession(goBtn, { domainIds: focus.map((d) => d.id), difficulty: 'balanced' }),
       }, L === 'uk' ? 'Практика за цими доменами (до 10)' : 'Practise these domains (up to 10)');
       const lead = strongN
-        ? fmt(L === 'uk' ? 'Сильних доменів уже {s}. Ще {g} чекають на розвиток; почніть з цих:' : '{s} domains are already strong. {g} more are ready to grow; start with these:', { s: strongN, g: toGrow })
+        ? fmt(L === 'uk' ? 'Сильних доменів уже {s}. Що розвивати далі:' : '{s} domains are already strong. What to grow next:', { s: strongN, g: toGrow })
         : (L === 'uk' ? 'Ваші наступні домени для розвитку:' : 'Your next domains to grow:');
       recoStrip = el('div', { class: 'acc-reco' },
         el('p', { class: 'acc-reco-lead' }, lead),
@@ -1049,7 +1046,7 @@
 
       inspector.append(
         el('p', { class: 'acc-gene-lvl acc-insp-top' },
-          el('span', {}, `${d.id} · ${bandLabel(d.band)}${d.confirmed && d.band === 'high' ? ' · ' + T.confirmedTag : ''}`),
+          el('span', {}, `${d.id}${bandLabel(d.band) ? ' · ' + bandLabel(d.band) : ''}${d.confirmed && d.band === 'high' ? ' · ' + T.confirmedTag : ''}`),
           sealTag
         ),
         el('h3', {}, d.name?.[L] || d.id),
@@ -1112,7 +1109,7 @@
               const lv = unitLevelWord(u.score);
               return el('li', {},
                 el('span', {}, u.label?.[L] || u.label?.en || u.id),
-                el('span', { class: `acc-unit-badge ${lv.cls}` }, lv.text)
+                lv ? el('span', { class: `acc-unit-badge ${lv.cls}` }, lv.text) : ''
               );
             })
           )
@@ -1192,7 +1189,7 @@
           el('div', { class: 'acc-chips' },
             ...weakList.map((w) =>
               el('a', { class: 'acc-chip is-weak', href: `${PRE}/challenge/express/?domains=${encodeURIComponent(w.id)}#custom` },
-                `${w.name?.[L] || w.id} · ${fmtScore(w.score)} (${bandLabel(w.band)})`
+                `${w.name?.[L] || w.id} · ${fmtScore(w.score)}${bandLabel(w.band) ? ` (${bandLabel(w.band)})` : ''}`
               )
             )
           )

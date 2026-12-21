@@ -428,7 +428,7 @@ const ACC = {
     certHints: { issued: 'Result card generated', published: 'Published public link (/r/{code}) — click to open', image: 'Shareable card image ready', searchable: 'Allowed in search engines', private: 'Private report only (no public card)' },
     modes: { express: 'Express', standard: 'Standard', deep: 'Deep', custom: 'Custom' },
     conf: { none: 'None', low: 'Low', medium: 'Medium', high: 'High' },
-    bands: { extraordinary: 'Extraordinary', high: 'High', developing: 'Developing', starter: 'Starter', unproven: 'Unproven', idle: 'Unexplored' },
+    bands: { extraordinary: 'Extraordinary', high: 'High', developing: '', starter: '', unproven: '', idle: 'Unexplored' },
     states: { extraordinary: 'Extraordinary (3.5–4)', confirmed: 'High · Confirmed', strong: 'High (2.5–3.4)', developing: 'Developing (1.5–2.4)', weak: 'Starter (<1.5)', idle: 'Unexplored' },
     geneLevels: { extraordinary: 'Extraordinary', confirmed: 'Confirmed strength', observed: 'Standout edge', supporting: 'Supporting talent', peak: 'Personal peak' },
     geneSynonyms: {
@@ -460,7 +460,7 @@ const ACC = {
     certHints: { issued: 'Картку результату згенеровано', published: 'Опубліковано за посиланням (/r/{code}) — відкрити', image: 'Зображення картки збережено', searchable: 'Дозволено індексацію в пошуку', private: 'Лише приватний звіт (без публічної картки)' },
     modes: { express: 'Експрес', standard: 'Стандарт', deep: 'Глибокий', custom: 'Кастомний' },
     conf: { none: 'Немає', low: 'Низька', medium: 'Середня', high: 'Висока' },
-    bands: { extraordinary: 'Видатний', high: 'Високий', developing: 'Середній', starter: 'Початковий', unproven: 'Без підтвердження', idle: 'Не досліджено' },
+    bands: { extraordinary: 'Видатний', high: 'Високий', developing: '', starter: '', unproven: '', idle: 'Не досліджено' },
     states: { extraordinary: 'Видатний (3.5–4)', confirmed: 'Високий · Підтверджено', strong: 'Високий (2.5–3.4)', developing: 'Середній (1.5–2.4)', weak: 'Початковий (<1.5)', idle: 'Не досліджено' },
     geneLevels: { extraordinary: 'Видатний', confirmed: 'Підтверджена сила', observed: 'Яскрава перевага', supporting: 'Підтримуючий талант', peak: 'Особистий пік' },
     geneSynonyms: {

@@ -36,7 +36,7 @@
     "qOf": "Question {n} of {p}",
     "coverage": "Coverage",
     "confidence": "Evidence confidence",
-    "domains": "Domains with evidence: {n} of {t}",
+    "domains": "Domains with evidence: {n}",
     "measuresHint": "Coverage and evidence confidence grow slowly by design: one short round touches each of the 18 domains but measures only a small part of the framework.",
     "chooseOne": "Choose one answer.",
     "chooseN": "Choose {n} answers.",
@@ -101,7 +101,7 @@
     "dateLabel": "Date",
     "showV2": "Show V2 preview",
     "previewNote": "V2 preview computed from your saved answers. Your original report above is unchanged.",
-    "breadth": "{n} of {t} domains sampled · {q} questions answered",
+    "breadth": "{n} domains sampled · {q} questions answered",
     "strengthsV2H": "Your strengths",
     "oneScenario": "seen in one scenario",
     "manyScenarios": "seen in {n} independent scenarios",
@@ -524,7 +524,7 @@
     "cuNone": "Choose at least one domain.",
     "cuStart": "Start",
     "cuTitle": "Managerial DNA (Custom)",
-    "cuScope": "Focus: {k} of {t} domains",
+    "cuScope": "Focus: {k} domains",
     "cuScopeOne": "Focus: {d}",
     "cuAnswersN": "{n} answers",
     "cuExhausted": "You completed every available scenario for your selected scope. Your report is ready.",
@@ -541,30 +541,11 @@
     "cuObsH": "Observations",
     "cuObsText": "What single scenarios show. More answers from the same scenario family count as one example.",
     "cuFollowH": "Follow-ups",
-    "cuFollow": {
-      "check_judgment": {
-        "h": "Worth a check",
-        "t": "One answer here scored low. A question for you: what would you check before acting in a similar case? This is one scenario, not a verdict. One more comparable scenario would confirm or rule it out."
-      },
-      "cross_check": {
-        "h": "Mixed signals",
-        "t": "Comparable scenarios point in different directions here, so no strength is claimed yet. A question for you: what was different between these situations? One more comparable scenario would settle it."
-      },
-      "recurring_gap": {
-        "h": "A recurring pattern",
-        "t": "Two or more independent comparable scenarios scored low here. A question for you: which step do you usually skip in such cases? A possible cause is a habit in this context; a short debrief or another scenario can test that."
-      }
-    },
     "cuFollowNone": "Nothing here needs a follow-up yet.",
     "cuLimitedH": "Limited evidence",
     "cuLimitedText": "Coverage counts every criterion in your selected domains, including ones these questions could not reach.",
     "cuLimitedLine": "{d}: {o} of {c} criteria observed",
     "cuUnmeasured": "{d}: no evidence yet",
-    "cuBand": {
-      "strong": "strong answer",
-      "partial": "partial answer",
-      "weak": "weak answer"
-    },
     "cuSecondary": "supporting signal",
     "cuScenario": "Question {n}",
     "cuFamilies": "{n} independent scenarios",
@@ -581,7 +562,7 @@
       "ringObserved": "Observed score",
       "ringObservedSub": "across scored criteria",
       "ringCoverage": "Framework coverage",
-      "ringCoverageSub": "{u} of {t} criteria · {k}/{n} domains",
+      "ringCoverageSub": "{u} criteria · {k} domains",
       "ringConfidence": "Evidence confidence",
       "ringConfidenceSub": "{n} independent scenarios",
       "ringConfidenceSub1": "1 independent scenario",
@@ -603,7 +584,7 @@
       "evPrimary1": "{p} main answers from 1 scenario.",
       "evSecondary": "Plus {n} supporting signals from answers to other questions.",
       "evSource": "Closed answers: {c} · written answers: {w}.",
-      "weightsLine": "Core criteria: {b}, together {w}% of this domain's weight; {a} observed. Supporting criteria: {d}; {c} observed.",
+      "weightsLine": "Key criteria observed: {a}; supporting criteria observed: {c}.",
       "metricsLine": "Observed {o} · coverage {c} · evidence {e}",
       "aspectsH": "Criteria tested in this domain",
       "outcome": {
@@ -718,7 +699,7 @@
     "qOf": "Питання {n} з {p}",
     "coverage": "Покриття",
     "confidence": "Достатність доказів",
-    "domains": "Доменів із доказами: {n} з {t}",
+    "domains": "Доменів із доказами: {n}",
     "measuresHint": "Покриття й достатність доказів ростуть повільно, так задумано: короткий раунд торкається кожного з 18 доменів, але вимірює лише невелику частину рамки.",
     "chooseOne": "Оберіть одну відповідь.",
     "chooseN": "Оберіть {n} відповіді.",
@@ -784,7 +765,7 @@
     "statementsEn": "Формулювання компетенцій поки англійською.",
     "showV2": "Показати попередній перегляд V2",
     "previewNote": "Попередній перегляд V2, порахований з ваших збережених відповідей. Оригінальний звіт вище не змінено.",
-    "breadth": "Охоплено доменів: {n} з {t} · відповідей: {q}",
+    "breadth": "Охоплено доменів: {n} · відповідей: {q}",
     "strengthsV2H": "Ваші сильні сторони",
     "oneScenario": "видно в одному сценарії",
     "manyScenarios": "видно в {n} незалежних сценаріях",
@@ -1206,7 +1187,7 @@
     "cuNone": "Оберіть хоча б один домен.",
     "cuStart": "Почати",
     "cuTitle": "Менеджерська ДНК (Кастомний)",
-    "cuScope": "Фокус: {k} з {t} доменів",
+    "cuScope": "Доменів у фокусі: {k}",
     "cuScopeOne": "Фокус: {d}",
     "cuAnswersN": "відповідей: {n}",
     "cuExhausted": "Ви пройшли всі доступні сценарії для обраного фокусу. Ваш звіт готовий.",
@@ -1223,30 +1204,11 @@
     "cuObsH": "Спостереження",
     "cuObsText": "Що показують окремі сценарії. Кілька відповідей з однієї родини сценаріїв рахуються як один приклад.",
     "cuFollowH": "Що перевірити далі",
-    "cuFollow": {
-      "check_judgment": {
-        "h": "Варто перевірити",
-        "t": "Одна відповідь тут отримала низьку оцінку. Питання до вас: що б ви перевірили, перш ніж діяти в схожій ситуації? Це один сценарій, а не вирок. Ще один порівнянний сценарій підтвердить це або спростує."
-      },
-      "cross_check": {
-        "h": "Різні сигнали",
-        "t": "Порівнянні сценарії тут показують різне, тому сильну сторону поки не заявляємо. Питання до вас: чим відрізнялися ці ситуації? Ще один порівнянний сценарій це прояснить."
-      },
-      "recurring_gap": {
-        "h": "Повторюваний патерн",
-        "t": "Два або більше незалежні порівнянні сценарії тут отримали низьку оцінку. Питання до вас: який крок ви зазвичай пропускаєте в таких випадках? Можлива причина в звичці саме в цьому контексті; коротка розмова або ще один сценарій це перевірять."
-      }
-    },
     "cuFollowNone": "Поки що тут нічого не потребує перевірки.",
     "cuLimitedH": "Обмежені докази",
     "cuLimitedText": "Покриття враховує всі критерії обраних доменів, зокрема ті, яких ці запитання не могли торкнутися.",
     "cuLimitedLine": "{d}: спостережено {o} з {c} критеріїв",
     "cuUnmeasured": "{d}: доказів поки немає",
-    "cuBand": {
-      "strong": "сильна відповідь",
-      "partial": "часткова відповідь",
-      "weak": "слабка відповідь"
-    },
     "cuSecondary": "допоміжний сигнал",
     "cuScenario": "Запитання {n}",
     "cuFamilies": "незалежних сценаріїв: {n}",
@@ -1263,7 +1225,7 @@
       "ringObserved": "Спостережений бал",
       "ringObservedSub": "за оціненими критеріями",
       "ringCoverage": "Покриття рамки",
-      "ringCoverageSub": "{u} з {t} критеріїв · {k}/{n} доменів",
+      "ringCoverageSub": "Критеріїв: {u} · доменів: {k}",
       "ringConfidence": "Надійність доказів",
       "ringConfidenceSub": "незалежних сценаріїв: {n}",
       "ringConfidenceSub1": "1 незалежний сценарій",
@@ -1285,7 +1247,7 @@
       "evPrimary1": "Основних відповідей: {p}, з 1 сценарію.",
       "evSecondary": "Плюс додаткових сигналів з відповідей на інші питання: {n}.",
       "evSource": "Закриті відповіді: {c} · письмові відповіді: {w}.",
-      "weightsLine": "Ключових критеріїв: {b}, разом {w}% ваги домену; спостережено {a}. Допоміжних критеріїв: {d}; спостережено {c}.",
+      "weightsLine": "Спостережено ключових критеріїв: {a}, допоміжних: {c}.",
       "metricsLine": "Спостережений бал {o} · покриття {c} · докази {e}",
       "aspectsH": "Критерії, перевірені в цьому домені",
       "outcome": {

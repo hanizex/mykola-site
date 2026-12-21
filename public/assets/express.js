@@ -1478,7 +1478,8 @@
       say(fmt(T.questionsSummary, { shown: d.questions.shown, answered: d.questions.answered, skipped: d.questions.skipped, u: d.questions.uncertainty_only })
         + (d.uncertainty_rate !== null ? ' ' + fmt(T.uncertaintyRate, { r: d.uncertainty_rate }) : '')),
       h('h3', {}, T.strengthsH), findList(d.strengths),
-      h('h3', {}, T.improveH), findList(d.improve),
+      d.improve.length ? h('details', { class: 'mx-growth-drawer' }, h('summary', { class: 'btn ghost' }, L === 'uk' ? 'Показати зони для росту?' : 'Want to see areas to grow?'),
+        h('div', { class: 'mx-growth-body' }, h('h4', {}, T.improveH), findList(d.improve))) : '',
       consultBlock(id, d, d.improve[0] ? domainName(byId[d.improve[0].domain]) : null),
       d.conflicts.length ? [h('h3', {}, T.conflictsH), findList(d.conflicts)] : '',
       L === 'uk' ? say(T.statementsEn) : '',
@@ -1707,16 +1708,14 @@
         if (v >= 2.9) return ['Високий', 'is-confirmed'];
         if (v >= 2.4) return ['Сильний', 'is-strong'];
         if (v >= 1.9) return ['Впевнений', 'is-developing'];
-        if (v >= 1.4) return ['Зростає', 'is-developing'];
-        return ['Базовий', 'is-weak'];
+        return ['', ''];   // praise or nothing (owner, 21 Dec 2026)
       }
       if (v >= 3.8) return ['Flawless', 'is-extraordinary'];
       if (v >= 3.4) return ['Brilliant', 'is-extraordinary'];
       if (v >= 2.9) return ['High', 'is-confirmed'];
       if (v >= 2.4) return ['Strong', 'is-strong'];
       if (v >= 1.9) return ['Solid', 'is-developing'];
-      if (v >= 1.4) return ['Growing', 'is-developing'];
-      return ['Starter', 'is-weak'];
+      return ['', ''];
     };
 
     const diffTag = rs.difficulty && diffNames[rs.difficulty] ? ` · ${diffNames[rs.difficulty]}` : '';
@@ -1724,7 +1723,7 @@
 
     // Round-relative KPI tiles without discouraging denominators (details on hover only)
     const lvlHint = rs.level !== null && rs.level !== undefined
-      ? (L === 'uk' ? `${Number(rs.level).toFixed(1)} балів за шкалою майстерності 0–4` : `${Number(rs.level).toFixed(1)} points on the 0–4 mastery scale`)
+      ? (L === 'uk' ? `${Number(rs.level).toFixed(1)} бала` : `${Number(rs.level).toFixed(1)} points`)
       : '';
     const strongHint = L === 'uk'
       ? `${rs.strong_count ?? 0} сильних відповідей у цьому раунді (${rs.answered ?? c.answers.evaluated} сценаріїв)`
@@ -1733,7 +1732,7 @@
       h('div', { title: lvlHint },
         h('dt', {}, L === 'uk' ? 'Рівень раунду' : 'Session level'),
         h('dd', {}, rs.level !== null && rs.level !== undefined ? `${Number(rs.level).toFixed(1)}` : 'N/A',
-          rs.band && rs.band !== 'idle' ? h('span', { class: 'mx-kpi-sub' }, ` · ${bandNames[rs.band] || rs.band}`) : '')),
+          rs.band && (rs.band === 'extraordinary' || rs.band === 'high') ? h('span', { class: 'mx-kpi-sub' }, ` · ${bandNames[rs.band] || rs.band}`) : '')),
       h('div', { title: strongHint },
         h('dt', {}, L === 'uk' ? 'Сильних відповідей' : 'Strong answers'),
         h('dd', {}, `${rs.strong_count ?? 0}`, h('span', { class: 'mx-kpi-sub' }, L === 'uk' ? ' сильних' : ' strong'))),
@@ -1859,7 +1858,7 @@
             const [wText, wCls] = unitWord(u.score);
             return h('li', {},
               h('span', {}, u.statement, multiDom ? h('span', { class: 'note' }, ` · ${u.domain}`) : ''),
-              h('span', { class: `acc-unit-badge ${wCls}` }, wText));
+              wText ? h('span', { class: `acc-unit-badge ${wCls}` }, wText) : '');
           })))
       : '';
 
@@ -1965,11 +1964,11 @@
       return { l, dir: ch ? (ch.to > ch.from ? '↑' : '↓') : '' };
     };
     const sampled = v.domains.filter((x) => x.sampled);
-    const dots = (n) => h('span', { class: 'mx-dots', 'aria-hidden': 'true' }, '●'.repeat(Math.min(5, n)) + '○'.repeat(Math.max(0, Math.min(5, 5 - n))));
+    const dots = (n) => h('span', { class: 'mx-dots', 'aria-hidden': 'true' }, '●'.repeat(Math.min(5, n)));   // lit only (owner, 21 Dec 2026: no empty places)
     const drawer = (x) => {
       const ev = x.evidence;
       const asp = x.aspects.length ? h('ul', { class: 'mx-asp' }, x.aspects.map((a) => h('li', {},
-        h('span', { class: 'mx-badge ' + a.outcome }, V.outcome[a.outcome]),
+        a.outcome === 'strong' ? h('span', { class: 'mx-badge strong' }, V.outcome.strong) : '',   // praise or nothing
         h('span', { lang: a.label[L] ? null : 'en' }, a.label[L] || a.label.en), a.core ? h('span', { class: 'note' }, ' · ' + V.core) : ''))) : '';
       return h('div', { class: 'mx-drawer', hidden: '' },
         h('p', { class: 'mx-drawer-h' }, V.drawerH),
@@ -2208,7 +2207,7 @@
         h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, T.domainCol), h('th', { scope: 'col' }, T.observedCol), h('th', { scope: 'col' }, T.coverageCol), h('th', { scope: 'col' }, T.confidenceCol))),
         h('tbody', {}, v.technical.domains.map((x) => h('tr', { class: x.sampled ? '' : 'off' }, h('th', { scope: 'row' }, domainName(x)),
           x.sampled ? [h('td', {}, pct(x.observed)), h('td', {}, pct(x.coverage)), h('td', {}, pct(x.confidence))] : h('td', { colspan: '3' }, T.notMeasured)))))),
-      v.technical.lows.length ? [h('h4', {}, T.improveH), h('ul', { class: 'mx-find' }, v.technical.lows.map((f) => h('li', {}, h('span', { lang: 'en' }, f.statement),
+      IS_OWNER && v.technical.lows.length ? [h('h4', {}, T.improveH), h('ul', { class: 'mx-find' }, v.technical.lows.map((f) => h('li', {}, h('span', { lang: 'en' }, f.statement),
         h('span', { class: 'note' }, ` · ${domainName(byId[f.domain])} · ${f.observed}% · ${scen(f.scenarios)}${f.recheck ? ' · ' + T.recheckNote : ''}`))))] : '');
     // M5.4 (owner, 30 Nov 2026): the final result and its share tools first, then the private report, then the details
     return [
@@ -2576,7 +2575,8 @@
     svg.append(s('rect', { x: F.pad, y: F.rule, width: F.barW, height: 1.5, fill: CK.gold, 'fill-opacity': '.55' }));
     const dna = c.dna || [], seg = F.barW / 18;
     const fillOf = { idle: CK.idle, scanned: CK.scanned, strong: CK.strong, confirmed: CK.confirmed || CK.gold };
-    for (let i = 0; i < 18; i++) svg.append(s('rect', { x: F.pad + i * seg + 1.5, y: F.bar, width: seg - 3, height: square ? 10 : 8, rx: '3', fill: fillOf[dna[i]] || fillOf.idle }));
+    // only the lit segments, side by side (owner, 21 Dec 2026: no empty places on a result)
+    dna.filter((x) => x && x !== 'idle' && fillOf[x]).forEach((x, i) => svg.append(s('rect', { x: F.pad + i * seg + 1.5, y: F.bar, width: seg - 3, height: square ? 10 : 8, rx: '3', fill: fillOf[x] })));
     const date = new Date(c.date).toLocaleDateString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'long' });
     svg.append(s('text', { x: F.pad, y: F.ctxY, fill: CK.ctx, 'font-family': FONT, 'font-size': F.ctx }, fmt((c.mode === 'standard' && T.certContextStd) || (c.mode === 'deep' && T.certContextDeep) || T.certContext, { q: c.context.questions, d: c.context.domains_sampled, t: c.context.domains_total })));
     svg.append(s('text', { x: F.pad, y: F.dateY, fill: CK.date, 'font-family': FONT, 'font-size': F.date }, `${date} · ${SHORT_URL}`));
