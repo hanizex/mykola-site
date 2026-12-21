@@ -2523,7 +2523,7 @@
     if (CK.topBar) svg.append(s('rect', { x: 0, y: 0, width: W, height: square ? 10 : 8, fill: CK.topBar }));   // the site's accent strip
     if (CK.shadow) { const f = s('filter', { id: 'mxsh', x: '-5%', y: '-10%', width: '110%', height: '130%' }); f.append(s('feDropShadow', { dx: '0', dy: '4', stdDeviation: '8', 'flood-color': '#0F172A', 'flood-opacity': '.08' })); defs.append(f); }
     prestige(svg, defs, W, H, F.seal);   // M6.2/M6.3: certificate-like frame, spotlight and gold seal on both formats
-    svg.append(s('text', { x: F.pad, y: F.brandY, fill: CK.brand, 'font-family': FONT, 'font-size': F.brand, 'font-weight': '800', 'letter-spacing': '1.8' }, `${T.cardBrand || 'MANAGERIAL DNA'} · ${(c.mode === 'standard' ? T.cardEditionStd : T.cardEdition) || 'EXPRESS'}`));
+    svg.append(s('text', { x: F.pad, y: F.brandY, fill: CK.brand, 'font-family': FONT, 'font-size': F.brand, 'font-weight': '800', 'letter-spacing': '1.8' }, `${T.cardBrand || 'MANAGERIAL DNA'} · ${(c.mode === 'standard' ? T.cardEditionStd : c.mode === 'deep' ? T.cardEditionDeep : T.cardEdition) || 'EXPRESS'}`));
     let nameSize = F.name;   // a long name gets smaller, never cut off (M5.2); the seal sits at the top right
     const nameRoom = W - 2 * F.pad - (W - F.seal.cx + F.seal.r + 10) + F.pad;
     while (nameSize > F.nameMin && textW(name, nameSize, 800) > nameRoom) nameSize -= 2;
@@ -2578,7 +2578,7 @@
     const fillOf = { idle: CK.idle, scanned: CK.scanned, strong: CK.strong, confirmed: CK.confirmed || CK.gold };
     for (let i = 0; i < 18; i++) svg.append(s('rect', { x: F.pad + i * seg + 1.5, y: F.bar, width: seg - 3, height: square ? 10 : 8, rx: '3', fill: fillOf[dna[i]] || fillOf.idle }));
     const date = new Date(c.date).toLocaleDateString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'long' });
-    svg.append(s('text', { x: F.pad, y: F.ctxY, fill: CK.ctx, 'font-family': FONT, 'font-size': F.ctx }, fmt((c.mode === 'standard' && T.certContextStd) || T.certContext, { q: c.context.questions, d: c.context.domains_sampled, t: c.context.domains_total })));
+    svg.append(s('text', { x: F.pad, y: F.ctxY, fill: CK.ctx, 'font-family': FONT, 'font-size': F.ctx }, fmt((c.mode === 'standard' && T.certContextStd) || (c.mode === 'deep' && T.certContextDeep) || T.certContext, { q: c.context.questions, d: c.context.domains_sampled, t: c.context.domains_total })));
     svg.append(s('text', { x: F.pad, y: F.dateY, fill: CK.date, 'font-family': FONT, 'font-size': F.date }, `${date} · ${SHORT_URL}`));
     svg.append(s('text', { x: F.pad, y: F.signY, fill: CK.gold, 'fill-opacity': '.85', 'font-family': FONT, 'font-size': F.sign, 'font-style': 'italic' }, T.cardSignature || ''));
     // M6.6 (owner review, Anty entry 38): every card carries a QR code in the same place (no layout jump): the Express
