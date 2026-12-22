@@ -1143,6 +1143,9 @@ main.wrap .mx-atts li { max-width: none; }
 .mx-ring-l, .mx-ring-v { overflow-wrap: anywhere; hyphens: auto; }
 .mx-ring-icon path { fill: none; stroke: #94A3B8; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .mx-ring.teal .mx-ring-icon path { stroke: var(--teal); }
+.mx-ring.gold .mx-ring-icon { width: 40px; height: 40px; }
+.mx-ring.gold .mx-ring-icon path { stroke: var(--gold); }
+.mx-ring.gold .mx-ring-s { white-space: pre-line; font-size: .72rem; hyphens: none; }
 .mx-cc-meta { grid-area: meta; display: flex; gap: 8px; align-items: baseline; font-size: .85rem; }
 .mx-cc-meta .note { margin: 0; font-size: .8rem; }
 .mx-growth-drawer .mx-cc { margin-top: 10px; }
