@@ -2032,7 +2032,7 @@
   let CELEBRATE = null;   // the attempt id whose report opens right after an automatic finish at the end of the plan
 
   // frac: 0-1 draws a ring; 'clock' or 'cards' draws an icon, for values that are not a share of anything
-  const RING_ICONS = { clock: ['M32 10a22 22 0 1 0 0 44a22 22 0 1 0 0-44', 'M32 19v13l9 6'], cards: ['M14 22h28v30H14z', 'M22 22v-8h28v30h-8', 'M21 37l5 5 9-10'] };
+  const RING_ICONS = { dna: ['M20 8c0 16 24 16 24 32s-24 0-24 16', 'M44 8c0 16-24 16-24 32s24 0 24 16', 'M23 14h18M23 50h18M27 32h10'], clock: ['M32 10a22 22 0 1 0 0 44a22 22 0 1 0 0-44', 'M32 19v13l9 6'], cards: ['M14 22h28v30H14z', 'M22 22v-8h28v30h-8', 'M21 37l5 5 9-10'] };
   function ring(label, value, frac, sub, cls) {
     if (RING_ICONS[frac]) return h('div', { class: 'mx-ring ' + cls }, sv('svg', { viewBox: '0 0 64 64', width: '64', height: '64', 'aria-hidden': 'true', class: 'mx-ring-svg mx-ring-icon' },
       RING_ICONS[frac].map((d) => sv('path', { d }))), h('div', {}, h('p', { class: 'mx-ring-l' }, label), h('p', { class: 'mx-ring-v' }, value), sub ? h('p', { class: 'mx-ring-s' }, sub) : ''));
@@ -2052,9 +2052,10 @@
   // development item; the capabilities at 50% or lower follow it.
   function growthBlock(d, dev) {
     const low = d.v2.preview || !d.visual ? [] : d.visual.capabilities.filter((c) => c.scenarios >= 2 && c.observed <= 50);
-    if (!dev && !low.length) return '';
+    const avg = d.v2.preview || !d.visual ? null : d.visual.headline.observed;
+    if (!dev && !low.length && avg == null) return '';
     return h('details', { class: 'mx-growth-drawer' }, h('summary', { class: 'btn ghost' }, V.growMore),
-      h('div', { class: 'mx-growth-body' }, ...(dev ? [h('h4', {}, T.devH), dev] : []), ...(low.length ? [h('h4', {}, V.ccH), h('ul', { class: 'mx-cc' }, low.map(ccRow))] : [])));
+      h('div', { class: 'mx-growth-body' }, avg == null ? '' : h('p', {}, fmt(V.growAverage, { p: pct(avg) })), ...(dev ? [h('h4', {}, T.devH), dev] : []), ...(low.length ? [h('h4', {}, V.ccH), h('ul', { class: 'mx-cc' }, low.map(ccRow))] : [])));
   }
   function visualBlock(d) {
     const v = d.visual;
@@ -2062,12 +2063,13 @@
     const tech = Object.fromEntries(d.v2.technical.domains.map((x) => [x.id, x]));
     const name = (id) => domainName(tech[id] || { id, name: id });
     const hd = v.headline, tm = d.v2.time || {}, med = d.timing && d.timing.answered_active ? d.timing.answered_active.median : undefined;
-    const br = d.v2.breadth || {};
+    const br = d.v2.breadth || {}, st = hd.strong;
     // owner, 22 Dec 2026 (Anty handoffs 130-132): what this session measured, in counts. The share of the whole framework and
     // the evidence percentage read as if a complete test were 2% done or unreliable.
     const planned = Math.max(hd.planned || 0, br.questions_shown || 0), done = (br.answered || 0) + (br.uncertainty_only || 0);
     const rings = h('div', { class: 'mx-rings' },
-      ring(V.ringObserved, pct(hd.observed), (hd.observed || 0) / 100, V.ringObservedSub, 'gold'),
+      // owner, 22 Dec 2026: strong answers and confirmations first; the average moved to the growth block
+      st && st.answers ? ring(V.ringStrong, String(st.answers), 'dna', fmt(V.ringStrongSub, { d: st.domains }) + (st.confirmed ? fmt(V.ringStrongConfirmed, { c: st.confirmed }) : ''), 'gold') : '',
       ring(V.ringSession, planned ? Math.round((done / planned) * 100) + '%' : '–', planned ? done / planned : 0, fmt(V.ringSessionSub, { k: hd.domains_sampled, u: hd.units_observed }), 'emerald'),
       ring(V.ringEvidence, String(hd.scenarios), 'cards', hd.primary === undefined ? '' : fmt(V.ringEvidenceSub, { p: hd.primary, s: hd.secondary }), 'teal'),
       ring(V.ringEffort, minutes(tm.active_ms), 'clock', med >= 1000 ? fmt(V.ringEffortSub, { m: dur(med) }) : V.ringEffortNoMedian, 'slate'));
@@ -2539,13 +2541,13 @@
   const CARD_DARK = { bg0: '#05080F', bg1: '#0B111E', grid: '#1E293B', gridOp: '.55', frame: '#1E293B', bracket: '#00E5FF', brand: '#00E5FF',
     name: '#ffffff', ph: '#64748b', box: '#0B111E', boxStroke: '#1E293B', bar: '#F59E0B', title: '#ffffff', gold: '#fbbf24', goldSoft: '#fde68a',
     sub: '#e6edf3', ctx: '#cbd5e1', date: '#94a3b8', seal: '#0b1020', spot: '.16', spotColor: '#60a5fa', band: '#ffffff', bandOp: '.03', bandStroke: null,
-    num: null, idle: 'rgba(148,163,184,.25)', scanned: '#3b82f6', strong: '#10b981', confirmed: null, frameGoldOp: '.45', qrEdge: 'none' };
+    num: null, strand: '#64748b', rung: '#334155', strong: '#10b981', confirmed: null, frameGoldOp: '.45', qrEdge: 'none' };
   // 16 Dec 2026 (owner): the light award redrawn in the site's light design (white paper, slate hairlines, the cobalt
   // accent of the site, a deeper gold that reads on white). Cobalt carries the structure, gold only the award marks.
   const CARD_LIGHT = { bg0: '#F8FAFC', bg1: '#EDF2F7', grid: '#DCE5EE', gridOp: '.8', frame: '#CBD5E1', bracket: null, topBar: '#0284C7', shadow: true, brand: '#0284C7',
     name: '#090D16', ph: '#94A3B8', box: '#FFFFFF', boxStroke: '#CBD5E1', bar: '#0284C7', title: '#090D16', gold: '#A16207', goldSoft: '#CA8A04',
     sub: '#334155', ctx: '#334155', date: '#52637A', seal: '#FFFBEB', spot: '.08', spotColor: '#0284C7', band: '#0284C7', bandOp: '.05', bandStroke: '#CBD5E1',
-    num: '#0284C7', idle: '#E2E8F0', scanned: '#0284C7', strong: '#059669', confirmed: '#CA8A04', frameGoldOp: '.35', qrEdge: '#CBD5E1' };
+    num: '#0284C7', strand: '#94A3B8', rung: '#CBD5E1', strong: '#059669', confirmed: '#CA8A04', frameGoldOp: '.35', qrEdge: '#CBD5E1' };
   let CK = CARD_DARK;
   const siteTheme = () => (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
   const otherTheme = () => (siteTheme() === 'light' ? 'dark' : 'light');
@@ -2612,14 +2614,35 @@
       svg.append(s('text', { x: x0, y: y + 56, fill: CK.ctx, 'font-family': FONT, 'font-size': '12' }, short));
     });
   }
+  // The card's DNA (owner, 22 Dec 2026): a double helix with one base pair per domain, drawn in full and quiet; the person's
+  // strong answers light it up. One strong scenario lights half of the pair (green), two or more the whole pair (gold),
+  // three or more with a brighter glow. lit: strong scenarios per domain, in framework order.
+  function dnaStrand(defs, lit, W, H) {
+    const g = s('g', { class: 'mx-dna-strand' }), n = lit.length, step = W / n, cy = H / 2, amp = H * 0.4, k = H / 50, id = 'mxdna' + (++clipSeq);
+    const wave = (x) => Math.sin((x / step) * Math.PI / 3);        // a full turn every six pairs; pairs sit between the crossings
+    const f = s('filter', { id, x: '-200%', y: '-200%', width: '500%', height: '500%' }); f.append(s('feGaussianBlur', { stdDeviation: '4' })); defs.append(f);
+    const strand = (sign) => { let d = ''; for (let i = 0; i <= 180; i++) { const x = (i / 180) * W; d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + (cy + sign * amp * wave(x)).toFixed(1); }
+      return s('path', { d, fill: 'none', stroke: CK.strand, 'stroke-width': (2.2 * k).toFixed(1), 'stroke-linecap': 'round' }); };
+    g.append(strand(1), strand(-1));
+    lit.forEach((v, i) => {
+      const x = (i + 0.5) * step, y = amp * wave(x), c = v >= 2 ? CK.confirmed || CK.gold : CK.strong;
+      for (const [sign, on] of [[-1, v >= 1], [1, v >= 2]]) {
+        const y1 = cy + sign * y;
+        if (on) g.append(s('circle', { cx: x, cy: y1, r: ((v >= 3 ? 9 : 7) * k).toFixed(1), fill: c, opacity: v >= 3 ? '.75' : '.45', filter: `url(#${id})` }));
+        g.append(s('line', { x1: x, y1: cy, x2: x, y2: y1, stroke: on ? c : CK.rung, 'stroke-width': ((on ? 5 : 2.6) * k).toFixed(1), 'stroke-linecap': 'round' }));
+        g.append(s('circle', { cx: x, cy: y1, r: ((on ? (v >= 3 ? 5.8 : 5) : 2.8) * k).toFixed(1), fill: on ? c : CK.strand }));
+      }
+    });
+    return g;
+  }
   function cardSvg(c, tone, opts = {}) {
     CK = opts.theme === 'light' ? CARD_LIGHT : CARD_DARK;
     const square = opts.layout === 'square', W = square ? 1080 : 1200, H = square ? 1080 : 630, name = opts.name || tx(c.name);
     const F = square
-      ? { pad: 60, brandY: 96, brand: 26, nameY: 172, name: 58, nameMin: 40, seal: { cx: W - 150, cy: 150, r: 74, m: 34 }, scopeY: 238, top: 322, bottom: 872,
-          rule: 886, bar: 898, barW: 840, ctxY: 940, ctx: 24, dateY: 976, date: 22, signY: 1012, sign: 20, qr: [906, 902, 124] }
-      : { pad: 44, brandY: 70, brand: 20, nameY: 122, name: 46, nameMin: 30, seal: { cx: W - 112, cy: 104, r: 60, m: 24, arm: 36 }, top: 148, bottom: 474,
-          rule: 486, bar: 496, barW: 660, ctxY: 536, ctx: 20, dateY: 564, date: 17, signY: 592, sign: 16, qr: [1066, 490, 94] };
+      ? { pad: 60, brandY: 96, brand: 26, nameY: 172, name: 58, nameMin: 40, seal: { cx: W - 150, cy: 150, r: 74, m: 34 }, scopeY: 238, top: 322, bottom: 846,
+          dna: [850, 76], barW: 826, ctxY: 948, ctx: 24, dateY: 980, date: 22, signY: 1012, sign: 20, qr: [906, 902, 124] }
+      : { pad: 44, brandY: 70, brand: 20, nameY: 122, name: 46, nameMin: 30, seal: { cx: W - 104, cy: 84, r: 51, m: 24, arm: 26 }, top: 142, bottom: 464,
+          dna: [468, 66], barW: 664, ctxY: 552, ctx: 20, dateY: 575, date: 17, signY: 597, sign: 16, qr: [1066, 490, 94] };
     const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, width: String(W), height: String(H), role: 'img', 'aria-label': `${T.certTitle}: ${name}` });
     const g = s('linearGradient', { id: 'mxg', x1: '0', y1: '0', x2: '1', y2: '1' });
     g.append(s('stop', { offset: '0', 'stop-color': CK.bg0 }), s('stop', { offset: '1', 'stop-color': CK.bg1 }));
@@ -2684,13 +2707,9 @@
       p.r.forEach((i, j) => box(x0 + j * (p.w + gap), y, p.w, p.h * k, items[i], p.r.length > 1 ? p.titleRows : 1));
       y += p.h * k + gap;
     }
-    // footer: gold rule, the person's 18-domain DNA bar, what the result rests on (answers: owner guardrail), date and
-    // address, signature
-    svg.append(s('rect', { x: F.pad, y: F.rule, width: F.barW, height: 1.5, fill: CK.gold, 'fill-opacity': '.55' }));
-    const dna = c.dna || [], seg = F.barW / 18;
-    const fillOf = { idle: CK.idle, scanned: CK.scanned, strong: CK.strong, confirmed: CK.confirmed || CK.gold };
-    // only the lit segments, side by side (owner, 21 Dec 2026: no empty places on a result)
-    dna.filter((x) => x && x !== 'idle' && fillOf[x]).forEach((x, i) => svg.append(s('rect', { x: F.pad + i * seg + 1.5, y: F.bar, width: seg - 3, height: square ? 10 : 8, rx: '3', fill: fillOf[x] })));
+    // footer: the person's DNA, what the result rests on (answers: owner guardrail), date and address, signature
+    const lit = c.dna_strong || (c.dna || []).map((x) => ({ strong: 1, confirmed: 2, mastered: 3, apex: 3 })[x] || 0);
+    if (lit.length) { const dg = dnaStrand(defs, lit, F.barW, F.dna[1]); dg.setAttribute('transform', `translate(${F.pad} ${F.dna[0]})`); svg.append(dg); }
     const date = new Date(c.date).toLocaleDateString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'long' });
     svg.append(s('text', { x: F.pad, y: F.ctxY, fill: CK.ctx, 'font-family': FONT, 'font-size': F.ctx }, fmt((c.mode === 'standard' && T.certContextStd) || (c.mode === 'deep' && T.certContextDeep) || T.certContext, { q: c.context.questions, d: c.context.domains_sampled, t: c.context.domains_total })));
     svg.append(s('text', { x: F.pad, y: F.dateY, fill: CK.date, 'font-family': FONT, 'font-size': F.date }, `${date} · ${SHORT_URL}`));
