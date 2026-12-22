@@ -1410,7 +1410,7 @@
           } }, T.saveProgress) : authOn() && LINKED.length && (prog.answered || 0) >= 3 ? h('span', { class: 'mx-saved-mini' }, T.savedMini) : '',
           h('button', { class: 'linkbtn', type: 'button', onclick: pause }, T.pause),
           h('button', { class: 'linkbtn mx-quiet', type: 'button', onclick: (ev) => finishBox(ev.target.closest('.mx-side'), prog) }, T.finishEarly))));
-    show(A.scope ? say(scopeLine(A.scope), 'note mx-cu-scope') : '', progressBox(prog, q.seq), halfway(prog) || thanks(prog), form);
+    show(A.scope ? say(scopeLine(A.scope), 'note mx-cu-scope') : '', progressBox(prog, q.seq), A.single ? '' : halfway(prog) || thanks(prog), form);
     debugLoad();
     if (rank) debugSelect(order.slice(0, sel.min));
     // M6.5b: every new question starts at the scan block (counter, DNA strip, praise), just under the sticky header,
