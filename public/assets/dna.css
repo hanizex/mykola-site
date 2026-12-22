@@ -1138,3 +1138,20 @@ main.wrap .mx-atts li { max-width: none; }
 .mx-stem-table table { border-collapse: collapse; font-size: .95rem; font-weight: 500; }
 .mx-stem-table th, .mx-stem-table td { padding: 6px 12px; border: 1px solid var(--line); text-align: left; }
 .mx-sd-list { display: grid; gap: 8px; padding-left: 1.2em; margin: 8px 0 18px; }
+
+/* report summary: long words never leave the card; icons where a value is not a share */
+.mx-ring-l, .mx-ring-v { overflow-wrap: anywhere; hyphens: auto; }
+.mx-ring-icon path { fill: none; stroke: #94A3B8; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.mx-ring.teal .mx-ring-icon path { stroke: var(--teal); }
+.mx-cc-meta { grid-area: meta; display: flex; gap: 8px; align-items: baseline; font-size: .85rem; }
+.mx-cc-meta .note { margin: 0; font-size: .8rem; }
+.mx-growth-drawer .mx-cc { margin-top: 10px; }
+/* one-tap question feedback: quiet, outside the answer options */
+.mx-fb { margin: 18px 0 0; }
+.mx-fb-open { background: none; border: 0; padding: 10px 0; min-height: 44px; font: inherit; font-size: .85rem; color: var(--muted); cursor: pointer; opacity: .75; }
+.mx-fb-open:hover, .mx-fb-open:focus-visible, .mx-fb-open[aria-expanded="true"] { opacity: 1; text-decoration: underline; }
+.mx-fb-panel { display: grid; gap: 8px; justify-items: start; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.mx-fb-panel[hidden] { display: none; }
+.mx-fb-l { margin: 0; font-size: .85rem; color: var(--muted); }
+.mx-fb-note { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; font-size: 1rem; }
+.mx-fb-done { margin: 0; padding: 10px 0; font-size: .85rem; color: var(--muted); }

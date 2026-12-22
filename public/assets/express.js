@@ -547,6 +547,7 @@
       h('p', { class: 'x10-nav' },
         prevSeq ? h('button', { type: 'button', class: 'btn ghost', onclick: () => x10Next(prevSeq) }, '← ' + T.x10Back) : '',
         h('button', { type: 'button', class: 'btn ghost', onclick: (e) => send(null, e.currentTarget) }, T.x10Skip)),
+      feedbackBox(X10.id, { seq: n }, q.options),
       answered >= 1 ? h('p', { class: 'note' }, h('a', { href: '#', onclick: (e) => { e.preventDefault(); x10Finish(); } }, T.x10FinishNow)) : '',
       answered >= 3 ? saveBox('progress') : '');
   }
@@ -1287,6 +1288,39 @@
     return callout(fmt(bank[k], { strong: d ? d.strong_count : 0, auras: d ? d.secondary_hits : 0, answered: a }));
   }
 
+  // One-tap feedback on the open question (owner, Anty handoffs 130-132): a quiet link under the form, away from the answer
+  // options. It never touches the answer, the timer or the score; the server keeps no link to the person.
+  function feedbackBox(attemptId, ref, options) {
+    const F = T.fb;
+    if (!F) return '';
+    let target = 'stem', busy = false;
+    const chip = (label, on, onclick) => h('button', { type: 'button', class: 'chip', ...(on === null ? {} : { 'aria-pressed': String(on) }), onclick }, label);
+    const box = h('div', { class: 'mx-fb' });
+    const link = h('button', { type: 'button', class: 'mx-fb-open', 'aria-expanded': 'false', onclick: () => (panel.hidden ? open() : close()) }, h('span', { 'aria-hidden': 'true' }, '⚑ '), F.open);
+    const targets = h('div', { class: 'chips', role: 'group', 'aria-label': F.about });
+    const draw = () => targets.replaceChildren(chip(F.stem, target === 'stem', () => { target = 'stem'; draw(); }),
+      ...options.map((o, i) => { const c = chip(fmt(F.option, { x: i + 1 }), target === o.id, () => { target = o.id; draw(); }); c.title = o.label; return c; }));
+    const note = h('input', { type: 'text', class: 'mx-fb-note', maxlength: '200', autocomplete: 'off', placeholder: F.note, 'aria-label': F.note });
+    note.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });   // never submits the answer
+    const status = h('p', { class: 'note', role: 'status' });
+    const reasons = h('div', { class: 'chips', role: 'group', 'aria-label': F.why }, Object.entries(F.reasons).map(([k, label]) => chip(label, null, async () => {
+      if (busy) return;
+      busy = true; status.textContent = '';
+      const r = await api('POST', `/attempts/${attemptId}/feedback`, { ...ref, target, reason: k, note: note.value });
+      busy = false;
+      if (r.status !== 200) { status.textContent = F.error; return; }
+      note.value = ''; close(); link.replaceWith(done);
+      setTimeout(() => { if (done.isConnected) done.replaceWith(link); }, 3000);
+    })));
+    const done = h('p', { class: 'mx-fb-done', role: 'status' }, F.thanks);
+    const panel = h('div', { class: 'mx-fb-panel', hidden: '' }, options.length ? [h('p', { class: 'mx-fb-l' }, F.about), targets] : '', note, h('p', { class: 'mx-fb-l' }, F.why), reasons, F.reward ? h('p', { class: 'note' }, '🎁 ' + F.reward) : '', status,
+      h('button', { type: 'button', class: 'linkbtn', onclick: () => { close(); link.focus(); } }, F.close));
+    const open = () => { panel.hidden = false; link.setAttribute('aria-expanded', 'true'); };
+    const close = () => { panel.hidden = true; link.setAttribute('aria-expanded', 'false'); };
+    draw(); box.append(link, panel);
+    return box;
+  }
+
   function question(q, prog, dbg) {
     cur = { attempt: A.id, display_id: q.display_id };
     const sel = q.selection;
@@ -1410,7 +1444,7 @@
           } }, T.saveProgress) : authOn() && LINKED.length && (prog.answered || 0) >= 3 ? h('span', { class: 'mx-saved-mini' }, T.savedMini) : '',
           h('button', { class: 'linkbtn', type: 'button', onclick: pause }, T.pause),
           h('button', { class: 'linkbtn mx-quiet', type: 'button', onclick: (ev) => finishBox(ev.target.closest('.mx-side'), prog) }, T.finishEarly))));
-    show(A.scope ? say(scopeLine(A.scope), 'note mx-cu-scope') : '', progressBox(prog, q.seq), A.single ? '' : halfway(prog) || thanks(prog), form);
+    show(A.scope ? say(scopeLine(A.scope), 'note mx-cu-scope') : '', progressBox(prog, q.seq), A.single ? '' : halfway(prog) || thanks(prog), form, feedbackBox(A.id, { display_id: q.display_id }, q.format === 'open_only' ? [] : q.options));
     debugLoad();
     if (rank) debugSelect(order.slice(0, sel.min));
     // M6.5b: every new question starts at the scan block (counter, DNA strip, praise), just under the sticky header,
@@ -1989,7 +2023,11 @@
   let CELEB_NOW = null;   // set while that report is drawn (the card celebrates once it is ready)
   let CELEBRATE = null;   // the attempt id whose report opens right after an automatic finish at the end of the plan
 
+  // frac: 0-1 draws a ring; 'clock' or 'cards' draws an icon, for values that are not a share of anything
+  const RING_ICONS = { clock: ['M32 10a22 22 0 1 0 0 44a22 22 0 1 0 0-44', 'M32 19v13l9 6'], cards: ['M14 22h28v30H14z', 'M22 22v-8h28v30h-8', 'M21 37l5 5 9-10'] };
   function ring(label, value, frac, sub, cls) {
+    if (RING_ICONS[frac]) return h('div', { class: 'mx-ring ' + cls }, sv('svg', { viewBox: '0 0 64 64', width: '64', height: '64', 'aria-hidden': 'true', class: 'mx-ring-svg mx-ring-icon' },
+      RING_ICONS[frac].map((d) => sv('path', { d }))), h('div', {}, h('p', { class: 'mx-ring-l' }, label), h('p', { class: 'mx-ring-v' }, value), sub ? h('p', { class: 'mx-ring-s' }, sub) : ''));
     const r = 26, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac || 0));
     const g = sv('svg', { viewBox: '0 0 64 64', width: '64', height: '64', 'aria-hidden': 'true', class: 'mx-ring-svg' },
       sv('circle', { cx: 32, cy: 32, r, class: 'mx-ring-bg' }),
@@ -2005,12 +2043,14 @@
     const name = (id) => domainName(tech[id] || { id, name: id });
     const hd = v.headline, tm = d.v2.time || {}, med = d.timing && d.timing.answered_active ? d.timing.answered_active.median : undefined;
     const br = d.v2.breadth || {};
+    // owner, 22 Dec 2026 (Anty handoffs 130-132): what this session measured, in counts. The share of the whole framework and
+    // the evidence percentage read as if a complete test were 2% done or unreliable.
+    const planned = Math.max(hd.planned || 0, br.questions_shown || 0), done = (br.answered || 0) + (br.uncertainty_only || 0);
     const rings = h('div', { class: 'mx-rings' },
       ring(V.ringObserved, pct(hd.observed), (hd.observed || 0) / 100, V.ringObservedSub, 'gold'),
-      ring(V.ringCoverage, pct(hd.coverage), (hd.coverage || 0) / 100, fmt(V.ringCoverageSub, { u: hd.units_observed, t: hd.units_total, k: hd.domains_sampled, n: hd.domains_total }), 'emerald'),
-      ring(V.ringConfidence, pct(hd.confidence), (hd.confidence || 0) / 100, fmt(hd.scenarios === 1 ? V.ringConfidenceSub1 : V.ringConfidenceSub, { n: hd.scenarios }), 'teal'),
-      ring(V.ringEffort, minutes(tm.active_ms), br.questions_shown ? (br.substantive || 0) / br.questions_shown : 0,
-        med >= 1000 ? fmt(V.ringEffortSub, { m: dur(med) }) : V.ringEffortNoMedian, 'slate'));
+      ring(V.ringSession, planned ? Math.round((done / planned) * 100) + '%' : '–', planned ? done / planned : 0, fmt(V.ringSessionSub, { k: hd.domains_sampled, u: hd.units_observed }), 'emerald'),
+      ring(V.ringEvidence, String(hd.scenarios), 'cards', hd.primary === undefined ? '' : fmt(V.ringEvidenceSub, { p: hd.primary, s: hd.secondary }), 'teal'),
+      ring(V.ringEffort, minutes(tm.active_ms), 'clock', med >= 1000 ? fmt(V.ringEffortSub, { m: dur(med) }) : V.ringEffortNoMedian, 'slate'));
 
     // difficulty pill per domain (Standard and Deep): the level the domain ended on, with the direction of the last move
     const diff = d.difficulty && (d.mode === 'standard' || d.mode === 'deep') ? d.difficulty : null;
@@ -2086,10 +2126,14 @@
     for (const [k, label] of [['bars', V.viewBars], ['radar', V.viewRadar]]) tabs.append(h('button', { type: 'button', class: 'mx-seg-b', 'data-k': k, 'aria-pressed': 'false', onclick: () => setView(k) }, label));
     setView('bars');
 
-    const cc = v.capabilities.length ? [h('h4', {}, V.ccH), h('ul', { class: 'mx-cc' }, v.capabilities.map((c) => h('li', {},
+    // capabilities seen in two or more scenarios; the lower ones only behind the person's own click (owner, 22 Dec 2026)
+    const ccRow = (c) => h('li', {},
       h('span', { class: 'mx-bar-name', lang: c.name[L] ? null : 'en' }, c.name[L] || c.name.en),
       h('span', { class: 'mx-bar-track' }, h('span', { class: 'mx-bar-fill ' + tone(c.observed), style: `width:${Math.max(2, Math.min(100, c.observed || 0))}%` })),
-      h('strong', {}, pct(c.observed)))))] : '';
+      h('span', { class: 'mx-cc-meta' }, h('strong', {}, pct(c.observed)), h('span', { class: 'note' }, fmt(V.ccCount, { n: c.scenarios }))));
+    const ccSeen = v.capabilities.filter((c) => c.scenarios >= 2), ccTop = ccSeen.filter((c) => c.observed > 50), ccLow = ccSeen.filter((c) => c.observed <= 50);
+    const cc = ccSeen.length ? [h('h4', {}, V.ccH), ccTop.length ? h('ul', { class: 'mx-cc' }, ccTop.map(ccRow)) : '',
+      ccLow.length ? h('details', { class: 'mx-growth-drawer' }, h('summary', {}, V.ccMore), h('ul', { class: 'mx-cc' }, ccLow.map(ccRow))) : ''] : '';
     const ms = v.style.length ? [h('h4', {}, V.msH), say(V.msNote), h('ul', { class: 'mx-ms' }, v.style.map((a) => h('li', {},
       h('span', { class: 'mx-ms-l', lang: a.left[L] ? null : 'en' }, a.left[L] || a.left.en),
       h('span', { class: 'mx-ms-track', role: 'img', 'aria-label': `${a.left[L] || a.left.en} ↔ ${a.right[L] || a.right.en}: ${Math.round(a.position)} / 100` },
