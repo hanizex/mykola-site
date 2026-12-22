@@ -566,6 +566,7 @@
       },
       "note": "Details (no contacts)",
       "thanks": "Thank you, noted",
+      "reward": "For every 10 mistakes you find and we fix, you get a month of unlimited access. Reports sent while signed in count.",
       "error": "Could not send. Please try again.",
       "close": "Close"
     },
@@ -1247,6 +1248,7 @@
       },
       "note": "Деталі (без контактів)",
       "thanks": "Дякуємо, зафіксували",
+      "reward": "За кожні 10 знайдених вами помилок, які ми виправимо, даруємо місяць безлімітного доступу. Рахуємо відгуки, надіслані після входу в акаунт.",
       "error": "Не вдалося надіслати. Спробуйте ще раз.",
       "close": "Закрити"
     },

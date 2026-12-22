@@ -1313,6 +1313,16 @@
         el('p', {}, L === 'uk' ? `Безлімітний доступ до всіх форматів Менеджерської ДНК до ${last} включно.` : `Unlimited access to every Managerial DNA format until ${last} inclusive.`)));
     }
     box.append(dnaSlot);
+    // thanks for found mistakes (owner, 22 Dec 2026): what the person helped to fix, and the month they earned; no target or count left
+    fetch('/api/challenge/express/feedback/mine', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((f) => {
+      if (!f || !f.fixed || !dnaSlot.isConnected) return;
+      const uk = L === 'uk', until = f.premium_until && new Date(f.premium_until).toLocaleDateString(uk ? 'uk-UA' : 'en-GB', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'long', year: 'numeric' });
+      dnaSlot.before(el('section', { class: 'panel acc-gift' },
+        el('p', { class: 'acc-gift-tag' }, uk ? (until ? '🎁 Подяка · Преміум' : '💛 Подяка') : (until ? '🎁 Thank you · Premium' : '💛 Thank you')),
+        el('h2', {}, uk ? 'Дякуємо, що робите тест кращим!' : 'Thank you for making the test better!'),
+        el('p', {}, uk ? `Помилок виправлено завдяки вам: ${f.fixed}.` : `Mistakes fixed thanks to you: ${f.fixed}.`),
+        until ? el('p', {}, uk ? `До ${until} у вас безлімітний доступ до всіх форматів Менеджерської ДНК.` : `Until ${until} you have unlimited access to every Managerial DNA format.`) : ''));
+    }).catch(() => { /* offline: the page works without it */ });
 
     // Account settings block below dashboard
     const settings = el('section', { class: 'panel acc-settings' });
@@ -1343,7 +1353,7 @@
       })));
     }
     // no "back" buttons (owner, 9 Dec 2026): the menu and the logo are always at hand
-    if (me.owner) settings.append(el('p', { class: 'cta-row' }, el('a', { class: 'btn ghost', href: '/admin/item-stats/' }, 'Item Stats (Admin)'), ' ', el('a', { class: 'btn ghost', href: '/admin/mimeon/' }, 'Mimeon (Admin)')));
+    if (me.owner) settings.append(el('p', { class: 'cta-row' }, el('a', { class: 'btn ghost', href: '/admin/item-stats/' }, 'Item Stats (Admin)'), ' ', el('a', { class: 'btn ghost', href: '/admin/feedback/' }, 'Відгуки (Admin)'), ' ', el('a', { class: 'btn ghost', href: '/admin/mimeon/' }, 'Mimeon (Admin)')));
     const ask = el('p', { class: 'note', hidden: '' });
     // owner, 17 Dec 2026: after signing out the person lands on the Express start page
     const out = (path) => async () => { const ok = await postAuth(path); if (ok) { location.href = `${PRE}/challenge/express/`; return; } draw(T.err); };

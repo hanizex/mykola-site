@@ -1313,7 +1313,7 @@
       setTimeout(() => { if (done.isConnected) done.replaceWith(link); }, 3000);
     })));
     const done = h('p', { class: 'mx-fb-done', role: 'status' }, F.thanks);
-    const panel = h('div', { class: 'mx-fb-panel', hidden: '' }, options.length ? [h('p', { class: 'mx-fb-l' }, F.about), targets] : '', note, h('p', { class: 'mx-fb-l' }, F.why), reasons, status,
+    const panel = h('div', { class: 'mx-fb-panel', hidden: '' }, options.length ? [h('p', { class: 'mx-fb-l' }, F.about), targets] : '', note, h('p', { class: 'mx-fb-l' }, F.why), reasons, F.reward ? h('p', { class: 'note' }, '🎁 ' + F.reward) : '', status,
       h('button', { type: 'button', class: 'linkbtn', onclick: () => { close(); link.focus(); } }, F.close));
     const open = () => { panel.hidden = false; link.setAttribute('aria-expanded', 'true'); };
     const close = () => { panel.hidden = true; link.setAttribute('aria-expanded', 'false'); };
