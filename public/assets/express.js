@@ -847,7 +847,7 @@
   function dashboard(me) {
     const status = { active: T.statusActive, paused: T.statusPaused, finished: T.statusFinished };
     // owner, 17 Dec 2026: cards in a grid, the mode on each card, unfinished attempts first and highlighted
-    const modeOf = (a) => ((me.plans || []).find((p) => p.version === a.plan) || {}).mode || (/^(standard|deep|custom|express10)/.exec(a.plan || '') || [])[1] || 'express';   // 'express': the 24/30-question rounds, now called Optimal
+    const modeOf = (a) => ((me.plans || []).find((p) => p.version === a.plan) || {}).mode || (/^(standard|deep|custom|single|express10)/.exec(a.plan || '') || [])[1] || 'express';   // 'express': the 24/30-question rounds, now called Optimal
     const ordered = [...me.attempts].sort((x, y) => (x.status === 'finished') - (y.status === 'finished'));
     const list = me.attempts.length ? h('ul', { class: 'mx-list mx-atts' }, ordered.map((a) => {
       const when = new Date(a.created_at).toLocaleString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
@@ -856,7 +856,7 @@
       const size = (me.plans || []).find((p) => p.version === a.plan && !p.default);
       const live = a.status !== 'finished';
       const row = h('li', { class: live ? 'mx-att is-live' : 'mx-att' },
-        h('p', { class: 'mx-att-head' }, h('strong', {}, (T.modeNames || {})[modeOf(a)] || ''), h('span', { class: 'mx-att-status' }, status[a.status] || a.status)),
+        h('p', { class: 'mx-att-head' }, h('strong', {}, modeOf(a) === 'single' ? SD.h : (T.modeNames || {})[modeOf(a)] || ''), h('span', { class: 'mx-att-status' }, status[a.status] || a.status)),
         h('p', { class: 'mx-att-meta' }, `${when} · ${fmt(T.shownN, { n: a.shown })}${size ? ' · ' + fmt(T.planTag || '{n}', { n: size.items }) : ''}`),
         h('p', { class: 'mx-actions' }, open, del));
       return row;
@@ -888,7 +888,7 @@
     };
     const out = h('button', { class: 'linkbtn', type: 'button', onclick: () => (me.owner || LINKED.length ? signOut() : confirmBox(outP, T.signOutVisitor, T.confirmSignOut, signOut)) }, T.signOut);
     const outP = h('p', { class: 'mx-out' }, out);
-    show(privacyLink(), h('h2', {}, T.attemptsH), list, ...(me.owner ? [campaignLinks()] : []), outP);
+    show(privacyLink(), ...(me.single ? [singleBox(me.single)] : []), h('h2', {}, T.attemptsH), list, ...(me.owner ? [campaignLinks()] : []), outP);
     if (GO_CUSTOM) { GO_CUSTOM = false; requestAnimationFrame(() => document.getElementById('custom')?.scrollIntoView({ block: 'start' })); }
   }
 
@@ -954,6 +954,62 @@
     if (location.hash === '#custom' || qDoms.length) setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
     return sec;
   }
+  // Private single-domain preview (owner, 22 Dec 2026): only the owner and service accounts get `me.single` from the server,
+  // and only on the preview. One domain and a length; English questions. The report names what the answers showed.
+  const SD = L === 'uk'
+    ? { h: 'Один домен', tag: 'Приватне превʼю', text: 'Питання поки що англійською. Результат бачите лише ви, і він не входить до загального профілю.', dom: 'Домен', len: 'Кількість питань', start: 'Почати', full: '{n} питань · повна оцінка', again: '{n} питань · повторна', answered: 'Відповідей', skills: 'Навичок у сценаріях', shown: 'Що показали ваші відповіді', repeated: 'Підтверджено в кількох різних сценаріях', once: 'Проявлено у сценарії', none: 'Дайте відповідь ще на кілька питань, і тут зʼявляться ваші спостереження.', grow: 'Показати зони для росту?', more: 'Відповісти на інші питання', next: 'Нова сесія', ex: 'У цьому домені більше немає інших питань для цієї сесії.' }
+    : { h: 'Single domain', tag: 'Private preview', text: 'Questions are in English. Only you see the result, and it stays separate from your overall profile.', dom: 'Domain', len: 'Number of questions', start: 'Start', full: '{n} questions · full assessment', again: '{n} questions · retake', answered: 'Answers', skills: 'Skills explored', shown: 'What your answers showed', repeated: 'Confirmed in several different scenarios', once: 'Shown in a scenario', none: 'Answer a few more questions and your observations will appear here.', grow: 'Show areas to grow?', more: 'Answer more questions', next: 'New session', ex: 'This domain has no other questions left for this session.' };
+  const isSingle = (plan) => /^single-/.test(plan || '');
+  function singleBox(sd) {
+    let dom = sd.domains[0].id, plan = sd.plans[0].version;
+    const chip = (label, on, onclick) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(on), onclick }, label);
+    const doms = h('div', { class: 'chips mx-cu-row', role: 'group', 'aria-label': SD.dom }), lens = h('div', { class: 'chips mx-cu-row', role: 'group', 'aria-label': SD.len });
+    const draw = () => {
+      doms.replaceChildren(...sd.domains.map((d) => chip(d.name[L] || d.name.en, d.id === dom, () => { dom = d.id; draw(); })));
+      lens.replaceChildren(...sd.plans.map((p) => chip(fmt(p.items === 60 ? SD.full : SD.again, { n: p.items }), p.version === plan, () => { plan = p.version; draw(); })));
+    };
+    const note = h('p', { class: 'note', 'aria-live': 'polite' });
+    const go = h('button', { class: 'btn', type: 'button', onclick: async () => {
+      go.disabled = true;
+      const r = await api('POST', '/attempts', { locale: L, plan, domains: [dom] });
+      if (r.status !== 200) { go.disabled = false; note.textContent = T.error; return; }
+      keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;
+    } }, SD.start);
+    draw();
+    return h('section', { class: 'mx-std mx-cu', id: 'single', 'aria-labelledby': 'mx-sd-h' }, h('h2', { id: 'mx-sd-h' }, SD.h), h('p', { class: 'mx-fmt-tag is-on' }, SD.tag), say(SD.text),
+      h('p', { class: 'mx-cu-label' }, SD.dom), doms, h('p', { class: 'mx-cu-label' }, SD.len), lens, note, h('p', { class: 'mx-start' }, go));
+  }
+  // a question text with paragraphs, a numbered list, a small table or one emphasised word
+  function richStem(text) {
+    const words = (t) => t.split(/\*\*(.+?)\*\*/).map((x, i) => (i % 2 ? h('strong', { class: 'mx-stem-em' }, x) : x));
+    return String(text).split(/\n{2,}/).map((b) => {
+      const lines = b.split('\n');
+      if (lines.every((l) => /^\|.*\|$/.test(l)) && lines.length > 2) {
+        const cells = (l) => l.slice(1, -1).split('|').map((c) => c.trim());
+        const [head, , ...rows] = lines.map(cells);
+        return h('span', { class: 'mx-stem-table' }, h('table', {}, h('thead', {}, h('tr', {}, head.map((c) => h('th', { scope: 'col' }, c)))),
+          h('tbody', {}, rows.map((row) => h('tr', {}, row.map((c, i) => (i ? h('td', {}, c) : h('th', { scope: 'row' }, c))))))));
+      }
+      return h('span', { class: 'mx-stem-p' }, lines.flatMap((l, i) => [...(i ? [h('br')] : []), ...words(l)]));
+    });
+  }
+  function singleReport(id, d) {
+    title.textContent = SD.h;
+    const x = d.single, rep = x.shown.filter((s) => s.repeated), one = x.shown.filter((s) => !s.repeated);
+    const list = (items) => h('ul', { class: 'mx-sd-list' }, items.map((s) => h('li', {}, s.statement)));
+    const more = d.continuable ? h('button', { class: 'btn', type: 'button', onclick: async () => {
+      more.disabled = true;
+      const r = await api('POST', `/attempts/${id}/reopen`, {});
+      if (r.status !== 200) { more.replaceWith(say(SD.ex)); return; }
+      location.hash = '#a=' + id;
+    } }, SD.more) : '';
+    show(say(d.scope.domains[0].name, 'note mx-cu-scope'),
+      h('dl', { class: 'mx-head' }, h('div', {}, h('dt', {}, SD.answered), h('dd', {}, String(x.answered))), h('div', {}, h('dt', {}, SD.skills), h('dd', {}, String(x.skills)))),
+      h('h2', {}, SD.shown), x.shown.length ? '' : say(SD.none),
+      ...(rep.length ? [h('h3', {}, SD.repeated), list(rep)] : []), ...(one.length ? [h('h3', {}, SD.once), list(one)] : []),
+      x.explore.length ? h('details', { class: 'mx-growth-drawer' }, h('summary', {}, SD.grow), list(x.explore)) : '',
+      h('p', { class: 'mx-actions' }, more, h('a', { class: 'btn ghost', href: location.pathname }, SD.next)));
+  }
   // the selected scope in words (never framework ids): one domain by name, otherwise "k of 18 domains"
   const scopeLine = (sc) => (sc.k === 1 ? fmt(T.cuScopeOne, { d: sc.domains[0].name }) : fmt(T.cuScope, { k: sc.k, t: sc.total }));
 
@@ -993,10 +1049,10 @@
     if (s.status === 404) { location.hash = ''; return; }
     if (s.status !== 200) return show(say(T.error, 'note mx-err'));
     if (s.data.mode === 'express10') return x10Attempt(id, s.data);
-    A = { id, revision: s.data.revision, status: s.data.status, scope: s.data.scope || null };
+    A = { id, revision: s.data.revision, status: s.data.status, scope: s.data.scope || null, single: isSingle(s.data.progress?.plan_version) };
     if (/^standard-/.test(s.data.progress?.plan_version || '')) title.textContent = T.standardTitle || T.expressTitle;   // S1
     if (/^deep-/.test(s.data.progress?.plan_version || '')) title.textContent = T.deepTitle || T.expressTitle;
-    if (A.scope) title.textContent = T.cuTitle;   // Custom: the scope line stays above every question
+    if (A.scope) title.textContent = A.single ? SD.h : T.cuTitle;   // Custom: the scope line stays above every question
     if (/^express-/.test(s.data.progress?.plan_version || '')) title.textContent = T.optimalTitle || T.expressTitle;   // the former Express (owner, 20 Dec 2026)
     if (s.data.status === 'finished') { location.hash = '#r=' + id; return; }
     let current = s.data.current;
@@ -1127,8 +1183,8 @@
     }
     const barCls = `mx-bar ${stage}${d && d.streak >= 3 ? ' is-streak' : ''}`;
     return h('div', { class: 'mx-progress' },
-      h('p', { class: 'mx-qof' }, fmt(T.qOf, { n, p: p.plan }), ' ', pill, ' ', sprintPill),
-      strip,
+      h('p', { class: 'mx-qof' }, fmt(T.qOf, { n, p: p.plan }), ...(A && A.single ? [] : [' ', pill, ' ', sprintPill])),
+      A && A.single ? '' : strip,
       h('div', { class: barCls, role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(of), 'aria-valuenow': String(n), 'aria-label': fmt(T.qOf, { n, p: p.plan }) },
         h('span', { style: `width:${pc}%` }),
         ...barNotches));
@@ -1239,7 +1295,7 @@
     const openOnly = q.format === 'open_only';   // private Standard path: the text box is the answer
     let order = q.options.map((o) => o.id);
     const hint = openOnly ? T.writeOwn : rank ? fmt(T.rankHint, { n: sel.min }) : multi ? (sel.min === sel.max ? fmt(T.chooseN, { n: sel.min }) : fmt(T.chooseRange, { min: sel.min, max: sel.max })) : T.chooseOne;
-    const legend = h('legend', { id: 'mx-stem', tabindex: '-1', lang: langOf(q.content_locale) }, q.stem);
+    const legend = h('legend', { id: 'mx-stem', tabindex: '-1', lang: langOf(q.content_locale) }, A && A.single ? richStem(q.stem) : q.stem);
     let choices;
     if (rank) {
       const list = h('ol', { class: 'mx-rank', 'aria-describedby': 'mx-hint' });
@@ -1412,7 +1468,7 @@
   function planReached(prog, reason) {
     const manual = () => {
       const btn = h('button', { class: 'btn', type: 'button', onclick: finish }, T.finishBtn);
-      show(A.scope ? say(scopeLine(A.scope), 'note mx-cu-scope') : '', progressBox(prog), say(A.scope && reason === 'inventory_exhausted' ? T.cuExhausted : T.planReached), h('p', {}, btn));
+      show(A.scope ? say(scopeLine(A.scope), 'note mx-cu-scope') : '', progressBox(prog), say(A.single && reason === 'inventory_exhausted' ? SD.ex : A.scope && reason === 'inventory_exhausted' ? T.cuExhausted : T.planReached), h('p', {}, btn));
       btn.focus();
     };
     if ((prog && prog.plan_version) === 'custom-open-v1') return manual();
@@ -1443,6 +1499,7 @@
     if (d.status !== 'ready') return show(say(T.partialNote));
     if (d.mode === 'express10') return x10Report(id, d);
     MODE = d.mode || 'express';
+    if (MODE === 'single') { CELEBRATE = null; return singleReport(id, d); }
     if (MODE === 'custom') { const celeb = CELEBRATE === id; CELEBRATE = null; customReport(id, d); if (celeb) celebrate(root.querySelector('.mx-cu-card') || root, 'custom'); return; }
     if (MODE === 'standard') title.textContent = T.standardTitle || T.expressTitle;
     if (MODE === 'express') title.textContent = T.optimalTitle || T.expressTitle;
