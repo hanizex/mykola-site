@@ -1177,3 +1177,14 @@ main.wrap .mx-atts li { max-width: none; }
 .mx-rest { margin: 18px 0; padding: 14px 18px; border: 1px solid #f5b700; border-radius: 14px; font-size: 1.05rem; outline: 0; }
 .mx-rest p { margin: 0 0 10px; }
 .mx-rest p:last-child { margin: 0; }
+
+/* owner, 23 Dec 2026: unfinished sessions above the tests, and the reminder before a new start */
+#mx-open { margin: 0 0 28px; }
+#mx-open h2 { margin: 0 0 12px; }
+.mx-ask { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; margin: auto; padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); }
+.mx-ask::backdrop { background: rgba(2, 6, 23, .65); }
+.mx-ask h2 { margin: 0 0 8px; font-size: 1.35rem; }
+.mx-ask ul { list-style: none; margin: 16px 0; padding: 0; display: grid; gap: 10px; }
+.mx-ask li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; max-width: none; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+.mx-ask li p { margin: 0; flex: 1 1 200px; display: grid; gap: 2px; }
+.mx-ask-end { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 0; }

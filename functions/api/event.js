@@ -5,7 +5,7 @@
 import { deviceAllowed, deviceId, whoAmI, linkDevice, netOf, deviceOf } from '../_lib/identity.js';
 
 const ALLOWED = new Set(['auth_signin_start', 'auth_signin_complete', 'auth_signin_failed', 'auth_signin_abandoned', 'consult_click', 'page_view', 'scroll_50', 'cta_click', 'repo_click', 'book_open', 'channel_click', 'project_click', 'cv_download', 'cv_contact', 'intro_click', 'request_sent', 'challenge_click', 'challenge_start', 'challenge_done', 'js_error', 'archetype_toggle', 'archetype_dilemma', 'archetype_pair', 'archetype_hub', 'partner_view',
-  'challenge_open', 'challenge_icebreaker', 'challenge_question', 'challenge_answer', 'challenge_pause', 'challenge_resume', 'challenge_planned_end', 'challenge_report', 'challenge_fail', 'challenge_gate',
+  'challenge_open', 'challenge_icebreaker', 'challenge_question', 'challenge_answer', 'challenge_pause', 'challenge_unfinished', 'challenge_resume', 'challenge_planned_end', 'challenge_report', 'challenge_fail', 'challenge_gate',
   'share_download_png', 'share_copy_link', 'share_publish', 'share_social', 'share_open_page', 'share_certificate']);
 const AI = ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com', 'claude.ai', 'you.com', 'phind.com'];
 const SEARCH = ['google.', 'bing.com', 'duckduckgo.com', 'yahoo.', 'ecosia.org', 'search.brave.com', 'yandex.'];
