@@ -1044,7 +1044,7 @@ main.mx:not(.mx-in) #mx { margin-top: 24px; }
 .mx-teaser li[data-mode="express"] { border-color: rgba(251, 191, 36, .6); background: linear-gradient(135deg, rgba(251, 191, 36, .12), rgba(139, 92, 246, .08)); }
 .mx-teaser li.is-box .mx-cu { border: 1px solid var(--line, rgba(148, 163, 184, .3)); background: none; padding: 22px; }
 .mx-teaser li.is-box .mx-cu h2 { margin: 0 0 8px; font-size: 1.6rem; line-height: 1.2; }
-.mx-teaser li.is-box .mx-cu .mx-fmt-tag { margin-bottom: 10px; }
+.mx-teaser li.is-box .mx-cu .mx-fmt-tag { margin-bottom: 10px; width: fit-content; }
 /* attempts: a grid of cards, unfinished first with an accent glow */
 .mx-atts { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
 main.wrap .mx-atts li { max-width: none; }
