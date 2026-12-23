@@ -202,7 +202,7 @@
   const modeName = (a) => (modeOf(a) === 'single' ? SD.h : (T.modeNames || {})[modeOf(a)] || '');
   const attMeta = (a) => {
     const size = PLANS.find((p) => p.version === a.plan && !p.default);
-    return `${new Date(a.created_at).toLocaleString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })} · ${fmt(T.shownN, { n: a.shown })}${size ? ' · ' + fmt(T.planTag || '{n}', { n: size.items }) : ''}`;
+    return `${new Date(a.created_at).toLocaleString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}${a.shown ? ' · ' + fmt(T.shownN, { n: a.shown }) : ''}${size ? ' · ' + fmt(T.planTag || '{n}', { n: size.items }) : ''}`;
   };
   // resolves to an attempt id (continue it), 'new' or 'close'
   const askUnfinished = () => new Promise((done) => {
