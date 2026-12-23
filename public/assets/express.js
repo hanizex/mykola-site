@@ -195,6 +195,38 @@
     setTimeout(() => { rest.scrollIntoView({ block: 'center' }); rest.focus({ preventScroll: true }); }, 50);
     return true;
   };
+  // Unfinished first (owner, 23 Dec 2026): the open attempts stand above the list of tests, and a new start asks once more
+  // whether to finish one of them. LIVE = the open attempts from the last /me (every view asks for it).
+  let LIVE = [], PLANS = [];
+  const modeOf = (a) => (PLANS.find((p) => p.version === a.plan) || {}).mode || (/^(standard|deep|custom|single|express10)/.exec(a.plan || '') || [])[1] || 'express';   // 'express': the 24/30-question rounds, now called Optimal
+  const modeName = (a) => (modeOf(a) === 'single' ? SD.h : (T.modeNames || {})[modeOf(a)] || '');
+  const attMeta = (a) => {
+    const size = PLANS.find((p) => p.version === a.plan && !p.default);
+    return `${new Date(a.created_at).toLocaleString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })} · ${fmt(T.shownN, { n: a.shown })}${size ? ' · ' + fmt(T.planTag || '{n}', { n: size.items }) : ''}`;
+  };
+  // resolves to an attempt id (continue it), 'new' or 'close'
+  const askUnfinished = () => new Promise((done) => {
+    let out = 'close';
+    const end = (v) => { out = v; box.close(); };
+    const box = h('dialog', { class: 'mx-ask', 'aria-labelledby': 'mx-ask-h' },
+      h('h2', { id: 'mx-ask-h' }, LIVE.length > 1 ? T.openAskMany : T.openAsk), h('p', {}, T.openAskText),
+      h('ul', {}, LIVE.slice(0, 3).map((a, i) => h('li', {}, h('p', {}, h('strong', {}, modeName(a)), h('span', { class: 'note' }, attMeta(a))),
+        h('button', { class: i ? 'btn ghost' : 'btn', type: 'button', onclick: () => end(a.id) }, T.resume)))),
+      h('p', { class: 'mx-ask-end' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => end('new') }, T.openAskNew),
+        h('button', { class: 'linkbtn', type: 'button', onclick: () => end('close') }, T.cancel)));
+    box.addEventListener('close', () => { box.remove(); done(out); });
+    document.body.append(box); box.showModal();
+  });
+  // every new test starts here. status 'held': nothing was started; `go` = the person continues an open one
+  async function newAttempt(body) {
+    if (LIVE.length) {
+      const c = await askUnfinished(), go = c !== 'new' && c !== 'close';
+      try { window.__send && window.__send('challenge_unfinished', { e: `${go ? 'continue a=' + c : c} open=${LIVE.length}` }); } catch (e) { /* tracking only */ }
+      if (go) location.hash = '#a=' + c;
+      if (c !== 'new') return { status: 'held', go, data: {} };
+    }
+    return api('POST', '/attempts', { ...body, ...takeSrc() });
+  }
   // the source tags of the first new attempt in this tab (then cleared)
   const takeSrc = () => {
     const o = {};
@@ -277,7 +309,8 @@
     if (me.data.display_name) writeNameCookie(me.data.display_name);
     else SAVED_NAME = readNameCookie();
     AUTH = (acc && acc.available) || { google: false, telegram: false }; LINKED = acc && acc.signed_in ? acc.linked : [];
-    formats(me.data);
+    PLANS = me.data.plans || []; LIVE = me.data.authenticated ? (me.data.attempts || []).filter((a) => a.status !== 'finished') : [];
+    formats(me.data); openList(!m);
     // #go=<mode> (owner, 17 Dec 2026): back from Google after "Sign in and start" on a format card; Standard and Deep
     // open question 1 at once, Custom opens its settings
     if (location.hash === '#go=optimal') location.hash = '#start-optimal';
@@ -287,7 +320,8 @@
       if (LINKED.length) FLASH = T.signedIn;
       const gp = (me.data.plans || []).find((p) => p.mode === goM[1] && !p.sign_in);
       if (gp) {
-        const s = await api('POST', '/attempts', { locale: L, plan: gp.version, ...takeSrc() });
+        const s = await newAttempt({ locale: L, plan: gp.version });
+        if (s.status === 'held') return s.go ? undefined : route();
         if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }
         if (dailyLimit(s)) return;
       }
@@ -301,7 +335,8 @@
       if (ok) {
         const me2 = me.data.authenticated ? me.data : (await api('GET', '/me')).data;   // a new visitor: its own plans
         if (x10Plan(me2)) { if (await x10Start(me2)) return; else return; }
-        const s = await api('POST', '/attempts', { locale: L, ...takeSrc() });
+        const s = await newAttempt({ locale: L });
+        if (s.status === 'held') return s.go ? undefined : route();
         if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }
         if (dailyLimit(s)) return;
       }
@@ -312,7 +347,8 @@
       history.replaceState(null, '', location.pathname + location.search);
       const ok = me.data.authenticated || (OPEN && (await newVisitor()).status === 200);
       if (ok) {
-        const s = await api('POST', '/attempts', { locale: L, plan: 'express-24-v2', ...takeSrc() });
+        const s = await newAttempt({ locale: L, plan: 'express-24-v2' });
+        if (s.status === 'held') return s.go ? undefined : route();
         if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }
         if (dailyLimit(s)) return;
       }
@@ -354,8 +390,8 @@
           state = 'on';
           btn = h('button', { class: 'btn', type: 'button', onclick: async () => {
             btn.disabled = true;
-            const r = await api('POST', '/attempts', { locale: L, plan: p.version, ...takeSrc() });
-            if (r.status !== 200) { btn.disabled = false; return dailyLimit(r) || root.prepend(say(T.error, 'note mx-err')); }
+            const r = await newAttempt({ locale: L, plan: p.version });
+            if (r.status !== 200) { btn.disabled = false; return r.status === 'held' || dailyLimit(r) || root.prepend(say(T.error, 'note mx-err')); }
             keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;
           } }, T.fmtStart);
         } else if (!LINKED.length && signHref(mode)) { state = 'signin'; btn = h('a', { class: 'btn', href: signHref(mode), 'data-si': 'express_card' }, T.fmtSignInStart); }
@@ -379,7 +415,8 @@
   const x10Plan = (me) => ((me && me.plans) || []).find((p) => p.mode === 'express10') || null;
   async function x10Start(me) {
     const p = x10Plan(me);
-    const r = await api('POST', '/attempts', { locale: L, ...(p ? { plan: p.version } : {}), ...takeSrc() });
+    const r = await newAttempt({ locale: L, ...(p ? { plan: p.version } : {}) });
+    if (r.status === 'held') { if (!r.go) route(); return false; }
     if (r.status === 200) { keepCode(r.data); location.hash = '#a=' + r.data.attempt_id; return true; }
     dailyLimit(r) || show(say(T.error, 'note mx-err'));
     return false;
@@ -849,42 +886,27 @@
   }
 
   // ---------------------------------------------------------------- attempt list
+  function attCard(a) {
+    const live = a.status !== 'finished';
+    const del = h('button', { class: 'linkbtn', type: 'button', onclick: () => confirmBox(row, T.confirmDelete, T.confirmYes, async () => { await api('DELETE', `/attempts/${a.id}`); route(); }) }, T.delete);
+    const row = h('li', { class: live ? 'mx-att is-live' : 'mx-att' },
+      h('p', { class: 'mx-att-head' }, h('strong', {}, modeName(a)), h('span', { class: 'mx-att-status' }, { active: T.statusActive, paused: T.statusPaused, finished: T.statusFinished }[a.status] || a.status)),
+      h('p', { class: 'mx-att-meta' }, attMeta(a)),
+      h('p', { class: 'mx-actions' }, live ? h('a', { class: 'btn', href: '#a=' + a.id }, T.resume) : h('a', { class: 'btn ghost', href: '#r=' + a.id }, T.viewReport), del));
+    return row;
+  }
+  // the open attempts, above the format cards: the three latest, the rest behind one button
+  function openList(on) {
+    document.getElementById('mx-open')?.remove();
+    const box = document.getElementById('mx-formats');
+    if (!on || !box || !LIVE.length) return;
+    const ul = h('ul', { class: 'mx-list mx-atts' }, LIVE.slice(0, 3).map(attCard)), rest = LIVE.slice(3);
+    const all = rest.length ? h('p', {}, h('button', { class: 'btn ghost', type: 'button', onclick: () => { ul.append(...rest.map(attCard)); all.remove(); } }, fmt(T.openMore, { n: rest.length }))) : '';
+    box.before(h('section', { class: 'mx-intro', id: 'mx-open', 'aria-labelledby': 'mx-open-h' }, h('h2', { id: 'mx-open-h' }, T.openH), ul, all));
+  }
   function dashboard(me) {
-    const status = { active: T.statusActive, paused: T.statusPaused, finished: T.statusFinished };
-    // owner, 17 Dec 2026: cards in a grid, the mode on each card, unfinished attempts first and highlighted
-    const modeOf = (a) => ((me.plans || []).find((p) => p.version === a.plan) || {}).mode || (/^(standard|deep|custom|single|express10)/.exec(a.plan || '') || [])[1] || 'express';   // 'express': the 24/30-question rounds, now called Optimal
-    const ordered = [...me.attempts].sort((x, y) => (x.status === 'finished') - (y.status === 'finished'));
-    const list = me.attempts.length ? h('ul', { class: 'mx-list mx-atts' }, ordered.map((a) => {
-      const when = new Date(a.created_at).toLocaleString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
-      const del = h('button', { class: 'linkbtn', type: 'button', onclick: () => confirmBox(row, T.confirmDelete, T.confirmYes, async () => { await api('DELETE', `/attempts/${a.id}`); route(); }) }, T.delete);
-      const open = a.status === 'finished' ? h('a', { class: 'btn ghost', href: '#r=' + a.id }, T.viewReport) : h('a', { class: 'btn', href: '#a=' + a.id }, T.resume);
-      const size = (me.plans || []).find((p) => p.version === a.plan && !p.default);
-      const live = a.status !== 'finished';
-      const row = h('li', { class: live ? 'mx-att is-live' : 'mx-att' },
-        h('p', { class: 'mx-att-head' }, h('strong', {}, modeOf(a) === 'single' ? SD.h : (T.modeNames || {})[modeOf(a)] || ''), h('span', { class: 'mx-att-status' }, status[a.status] || a.status)),
-        h('p', { class: 'mx-att-meta' }, `${when} · ${fmt(T.shownN, { n: a.shown })}${size ? ' · ' + fmt(T.planTag || '{n}', { n: size.items }) : ''}`),
-        h('p', { class: 'mx-actions' }, open, del));
-      return row;
-    })) : say(T.noAttempts);
-    // One button per plan the server offers: the default (24 questions) first, then the longer 30-question round.
-    const plans = me.plans && me.plans.length ? me.plans : [{ version: null, items: me.plan.items, minutes: me.plan.minutes, default: true }];
-    const startBtn = (p) => {
-      // S1: Standard and Deep take several sittings, so they need the site account (the server says sign_in); the account page
-      // brings the person back here
-      if ((p.mode === 'standard' || p.mode === 'deep') && p.sign_in) {
-        const key = p.mode === 'deep' ? (T.startDeepSignIn || T.deepSignIn) : (T.startStandardSignIn || T.startStandard);
-        return h('a', { class: 'btn ghost', href: `${L === 'uk' ? '/uk' : ''}/account/?return=${encodeURIComponent(location.pathname)}` }, fmt(key, { n: p.items, m: p.minutes }));
-      }
-      const b = h('button', { class: p.default ? 'btn' : 'btn ghost', type: 'button', onclick: async () => {
-        b.disabled = true;
-        const src = takeSrc();
-        const r = await api('POST', '/attempts', p.version ? { locale: L, plan: p.version, ...src } : { locale: L, ...src });
-        if (r.status !== 200) { b.disabled = false; return dailyLimit(r) || root.prepend(say(T.error, 'note mx-err')); }
-        keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;   // M5.7: straight to the first question
-      } }, p.default ? T.start : fmt((p.mode === 'standard' ? T.startStandard : p.mode === 'deep' ? T.deepStart : T.startPlan) || '{n} questions', { n: p.items, m: p.minutes }));
-      return b;
-    };
-    // Separate Express, Standard (90 Q), Deep (180 Q), and Custom (1-18 domains) into clear blocks
+    const done = me.attempts.filter((a) => a.status === 'finished');   // the open ones are above the format cards
+    const list = done.length ? h('ul', { class: 'mx-list mx-atts' }, done.map(attCard)) : LIVE.length ? '' : say(T.noAttempts);
     // A visitor's account lives only in this browser's cookie, so signing out is confirmed first.
     // Signed in to the site account: sign out of it too (the attempts stay in the account). Anonymous: this browser forgets them.
     const signOut = async () => {
@@ -893,7 +915,7 @@
     };
     const out = h('button', { class: 'linkbtn', type: 'button', onclick: () => (me.owner || LINKED.length ? signOut() : confirmBox(outP, T.signOutVisitor, T.confirmSignOut, signOut)) }, T.signOut);
     const outP = h('p', { class: 'mx-out' }, out);
-    show(privacyLink(), ...(me.single ? [singleBox(me.single)] : []), h('h2', {}, T.attemptsH), list, ...(me.owner ? [campaignLinks()] : []), outP);
+    show(privacyLink(), ...(me.single ? [singleBox(me.single)] : []), ...(list ? [h('h2', {}, T.attemptsH), list] : []), ...(me.owner ? [campaignLinks()] : []), outP);
     if (GO_CUSTOM) { GO_CUSTOM = false; requestAnimationFrame(() => document.getElementById('custom')?.scrollIntoView({ block: 'start' })); }
   }
 
@@ -949,8 +971,8 @@
     };
     go.addEventListener('click', async () => {
       go.disabled = true;
-      const r = await api('POST', '/attempts', { locale: L, plan, domains: picked(), difficulty, ...takeSrc() });
-      if (r.status !== 200) { go.disabled = false; if (dailyLimit(r)) return; info.textContent = r.data.error === 'no_supply' ? T.cuNoSupply : T.error; return; }
+      const r = await newAttempt({ locale: L, plan, domains: picked(), difficulty });
+      if (r.status !== 200) { go.disabled = false; if (r.status === 'held' || dailyLimit(r)) return; info.textContent = r.data.error === 'no_supply' ? T.cuNoSupply : T.error; return; }
       keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;
     });
     draw(); count();
@@ -2445,7 +2467,7 @@
       // M6.5 #10: the Speedrunner card says why and offers a real round
       const again = c.kind === 'speedrun' ? h('div', { class: 'mx-speed' }, say(T.speedrunText), h('p', {}, h('button', { class: 'btn', type: 'button', onclick: async (ev) => {
         ev.target.disabled = true;
-        const r2 = await api('POST', '/attempts', MODE === 'standard' ? { locale: L, plan: 'standard-90-v1' } : { locale: L });
+        const r2 = await newAttempt(MODE === 'standard' ? { locale: L, plan: 'standard-90-v1' } : { locale: L });
         if (r2.status === 200) { keepCode(r2.data); location.hash = '#a=' + r2.data.attempt_id; } else ev.target.disabled = false;
       } }, T.speedrunAgain))) : '';
       const ev = (c.domains || []).filter((d) => d.evidence_ids.length);
