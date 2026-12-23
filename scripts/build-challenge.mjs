@@ -26,7 +26,7 @@ const UI = {
     lang: 'en', hub: 'Managerial DNA', pre: '', home: '/', other: '/uk/challenge/', otherLabel: 'UA', otherHl: 'uk', otherTitle: 'Читати українською', name: 'Mykola Kalakutskyi',
     cv: 'CV', cvPath: '/cv/', blog: 'Blog', blogPath: '/blog/', privacy: 'Privacy', privacyPath: '/privacy/', terms: 'Terms', termsPath: '/terms/', footOther: 'Українською',
     title: 'Managerial DNA: management tools by Mykola Kalakutskyi',
-    desc: 'Managerial DNA tools: Express (10 questions, management archetypes and domains), Optimal (24 real-life decision scenarios across 18 management domains), Standard, Deep and Custom formats, and 17 management archetypes.',
+    desc: 'Managerial DNA tools: Express (10 questions, management archetypes and domains), Optimal (24 real-life decision scenarios across 18 management domains), Standard, Deep, Single-domain and Custom formats, and 17 management archetypes.',
     hubLead: 'Tools that find real evidence of your strengths.',
     dnaTitle: 'Managerial DNA (Express, Optimal, Standard, Deep & Custom)', dnaText: 'Everyone manages something in life. Built on 18 management domains, 12 cross-cutting capabilities (36 facets) and 900 competencies. Start Express (10 questions) with no account, or sign in for Optimal (24 questions), Standard (90 questions), Deep (180 questions), and Custom (1–18 domains).', dnaCta: 'Discover my DNA', dnaNote: 'Express needs no account. Optimal, Standard, Deep, and Custom are saved in your account.',
     quizH: 'Can AI solve your problem?',
@@ -158,7 +158,7 @@ function expressPage(k) {
     <h1 id="mx-title" tabindex="-1">${esc(t.heroTitle)}</h1>
     <p class="lead mx-intro">${esc(t.heroLead)}</p>
     <section class="mx-intro mx-teaser" id="mx-formats" aria-label="${esc(t.teaserH)}">
-      <ul>${t.teaser.map(([n, tag, x], i) => `<li data-mode="${['express', 'optimal', 'standard', 'deep', 'custom'][i]}"><h2>${esc(n)}</h2><p class="mx-fmt-tag ${i ? 'is-signin' : 'is-on'}">${esc(tag)}</p><p class="note">${esc(x)}</p><p class="mx-fmt-go"></p></li>`).join('')}</ul>
+      <ul>${t.teaser.map(([n, tag, x], i) => `<li data-mode="${['express', 'optimal', 'standard', 'deep', 'single', 'custom'][i]}"><h2>${esc(n)}</h2><p class="mx-fmt-tag ${i ? 'is-signin' : 'is-on'}">${esc(tag)}</p><p class="note">${esc(x)}</p><p class="mx-fmt-go"></p></li>`).join('')}</ul>
     </section>
     <div id="mx" aria-live="polite"><p class="note">${esc(t.loading)}</p></div>
     <noscript><p class="note">${esc(t.noscript)}</p></noscript>

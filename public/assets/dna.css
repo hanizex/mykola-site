@@ -1018,7 +1018,7 @@ html[data-theme="light"] .acc-pub-cta { background: color-mix(in srgb, #fbbf24 3
 main.mx:not(.mx-in) > h1, main.wrap.mx:not(.mx-in) > p.lead { max-width: none; }
 .mx-teaser { margin-top: 28px; }
 .mx-teaser ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.mx-teaser li[data-mode="custom"] { grid-column: 1 / -1; }
+.mx-teaser li[data-mode="custom"], .mx-teaser li.is-box { grid-column: 1 / -1; }
 main.wrap .mx-teaser li { max-width: none; }
 @media (max-width: 760px) { .mx-teaser ul { grid-template-columns: 1fr; } }
 .mx-teaser li { display: flex; flex-direction: column; gap: 6px; padding: 18px; }
@@ -1130,7 +1130,7 @@ main.wrap .mx-atts li { max-width: none; }
 .acc-x10-next { margin: 18px 0 0; }
 .x10-basis { margin: 10px 0 0; font-size: .9rem; opacity: .8; }
 
-/* private single-domain preview: question texts with paragraphs or a small table, the observations list */
+/* single-domain mode: question texts with paragraphs or a small table, the observations list */
 .mx-stem-p { display: block; }
 .mx-stem-p + .mx-stem-p, .mx-stem-table { display: block; margin-top: .7em; }
 .mx-stem-em { text-decoration: underline; text-underline-offset: .18em; }
