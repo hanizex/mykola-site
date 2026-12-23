@@ -2048,32 +2048,10 @@
     h('span', { class: 'mx-bar-name', lang: c.name[L] ? null : 'en' }, c.name[L] || c.name.en),
     h('span', { class: 'mx-bar-track' }, h('span', { class: 'mx-bar-fill ' + tone(c.observed), style: `width:${Math.max(2, Math.min(100, c.observed || 0))}%` })),
     h('span', { class: 'mx-cc-meta' }, h('strong', {}, pct(c.observed)), h('span', { class: 'note' }, fmt(V.ccCount, { n: c.scenarios }))));
-  // The report's one growth block (owner, 22 Dec 2026): everything to grow in, only behind the person's own click. dev = the
-  // development item; the capabilities at 50% or lower follow it.
-  function growthBlock(d, dev) {
-    const low = d.v2.preview || !d.visual ? [] : d.visual.capabilities.filter((c) => c.scenarios >= 2 && c.observed <= 50);
-    const avg = d.v2.preview || !d.visual ? null : d.visual.headline.observed;
-    if (!dev && !low.length && avg == null) return '';
-    return h('details', { class: 'mx-growth-drawer' }, h('summary', { class: 'btn ghost' }, V.growMore),
-      h('div', { class: 'mx-growth-body' }, avg == null ? '' : h('p', {}, fmt(V.growAverage, { p: pct(avg) })), ...(dev ? [h('h4', {}, T.devH), dev] : []), ...(low.length ? [h('h4', {}, V.ccH), h('ul', { class: 'mx-cc' }, low.map(ccRow))] : [])));
-  }
-  function visualBlock(d) {
-    const v = d.visual;
-    if (!v || !d.v2) return '';
+  // one row of the domain list, with its own drawer: used by the ranked list and, for the lower domains, by the growth block
+  function domainRow(d) {
     const tech = Object.fromEntries(d.v2.technical.domains.map((x) => [x.id, x]));
     const name = (id) => domainName(tech[id] || { id, name: id });
-    const hd = v.headline, tm = d.v2.time || {}, med = d.timing && d.timing.answered_active ? d.timing.answered_active.median : undefined;
-    const br = d.v2.breadth || {}, st = hd.strong;
-    // owner, 22 Dec 2026 (Anty handoffs 130-132): what this session measured, in counts. The share of the whole framework and
-    // the evidence percentage read as if a complete test were 2% done or unreliable.
-    const planned = Math.max(hd.planned || 0, br.questions_shown || 0), done = (br.answered || 0) + (br.uncertainty_only || 0);
-    const rings = h('div', { class: 'mx-rings' },
-      // owner, 22 Dec 2026: strong answers and confirmations first; the average moved to the growth block
-      st && st.answers ? ring(V.ringStrong, String(st.answers), 'dna', fmt(V.ringStrongSub, { d: st.domains }) + (st.confirmed ? fmt(V.ringStrongConfirmed, { c: st.confirmed }) : ''), 'gold') : '',
-      ring(V.ringSession, planned ? Math.round((done / planned) * 100) + '%' : '–', planned ? done / planned : 0, fmt(V.ringSessionSub, { k: hd.domains_sampled, u: hd.units_observed }), 'emerald'),
-      ring(V.ringEvidence, String(hd.scenarios), 'cards', hd.primary === undefined ? '' : fmt(V.ringEvidenceSub, { p: hd.primary, s: hd.secondary }), 'teal'),
-      ring(V.ringEffort, minutes(tm.active_ms), 'clock', med >= 1000 ? fmt(V.ringEffortSub, { m: dur(med) }) : V.ringEffortNoMedian, 'slate'));
-
     // difficulty pill per domain (Standard and Deep): the level the domain ended on, with the direction of the last move
     const diff = d.difficulty && (d.mode === 'standard' || d.mode === 'deep') ? d.difficulty : null;
     const level = (id) => {
@@ -2082,7 +2060,6 @@
       const l = diff.levels && diff.levels[id] !== undefined ? diff.levels[id] : 3;
       return { l, dir: ch ? (ch.to > ch.from ? '↑' : '↓') : '' };
     };
-    const sampled = v.domains.filter((x) => x.sampled);
     const dots = (n) => h('span', { class: 'mx-dots', 'aria-hidden': 'true' }, '●'.repeat(Math.min(5, n)));   // lit only (owner, 21 Dec 2026: no empty places)
     const drawer = (x) => {
       const ev = x.evidence;
@@ -2109,19 +2086,52 @@
           lv ? h('span', { class: 'mx-pill-l', title: fmt(V.levelTitle, { l: lv.l }) }, `L${lv.l}${lv.dir ? ' ' + lv.dir : ''}`) : ''));
       return h('li', {}, btn, dr);
     };
+    return row;
+  }
+  const isLow = (x) => (x.observed ?? 0) <= 50;   // the same line as for the capabilities
+  // The report's one growth block (owner, 22 Dec 2026): everything to grow in, only behind the person's own click. dev = the
+  // development item; the domains (owner, 23 Dec 2026) and capabilities at 50% or lower follow it.
+  function growthBlock(d, dev) {
+    const low = d.v2.preview || !d.visual ? [] : d.visual.capabilities.filter((c) => c.scenarios >= 2 && c.observed <= 50);
+    const avg = d.v2.preview || !d.visual ? null : d.visual.headline.observed;
+    const lowDoms = d.v2.preview || !d.visual ? [] : d.visual.domains.filter((x) => x.sampled && isLow(x)).sort((a, b) => (b.observed ?? -1) - (a.observed ?? -1));
+    if (!dev && !low.length && !lowDoms.length && avg == null) return '';
+    return h('details', { class: 'mx-growth-drawer' }, h('summary', { class: 'btn ghost' }, V.growMore),
+      h('div', { class: 'mx-growth-body' }, avg == null ? '' : h('p', {}, fmt(V.growAverage, { p: pct(avg) })), ...(dev ? [h('h4', {}, T.devH), dev] : []),
+        ...(lowDoms.length ? [h('h4', {}, V.growDomainsH), h('ol', { class: 'mx-bars' }, lowDoms.map(domainRow(d))), say(V.drawerHint)] : []), ...(low.length ? [h('h4', {}, V.ccH), h('ul', { class: 'mx-cc' }, low.map(ccRow))] : [])));
+  }
+  function visualBlock(d) {
+    const v = d.visual;
+    if (!v || !d.v2) return '';
+    const tech = Object.fromEntries(d.v2.technical.domains.map((x) => [x.id, x]));
+    const name = (id) => domainName(tech[id] || { id, name: id });
+    const hd = v.headline, tm = d.v2.time || {}, med = d.timing && d.timing.answered_active ? d.timing.answered_active.median : undefined;
+    const br = d.v2.breadth || {}, st = hd.strong;
+    // owner, 22 Dec 2026 (Anty handoffs 130-132): what this session measured, in counts. The share of the whole framework and
+    // the evidence percentage read as if a complete test were 2% done or unreliable.
+    const planned = Math.max(hd.planned || 0, br.questions_shown || 0), done = (br.answered || 0) + (br.uncertainty_only || 0);
+    const rings = h('div', { class: 'mx-rings' },
+      // owner, 22 Dec 2026: strong answers and confirmations first; the average moved to the growth block
+      st && st.answers ? ring(V.ringStrong, String(st.answers), 'dna', fmt(V.ringStrongSub, { d: st.domains }) + (st.confirmed ? fmt(V.ringStrongConfirmed, { c: st.confirmed }) : ''), 'gold') : '',
+      ring(V.ringSession, planned ? Math.round((done / planned) * 100) + '%' : '–', planned ? done / planned : 0, fmt(V.ringSessionSub, { k: hd.domains_sampled, u: hd.units_observed }), 'emerald'),
+      ring(V.ringEvidence, String(hd.scenarios), 'cards', hd.primary === undefined ? '' : fmt(V.ringEvidenceSub, { p: hd.primary, s: hd.secondary }), 'teal'),
+      ring(V.ringEffort, minutes(tm.active_ms), 'clock', med >= 1000 ? fmt(V.ringEffortSub, { m: dur(med) }) : V.ringEffortNoMedian, 'slate'));
+
+    const row = domainRow(d);
+    const sampled = v.domains.filter((x) => x.sampled), top = sampled.filter((x) => !isLow(x));
     const SORTS = { strong: (a, b) => (b.observed ?? -1) - (a.observed ?? -1) || b.scenarios - a.scenarios,
       evidence: (a, b) => b.scenarios - a.scenarios || (b.observed ?? -1) - (a.observed ?? -1), framework: () => 0 };
     const list = h('ol', { class: 'mx-bars' });
     const sortPills = h('div', { class: 'mx-seg', role: 'group', 'aria-label': V.sortLabel });
     const sortBy = (k) => {
-      list.replaceChildren(...[...sampled].sort(SORTS[k]).map(row));
+      list.replaceChildren(...[...top].sort(SORTS[k]).map(row));
       for (const b of sortPills.children) b.setAttribute('aria-pressed', String(b.dataset.k === k));
     };
     for (const [k, label] of [['strong', V.sortStrong], ['evidence', V.sortEvidence], ['framework', V.sortFramework]])
       sortPills.append(h('button', { type: 'button', class: 'mx-seg-b', 'data-k': k, 'aria-pressed': 'false', onclick: () => sortBy(k) }, label));
     sortBy('strong');
     const unmeasured = v.domains.filter((x) => !x.sampled);
-    const barsView = h('div', { class: 'mx-view' }, sortPills, list,
+    const barsView = h('div', { class: 'mx-view' }, sortPills, list, top.length < sampled.length ? say(V.restInGrowth) : '',
       unmeasured.length ? say(fmt(V.notSampledLine, { d: unmeasured.map((x) => name(x.id)).join(', ') })) : '');
 
     // radar: 18 spokes in framework order; the outer shape is the observed score, the inner dashed one the coverage
@@ -2146,7 +2156,7 @@
     const tabs = h('div', { class: 'mx-seg mx-tabs', role: 'group', 'aria-label': V.viewLabel });
     const setView = (k) => { barsView.hidden = k !== 'bars'; radarView.hidden = k !== 'radar'; for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.dataset.k === k)); };
     for (const [k, label] of [['bars', V.viewBars], ['radar', V.viewRadar]]) tabs.append(h('button', { type: 'button', class: 'mx-seg-b', 'data-k': k, 'aria-pressed': 'false', onclick: () => setView(k) }, label));
-    setView('bars');
+    setView(top.length ? 'bars' : 'radar');
 
     // capabilities seen in two or more scenarios; the lower ones are in the report's one growth block (growthBlock)
     const ccTop = v.capabilities.filter((c) => c.scenarios >= 2 && c.observed > 50);
@@ -2166,7 +2176,7 @@
     const fallback = L === 'uk' && v.domains.some((x) => x.aspects.some((a) => !a.label.uk));
     return h('section', { class: 'mx-visual', 'aria-labelledby': 'mx-vis-h' },
       h('h3', { id: 'mx-vis-h' }, V.ringsH), rings,
-      h('h3', {}, V.domainsH), tabs, barsView, radarView, say(V.drawerHint),
+      h('h3', {}, V.domainsH), top.length ? tabs : '', barsView, radarView, top.length ? say(V.drawerHint) : '',
       cc, ms, fallback ? say(T.statementsEn) : '', table);
   }
 
