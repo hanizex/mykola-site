@@ -696,7 +696,7 @@
       ? `Динаміка (${pts.length} тестів): ${firstVal.toFixed(1)} → ${lastVal.toFixed(1)}${diff > 0 ? ` (+${diff.toFixed(1)})` : ''}`
       : `Growth timeline (${pts.length} tests): ${firstVal.toFixed(1)} → ${lastVal.toFixed(1)}${diff > 0 ? ` (+${diff.toFixed(1)})` : ''}`;
 
-    return el('div', { class: 'acc-timeline', style: 'margin:12px 0 10px;padding:10px 12px;border:1px solid var(--line, rgba(148,163,184,.25));border-radius:10px;background:rgba(15,23,42,.04);' },
+    return el('div', { class: 'acc-timeline', style: 'margin:12px 0 10px;padding:10px 12px;border:1px solid var(--line, rgba(148,163,184,.25));background:rgba(15,23,42,.04);' },
       el('p', { class: 'note', style: 'margin:0 0 6px;font-size:.82rem;font-weight:600;' }, summaryTxt),
       svg);
   }
