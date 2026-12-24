@@ -695,17 +695,15 @@
       if (!pub) {
         const name = h('input', { type: 'text', id: 'x10-name', maxlength: '40', autocomplete: 'name', value: readNameCookie() || SAVED_NAME || '' });
         const full = h('input', { type: 'checkbox', id: 'x10-full', checked: true });
-        const search = h('input', { type: 'checkbox', id: 'x10-search', checked: true });
         const go = h('button', { type: 'button', class: 'btn', onclick: () => {
           const nm = name.value.trim();
           if (!nm) { msg.textContent = T.x10NameNeeded; name.focus(); return; }
           try { document.cookie = `mdna_name=${encodeURIComponent(nm)}; path=/; max-age=31536000; samesite=lax`; } catch (e) { /* ignore */ }
-          publish({ name: nm, show_name: full.checked, searchable: search.checked });
+          publish({ name: nm, show_name: full.checked, searchable: false });
         } }, T.publicCreate);
         el.replaceChildren(h('h4', {}, T.shareH),
           h('p', {}, h('label', { for: 'x10-name' }, T.x10NameLabel), h('br'), name),
           h('p', {}, h('label', { for: 'x10-full' }, full, ' ', T.x10FullName)),
-          h('p', {}, h('label', { for: 'x10-search' }, search, ' ', T.searchable)),
           h('p', { class: 'mx-share-row' }, go, png()), say(T.shareNote), msg);
         return;
       }
@@ -720,11 +718,6 @@
         counted(ch);
         if (ch === 'fb') try { navigator.clipboard.writeText(fmt(T.x10ShareText, { title: top, url: pageUrl('fb') })); } catch (e) { /* ignore */ }
       } }, label);
-      const search = h('input', { type: 'checkbox', id: 'x10-search', checked: !!pub.searchable, onchange: async () => {
-        wait(true); const r = await api('POST', `/attempts/${id}/public`, { searchable: search.checked }); wait(false);
-        if (r.status === 200 && r.data.public) pub = r.data.public; else msg.textContent = T.error;
-        draw();
-      } });
       const off = h('button', { class: 'linkbtn', type: 'button', onclick: async () => {
         wait(true); const r = await api('DELETE', `/attempts/${id}/public`); wait(false);
         if (r.status === 200) { pub = null; draw(); } else msg.textContent = T.error;
@@ -734,7 +727,7 @@
         h('p', { class: 'mx-share-url' }, h('code', {}, pageUrl())),
         h('p', { class: 'mx-share-row' }, copy, net(liHref, T.liOpen, 'li_open'), net(fbHref, T.fbShare, 'fb'), net(tgHref, T.tgShare, 'tg')),
         h('p', { class: 'mx-share-row' }, png()), say(T.shareNote),
-        h('p', {}, h('label', { for: 'x10-search' }, search, ' ', T.searchable)), h('p', {}, off), msg);
+        h('p', {}, off), msg);
     }
     api('GET', `/attempts/${id}/public`).then((r) => { pub = r.status === 200 ? r.data.public : null; draw(); }).catch(() => {});
     draw();
@@ -1162,22 +1155,24 @@
   const pillKey = (d) => (!d ? 't0' : d.tier === 'rare_zero' ? 'rare' : (d.tier === 'gold' || d.tier === 'cosmic') ? 't6' : d.confirmed_count >= 1 ? 't5'
     : d.strong_count >= 4 ? 't4' : d.strong_count === 3 ? 't3' : d.strong_count === 2 ? 't2' : d.strong_count === 1 ? 't1'
     : d.scanned_count >= 18 ? 'full' : d.card_possible ? 'peak' : d.secondary_hits > 0 ? 'aura' : 't0');
+  const isCalm = (p) => !!(p && p.dna && p.answered && p.dna.latest_strong === false);
   function progressBox(p, seq) {
     const n = seq || p.shown, of = Math.max(p.plan || 1, n), pc = Math.min(100, Math.round((n / of) * 100));
     const d = p.dna, sc = A && A.scope;
     // Custom: the strip and the count cover the selected domains only (a narrow focus never looks like an unfinished full scan)
     const ex = sc ? sc.domains.map((x) => (p.explored || [])[x.idx] || 0) : p.explored || [];
     const nowAt = sc ? sc.domains.findIndex((x) => x.idx === p.domain_now) : p.domain_now;
-    const stage = d ? TIER_STAGE[d.tier] || 'coral' : pc >= 75 ? 'gold' : pc >= 50 ? 'green' : pc >= 25 ? 'amber' : 'coral';
+    // gold only right after a strong answer (owner, 25 Dec 2026); after any other answer the colours rest
+    const calm = isCalm(p), stage = calm ? 'calm' : d ? TIER_STAGE[d.tier] || 'coral' : pc >= 75 ? 'gold' : pc >= 50 ? 'green' : pc >= 25 ? 'amber' : 'coral';
     const longRankLabel = (rank) => (L === 'uk'
-      ? { scanning: 'Сканування ДНК', emerging: 'ДНК формується', strong_profile: 'Сильний профіль', mastery: 'Підтверджена майстерність', elite: 'Елітна точність', cosmic: '✦ Космічна Менеджерська ДНК!' }
-      : { scanning: 'Scanning DNA', emerging: 'DNA Emerging', strong_profile: 'Strong Profile', mastery: 'Confirmed Mastery', elite: 'Elite Precision', cosmic: '✦ Cosmic Managerial DNA!' }
+      ? { scanning: 'Сканування ДНК', emerging: 'ДНК формується', strong_profile: 'Є сильні сторони', mastery: 'Сильні сторони підтверджено', elite: 'Багато сильних сторін', cosmic: 'Багато підтверджених сильних сторін' }
+      : { scanning: 'Scanning DNA', emerging: 'DNA taking shape', strong_profile: 'Strengths found', mastery: 'Strengths confirmed', elite: 'Many strengths', cosmic: 'Many confirmed strengths' }
     )[rank] || '';
     const key = pillKey(d);
     const pillText = (d && d.long_rank && longRankLabel(d.long_rank))
       || (T.dnaPill && T.dnaPill[key])
       || fmt(T.scanPill, { x: ex.filter(Boolean).length, t: ex.length || 18 });
-    const stageCls = (d && (d.long_rank === 'cosmic' || d.tier === 'cosmic')) ? 'cosmic is-cosmic' : d && d.long_rank === 'elite' ? 'gold' : stage;
+    const stageCls = calm ? stage : (d && (d.long_rank === 'cosmic' || d.tier === 'cosmic')) ? 'cosmic is-cosmic' : d && d.long_rank === 'elite' ? 'gold' : stage;
     const pill = A && A.id && n < of && !sc ? h('button', { class: 'mx-scan-pill ' + stageCls, type: 'button', 'aria-expanded': 'false', onclick: () => scanHint(pill, p) }, ...pillLabel(pillText))
       : h('span', { class: 'mx-scan-pill ' + stageCls }, ...pillLabel(pillText));
     const sprintPill = d && d.sprint
@@ -1210,7 +1205,7 @@
       const symOf = (st) => (st === 'apex' ? '✦' : st === 'mastered' ? '★★' : st === 'confirmed' ? '★' : st === 'mixed' ? '~' : st === 'unsure' ? '?' : st === 'skipped' ? '›' : '');
       const cells = order.map((i) => {
         const x = d.nodes[i];
-        const cls = `mx-node ${x.state}${x.aura ? ' aura' + x.aura : ''}${x.hard ? ' has-hard' : ''}${x.written ? ' has-written' : ''}${nodeAnim(i)}${i === now ? ' now' : ''}`;
+        const cls = `mx-node ${x.state}${x.aura ? ' aura' + x.aura : ''}${x.hard ? ' has-hard' : ''}${x.written ? ' has-written' : ''}${calm && sc ? ' is-calm' : ''}${nodeAnim(i)}${i === now ? ' now' : ''}`;
         return h('span', { class: cls }, symOf(x.state));
       });
       strip = h('div', { class: 'mx-strip' + (ripple ? ' ripple' : ''), role: 'img', 'aria-label': pillText }, cells);
@@ -1225,7 +1220,7 @@
         barNotches.push(h('i', { class: 'mx-bar-notch', style: `left:${leftPct}%`, 'aria-hidden': 'true' }));
       }
     }
-    const barCls = `mx-bar ${stage}${d && d.streak >= 3 ? ' is-streak' : ''}`;
+    const barCls = `mx-bar ${stage}${!calm && d && d.streak >= 3 ? ' is-streak' : ''}`;
     return h('div', { class: 'mx-progress' },
       h('p', { class: 'mx-qof' }, fmt(T.qOf, { n, p: p.plan }), ...(A && A.single ? [] : [' ', pill, ' ', sprintPill])),
       A && A.single ? '' : strip,
@@ -1253,7 +1248,7 @@
   // the effort; lines rotate per attempt so they do not repeat in a row
   function thanks(p) {
     const d = p && p.dna, a = (p && p.answered) || 0;
-    const stage = d ? TIER_STAGE[d.tier] || 'coral' : 'coral';
+    const calm = isCalm(p), stage = calm ? 'calm' : d ? TIER_STAGE[d.tier] || 'coral' : 'coral';
     // M6.4 + Event-driven praise: celebrate concrete wins (sprint checkpoints, Hard L4-L5 conquered, streaks, written bonus, gene confirmed)
     const callout = (text, extraCls = '') => h('div', { class: `mx-thanks ${stage}${extraCls ? ' ' + extraCls : ''}`, role: 'status' }, h('span', { class: 'mx-spark' }, helix()), h('span', {}, text));
     if (d && d.event) {
@@ -1272,56 +1267,57 @@
       }
       if (ev.type === 'sprint_complete') {
         const msg = L === 'uk'
-          ? `Спринт ${ev.n} з ${ev.total} завершено! Чудовий темп — можете зробити паузу або перейти до наступного спринту.`
-          : `Sprint ${ev.n} of ${ev.total} complete! Great pace — pause anytime or launch into the next sprint.`;
+          ? `Спринт ${ev.n} завершено. Можете зробити паузу або перейти до наступного.`
+          : `Sprint ${ev.n} complete. Take a pause or move on to the next one.`;
         return callout(msg, 'gene is-event-sprint');
       }
       if (ev.type === 'halfway') {
         const msg = L === 'uk'
-          ? `Екватор пройдено (${ev.n} питань)! Ваша карта управлінської ДНК стає надзвичайно точною.`
-          : `Halfway mark reached (${ev.n} answers)! Your Managerial DNA map is locking in high precision.`;
+          ? `Половину пройдено. Карта вашої ДНК стає точнішою.`
+          : `You are halfway. Your Managerial DNA map is getting more precise.`;
         return callout(msg, 'gene is-event-sprint');
       }
       if (ev.type === 'final_sprint') {
         const msg = L === 'uk'
-          ? `Фінальний ривок! Залишилось ${ev.left} питань до повного завершення.`
-          : `Final sprint! Only ${ev.left} scenarios left to complete your full profile.`;
+          ? `Фінішна пряма: залишилось питань: ${ev.left}.`
+          : `Final stretch: ${ev.left} questions left.`;
         return callout(msg, 'gene is-event-cosmic');
       }
       if (ev.type === 'hard_conquered') {
         const msg = L === 'uk'
-          ? `Складний сценарій підкорено! Такі рішення відкривають найвищі рівні майстерності.`
-          : `Top-difficulty scenario conquered! High-complexity decisions unlock your highest mastery tiers.`;
+          ? `Сильне рішення у складному сценарії.`
+          : `A strong decision in a hard scenario.`;
         return callout(msg, 'gene is-event-hard');
       }
       if (ev.type === 'streak_5') {
         const msg = L === 'uk'
-          ? `Серія з ${ev.n} сильних рішень поспіль! Вражаюча стабільність.`
-          : `${ev.n} strong decisions in a row! Impressive consistency.`;
+          ? `${ev.n} сильних рішень поспіль. Гарна стабільність.`
+          : `${ev.n} strong decisions in a row. Good consistency.`;
         return callout(msg, 'gene is-event-streak');
       }
       if (ev.type === 'streak_3') {
         const msg = L === 'uk'
-          ? `3 сильні рішення поспіль! Темп і точність зростають.`
-          : `3 strong decisions in a row! Momentum and precision are building.`;
+          ? `3 сильні рішення поспіль. Так тримати.`
+          : `3 strong decisions in a row. Keep it up.`;
         return callout(msg, 'gene is-event-streak');
       }
       if (ev.type === 'written_bonus') {
         const msg = L === 'uk'
-          ? `Письмове пояснення зараховано! Власна аргументація додає найсильніший сигнал до профілю.`
-          : `Written reasoning captured! Explaining your decision adds the strongest signal to your profile.`;
+          ? `Дякуємо за письмове пояснення: воно робить звіт точнішим.`
+          : `Thank you for the written answer: it makes your report more precise.`;
         return callout(msg, 'gene is-event-hard');
       }
       if (ev.type === 'first_spark') {
         const msg = L === 'uk'
-          ? `Перший сильний сигнал активовано! Продовжуйте — попереду ще більше відкриттів.`
-          : `First strong signal activated! Keep going — more strengths ahead.`;
+          ? `Перша сильна відповідь. Гарний початок.`
+          : `Your first strong answer. A good start.`;
         return callout(msg, 'gene');
       }
     }
     if (geneHit) { const g = geneHit; geneHit = null; return callout(fmt(g.confirmed ? T.geneConfirmed : T.geneActivated, { gene: ukT(g.title.uk, g.title.en) }), 'gene'); }
     let key = pillKey(d);
     if (key === 't0' && a >= 6) key = 'mid';
+    if (calm && a > 1 && key !== 'rare') key = 'mid';   // thanks for the effort, no praise for strength
     let bank = (T.dnaPraise && T.dnaPraise[key]) || T.thanksEarly;
     if (!bank || !bank.length) return '';
     // M6.5b: before the first answer only the start line; after it "good start"; no pace praise before 2 answers
@@ -1479,7 +1475,7 @@
       ownBox,
       msg,
       // M5.7: Answer right under the options; "not sure", Pause and Finish in one compact row
-      h('p', { class: 'mx-buttons' },
+      h('p', { class: 'mx-buttons mx-act' },
         h('button', { class: 'btn', type: 'submit' }, T.submit), ' ',
         h('button', { class: 'btn ghost', type: 'button', onclick: () => send(true) }, T.skip)),
       h('p', { class: 'mx-side' },
@@ -1644,14 +1640,14 @@
     const P = theme === 'light' ? {
       // 16 Dec 2026 (owner): the same light palette as the award card (site light design: slate, cobalt, deep gold)
       bg0: '#F8FAFC', bg1: '#EDF2F7', grid: 'rgba(148, 163, 184, 0.22)', frame: '#CBD5E1', eyebrow: '#0284C7',
-      text: '#090D16', muted: '#334155', foot: '#52637A', panel: '#FFFFFF', fade: 0.12, track: 'rgba(9, 13, 22, 0.08)',
+      text: '#090D16', muted: '#334155', foot: '#52637A', panel: '#FFFFFF', fade: 0.12,
       strand: 'rgba(82, 99, 122, 0.5)', logo0: 'rgba(2, 132, 199, 0.16)', logo1: 'rgba(255, 255, 255, 1)', glow: 4,
-      acc: ['#0284C7', '#A16207', '#6D28D9', '#059669'], lvl: ['#6D28D9', '#A16207', '#0284C7'],
+      acc: ['#0284C7', '#A16207', '#6D28D9', '#059669'],
     } : {
       bg0: '#05080F', bg1: '#0C1628', grid: 'rgba(0, 229, 255, 0.06)', frame: 'rgba(0, 229, 255, 0.4)', eyebrow: '#00E5FF',
-      text: '#F2F6FC', muted: '#9BB0CC', foot: '#6B82A1', panel: 'rgba(16, 28, 48, 0.92)', fade: 0.20, track: 'rgba(255, 255, 255, 0.08)',
+      text: '#F2F6FC', muted: '#9BB0CC', foot: '#6B82A1', panel: 'rgba(16, 28, 48, 0.92)', fade: 0.20,
       strand: 'rgba(155, 176, 204, 0.55)', logo0: 'rgba(0, 229, 255, 0.22)', logo1: 'rgba(16, 28, 48, 0.95)', glow: 10,
-      acc: ['#00E5FF', '#F5B700', '#C084FC', '#34D399'], lvl: ['#c084fc', '#f5b700', '#00E5FF'],
+      acc: ['#00E5FF', '#F5B700', '#C084FC', '#34D399'],
     };
     const W = 1200, H = 630;
     const cv = document.createElement('canvas');
@@ -1705,49 +1701,16 @@
     g.fillText(heading.slice(0, 36), TX, 128);
 
     g.fillStyle = P.muted; g.font = '500 18px Inter, sans-serif';
-    const ansN = sc.answered || 0;
+    // never the number of questions next to the strong answers: it reads as "4 of 9" (owner, 21 and 25 Dec 2026)
     const strN = sc.strong_count || 0;
     const cmpN = sc.competencies_explored || 0;
-    const diffIntroUk = sc.difficulty === 'challenge'
-      ? `Челендж із ${ansN} найскладніших питань.`
-      : sc.difficulty === 'warmup'
-        ? `Розминка з ${ansN} питань.`
-        : sc.difficulty === 'retry'
-          ? `Фокусний повтор ${ansN} питань.`
-          : `Фокусна сесія з ${ansN} питань.`;
-    const diffIntroEn = sc.difficulty === 'challenge'
-      ? `Highest-difficulty challenge (${ansN} scenarios).`
-      : sc.difficulty === 'warmup'
-        ? `Warm-up session (${ansN} scenarios).`
-        : sc.difficulty === 'retry'
-          ? `Focused review (${ansN} scenarios).`
-          : `Focused session (${ansN} scenarios).`;
+    const diffIntroUk = { challenge: 'Челендж найвищої складності', warmup: 'Розминка', retry: 'Фокусний повтор' }[sc.difficulty] || 'Фокусна сесія';
+    const diffIntroEn = { challenge: 'Highest-difficulty challenge', warmup: 'Warm-up session', retry: 'Focused review' }[sc.difficulty] || 'Focused session';
     const statTxt = L === 'uk'
-      ? `${diffIntroUk} Виявлено ${strN} сильних відповідей та ${cmpN} компетенцій`
-      : `${diffIntroEn} ${strN} strong answers & ${cmpN} competencies identified`;
-    let st = statTxt; while (st.length > 20 && g.measureText(st).width > 760) st = st.slice(0, -2).trimEnd() + '…';
+      ? `${diffIntroUk} · сильних відповідей: ${strN} · компетенцій: ${cmpN}`
+      : `${diffIntroEn} · strong answers: ${strN} · competencies: ${cmpN}`;
+    let st = statTxt; while (st.length > 20 && g.measureText(st).width > W - 56 - TX) st = st.slice(0, -2).trimEnd() + '…';
     g.fillText(st, TX, 164);
-
-    // Level badge top-right (centered text, points + word band, no denominator comparison)
-    if (sc.level !== null && sc.level !== undefined) {
-      const bandWord = (L === 'uk'
-        ? { extraordinary: 'ЕКСТРАОРДИНАРНИЙ', high: 'ВИСОКИЙ', developing: 'РОЗВИВАЄТЬСЯ', starter: 'БАЗОВИЙ', unproven: 'ПОЧАТКОВИЙ' }
-        : { extraordinary: 'EXTRAORDINARY', high: 'HIGH', developing: 'DEVELOPING', starter: 'STARTER', unproven: 'EARLY' }
-      )[sc.band] || '';
-      const bx = 928, by = 56, bw = 216, bh = 110, bcx = bx + bw / 2;
-      g.fillStyle = P.panel; g.fillRect(bx, by, bw, bh);
-      g.strokeStyle = sc.level >= 3.5 ? P.lvl[0] : sc.level >= 2.5 ? P.lvl[1] : P.lvl[2];
-      g.lineWidth = 2; g.strokeRect(bx, by, bw, bh);
-      g.textAlign = 'center';
-      g.fillStyle = P.muted; g.font = '600 12px "JetBrains Mono", monospace';
-      g.fillText(L === 'uk' ? 'РІВЕНЬ РАУНДУ' : 'SESSION LEVEL', bcx, 84);
-      g.fillStyle = P.text; g.font = '700 36px "Exo 2", sans-serif';
-      g.fillText(`${Number(sc.level).toFixed(1)}`, bcx, 126);
-      g.fillStyle = sc.level >= 3.5 ? P.lvl[0] : sc.level >= 2.5 ? P.lvl[1] : P.lvl[2];
-      g.font = '600 13px "JetBrains Mono", monospace';
-      g.fillText(bandWord, bcx, 150);
-      g.textAlign = 'left';
-    }
 
     // Helper: turn Ukrainian infinitive ("Порівнювати...") into "Вміє порівнювати..." for natural certificate phrasing
     const phraseUk = (s) => {
@@ -1763,7 +1726,7 @@
     const lvl = (it) => (Number.isFinite(Number(it.best)) ? Number(it.best) : it.tier === 'confirmed' || it.tier === 'strong' ? 3 : it.tier === 'solid' ? 2 : 1);
     items.forEach((it, idx) => {
       const col = idx % 2, row = Math.floor(idx / 2);
-      const x = 56 + col * 552, y = 206 + row * 160, cw = 532, ch = 142, c = ACC[idx % ACC.length];
+      const x = 56 + col * 552, y = 206 + row * 160, cw = idx === items.length - 1 && col === 0 ? 1084 : 532, ch = 142, c = ACC[idx % ACC.length];
       const fill = g.createLinearGradient(x, y, x + cw, y);
       fill.addColorStop(0, hex2rgba(c, P.fade)); fill.addColorStop(0.55, P.panel);
       g.fillStyle = fill; g.fillRect(x, y, cw, ch);
@@ -1774,19 +1737,17 @@
         : (L === 'uk' ? 'ПЕРСПЕКТИВНА СИЛА' : 'PROMISING STRENGTH');
       g.fillStyle = c; g.font = '700 12px "JetBrains Mono", monospace';
       g.fillText((it.tier === 'confirmed' ? '★ ' : '') + badge, x + 24, y + 30);
-      // strength meter: four segments in the card colour, lit up to the level shown (top right of the card)
-      const v = lvl(it), sw = 22, sh = 10, sx = x + cw - 20 - 4 * (sw + 5);
-      for (let k = 0; k < 4; k++) {
-        const on = Math.min(1, Math.max(0, v - k));
-        g.fillStyle = P.track; g.fillRect(sx + k * (sw + 5), y + 21, sw, sh);
-        if (on > 0) { g.save(); g.shadowColor = c; g.shadowBlur = P.glow; g.fillStyle = c; g.fillRect(sx + k * (sw + 5), y + 21, sw * on, sh); g.restore(); }
-      }
+      // strength marks: only the lit ones, never an empty place next to them (owner, 21 and 25 Dec 2026)
+      const lit = Math.max(1, Math.min(4, Math.round(lvl(it)))), sw = 22, sh = 10, sx = x + cw - 24 - lit * sw - (lit - 1) * 5;
+      g.save(); g.shadowColor = c; g.shadowBlur = P.glow; g.fillStyle = c;
+      for (let k = 0; k < lit; k++) g.fillRect(sx + k * (sw + 5), y + 21, sw, sh);
+      g.restore();
       g.fillStyle = P.text; g.font = '600 19px Inter, sans-serif';
       const words = phraseUk(it.statement).split(' ');
       let line = '', ly = y + 66;
       for (const w of words) {
         const test = line ? line + ' ' + w : w;
-        if (g.measureText(test).width > 486 && line) { g.fillText(line, x + 24, ly); line = w; ly += 27; if (ly > y + 120) break; }
+        if (g.measureText(test).width > cw - 46 && line) { g.fillText(line, x + 24, ly); line = w; ly += 27; if (ly > y + 120) break; }
         else line = test;
       }
       if (line && ly <= y + 122) g.fillText(line, x + 24, ly);
@@ -1824,7 +1785,7 @@
   }
 
   function customReport(id, d) {
-    title.textContent = T.cuTitle;
+    title.textContent = L === 'uk' ? 'Результат раунду' : 'Session results';
     const c = d.custom;
     if (!c) return show(say(T.partialNote), h('p', {}, h('a', { href: location.pathname }, T.backToList)));
 
@@ -1832,58 +1793,23 @@
     const diffNames = L === 'uk'
       ? { challenge: 'Найвища складність', warmup: 'Розминка', retry: 'Фокусний повтор', balanced: 'Збалансовано' }
       : { challenge: 'Highest difficulty', warmup: 'Warm-up', retry: 'Focused review', balanced: 'Balanced' };
-    const bandNames = L === 'uk'
-      ? { extraordinary: 'Екстраординарний', high: 'Високий', developing: 'Розвивається', starter: 'Базовий', unproven: 'Початковий', idle: 'Н/Д' }
-      : { extraordinary: 'Extraordinary', high: 'High', developing: 'Developing', starter: 'Starter', unproven: 'Early', idle: 'N/A' };
     const tierNames = L === 'uk'
       ? { confirmed: 'Підтверджено', strong: 'Сильний', solid: 'Впевнений', revisit: 'Перспективний' }
       : { confirmed: 'Confirmed', strong: 'Strong', solid: 'Solid', revisit: 'Emerging' };
-    const unitWord = (s) => {
-      const v = Number(s);
-      if (L === 'uk') {
-        if (v >= 3.8) return ['Бездоганно', 'is-extraordinary'];
-        if (v >= 3.4) return ['Блискуче', 'is-extraordinary'];
-        if (v >= 2.9) return ['Високий', 'is-confirmed'];
-        if (v >= 2.4) return ['Сильний', 'is-strong'];
-        if (v >= 1.9) return ['Впевнений', 'is-developing'];
-        return ['', ''];   // praise or nothing (owner, 21 Dec 2026)
-      }
-      if (v >= 3.8) return ['Flawless', 'is-extraordinary'];
-      if (v >= 3.4) return ['Brilliant', 'is-extraordinary'];
-      if (v >= 2.9) return ['High', 'is-confirmed'];
-      if (v >= 2.4) return ['Strong', 'is-strong'];
-      if (v >= 1.9) return ['Solid', 'is-developing'];
-      return ['', ''];
-    };
-
     const diffTag = rs.difficulty && diffNames[rs.difficulty] ? ` · ${diffNames[rs.difficulty]}` : '';
-    const pill = h('p', { class: 'mx-cu-pill' }, `${scopeLine(c.scope)} · ${fmt(T.cuAnswersN, { n: rs.answered ?? c.answers.evaluated })}${diffTag}`);
+    const pill = h('p', { class: 'mx-cu-pill' }, `${T.cuTitle} · ${scopeLine(c.scope)} · ${fmt(T.cuAnswersN, { n: rs.answered ?? c.answers.evaluated })}${diffTag}`);
 
-    // Round-relative KPI tiles without discouraging denominators (details on hover only)
-    const lvlHint = rs.level !== null && rs.level !== undefined
-      ? (L === 'uk' ? `${Number(rs.level).toFixed(1)} бала` : `${Number(rs.level).toFixed(1)} points`)
-      : '';
-    const strongHint = L === 'uk'
-      ? `${rs.strong_count ?? 0} сильних відповідей у цьому раунді (${rs.answered ?? c.answers.evaluated} сценаріїв)`
-      : `${rs.strong_count ?? 0} strong answers in this session (${rs.answered ?? c.answers.evaluated} scenarios)`;
+    // Two plain counts. The round level (0-4) is not shown: without its scale it read as a low mark (owner, 25 Dec 2026)
     const kpis = h('dl', { class: 'mx-head' },
-      h('div', { title: lvlHint },
-        h('dt', {}, L === 'uk' ? 'Рівень раунду' : 'Session level'),
-        h('dd', {}, rs.level !== null && rs.level !== undefined ? `${Number(rs.level).toFixed(1)}` : 'N/A',
-          rs.band && (rs.band === 'extraordinary' || rs.band === 'high') ? h('span', { class: 'mx-kpi-sub' }, ` · ${bandNames[rs.band] || rs.band}`) : '')),
-      h('div', { title: strongHint },
-        h('dt', {}, L === 'uk' ? 'Сильних відповідей' : 'Strong answers'),
-        h('dd', {}, `${rs.strong_count ?? 0}`, h('span', { class: 'mx-kpi-sub' }, L === 'uk' ? ' сильних' : ' strong'))),
-      h('div', {},
-        h('dt', {}, L === 'uk' ? 'Перевірено компетенцій' : 'Competencies explored'),
-        h('dd', {}, String(rs.competencies_explored ?? (c.competencies || []).length))));
+      h('div', {}, h('dt', {}, L === 'uk' ? 'Сильних відповідей' : 'Strong answers'), h('dd', {}, String(rs.strong_count ?? 0))),
+      h('div', {}, h('dt', {}, L === 'uk' ? 'Перевірено компетенцій' : 'Competencies explored'), h('dd', {}, String(rs.competencies_explored ?? (c.competencies || []).length))));
 
     // Visual Praise-First Shareable Card + PNG download + Public /r/<code> certificate link
     let shareBox = '';
     const sc = c.share_card;
     if (sc && (sc.highlights?.length || sc.answered > 0)) {
       const initialName = SAVED_NAME || readNameCookie();
-      const nameIn = h('input', { type: 'text', class: 'acc-cert-input', maxlength: '40', value: initialName, placeholder: L === 'uk' ? 'Ваше імʼя на картці (зберігається)' : 'Your name on the card (saved)' });
+      const nameIn = h('input', { type: 'text', class: 'acc-cert-input', maxlength: '40', value: initialName, 'aria-label': L === 'uk' ? 'Імʼя на картці' : 'Name on the card', placeholder: L === 'uk' ? 'Ваше імʼя на картці (зберігається)' : 'Your name on the card (saved)' });
       nameIn.value = initialName;
       nameIn.addEventListener('change', () => persistDisplayName(nameIn.value));
       // the button gives the card in the page's theme, the link next to it the other one (10 Dec 2026)
@@ -1892,66 +1818,52 @@
       const otherLbl = () => (pageTheme() === 'light' ? (L === 'uk' ? 'Темна версія' : 'Dark version') : (L === 'uk' ? 'Світла версія' : 'Light version'));
       const otherBtn = h('button', { type: 'button', class: 'btn ghost', onclick: () => getCard(pageTheme() === 'light' ? 'dark' : 'light') }, otherLbl());
       new MutationObserver(() => { otherBtn.textContent = otherLbl(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-      const dlBtn = h('span', { class: 'mx-cu-dl' }, h('button', { type: 'button', class: 'btn', onclick: () => getCard(pageTheme()) }, L === 'uk' ? 'Завантажити картку (PNG)' : 'Download DNA card (PNG)'), ' ', otherBtn);
+      const dlBtn = h('button', { type: 'button', class: 'btn', onclick: () => getCard(pageTheme()) }, L === 'uk' ? 'Завантажити картку' : 'Download card');
 
-      const pubSlot = h('div', { class: 'mx-cu-pub' });
-      const pubMsg = h('p', { class: 'note', style: 'margin:6px 0 0;' });
+      const pubSlot = h('div', { class: 'mx-pub-link', hidden: true });
+      const pubMsg = h('p', { class: 'note mx-pub-msg', role: 'status' });
       let pubState = null;
+      const say2 = (uk, en) => { pubMsg.textContent = L === 'uk' ? uk : en; };
+      const publish = async (nm) => {
+        const r = await api('POST', `/attempts/${id}/public`, { name: nm, show_name: true, searchable: false, locale: L });
+        if (r.status !== 200 || !r.data.public) return false;
+        pubState = r.data.public;
+        await uploadCustomCardJpeg(id, sc, nm);
+        return true;
+      };
+      const pubBtn = h('button', { type: 'button', class: 'btn ghost', onclick: async () => {
+        const nm = nameIn.value.trim();
+        if (!nm) { say2('Спочатку введіть імʼя для картки.', 'Enter your name first.'); nameIn.focus(); return; }
+        pubBtn.disabled = true;
+        say2('Створюємо посилання...', 'Creating the link...');
+        persistDisplayName(nm);
+        const ok = await publish(nm);
+        pubBtn.disabled = false;
+        if (ok) say2('Посилання створено. Сторінку відкриє кожен, хто його має; пошукові системи її не показують.', 'Link created. Anyone who has it can open the page; search engines do not list it.');
+        else say2('Не вдалося створити посилання.', 'Could not create the link.');
+        drawPub();
+      } }, L === 'uk' ? 'Створити посилання' : 'Create link');
       const drawPub = () => {
-        pubSlot.textContent = '';
-        if (!pubState) {
-          const pubBtn = h('button', { type: 'button', class: 'btn ghost', onclick: async () => {
-            const nm = nameIn.value.trim();
-            if (!nm) {
-              pubMsg.textContent = L === 'uk' ? 'Спочатку введіть імʼя для публічного сертифіката.' : 'Enter your name first to publish a public link.';
-              nameIn.focus();
-              return;
-            }
-            pubBtn.disabled = true;
-            pubMsg.textContent = L === 'uk' ? 'Публікуємо посилання...' : 'Publishing public link...';
-            persistDisplayName(nm);
-            const r = await api('POST', `/attempts/${id}/public`, { name: nm, show_name: true, searchable: true, locale: L });
-            if (r.status === 200 && r.data.public) {
-              pubState = r.data.public;
-              await uploadCustomCardJpeg(id, sc, nm);
-              pubMsg.textContent = L === 'uk' ? 'Публічне посилання активовано.' : 'Public link is live.';
-              drawPub();
-            } else {
-              pubBtn.disabled = false;
-              pubMsg.textContent = L === 'uk' ? 'Не вдалося опублікувати посилання.' : 'Could not publish public link.';
-            }
-          } }, L === 'uk' ? 'Створити публічне посилання' : 'Publish public link');
-          pubSlot.append(pubBtn);
-          return;
-        }
+        pubBtn.hidden = !!pubState; pubSlot.hidden = !pubState;
+        if (!pubState) return pubSlot.replaceChildren();
         const fullUrl = `${location.origin}${L === 'uk' ? '/uk' : ''}${pubState.path}`;
-        const linkEl = h('a', { href: fullUrl, target: '_blank', rel: 'noopener', class: 'mono-num' }, fullUrl);
-        const copyBtn = h('button', { type: 'button', class: 'btn ghost', onclick: async () => {
-          try { await navigator.clipboard.writeText(fullUrl + '?src=link'); } catch (_) {}
-          pubMsg.textContent = L === 'uk' ? 'Посилання скопійовано.' : 'Link copied.';
-        } }, L === 'uk' ? 'Копіювати посилання' : 'Copy link');
-        const searchChk = h('input', { type: 'checkbox', checked: pubState.searchable ? 'checked' : null });
-        searchChk.checked = !!pubState.searchable;
-        searchChk.onchange = async () => {
-          const r = await api('POST', `/attempts/${id}/public`, { searchable: searchChk.checked });
-          if (r.status === 200 && r.data.public) pubState = r.data.public;
-        };
-        const offBtn = h('button', { type: 'button', class: 'linkbtn mx-quiet', onclick: async () => {
-          const r = await api('DELETE', `/attempts/${id}/public`);
-          if (r.status === 200) {
-            pubState = null;
-            pubMsg.textContent = L === 'uk' ? 'Публічне посилання вимкнено.' : 'Public link turned off.';
-            drawPub();
-          }
-        } }, L === 'uk' ? 'Вимкнути посилання' : 'Turn off link');
-        pubSlot.append(
-          h('div', { class: 'mx-share-row', style: 'margin-top:8px;' }, linkEl, copyBtn, offBtn),
-          h('label', { class: 'note', style: 'display:inline-flex;gap:6px;align-items:center;margin-top:6px;' },
-            searchChk, L === 'uk' ? 'Дозволити пошуковим системам індексувати цю сторінку' : 'Allow search engines to index this page'));
+        pubSlot.replaceChildren(
+          h('a', { href: fullUrl, target: '_blank', rel: 'noopener', class: 'mx-pub-url' }, fullUrl.replace(/^https?:\/\//, '')),
+          h('button', { type: 'button', class: 'btn ghost', onclick: async () => {
+            try { await navigator.clipboard.writeText(fullUrl + '?src=link'); say2('Посилання скопійовано.', 'Link copied.'); } catch (_) { pubMsg.textContent = fullUrl; }
+          } }, L === 'uk' ? 'Копіювати посилання' : 'Copy link'),
+          h('button', { type: 'button', class: 'linkbtn mx-quiet', onclick: async () => {
+            const r = await api('DELETE', `/attempts/${id}/public`);
+            if (r.status === 200) { pubState = null; say2('Посилання вимкнено.', 'Link turned off.'); drawPub(); }
+          } }, L === 'uk' ? 'Вимкнути посилання' : 'Turn off link'));
       };
       drawPub();
-      api('GET', `/attempts/${id}/public`).then((r) => {
-        if (r.status === 200 && r.data && r.data.public) { pubState = r.data.public; drawPub(); }
+      api('GET', `/attempts/${id}/public`).then(async (r) => {
+        if (r.status !== 200 || !r.data || !r.data.public) return;
+        pubState = r.data.public; drawPub();
+        // a page shared before 25 Dec 2026 still holds the old card with the round level: its owner's next visit replaces it
+        const old = pubState.snapshot;
+        if (old && old.version === 'public-v5' && old.display_name) { try { await publish(old.display_name); drawPub(); } catch (e) { /* the page itself hides the old image */ } }
       });
 
       const cardEyebrow = sc.scope_k === 1
@@ -1960,10 +1872,8 @@
       shareBox = h('section', { class: 'mx-std mx-cu-card', 'aria-labelledby': 'mx-cu-card-h' },
         h('p', { class: 'mx-std-tag' }, cardEyebrow),
         h('h3', { id: 'mx-cu-card-h' }, sc.bold_title || sc.domains[0]),
-        h('p', { class: 'note' }, L === 'uk'
-          ? 'Картка показує лише ваші сильні сторони та прогрес. Зони для росту лишаються приватними.'
-          : 'This card highlights your strengths and progress only. Growth opportunities stay private.'),
-        h('div', { class: 'acc-cert-bar' }, nameIn, dlBtn),
+        nameIn,
+        h('div', { class: 'mx-act' }, dlBtn, otherBtn, pubBtn),
         pubSlot,
         pubMsg);
     }
@@ -1980,25 +1890,11 @@
             if (x.tier === 'confirmed') metaParts.push(tierNames.confirmed);
             return h('li', {},
               h('strong', {}, x.statement),
-              metaParts.length ? h('span', { class: 'note' }, ` · ${metaParts.join(' · ')}`) : '',
-              x.items && x.items[0] ? [h('br', {}), h('span', { class: 'note' }, `${fmt(T.cuScenario, { n: x.items[0].seq })}: ${x.items[0].excerpt}`)] : '');
+              metaParts.length ? h('span', { class: 'note' }, ` · ${metaParts.join(' · ')}`) : '');   // no question quotes (owner, 25 Dec 2026)
           }))
         : say(L === 'uk'
             ? 'Ви завершили раунд і зібрали перші дані для карти. Продовжте практику, щоб закріпити сильні сторони.'
             : 'You completed this session and mapped initial signals. Continue practicing to confirm your strengths.'));
-
-    // Competencies & Skills observed (replaces duplicate 1-domain percentage table)
-    const compList = c.competencies || [];
-    const compSection = compList.length
-      ? h('section', { class: 'mx-cu-block' },
-          h('h3', {}, L === 'uk' ? 'Спостережені компетенції та навички' : 'Observed competencies & skills'),
-          h('ul', { class: 'acc-unit-list' }, compList.map((u) => {
-            const [wText, wCls] = unitWord(u.score);
-            return h('li', {},
-              h('span', {}, u.statement, multiDom ? h('span', { class: 'note' }, ` · ${u.domain}`) : ''),
-              wText ? h('span', { class: `acc-unit-badge ${wCls}` }, wText) : '');
-          })))
-      : '';
 
     // Opt-in constructive Growth Opportunities drawer (hidden by default; zero repetitive labels)
     const growthList = c.growth_areas || [];
@@ -2007,16 +1903,15 @@
           h('summary', { class: 'btn ghost' }, L === 'uk' ? `Показати зони для росту? (${growthList.length})` : `Want to see areas to grow? (${growthList.length})`),
           h('div', { class: 'mx-growth-body' },
             say(L === 'uk'
-              ? 'Тут зібрано сценарії, де можна посилити точність рішень. Це можливості для росту, а не помилки.'
-              : 'These scenarios show where sharper judgment can raise your level. Treat them as opportunities to learn and grow.', 'note'),
+              ? 'Компетенції, у яких можна посилити точність рішень.'
+              : 'Competencies where sharper judgment can take you further.', 'note'),
             h('ul', { class: 'mx-find' }, growthList.map((g) => {
               const gMeta = [];
               if (multiDom) gMeta.push(g.domain);
               if (g.kind === 'partial') gMeta.push(L === 'uk' ? 'Частково точно' : 'Partially aligned');
               return h('li', {},
                 h('strong', {}, g.statement),
-                gMeta.length ? h('span', { class: 'note' }, ` · ${gMeta.join(' · ')}`) : '',
-                ...(g.scenarios_list || []).slice(0, 1).map((s) => [h('br', {}), h('span', { class: 'note' }, `${fmt(T.cuScenario, { n: s.seq })}: ${s.excerpt}`)]));
+                gMeta.length ? h('span', { class: 'note' }, ` · ${gMeta.join(' · ')}`) : '');
             }))))
       : '';
 
@@ -2029,20 +1924,18 @@
 
     const accHref = L === 'uk' ? '/uk/account/' : '/account/';
     show(
-      h('h2', { id: 'mx-rep', tabindex: '-1' }, L === 'uk' ? 'Результат раунду' : 'Session results'),
       pill,
       c.exhausted ? say(T.cuExhausted, 'mx-half') : '',
       kpis,
       shareBox,
       hlSection,
-      compSection,
       growthDrawer,
       consultBlock(id, d, null),
       d.continuable ? h('section', { class: 'mx-cert-block' }, say(T.cuContinueText), h('p', {}, contBtn)) : '',
       h('p', { class: 'acc-insp-foot' },
         h('a', { class: 'btn ghost', href: accHref }, L === 'uk' ? '← Повернутись до профілю' : '← Back to Account'),
         h('a', { class: 'btn ghost', href: location.pathname }, T.backToList)));
-    document.getElementById('mx-rep').focus();
+    title.focus({ preventScroll: true });
   }
 
   // Private Standard path: the difficulty level each domain reached (every domain starts at level 3).
@@ -2077,7 +1970,6 @@
       RING_ICONS[frac].map((d) => sv('path', { d }))), h('div', {}, h('p', { class: 'mx-ring-l' }, label), h('p', { class: 'mx-ring-v' }, value), sub ? h('p', { class: 'mx-ring-s' }, sub) : ''));
     const r = 26, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac || 0));
     const g = sv('svg', { viewBox: '0 0 64 64', width: '64', height: '64', 'aria-hidden': 'true', class: 'mx-ring-svg' },
-      sv('circle', { cx: 32, cy: 32, r, class: 'mx-ring-bg' }),
       sv('circle', { cx: 32, cy: 32, r, class: 'mx-ring-fg', 'stroke-dasharray': `${(f * c).toFixed(2)} ${c.toFixed(2)}`, transform: 'rotate(-90 32 32)' }));
     return h('div', { class: 'mx-ring ' + cls }, g, h('div', {}, h('p', { class: 'mx-ring-l' }, label), h('p', { class: 'mx-ring-v' }, value), sub ? h('p', { class: 'mx-ring-s' }, sub) : ''));
   }
@@ -2086,7 +1978,7 @@
   const ccRow = (c) => h('li', {},
     h('span', { class: 'mx-bar-name', lang: c.name[L] ? null : 'en' }, c.name[L] || c.name.en),
     h('span', { class: 'mx-bar-track' }, h('span', { class: 'mx-bar-fill ' + tone(c.observed), style: `width:${Math.max(2, Math.min(100, c.observed || 0))}%` })),
-    h('span', { class: 'mx-cc-meta' }, h('strong', {}, pct(c.observed)), h('span', { class: 'note' }, fmt(V.ccCount, { n: c.scenarios }))));
+    h('span', { class: 'mx-cc-meta' }, h('span', { class: 'note' }, fmt(V.ccCount, { n: c.scenarios }))));
   // one row of the domain list, with its own drawer: used by the ranked list and, for the lower domains, by the growth block
   function domainRow(d) {
     const tech = Object.fromEntries(d.v2.technical.domains.map((x) => [x.id, x]));
@@ -2121,7 +2013,7 @@
       } },
         h('span', { class: 'mx-bar-name' }, name(x.id)),
         h('span', { class: 'mx-bar-track' }, h('span', { class: 'mx-bar-fill ' + tone(x.observed), style: `width:${Math.max(2, Math.min(100, x.observed || 0))}%` })),
-        h('span', { class: 'mx-bar-meta' }, h('strong', {}, pct(x.observed)), dots(x.scenarios), h('span', { class: 'mx-bar-n', title: x.scenarios === 1 ? T.oneScenario : fmt(T.manyScenarios, { n: x.scenarios }) }, String(x.scenarios)),
+        h('span', { class: 'mx-bar-meta' }, dots(x.scenarios), h('span', { class: 'mx-bar-n', title: x.scenarios === 1 ? T.oneScenario : fmt(T.manyScenarios, { n: x.scenarios }) }, String(x.scenarios)),
           lv ? h('span', { class: 'mx-pill-l', title: fmt(V.levelTitle, { l: lv.l }) }, `L${lv.l}${lv.dir ? ' ' + lv.dir : ''}`) : ''));
       return h('li', {}, btn, dr);
     };
@@ -2222,9 +2114,9 @@
   // the celebration: a one-line banner above the card, a gold and emerald burst (canvas, never blocks a click, gone after
   // about 2.8 s) and a pulse around the card; with reduced motion, a still gold border instead of any movement
   function celebrate(box, mode) {
-    const line = mode === 'deep' ? V.celebrateDeep : mode === 'standard' ? V.celebrateStandard : mode === 'custom' ? V.celebrateCustom : V.celebrateExpress;
-    if (!line || !box) return;
-    box.prepend(h('p', { class: 'mx-celebrate-line', role: 'status' }, line));
+    const line = mode === 'deep' ? V.celebrateDeep : mode === 'standard' ? V.celebrateStandard : mode === 'custom' ? '' : V.celebrateExpress;   // Custom: the burst only (owner, 25 Dec 2026)
+    if (!box) return;
+    if (line) box.prepend(h('p', { class: 'mx-celebrate-line', role: 'status' }, line));
     box.classList.add('mx-celebrate');
     if (reducedMotion()) { box.classList.add('mx-still'); return; }
     const cv = h('canvas', { class: 'mx-burst', 'aria-hidden': 'true' });
@@ -2834,10 +2726,10 @@
         await fetch(`${API}/attempts/${id}/image?size=${size}`, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'image/jpeg' }, body: blob });
       }
     }
-    function publish(showName, searchable) {
+    function publish(showName) {
       pending = (async () => {
         wait(true);
-        const r = await api('POST', `/attempts/${id}/public`, searchable === undefined ? { show_name: showName, locale: L } : { show_name: showName, searchable, locale: L });
+        const r = await api('POST', `/attempts/${id}/public`, { show_name: showName, searchable: false, locale: L });
         if (r.status === 200 && r.data.public) { pub = r.data.public; try { await upload(); } catch (e) { /* the page still works without images */ } }
         wait(false);
         if (r.status !== 200) msg.textContent = T.error;
@@ -2888,26 +2780,17 @@
       // M5.7 (owner, 30 Nov 2026): full name by default; while it is shown, search starts unticked (the person can tick it)
       const full = h('input', { type: 'checkbox', id: 'mx-fullname', checked: pub ? !!pub.show_name : true });
       const fullLabel = h('p', {}, h('label', { for: 'mx-fullname' }, full, ' ', fmt(T.showFullName, { i: initialsOf(name) })));
-      // search engines: a new page with initials is searchable by default (owner B + C); with the full name it is not,
-      // unless the person ticks it. Until they touch the search box it follows the name box.
-      // M6.2 (owner, 1 Dec 2026): search ticked by default too (the person can untick either box)
-      const search = h('input', { type: 'checkbox', id: 'mx-search', checked: pub ? !!pub.searchable : true });
-      const searchLabel = h('p', {}, h('label', { for: 'mx-search' }, search, ' ', T.searchable));
+      // result pages are never indexed (owner, 25 Dec 2026): anyone with the link can open them, search engines do not list them
       // M5.2: without a public link, creating it is the main action (its card images carry the QR code); the downloads
       // come second. With a link, the downloads are primary again (they then carry the QR code too).
       downloads.querySelector('button').className = pub ? 'btn' : 'btn ghost';
       if (!pub) {
-        el.replaceChildren(h('h4', { id: 'mx-share-h' }, T.shareH), fullLabel, searchLabel,
-          h('p', {}, h('button', { class: 'btn', type: 'button', onclick: async () => { if (await nameBox.ensure()) publish(full.checked, search.checked); } }, T.publicCreate)),
+        el.replaceChildren(h('h4', { id: 'mx-share-h' }, T.shareH), fullLabel,
+          h('p', {}, h('button', { class: 'btn', type: 'button', onclick: async () => { if (await nameBox.ensure()) publish(full.checked); } }, T.publicCreate)),
           say(T.shareNote), downloads, msg);
         return;
       }
       full.addEventListener('change', () => publish(full.checked));
-      search.addEventListener('change', async () => {
-        wait(true); const r = await api('POST', `/attempts/${id}/public`, { searchable: search.checked }); wait(false);
-        if (r.status === 200 && r.data.public) pub = r.data.public; else msg.textContent = T.error;
-        draw();
-      });
       const copy = h('button', { class: 'btn ghost', type: 'button', onclick: async () => {
         await whenReady();
         try { await navigator.clipboard.writeText(fmt(T.copyBlurb, { title: first().title, url: pageUrl('link') })); copy.textContent = T.copied; } catch (e) { /* no clipboard */ }
@@ -2936,7 +2819,7 @@
       el.replaceChildren(h('h4', { id: 'mx-share-h' }, T.shareH),
         h('p', {}, T.publicOn, ' ', h('a', { href: pageUrl(), target: '_blank', rel: 'noopener', onclick: () => counted('open_page') }, T.viewOnline)),
         h('p', { class: 'mx-share-url' }, h('code', {}, pageUrl())),
-        h('p', { class: 'mx-share-row' }, copy, li, fb, tg, fbNote), liSlot, downloads, say(T.shareNote), fullLabel, searchLabel, h('p', {}, off), msg);
+        h('p', { class: 'mx-share-row' }, copy, li, fb, tg, fbNote), liSlot, downloads, say(T.shareNote), fullLabel, h('p', {}, off), msg);
     }
     api('GET', `/attempts/${id}/public`).then((r) => { pub = r.status === 200 ? r.data.public : null; draw(); });
     draw();

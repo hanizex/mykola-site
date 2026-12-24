@@ -165,7 +165,7 @@
     if (s >= 1.9) return { text: u.solid || 'Solid', cls: 'is-developing' };
     return null;   // praise or nothing (owner, 21 Dec 2026)
   };
-  const fmtScore = (v) => (v === null || v === undefined ? 'N/A' : `${Number(v).toFixed(1)} / 4`);
+  const fmtScore = (v) => (v === null || v === undefined ? 'N/A' : Number(v).toFixed(1));
   const scoreRatio = (v) => (v === null || v === undefined ? 0 : Math.max(0, Math.min(1, Number(v) / 4)));
 
   const SEAL_LABELS = L === 'uk'
@@ -174,7 +174,7 @@
 
   const MILESTONE_META = L === 'uk'
     ? {
-        all_18: ['🧭 18/18 доменів', 'Досліджено всі 18 управлінських доменів'],
+        all_18: ['🧭 Усі 18 доменів', 'Досліджено всі 18 управлінських доменів'],
         decisions_50: ['⚡ 50+ рішень', 'Прийнято щонайменше 50 унікальних рішень'],
         decisions_100: ['⚡ 100+ рішень', 'Прийнято щонайменше 100 унікальних рішень'],
         decisions_250: ['⚡ 250+ рішень', 'Прийнято щонайменше 250 унікальних рішень'],
@@ -232,7 +232,7 @@
 
   // Competencies observed in a domain, 0..1 (the depth cue on the strip, the radar and the card)
   const covRatio = (d) => (d.units_total ? Math.max(0, Math.min(1, d.units_observed / d.units_total)) : 0);
-  const compText = (d) => fmt(L === 'uk' ? '{o}/{t} компетенцій' : '{o}/{t} competencies', { o: d.units_observed, t: d.units_total });
+  const compText = (d) => fmt(L === 'uk' ? 'компетенцій: {o}' : 'competencies: {o}', { o: d.units_observed });
 
   // 18-segment DNA strip, the same visual language as the Express scan: level colour, stars, aura, hard and written
   // marks; plus a thin bar under each segment for how many competencies of the domain are observed
@@ -332,8 +332,7 @@
         'aria-label': `${d.name[L] || d.name.en}: ${d.score !== null ? `${fmtScore(d.score)}${bandLabel(d.band) ? ` (${bandLabel(d.band)})` : ''}` : T.unexplored}; ${compText(d)}`,
       });
       g.append(svgEl('title', {}, `${d.id} · ${d.name?.[L] || d.id} · ${compText(d)}`));
-      // coverage track + the observed share of it, from the start of the domain's sector
-      g.append(svgEl('path', { d: arcPath(a - half, a + half), class: 'dna-cov-track' }));
+      // the observed competencies as an arc, with no empty track behind it (owner, 25 Dec 2026)
       const r = covRatio(d);
       if (r > 0) g.append(svgEl('path', { d: arcPath(a - half, a - half + 2 * half * Math.max(r, 0.04)), class: `dna-cov-arc is-${d.state}` }));
       g.addEventListener('click', () => onSelect(d.id));
@@ -418,11 +417,11 @@
     dark: { bg0: '#05080F', bg1: '#0C1628', grid: 'rgba(0, 229, 255, 0.06)', frame: 'rgba(0, 229, 255, 0.35)', top: null, logoFill: 'rgba(11, 16, 32, 0.8)', gold: '#fbbf24', rung: '#fde68a',
       eyebrow: '#00E5FF', name: '#F2F6FC', meta: '#9BB0CC', ring: 'rgba(155, 176, 204, 0.2)', spoke: 'rgba(155, 176, 204, 0.14)', radarFill: 'rgba(0, 229, 255, 0.22)', radar: '#00E5FF',
       code: '#B7C8E0', codeOff: '#5B6F8C', panel: 'rgba(16, 28, 48, 0.9)', panelLine: 'rgba(0, 229, 255, 0.45)', confirmed: '#F5B700', accent: '#00E5FF', text: '#B7C8E0', label: '#6D85A8',
-      track: 'rgba(148, 163, 184, 0.18)', node: {}, shadow: null },
+      node: {}, shadow: null },
     light: { bg0: '#F8FAFC', bg1: '#EDF2F7', grid: 'rgba(148, 163, 184, 0.22)', frame: '#CBD5E1', top: '#0284C7', logoFill: '#FFFBEB', gold: '#A16207', rung: '#CA8A04',
       eyebrow: '#0284C7', name: '#090D16', meta: '#334155', ring: 'rgba(82, 99, 122, 0.22)', spoke: 'rgba(82, 99, 122, 0.16)', radarFill: 'rgba(2, 132, 199, 0.16)', radar: '#0284C7',
       code: '#334155', codeOff: '#94A3B8', panel: '#FFFFFF', panelLine: '#CBD5E1', confirmed: '#A16207', accent: '#0284C7', text: '#334155', label: '#52637A',
-      track: 'rgba(148, 163, 184, 0.3)', node: { scanned: ['rgba(2, 132, 199, 0.6)'], probed: ['rgba(100, 116, 139, 0.3)'], '': ['#E2E8F0'] }, shadow: 'rgba(15, 23, 42, 0.08)' },
+      node: { scanned: ['rgba(2, 132, 199, 0.6)'], probed: ['rgba(100, 116, 139, 0.3)'], '': ['#E2E8F0'] }, shadow: 'rgba(15, 23, 42, 0.08)' },
   };
   const pageTheme = () => (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
   function renderCumulativeCardCanvas(profile, displayName, theme = 'dark') {
@@ -602,9 +601,7 @@
       }
       if (d.hard_strong_families > 0) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x + cw - 5, sy + 5, 2.2, 0, Math.PI * 2); ctx.fill(); }
       if (d.has_written4) { ctx.fillStyle = '#e0f2fe'; ctx.fillRect(x + 3, sy + sh - 7, 4, 4); }
-      ctx.fillStyle = P.track;
-      ctx.fillRect(x, sy + sh + 5, cw, 3);
-      ctx.fillStyle = P.accent;
+      ctx.fillStyle = P.accent;   // only the filled part, never the empty rest (owner, 25 Dec 2026)
       ctx.fillRect(x, sy + sh + 5, cw * covRatio(d), 3);
       ctx.fillStyle = d.score !== null ? P.code : P.codeOff;
       ctx.font = '600 12px "JetBrains Mono", monospace';
@@ -662,11 +659,10 @@
       'aria-label': L === 'uk' ? 'Динаміка зростання рівня домену' : 'Domain growth timeline chart',
     });
 
-    // Horizontal scale guides (1, 2, 3, 4)
+    // Quiet guides without numbers: the line compares the person with their own past, not with a maximum
     [1, 2, 3, 4].forEach((lv) => {
       const y = yAt(lv).toFixed(1);
       svg.append(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: 'rgba(148,163,184,0.22)', 'stroke-width': '1', 'stroke-dasharray': lv === 3 ? '3 2' : null }));
-      svg.append(svgEl('text', { x: padL - 6, y: (Number(y) + 3).toFixed(1), 'text-anchor': 'end', fill: 'var(--muted, #94a3b8)', 'font-size': '9', 'font-family': 'var(--mono, monospace)' }, String(lv)));
     });
 
     const coords = pts.map((p, i) => [xAt(i), yAt(p.score)]);
@@ -936,7 +932,7 @@
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ name: currentName, show_name: true, searchable: !!pubState.searchable, locale: L, tone }),
+            body: JSON.stringify({ name: currentName, show_name: true, searchable: false, locale: L, tone }),
           });
           const d = r.ok ? await r.json() : null;
           if (d?.public) {
@@ -947,18 +943,6 @@
           syncBtn.disabled = false;
         },
       }, L === 'uk' ? 'Оновити за посиланням' : 'Update shared card');
-      const searchChk = el('input', { type: 'checkbox' });
-      searchChk.checked = !!pubState.searchable;
-      searchChk.onchange = async () => {
-        const r = await fetch('/api/challenge/express/profile/public', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ searchable: searchChk.checked }),
-        });
-        const d = r.ok ? await r.json() : null;
-        if (d?.public) pubState = d.public;
-      };
       const offBtn = el('button', {
         type: 'button',
         class: 'linkbtn',
@@ -973,8 +957,7 @@
       }, L === 'uk' ? 'Вимкнути доступ' : 'Turn off access');
       pubBar.append(
         el('a', { href: fullUrl, target: '_blank', rel: 'noopener', class: 'mono-num acc-pub-link' }, fullUrl.replace(/^https?:\/\//, '')),
-        el('div', { class: 'acc-pub-actions' }, copyBtn, syncBtn, offBtn),
-        el('label', { class: 'note acc-pub-index' }, searchChk, L === 'uk' ? 'Дозволити пошуковим системам індексувати цю сторінку' : 'Allow search engines to index this page')
+        el('div', { class: 'acc-pub-actions' }, copyBtn, syncBtn, offBtn)
       );
     };
     drawPub();
@@ -1054,7 +1037,7 @@
         el('div', { class: 'acc-insp-metrics' },
           el('div', {}, el('span', {}, T.mScore), el('strong', {}, fmtScore(d.score), ' ', deltaBadge)),
           el('div', {}, el('span', {}, T.mConf), el('strong', {}, confLabel(d.confidence))),
-          el('div', {}, el('span', {}, T.mCov), el('strong', {}, `${d.units_observed}/${d.units_total}`))
+          el('div', {}, el('span', {}, T.mCov), el('strong', {}, String(d.units_observed)))
         )
       );
 
@@ -1066,11 +1049,11 @@
         const need = Math.max(1, 2 - (d.hard_strong_families || 0));
         const msg = isWarmup
           ? (L === 'uk'
-              ? 'Розминка (L1–L2) підіймає рівень до Середнього (2.4). Пройдіть складніші сценарії, щоб відкрити Високий (2.5+).'
-              : 'Warm-up (L1–L2) builds up to Mid (2.4). Answer harder scenarios to unlock High (2.5+).')
+              ? 'Ви пройшли розминку. Складніші сценарії точніше покажуть ваш рівень.'
+              : 'You have done the warm-up. Harder scenarios will show your level more precisely.')
           : (L === 'uk'
-              ? `Пройдіть ще ${need} складних (L4–L5) або 1 письмовий сценарій, щоб відкрити Екстраординарний рівень (3.5–4.0).`
-              : `Pass ${need} more Hard (L4–L5) or 1 written scenario to unlock Extraordinary (3.5–4.0).`);
+              ? `Пройдіть ще ${need} складних (L4–L5) або 1 письмовий сценарій, щоб підсилити цей домен.`
+              : `Pass ${need} more Hard (L4–L5) or 1 written scenario to strengthen this domain.`);
         const chBtn = el('button', {
           type: 'button',
           class: 'btn acc-inline-btn',
@@ -1250,7 +1233,6 @@
       if (c.issued) icons.push(certBadge('🏅', ch.issued || 'Result card generated'));
       if (c.public_code) icons.push(certBadge('🌐', fmt(ch.published || 'Published public page (/r/{code})', { code: c.public_code }), `${PRE}/r/${c.public_code}`));
       if (c.has_image) icons.push(certBadge('🖼️', ch.image || 'Shareable image saved'));
-      if (c.searchable) icons.push(certBadge('🔍', ch.searchable || 'Indexed by search engines'));
       if (!icons.length) icons.push(certBadge('🔒', ch.private || 'Private report only'));
       return el('li', { class: 'acc-hist-item' },
         el('a', { class: 'acc-hist-main', href: `${PRE}/challenge/express/#r=${h.id}` },

@@ -17,7 +17,7 @@ async function tellOwner(env, origin, data) {
     `${esc(origin)}${s.locale === 'uk' ? '/uk' : ''}/r/${esc(p.code)}`,
     `Ім'я: ${esc(s.display_name || '-')}${p.show_name ? '' : ' (ініціали)'}`,
     ...items.slice(0, 3).map((i) => `• ${esc(i.title)}${i.level ? ` (${esc(i.level)})` : ''}`),
-    `Мова: ${s.locale === 'uk' ? 'UA' : 'EN'}. У пошуку: ${p.searchable ? 'так' : 'ні'}.`,
+    `Мова: ${s.locale === 'uk' ? 'UA' : 'EN'}.`,
     "<i>Картка-зображення з'являється за кілька секунд після публікації.</i>",
   ];
   // a lost alert never breaks publishing; sendTelegram never throws and logs the outcome
