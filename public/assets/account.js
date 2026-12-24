@@ -165,7 +165,7 @@
     if (s >= 1.9) return { text: u.solid || 'Solid', cls: 'is-developing' };
     return null;   // praise or nothing (owner, 21 Dec 2026)
   };
-  const fmtScore = (v) => (v === null || v === undefined ? 'N/A' : `${Number(v).toFixed(1)} / 4`);
+  const fmtScore = (v) => (v === null || v === undefined ? 'N/A' : Number(v).toFixed(1));
   const scoreRatio = (v) => (v === null || v === undefined ? 0 : Math.max(0, Math.min(1, Number(v) / 4)));
 
   const SEAL_LABELS = L === 'uk'
@@ -174,7 +174,7 @@
 
   const MILESTONE_META = L === 'uk'
     ? {
-        all_18: ['🧭 18/18 доменів', 'Досліджено всі 18 управлінських доменів'],
+        all_18: ['🧭 Усі 18 доменів', 'Досліджено всі 18 управлінських доменів'],
         decisions_50: ['⚡ 50+ рішень', 'Прийнято щонайменше 50 унікальних рішень'],
         decisions_100: ['⚡ 100+ рішень', 'Прийнято щонайменше 100 унікальних рішень'],
         decisions_250: ['⚡ 250+ рішень', 'Прийнято щонайменше 250 унікальних рішень'],
@@ -232,7 +232,7 @@
 
   // Competencies observed in a domain, 0..1 (the depth cue on the strip, the radar and the card)
   const covRatio = (d) => (d.units_total ? Math.max(0, Math.min(1, d.units_observed / d.units_total)) : 0);
-  const compText = (d) => fmt(L === 'uk' ? '{o}/{t} компетенцій' : '{o}/{t} competencies', { o: d.units_observed, t: d.units_total });
+  const compText = (d) => fmt(L === 'uk' ? 'компетенцій: {o}' : 'competencies: {o}', { o: d.units_observed });
 
   // 18-segment DNA strip, the same visual language as the Express scan: level colour, stars, aura, hard and written
   // marks; plus a thin bar under each segment for how many competencies of the domain are observed
@@ -332,8 +332,7 @@
         'aria-label': `${d.name[L] || d.name.en}: ${d.score !== null ? `${fmtScore(d.score)}${bandLabel(d.band) ? ` (${bandLabel(d.band)})` : ''}` : T.unexplored}; ${compText(d)}`,
       });
       g.append(svgEl('title', {}, `${d.id} · ${d.name?.[L] || d.id} · ${compText(d)}`));
-      // coverage track + the observed share of it, from the start of the domain's sector
-      g.append(svgEl('path', { d: arcPath(a - half, a + half), class: 'dna-cov-track' }));
+      // the observed competencies as an arc, with no empty track behind it (owner, 25 Dec 2026)
       const r = covRatio(d);
       if (r > 0) g.append(svgEl('path', { d: arcPath(a - half, a - half + 2 * half * Math.max(r, 0.04)), class: `dna-cov-arc is-${d.state}` }));
       g.addEventListener('click', () => onSelect(d.id));
@@ -660,11 +659,10 @@
       'aria-label': L === 'uk' ? 'Динаміка зростання рівня домену' : 'Domain growth timeline chart',
     });
 
-    // Horizontal scale guides (1, 2, 3, 4)
+    // Quiet guides without numbers: the line compares the person with their own past, not with a maximum
     [1, 2, 3, 4].forEach((lv) => {
       const y = yAt(lv).toFixed(1);
       svg.append(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: 'rgba(148,163,184,0.22)', 'stroke-width': '1', 'stroke-dasharray': lv === 3 ? '3 2' : null }));
-      svg.append(svgEl('text', { x: padL - 6, y: (Number(y) + 3).toFixed(1), 'text-anchor': 'end', fill: 'var(--muted, #94a3b8)', 'font-size': '9', 'font-family': 'var(--mono, monospace)' }, String(lv)));
     });
 
     const coords = pts.map((p, i) => [xAt(i), yAt(p.score)]);
@@ -1039,7 +1037,7 @@
         el('div', { class: 'acc-insp-metrics' },
           el('div', {}, el('span', {}, T.mScore), el('strong', {}, fmtScore(d.score), ' ', deltaBadge)),
           el('div', {}, el('span', {}, T.mConf), el('strong', {}, confLabel(d.confidence))),
-          el('div', {}, el('span', {}, T.mCov), el('strong', {}, `${d.units_observed}/${d.units_total}`))
+          el('div', {}, el('span', {}, T.mCov), el('strong', {}, String(d.units_observed)))
         )
       );
 
@@ -1051,11 +1049,11 @@
         const need = Math.max(1, 2 - (d.hard_strong_families || 0));
         const msg = isWarmup
           ? (L === 'uk'
-              ? 'Розминка (L1–L2) підіймає рівень до Середнього (2.4). Пройдіть складніші сценарії, щоб відкрити Високий (2.5+).'
-              : 'Warm-up (L1–L2) builds up to Mid (2.4). Answer harder scenarios to unlock High (2.5+).')
+              ? 'Ви пройшли розминку. Складніші сценарії точніше покажуть ваш рівень.'
+              : 'You have done the warm-up. Harder scenarios will show your level more precisely.')
           : (L === 'uk'
-              ? `Пройдіть ще ${need} складних (L4–L5) або 1 письмовий сценарій, щоб відкрити Екстраординарний рівень (3.5–4.0).`
-              : `Pass ${need} more Hard (L4–L5) or 1 written scenario to unlock Extraordinary (3.5–4.0).`);
+              ? `Пройдіть ще ${need} складних (L4–L5) або 1 письмовий сценарій, щоб підсилити цей домен.`
+              : `Pass ${need} more Hard (L4–L5) or 1 written scenario to strengthen this domain.`);
         const chBtn = el('button', {
           type: 'button',
           class: 'btn acc-inline-btn',

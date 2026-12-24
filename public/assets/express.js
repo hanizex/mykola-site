@@ -1155,22 +1155,24 @@
   const pillKey = (d) => (!d ? 't0' : d.tier === 'rare_zero' ? 'rare' : (d.tier === 'gold' || d.tier === 'cosmic') ? 't6' : d.confirmed_count >= 1 ? 't5'
     : d.strong_count >= 4 ? 't4' : d.strong_count === 3 ? 't3' : d.strong_count === 2 ? 't2' : d.strong_count === 1 ? 't1'
     : d.scanned_count >= 18 ? 'full' : d.card_possible ? 'peak' : d.secondary_hits > 0 ? 'aura' : 't0');
+  const isCalm = (p) => !!(p && p.dna && p.answered && p.dna.latest_strong === false);
   function progressBox(p, seq) {
     const n = seq || p.shown, of = Math.max(p.plan || 1, n), pc = Math.min(100, Math.round((n / of) * 100));
     const d = p.dna, sc = A && A.scope;
     // Custom: the strip and the count cover the selected domains only (a narrow focus never looks like an unfinished full scan)
     const ex = sc ? sc.domains.map((x) => (p.explored || [])[x.idx] || 0) : p.explored || [];
     const nowAt = sc ? sc.domains.findIndex((x) => x.idx === p.domain_now) : p.domain_now;
-    const stage = d ? TIER_STAGE[d.tier] || 'coral' : pc >= 75 ? 'gold' : pc >= 50 ? 'green' : pc >= 25 ? 'amber' : 'coral';
+    // gold only right after a strong answer (owner, 25 Dec 2026); after any other answer the colours rest
+    const calm = isCalm(p), stage = calm ? 'calm' : d ? TIER_STAGE[d.tier] || 'coral' : pc >= 75 ? 'gold' : pc >= 50 ? 'green' : pc >= 25 ? 'amber' : 'coral';
     const longRankLabel = (rank) => (L === 'uk'
-      ? { scanning: 'Сканування ДНК', emerging: 'ДНК формується', strong_profile: 'Сильний профіль', mastery: 'Підтверджена майстерність', elite: 'Елітна точність', cosmic: '✦ Космічна Менеджерська ДНК!' }
-      : { scanning: 'Scanning DNA', emerging: 'DNA Emerging', strong_profile: 'Strong Profile', mastery: 'Confirmed Mastery', elite: 'Elite Precision', cosmic: '✦ Cosmic Managerial DNA!' }
+      ? { scanning: 'Сканування ДНК', emerging: 'ДНК формується', strong_profile: 'Є сильні сторони', mastery: 'Сильні сторони підтверджено', elite: 'Багато сильних сторін', cosmic: 'Багато підтверджених сильних сторін' }
+      : { scanning: 'Scanning DNA', emerging: 'DNA taking shape', strong_profile: 'Strengths found', mastery: 'Strengths confirmed', elite: 'Many strengths', cosmic: 'Many confirmed strengths' }
     )[rank] || '';
     const key = pillKey(d);
     const pillText = (d && d.long_rank && longRankLabel(d.long_rank))
       || (T.dnaPill && T.dnaPill[key])
       || fmt(T.scanPill, { x: ex.filter(Boolean).length, t: ex.length || 18 });
-    const stageCls = (d && (d.long_rank === 'cosmic' || d.tier === 'cosmic')) ? 'cosmic is-cosmic' : d && d.long_rank === 'elite' ? 'gold' : stage;
+    const stageCls = calm ? stage : (d && (d.long_rank === 'cosmic' || d.tier === 'cosmic')) ? 'cosmic is-cosmic' : d && d.long_rank === 'elite' ? 'gold' : stage;
     const pill = A && A.id && n < of && !sc ? h('button', { class: 'mx-scan-pill ' + stageCls, type: 'button', 'aria-expanded': 'false', onclick: () => scanHint(pill, p) }, ...pillLabel(pillText))
       : h('span', { class: 'mx-scan-pill ' + stageCls }, ...pillLabel(pillText));
     const sprintPill = d && d.sprint
@@ -1203,7 +1205,7 @@
       const symOf = (st) => (st === 'apex' ? '✦' : st === 'mastered' ? '★★' : st === 'confirmed' ? '★' : st === 'mixed' ? '~' : st === 'unsure' ? '?' : st === 'skipped' ? '›' : '');
       const cells = order.map((i) => {
         const x = d.nodes[i];
-        const cls = `mx-node ${x.state}${x.aura ? ' aura' + x.aura : ''}${x.hard ? ' has-hard' : ''}${x.written ? ' has-written' : ''}${nodeAnim(i)}${i === now ? ' now' : ''}`;
+        const cls = `mx-node ${x.state}${x.aura ? ' aura' + x.aura : ''}${x.hard ? ' has-hard' : ''}${x.written ? ' has-written' : ''}${calm && sc ? ' is-calm' : ''}${nodeAnim(i)}${i === now ? ' now' : ''}`;
         return h('span', { class: cls }, symOf(x.state));
       });
       strip = h('div', { class: 'mx-strip' + (ripple ? ' ripple' : ''), role: 'img', 'aria-label': pillText }, cells);
@@ -1218,7 +1220,7 @@
         barNotches.push(h('i', { class: 'mx-bar-notch', style: `left:${leftPct}%`, 'aria-hidden': 'true' }));
       }
     }
-    const barCls = `mx-bar ${stage}${d && d.streak >= 3 ? ' is-streak' : ''}`;
+    const barCls = `mx-bar ${stage}${!calm && d && d.streak >= 3 ? ' is-streak' : ''}`;
     return h('div', { class: 'mx-progress' },
       h('p', { class: 'mx-qof' }, fmt(T.qOf, { n, p: p.plan }), ...(A && A.single ? [] : [' ', pill, ' ', sprintPill])),
       A && A.single ? '' : strip,
@@ -1246,7 +1248,7 @@
   // the effort; lines rotate per attempt so they do not repeat in a row
   function thanks(p) {
     const d = p && p.dna, a = (p && p.answered) || 0;
-    const stage = d ? TIER_STAGE[d.tier] || 'coral' : 'coral';
+    const calm = isCalm(p), stage = calm ? 'calm' : d ? TIER_STAGE[d.tier] || 'coral' : 'coral';
     // M6.4 + Event-driven praise: celebrate concrete wins (sprint checkpoints, Hard L4-L5 conquered, streaks, written bonus, gene confirmed)
     const callout = (text, extraCls = '') => h('div', { class: `mx-thanks ${stage}${extraCls ? ' ' + extraCls : ''}`, role: 'status' }, h('span', { class: 'mx-spark' }, helix()), h('span', {}, text));
     if (d && d.event) {
@@ -1265,56 +1267,57 @@
       }
       if (ev.type === 'sprint_complete') {
         const msg = L === 'uk'
-          ? `Спринт ${ev.n} з ${ev.total} завершено! Чудовий темп — можете зробити паузу або перейти до наступного спринту.`
-          : `Sprint ${ev.n} of ${ev.total} complete! Great pace — pause anytime or launch into the next sprint.`;
+          ? `Спринт ${ev.n} завершено. Можете зробити паузу або перейти до наступного.`
+          : `Sprint ${ev.n} complete. Take a pause or move on to the next one.`;
         return callout(msg, 'gene is-event-sprint');
       }
       if (ev.type === 'halfway') {
         const msg = L === 'uk'
-          ? `Екватор пройдено (${ev.n} питань)! Ваша карта управлінської ДНК стає надзвичайно точною.`
-          : `Halfway mark reached (${ev.n} answers)! Your Managerial DNA map is locking in high precision.`;
+          ? `Половину пройдено. Карта вашої ДНК стає точнішою.`
+          : `You are halfway. Your Managerial DNA map is getting more precise.`;
         return callout(msg, 'gene is-event-sprint');
       }
       if (ev.type === 'final_sprint') {
         const msg = L === 'uk'
-          ? `Фінальний ривок! Залишилось ${ev.left} питань до повного завершення.`
-          : `Final sprint! Only ${ev.left} scenarios left to complete your full profile.`;
+          ? `Фінішна пряма: залишилось питань: ${ev.left}.`
+          : `Final stretch: ${ev.left} questions left.`;
         return callout(msg, 'gene is-event-cosmic');
       }
       if (ev.type === 'hard_conquered') {
         const msg = L === 'uk'
-          ? `Складний сценарій підкорено! Такі рішення відкривають найвищі рівні майстерності.`
-          : `Top-difficulty scenario conquered! High-complexity decisions unlock your highest mastery tiers.`;
+          ? `Сильне рішення у складному сценарії.`
+          : `A strong decision in a hard scenario.`;
         return callout(msg, 'gene is-event-hard');
       }
       if (ev.type === 'streak_5') {
         const msg = L === 'uk'
-          ? `Серія з ${ev.n} сильних рішень поспіль! Вражаюча стабільність.`
-          : `${ev.n} strong decisions in a row! Impressive consistency.`;
+          ? `${ev.n} сильних рішень поспіль. Гарна стабільність.`
+          : `${ev.n} strong decisions in a row. Good consistency.`;
         return callout(msg, 'gene is-event-streak');
       }
       if (ev.type === 'streak_3') {
         const msg = L === 'uk'
-          ? `3 сильні рішення поспіль! Темп і точність зростають.`
-          : `3 strong decisions in a row! Momentum and precision are building.`;
+          ? `3 сильні рішення поспіль. Так тримати.`
+          : `3 strong decisions in a row. Keep it up.`;
         return callout(msg, 'gene is-event-streak');
       }
       if (ev.type === 'written_bonus') {
         const msg = L === 'uk'
-          ? `Письмове пояснення зараховано! Власна аргументація додає найсильніший сигнал до профілю.`
-          : `Written reasoning captured! Explaining your decision adds the strongest signal to your profile.`;
+          ? `Дякуємо за письмове пояснення: воно робить звіт точнішим.`
+          : `Thank you for the written answer: it makes your report more precise.`;
         return callout(msg, 'gene is-event-hard');
       }
       if (ev.type === 'first_spark') {
         const msg = L === 'uk'
-          ? `Перший сильний сигнал активовано! Продовжуйте — попереду ще більше відкриттів.`
-          : `First strong signal activated! Keep going — more strengths ahead.`;
+          ? `Перша сильна відповідь. Гарний початок.`
+          : `Your first strong answer. A good start.`;
         return callout(msg, 'gene');
       }
     }
     if (geneHit) { const g = geneHit; geneHit = null; return callout(fmt(g.confirmed ? T.geneConfirmed : T.geneActivated, { gene: ukT(g.title.uk, g.title.en) }), 'gene'); }
     let key = pillKey(d);
     if (key === 't0' && a >= 6) key = 'mid';
+    if (calm && a > 1 && key !== 'rare') key = 'mid';   // thanks for the effort, no praise for strength
     let bank = (T.dnaPraise && T.dnaPraise[key]) || T.thanksEarly;
     if (!bank || !bank.length) return '';
     // M6.5b: before the first answer only the start line; after it "good start"; no pace praise before 2 answers
@@ -1472,7 +1475,7 @@
       ownBox,
       msg,
       // M5.7: Answer right under the options; "not sure", Pause and Finish in one compact row
-      h('p', { class: 'mx-buttons' },
+      h('p', { class: 'mx-buttons mx-act' },
         h('button', { class: 'btn', type: 'submit' }, T.submit), ' ',
         h('button', { class: 'btn ghost', type: 'button', onclick: () => send(true) }, T.skip)),
       h('p', { class: 'mx-side' },
@@ -1967,7 +1970,6 @@
       RING_ICONS[frac].map((d) => sv('path', { d }))), h('div', {}, h('p', { class: 'mx-ring-l' }, label), h('p', { class: 'mx-ring-v' }, value), sub ? h('p', { class: 'mx-ring-s' }, sub) : ''));
     const r = 26, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac || 0));
     const g = sv('svg', { viewBox: '0 0 64 64', width: '64', height: '64', 'aria-hidden': 'true', class: 'mx-ring-svg' },
-      sv('circle', { cx: 32, cy: 32, r, class: 'mx-ring-bg' }),
       sv('circle', { cx: 32, cy: 32, r, class: 'mx-ring-fg', 'stroke-dasharray': `${(f * c).toFixed(2)} ${c.toFixed(2)}`, transform: 'rotate(-90 32 32)' }));
     return h('div', { class: 'mx-ring ' + cls }, g, h('div', {}, h('p', { class: 'mx-ring-l' }, label), h('p', { class: 'mx-ring-v' }, value), sub ? h('p', { class: 'mx-ring-s' }, sub) : ''));
   }
@@ -1976,7 +1978,7 @@
   const ccRow = (c) => h('li', {},
     h('span', { class: 'mx-bar-name', lang: c.name[L] ? null : 'en' }, c.name[L] || c.name.en),
     h('span', { class: 'mx-bar-track' }, h('span', { class: 'mx-bar-fill ' + tone(c.observed), style: `width:${Math.max(2, Math.min(100, c.observed || 0))}%` })),
-    h('span', { class: 'mx-cc-meta' }, h('strong', {}, pct(c.observed)), h('span', { class: 'note' }, fmt(V.ccCount, { n: c.scenarios }))));
+    h('span', { class: 'mx-cc-meta' }, h('span', { class: 'note' }, fmt(V.ccCount, { n: c.scenarios }))));
   // one row of the domain list, with its own drawer: used by the ranked list and, for the lower domains, by the growth block
   function domainRow(d) {
     const tech = Object.fromEntries(d.v2.technical.domains.map((x) => [x.id, x]));
@@ -2011,7 +2013,7 @@
       } },
         h('span', { class: 'mx-bar-name' }, name(x.id)),
         h('span', { class: 'mx-bar-track' }, h('span', { class: 'mx-bar-fill ' + tone(x.observed), style: `width:${Math.max(2, Math.min(100, x.observed || 0))}%` })),
-        h('span', { class: 'mx-bar-meta' }, h('strong', {}, pct(x.observed)), dots(x.scenarios), h('span', { class: 'mx-bar-n', title: x.scenarios === 1 ? T.oneScenario : fmt(T.manyScenarios, { n: x.scenarios }) }, String(x.scenarios)),
+        h('span', { class: 'mx-bar-meta' }, dots(x.scenarios), h('span', { class: 'mx-bar-n', title: x.scenarios === 1 ? T.oneScenario : fmt(T.manyScenarios, { n: x.scenarios }) }, String(x.scenarios)),
           lv ? h('span', { class: 'mx-pill-l', title: fmt(V.levelTitle, { l: lv.l }) }, `L${lv.l}${lv.dir ? ' ' + lv.dir : ''}`) : ''));
       return h('li', {}, btn, dr);
     };
