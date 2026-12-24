@@ -1,6 +1,6 @@
 // Public final result page of Managerial DNA (Express), marketing M3-M5.3, in English (/r/<code>) and Ukrainian
 // (/uk/r/<code>). Routes: functions/r/[[path]].js and functions/uk/r/[[path]].js.
-//   /r/<code>, /uk/r/<code>         the page (opt-in, revocable; indexed only while its owner allows it)
+//   /r/<code>, /uk/r/<code>         the page (opt-in, revocable; never in search engines)
 //   .../<code>/wide.jpg, square.jpg  the card images made in the owner's browser (in the owner's language)
 // The Worker (service binding EXPRESS) holds the data; this page shows only what the person chose to make public: the
 // name or initials, titles, levels, domain names and the date. A turned-off or deleted result answers 404.
@@ -72,6 +72,8 @@ ${P.bullets.map((b) => `          <li>${esc(b)}</li>`).join('\n')}
       MAIN: `    <p class="note"><a href="${pre}/challenge/">${esc(P.hub)}</a></p>\n    <h1 class="r-h1">${esc(P.goneH)}</h1>\n    <p class="lead">${esc(P.goneLead)}</p>\n${start(P.ctaGeneric)}\n${explore}` };
   } else {
     const uk = lang === 'uk';
+    // a Custom card stored before 25 Dec 2026 shows the round level: the list stands in until its owner's browser sends a new one
+    if (d.mode === 'custom' && d.version === 'public-v5') d.images = null;
     const items = d.items.map((i) => ({
       title: (uk && i.title_uk) || i.title,
       // Express 10 (owner, 20 Dec 2026): no level words at all, praise or nothing; older snapshots carry words, ignored here
@@ -120,8 +122,8 @@ ${start(P.cta(shortName(d.display_name)))}
 ${explore}
     </div>` };
   }
-  // search engines: only a page whose owner allows it (searchable, owner decision 30 Nov 2026); missing or off: noindex
-  const robots = d && d.searchable === true ? 'index, follow, max-image-preview:large' : 'noindex, nofollow';
+  // anyone with the link can open the page; search engines never list it (owner, 25 Dec 2026)
+  const robots = 'noindex, nofollow';
   fill.ROBOTS = robots;
   const sw = other ? `<a href="${esc(other)}" hreflang="${lang === 'uk' ? 'en' : 'uk'}" lang="${lang === 'uk' ? 'en' : 'uk'}">${esc(P.switchLabel)}</a>` : '';
   const html = tpl.replace(/\{\{(TITLE|DESC|URL|OG_IMAGE|ROBOTS)\}\}/g, (m, k) => esc(fill[k])).replace('{{SWITCH}}', () => sw).replace('{{MAIN}}', () => fill.MAIN);   // functions: a "$" in a name is never a pattern

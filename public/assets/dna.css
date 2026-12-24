@@ -223,8 +223,8 @@ html[data-theme="dark"] .mx-node.unsure { color: #c7d2fe; }
 .mx-name label { display: block; font-weight: 700; margin-bottom: 4px; }
 .mx-name-status:empty { display: none; }
 .mx-start-note { margin-top: 6px; }
-/* inside a question: no breadcrumb (it left the test) and no repeated page title (kept for screen readers) */
-main.mx.mx-in:has(.mx-q) > p.note:first-child { display: none; }
+/* inside a question or a report: no breadcrumb, the menu already says it (owner, 25 Dec 2026); inside a question no repeated page title either (kept for screen readers) */
+main.mx.mx-in > p.note:first-child { display: none; }
 main.mx.mx-in:has(.mx-q) #mx-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; }
 /* the small DNA helix in the scan pill and the praise callout */
 .mx-hx { display: inline-flex; vertical-align: -2px; margin-right: 5px; }
@@ -940,7 +940,6 @@ button.acc-reco-chip { font: inherit; font-size: 0.82rem; cursor: pointer; }
 .acc-pub-link { font-size: 0.8rem; overflow-wrap: anywhere; }
 .acc-pub-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .acc-pub-actions .btn { flex: 1 1 auto; }
-.acc-pub-index { display: inline-flex; gap: 6px; align-items: flex-start; margin: 0; font-size: 0.8rem; }
 .acc-pub-msg:empty { display: none; }
 .acc-pub-msg, .acc-card-note { margin: 0; font-size: 0.8rem; }
 .acc-history .acc-hist-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); max-width: none; }
@@ -1073,10 +1072,10 @@ main.wrap .mx-atts li { max-width: none; }
 .mx-share { margin: 28px 0 0; }
 .mx-share summary { cursor: pointer; color: var(--accent); }
 .mx-share-rows { display: grid; gap: 10px; margin-top: 12px; }
-.mx-share-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
-.mx-share-row input { width: 100%; min-width: 0; font-family: var(--mono, monospace); font-size: .82rem; padding: 8px 10px; }
+.mx-share-rows .mx-share-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.mx-share-rows .mx-share-row input { width: 100%; min-width: 0; font-family: var(--mono, monospace); font-size: .82rem; padding: 8px 10px; }
 .mx-share-label { font-weight: 600; }
-@media (max-width: 640px) { .mx-share-row { grid-template-columns: minmax(0, 1fr) auto; } .mx-share-label { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .mx-share-rows .mx-share-row { grid-template-columns: minmax(0, 1fr) auto; } .mx-share-label { grid-column: 1 / -1; } }
 
 /* Express 10 (20 Dec 2026): one question at a time, big tap targets, the report and its card */
 .x10-helix { display: block; width: 100%; height: auto; max-height: 120px; margin: 0 0 6px; overflow: visible; }
@@ -1199,3 +1198,23 @@ main.wrap .mx-atts li { max-width: none; }
 .mx-ask li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; max-width: none; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
 .mx-ask li p { margin: 0; flex: 1 1 200px; display: grid; gap: 2px; }
 .mx-ask-end { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 0; }
+
+/* one row of actions (25 Dec 2026): same height, same gap, no margins of their own; on a phone one under another.
+   Use .mx-act for any group of buttons instead of placing them in running text. */
+.mx-act, .mx-share-row, .mx-pub-link { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin: 0; }
+.mx-act .btn, .mx-share-row .btn, .mx-pub-link .btn { display: inline-flex; align-items: center; justify-content: center; margin: 0; min-height: 46px; padding: 10px 20px; line-height: 1.2; }
+.mx-act [hidden], .mx-pub-link[hidden] { display: none; }
+.mx-cu-card .acc-cert-input { display: block; width: 100%; max-width: 420px; min-height: 46px; margin: 14px 0 12px; padding: 10px 14px; font-size: 1rem; }
+.mx-pub-link { align-items: center; margin-top: 12px; }
+.mx-pub-url { flex: 1 1 100%; min-width: 0; display: flex; align-items: center; min-height: 46px; padding: 8px 14px; border: 1px solid var(--border-strong, var(--line)); background: var(--bg-surface-1, transparent); font-family: var(--font-mono, monospace); font-size: .85rem; overflow-wrap: anywhere; }
+.mx-pub-link .linkbtn { padding: 10px 4px; }
+.mx-share-row + .mx-share-row { margin-top: 10px; }
+.mx-pub-msg { margin: 10px 0 0; }
+.mx-growth-drawer > summary.btn { margin: 0; }
+main.mx.mx-in { padding-top: 22px; }
+.mx-pub-msg:empty { display: none; }
+@media (max-width: 560px) { .mx-act .btn, .mx-share-row .btn, .mx-pub-link .btn, .mx-pub-url { flex: 1 1 100%; width: 100%; } .mx-cu-card .acc-cert-input { max-width: none; } }
+/* a lone secondary button starts at the left edge: .btn.ghost has an 8px left margin meant only for a button after another one */
+main .btn.ghost:first-child { margin-left: 0; }
+.mx-growth-drawer { background: none; }
+.acc-x10-block + .btn, .acc-x10-block + p { margin-top: 16px; }
