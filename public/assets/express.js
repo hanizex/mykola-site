@@ -1704,11 +1704,11 @@
     // never the number of questions next to the strong answers: it reads as "4 of 9" (owner, 21 and 25 Dec 2026)
     const strN = sc.strong_count || 0;
     const cmpN = sc.competencies_explored || 0;
-    const diffIntroUk = { challenge: 'Челендж найвищої складності', warmup: 'Розминка', retry: 'Фокусний повтор' }[sc.difficulty] || 'Фокусна сесія';
-    const diffIntroEn = { challenge: 'Highest-difficulty challenge', warmup: 'Warm-up session', retry: 'Focused review' }[sc.difficulty] || 'Focused session';
-    const statTxt = L === 'uk'
-      ? `${diffIntroUk} · сильних відповідей: ${strN} · компетенцій: ${cmpN}`
-      : `${diffIntroEn} · strong answers: ${strN} · competencies: ${cmpN}`;
+    const diffIntroUk = { challenge: 'Челендж найвищої складності', warmup: 'Розминка', retry: 'Повторення' }[sc.difficulty];
+    const diffIntroEn = { challenge: 'Highest-difficulty challenge', warmup: 'Warm-up session', retry: 'Review' }[sc.difficulty];
+    // the heading above already names the focus: no second "focused" here (owner, 25 Dec 2026)
+    const statTxt = [L === 'uk' ? diffIntroUk : diffIntroEn, ...(L === 'uk' ? [`сильних відповідей: ${strN}`, `компетенцій: ${cmpN}`] : [`strong answers: ${strN}`, `competencies: ${cmpN}`])]
+      .filter(Boolean).join(' · ').replace(/^./, (x) => x.toUpperCase());
     let st = statTxt; while (st.length > 20 && g.measureText(st).width > W - 56 - TX) st = st.slice(0, -2).trimEnd() + '…';
     g.fillText(st, TX, 164);
 
@@ -1791,13 +1791,13 @@
 
     const rs = c.round_summary || {};
     const diffNames = L === 'uk'
-      ? { challenge: 'Найвища складність', warmup: 'Розминка', retry: 'Фокусний повтор', balanced: 'Збалансовано' }
-      : { challenge: 'Highest difficulty', warmup: 'Warm-up', retry: 'Focused review', balanced: 'Balanced' };
+      ? { challenge: 'Найвища складність', warmup: 'Розминка', retry: 'Повторення', balanced: 'Збалансовано' }
+      : { challenge: 'Highest difficulty', warmup: 'Warm-up', retry: 'Review', balanced: 'Balanced' };
     const tierNames = L === 'uk'
       ? { confirmed: 'Підтверджено', strong: 'Сильний', solid: 'Впевнений', revisit: 'Перспективний' }
       : { confirmed: 'Confirmed', strong: 'Strong', solid: 'Solid', revisit: 'Emerging' };
     const diffTag = rs.difficulty && diffNames[rs.difficulty] ? ` · ${diffNames[rs.difficulty]}` : '';
-    const pill = h('p', { class: 'mx-cu-pill' }, `${T.cuTitle} · ${scopeLine(c.scope)} · ${fmt(T.cuAnswersN, { n: rs.answered ?? c.answers.evaluated })}${diffTag}`);
+    const pill = h('p', { class: 'mx-cu-pill' }, `${T.cuTitle} · ${c.scope.k === 1 ? c.scope.domains[0].name : fmt(L === 'uk' ? 'доменів: {k}' : 'domains: {k}', { k: c.scope.k })} · ${fmt(T.cuAnswersN, { n: rs.answered ?? c.answers.evaluated })}${diffTag}`);
 
     // Two plain counts. The round level (0-4) is not shown: without its scale it read as a low mark (owner, 25 Dec 2026)
     const kpis = h('dl', { class: 'mx-head' },
@@ -1831,7 +1831,7 @@
         await uploadCustomCardJpeg(id, sc, nm);
         return true;
       };
-      const pubBtn = h('button', { type: 'button', class: 'btn ghost', onclick: async () => {
+      const pubBtn = h('button', { type: 'button', class: 'btn ghost mx-wide', onclick: async () => {
         const nm = nameIn.value.trim();
         if (!nm) { say2('Спочатку введіть імʼя для картки.', 'Enter your name first.'); nameIn.focus(); return; }
         pubBtn.disabled = true;
@@ -1852,7 +1852,7 @@
           h('button', { type: 'button', class: 'btn ghost', onclick: async () => {
             try { await navigator.clipboard.writeText(fullUrl + '?src=link'); say2('Посилання скопійовано.', 'Link copied.'); } catch (_) { pubMsg.textContent = fullUrl; }
           } }, L === 'uk' ? 'Копіювати посилання' : 'Copy link'),
-          h('button', { type: 'button', class: 'linkbtn mx-quiet', onclick: async () => {
+          h('button', { type: 'button', class: 'btn ghost', onclick: async () => {
             const r = await api('DELETE', `/attempts/${id}/public`);
             if (r.status === 200) { pubState = null; say2('Посилання вимкнено.', 'Link turned off.'); drawPub(); }
           } }, L === 'uk' ? 'Вимкнути посилання' : 'Turn off link'));
@@ -1868,7 +1868,7 @@
 
       const cardEyebrow = sc.scope_k === 1
         ? (L === 'uk' ? 'КАРТКА СПЕЦІАЛІСТА ДОМЕНУ' : 'DOMAIN SPECIALIST CARD')
-        : (L === 'uk' ? `ФОКУСОВАНА ДНК · ${sc.scope_k} ДОМЕНІВ` : `FOCUSED DNA · ${sc.scope_k} DOMAINS`);
+        : (L === 'uk' ? `ФОКУСОВАНА ДНК · ДОМЕНІВ: ${sc.scope_k}` : `FOCUSED DNA · ${sc.scope_k} DOMAINS`);
       shareBox = h('section', { class: 'mx-std mx-cu-card', 'aria-labelledby': 'mx-cu-card-h' },
         h('p', { class: 'mx-std-tag' }, cardEyebrow),
         h('h3', { id: 'mx-cu-card-h' }, sc.bold_title || sc.domains[0]),
@@ -1932,7 +1932,7 @@
       growthDrawer,
       consultBlock(id, d, null),
       d.continuable ? h('section', { class: 'mx-cert-block' }, say(T.cuContinueText), h('p', {}, contBtn)) : '',
-      h('p', { class: 'acc-insp-foot' },
+      h('p', { class: 'acc-insp-foot mx-share-row' },
         h('a', { class: 'btn ghost', href: accHref }, L === 'uk' ? '← Повернутись до профілю' : '← Back to Account'),
         h('a', { class: 'btn ghost', href: location.pathname }, T.backToList)));
     title.focus({ preventScroll: true });

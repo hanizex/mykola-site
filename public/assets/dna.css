@@ -1205,7 +1205,6 @@ main.wrap .mx-atts li { max-width: none; }
 .mx-cu-card .acc-cert-input { display: block; width: 100%; max-width: 420px; min-height: 46px; margin: 14px 0 12px; padding: 10px 14px; font-size: 1rem; }
 .mx-pub-link { align-items: center; margin-top: 12px; }
 .mx-pub-url { flex: 1 1 100%; min-width: 0; display: flex; align-items: center; min-height: 46px; padding: 8px 14px; border: 1px solid var(--border-strong, var(--line)); background: var(--bg-surface-1, transparent); font-family: var(--font-mono, monospace); font-size: .85rem; overflow-wrap: anywhere; }
-.mx-pub-link .linkbtn { padding: 10px 4px; }
 .mx-share-row + .mx-share-row { margin-top: 10px; }
 .mx-pub-msg { margin: 10px 0 0; }
 .mx-growth-drawer > summary.btn { margin: 0; }
@@ -1224,3 +1223,15 @@ main .btn.ghost:first-child { margin-left: 0; }
 .mx-thanks.calm { border-left-color: #0ea5b7; background: rgba(14,165,183,.10); }
 .mx-strip .mx-node.is-calm { background: #0ea5b7; box-shadow: none; animation: none; color: transparent; }
 .mx-thanks.calm .mx-spark .mx-hx { color: #0ea5b7; }
+/* a block of fields and buttons is one grid (owner, 25 Dec 2026): every row has the same width, two buttons share it in halves */
+.mx-cu-card .mx-act, .mx-share-row, .mx-pub-link:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.mx-share-row .btn:last-child:nth-child(odd), .mx-act .mx-wide, .mx-pub-url { grid-column: 1 / -1; }
+.mx-cu-card .acc-cert-input { max-width: none; margin: 14px 0 10px; }
+.mx-pub-link { margin-top: 10px; }
+.mx-cu-card .mx-act .btn, .mx-share-row .btn, .mx-pub-link .btn { width: 100%; text-align: center; }
+@media (max-width: 560px) { .mx-cu-card .mx-act, .mx-share-row, .mx-pub-link:not([hidden]) { grid-template-columns: minmax(0, 1fr); } }
+/* a number stands on the same line as its label */
+.mx-head div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; }
+.mx-head dd { margin: 0; line-height: 1.1; }
+.mx-cu-pill { display: block; font-size: .95rem; }
+.acc-insp-foot.mx-share-row { margin: 0 0 28px; }
