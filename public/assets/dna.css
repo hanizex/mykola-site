@@ -1235,3 +1235,30 @@ main .btn.ghost:first-child { margin-left: 0; }
 .mx-head dd { margin: 0; line-height: 1.1; }
 .mx-cu-pill { display: block; font-size: .95rem; }
 .acc-insp-foot.mx-share-row { margin: 0 0 28px; }
+/* label and heading, text and its button: one line when the width allows, otherwise one under another (owner, 25 Dec 2026) */
+.mx-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin: 0 0 10px; max-width: none; }
+.mx-line.is-start { justify-content: flex-start; }
+.mx-line > * { margin: 0; }
+.mx-teaser .mx-line, .mx-cu-card .mx-line { margin: 0; }
+.mx-side-act { flex-wrap: nowrap; }
+.mx-side-act .btn { white-space: nowrap; }
+.mx-share-url { justify-content: flex-start; margin: 12px 0; }
+.mx-share-url a { font-family: var(--font-mono, monospace); font-size: .9rem; overflow-wrap: anywhere; }
+@media (min-width: 640px) {
+  .mx-name { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: center; }
+  .mx-name label { margin: 0; }
+  .mx-name input { max-width: none; }
+  .mx-name > .note { grid-column: 1 / -1; margin: 4px 0 0; }
+  .mx-tones { display: flex; align-items: center; gap: 16px; }
+  .mx-tones legend { float: left; margin: 0; }
+  main.mx-in .note, main .acc-x10 > .note, main.hub .note { max-width: none; }
+}
+@media (max-width: 639px) { .mx-side-act { display: block; } .mx-side-act > * + * { margin-top: 12px; } }
+.acc-gene .mx-line { margin: 0 0 2px; }
+.acc-x10-tile.mx-line { margin: 0; flex-wrap: nowrap; align-items: center; }
+.acc-x10-tile.mx-line > h4, .acc-x10-tile.mx-line > .note { margin: 0; }
+.acc-x10-tile.mx-line > .note { flex: none; white-space: nowrap; }
+.mx-line > .acc-insp-title, .mx-line > h3 { margin: 0; }
+.r-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; }
+.mx-line > .mx-breadth { font-size: 1rem; font-weight: 600; }
+main .acc-hl-row .acc-highlights { max-width: none; }

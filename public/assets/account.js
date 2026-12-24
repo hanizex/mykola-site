@@ -709,13 +709,13 @@
     const uk = L === 'uk';
     const badge = (x) => (x.new ? el('span', { class: 'acc-x10-new' }, uk ? 'нове' : 'new')
       : x.more > 0 ? el('span', { class: 'acc-x10-new is-more' }, uk ? 'більше підтверджень' : 'more support') : '');
-    const tile = (x, k, i) => el('article', { class: `acc-x10-tile is-${k}${i === 0 ? ' is-lead' : ''}` },
+    const tile = (x, k, i) => el('article', { class: `acc-x10-tile mx-line is-${k}${i === 0 ? ' is-lead' : ''}` },
       el('h4', {}, x.name?.[L] || x.name?.en || x.id, ' ', badge(x)),
-      el('p', { class: 'note' }, fmt(uk ? ((x.decisions % 10 >= 1 && x.decisions % 10 <= 4 && (x.decisions % 100 < 11 || x.decisions % 100 > 14)) ? 'На користь: {n} рішення' : 'На користь: {n} рішень') : (x.decisions === 1 ? '{n} decision in favour' : '{n} decisions in favour'), { n: x.decisions })));
+      el('p', { class: 'note' }, fmt(uk ? ((x.decisions % 10 >= 1 && x.decisions % 10 <= 4 && (x.decisions % 100 < 11 || x.decisions % 100 > 14)) ? '{n} рішення' : '{n} рішень') : (x.decisions === 1 ? '{n} decision' : '{n} decisions'), { n: x.decisions })));
     const block = (head, list, k) => (list.length ? el('div', { class: 'acc-x10-block' }, el('h3', {}, head), el('div', { class: 'acc-x10-row' }, ...list.map((x, i) => tile(x, k, i)))) : '');
     return el('section', { class: 'panel acc-x10' },
-      el('p', { class: 'eyebrow' }, uk ? 'ЕКСПРЕС · УПРАВЛІНСЬКІ СХИЛЬНОСТІ' : 'EXPRESS · MANAGEMENT PREFERENCES'),
-      el('h2', { class: 'acc-h2' }, uk ? 'Ваш управлінський стиль' : 'Your management style'),
+      el('div', { class: 'mx-line' }, el('h2', { class: 'acc-h2' }, uk ? 'Ваш управлінський стиль' : 'Your management style'),
+        el('p', { class: 'eyebrow' }, uk ? 'ЕКСПРЕС · УПРАВЛІНСЬКІ СХИЛЬНОСТІ' : 'EXPRESS · MANAGEMENT PREFERENCES')),
       el('p', { class: 'note' }, uk ? 'За всіма вашими спробами Експрес: архетипи й сфери, на користь яких ви найчастіше ухвалювали рішення.' : 'Across all your Express attempts: the archetypes and domains your decisions favour most often.'),
       block(uk ? 'Архетипи' : 'Archetypes', e.archetypes, 'a'),
       block(uk ? 'Сфери управління' : 'Management domains', e.domains, 'd'),
@@ -765,9 +765,8 @@
         const idx = seenPerLevel[g.level] || 0;
         seenPerLevel[g.level] = idx + 1;
         return el('article', { class: `acc-gene is-${g.level}` },
-          el('p', { class: 'acc-gene-lvl' }, levelLabel(g.level, idx)),
-          el('h3', {}, titleOf(g)),
-          el('p', { class: 'acc-gene-dom' }, g.name?.[L] || g.id),
+          el('div', { class: 'mx-line' }, el('h3', {}, titleOf(g)), el('p', { class: 'acc-gene-lvl' }, levelLabel(g.level, idx))),
+          (g.name?.[L] || g.id) === titleOf(g) ? '' : el('p', { class: 'acc-gene-dom' }, g.name?.[L] || g.id),
           el('p', { class: 'note' }, g.praise?.[L] || '')
         );
       })
@@ -1032,8 +1031,7 @@
           el('span', {}, `${d.id}${bandLabel(d.band) ? ' · ' + bandLabel(d.band) : ''}${d.confirmed && d.band === 'high' ? ' · ' + T.confirmedTag : ''}`),
           sealTag
         ),
-        el('h3', {}, d.name?.[L] || d.id),
-        el('p', { class: 'acc-insp-title' }, toneTitle(d)),
+        el('div', { class: 'mx-line' }, el('h3', {}, d.name?.[L] || d.id), el('p', { class: 'acc-insp-title' }, toneTitle(d))),
         el('div', { class: 'acc-insp-metrics' },
           el('div', {}, el('span', {}, T.mScore), el('strong', {}, fmtScore(d.score), ' ', deltaBadge)),
           el('div', {}, el('span', {}, T.mConf), el('strong', {}, confLabel(d.confidence))),
@@ -1320,11 +1318,12 @@
       }));
     }
     statusRow.append(el('span', {}, T.signedWith.replace('{p}', me.linked.map((p) => NAME[p] || p).join(' + '))));
-    settings.append(statusRow);
+    const who = el('div', { class: 'mx-line is-start' }, statusRow);
+    settings.append(who);
     // which Google account this is (owner, 9 Dec 2026): the email is shown only here, to the signed-in person
     const gmail = me.emails && me.emails.google;
-    if (gmail) settings.append(el('p', { class: 'acc-email' }, el('span', {}, L === 'uk' ? 'Пошта Google:' : 'Google email:'), ' ', el('strong', {}, gmail)));
-    else if (me.linked.includes('google')) settings.append(el('p', { class: 'note acc-email' }, L === 'uk' ? 'Пошта Google зʼявиться тут після наступного входу через Google.' : 'Your Google email will appear here after your next Google sign-in.'));
+    if (gmail) who.append(el('p', { class: 'acc-email' }, el('span', {}, L === 'uk' ? 'Пошта Google:' : 'Google email:'), ' ', el('strong', {}, gmail)));
+    else if (me.linked.includes('google')) who.append(el('p', { class: 'note acc-email' }, L === 'uk' ? 'Пошта Google зʼявиться тут після наступного входу через Google.' : 'Your Google email will appear here after your next Google sign-in.'));
     if (note && note !== T.ok) settings.prepend(el('p', { class: 'note' }, note));
     const more = av.filter((p) => !me.linked.includes(p));
     if (more.length) {

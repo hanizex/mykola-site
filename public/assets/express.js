@@ -627,7 +627,7 @@
       h('details', {}, h('summary', {}, T.x10Why), h('ul', { class: 'x10-ex' }, ...x.examples.map((e) => h('li', {}, h('span', { class: 'x10-exq' }, e.prompt), ' ', h('strong', {}, '→ ' + e.choice))))))));
   }
   async function x10Report(id, d) {
-    title.textContent = T.x10Title || T.expressTitle;
+    title.textContent = `${T.x10Title || T.expressTitle}: ${T.x10ReportH[0].toLowerCase()}${T.x10ReportH.slice(1)}`;
     // the card follows the site theme (the one switch in the header); on screen it moves, the PNG is the still frame
     const cardBox = h('div', { class: 'x10-card' });
     const draw = () => { cardBox.replaceChildren(x10CardSvg(d, siteTheme(), true)); };
@@ -641,7 +641,6 @@
     } }, T.x10AnswerMore) : '';
     const celeb = CELEBRATE === id; CELEBRATE = null;
     show(
-      h('h2', {}, T.x10ReportH),
       say(T.x10ReportLead),
       partial ? h('p', { class: 'note x10-partial' }, fmt(T.x10Answered, { a: d.answered, t: d.total }), '. ', T.x10Partial) : '',
       h('section', { class: 'x10-card-wrap', 'aria-label': T.x10CardH }, cardBox, share),   // Anty entry 96: what the levels rest on
@@ -723,8 +722,7 @@
         if (r.status === 200) { pub = null; draw(); } else msg.textContent = T.error;
       } }, T.publicOff);
       el.replaceChildren(h('h4', {}, T.shareH),
-        h('p', {}, T.publicOn, ' ', h('a', { href: pageUrl(), target: '_blank', rel: 'noopener', onclick: () => counted('open_page') }, T.viewOnline)),
-        h('p', { class: 'mx-share-url' }, h('code', {}, pageUrl())),
+        h('p', { class: 'mx-line mx-share-url' }, T.publicOn, h('a', { href: pageUrl(), target: '_blank', rel: 'noopener', title: T.viewOnline, onclick: () => counted('open_page') }, pageUrl().replace(/^https?:\/\//, ''))),
         h('p', { class: 'mx-share-row' }, copy, net(liHref, T.liOpen, 'li_open'), net(fbHref, T.fbShare, 'fb'), net(tgHref, T.tgShare, 'tg')),
         h('p', { class: 'mx-share-row' }, png()), say(T.shareNote),
         h('p', {}, off), msg);
@@ -986,7 +984,7 @@
       keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;
     });
     draw(); count();
-    const sec = h('section', { class: 'mx-std mx-cu', id: 'custom', 'aria-labelledby': 'mx-cu-h' }, h('h2', { id: 'mx-cu-h' }, T.cuH), h('p', { class: 'mx-fmt-tag is-on' }, T.cuTag), say(T.cuText),
+    const sec = h('section', { class: 'mx-std mx-cu', id: 'custom', 'aria-labelledby': 'mx-cu-h' }, h('div', { class: 'mx-line' }, h('h2', { id: 'mx-cu-h' }, T.cuH), h('p', { class: 'mx-fmt-tag is-on' }, T.cuTag)), say(T.cuText),
       chips, h('p', { class: 'mx-cu-label', id: 'mx-cu-dl' }, T.cuDomainsLabel), grid, h('p', { class: 'mx-cu-label', id: 'mx-cu-ll' }, T.cuLengthLabel), lens, h('p', { class: 'mx-cu-label', id: 'mx-cu-diffl' }, diffLabel), diffs, info, h('p', { class: 'mx-start' }, go));
     if (location.hash === '#custom' || qDoms.length) setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
     return sec;
@@ -1013,7 +1011,7 @@
       keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;
     } }, SD.start);
     draw();
-    return h('section', { class: 'mx-std mx-cu', id: 'single', 'aria-labelledby': 'mx-sd-h' }, h('h2', { id: 'mx-sd-h' }, SD.h), h('p', { class: 'mx-fmt-tag is-on' }, T.fmtOn), say(SD.text),
+    return h('section', { class: 'mx-std mx-cu', id: 'single', 'aria-labelledby': 'mx-sd-h' }, h('div', { class: 'mx-line' }, h('h2', { id: 'mx-sd-h' }, SD.h), h('p', { class: 'mx-fmt-tag is-on' }, T.fmtOn)), say(SD.text),
       h('p', { class: 'mx-cu-label' }, SD.dom), doms, h('p', { class: 'mx-cu-label' }, SD.len), lens, note, h('p', { class: 'mx-start' }, go));
   }
   // a question text with paragraphs, a numbered list, a small table or one emphasised word
@@ -1031,7 +1029,7 @@
     });
   }
   function singleReport(id, d) {
-    title.textContent = SD.h;
+    title.textContent = `${SD.h}: ${d.scope.domains[0].name}`;
     const x = d.single, rep = x.shown.filter((s) => s.repeated), one = x.shown.filter((s) => !s.repeated);
     const list = (items) => h('ul', { class: 'mx-sd-list' }, items.map((s) => h('li', {}, s.statement)));
     const more = d.continuable ? h('button', { class: 'btn', type: 'button', onclick: async () => {
@@ -1040,11 +1038,10 @@
       if (r.status !== 200) { more.replaceWith(say(SD.ex)); return; }
       location.hash = '#a=' + id;
     } }, SD.more) : '';
-    show(say(d.scope.domains[0].name, 'note mx-cu-scope'),
-      h('dl', { class: 'mx-head' }, h('div', {}, h('dt', {}, SD.answered), h('dd', {}, String(x.answered))), h('div', {}, h('dt', {}, SD.skills), h('dd', {}, String(x.skills)))),
+    show(h('dl', { class: 'mx-head' }, h('div', {}, h('dt', {}, SD.answered), h('dd', {}, String(x.answered))), h('div', {}, h('dt', {}, SD.skills), h('dd', {}, String(x.skills)))),
       h('h2', {}, SD.shown), x.shown.length ? '' : say(SD.none),
       ...(rep.length ? [h('h3', {}, SD.repeated), list(rep)] : []), ...(one.length ? [h('h3', {}, SD.once), list(one)] : []),
-      x.explore.length ? h('details', { class: 'mx-growth-drawer' }, h('summary', {}, SD.grow), list(x.explore)) : '',
+      x.explore.length ? h('details', { class: 'mx-growth-drawer' }, h('summary', { class: 'btn ghost' }, SD.grow), h('div', { class: 'mx-growth-body' }, list(x.explore))) : '',
       h('p', { class: 'mx-actions' }, more, h('a', { class: 'btn ghost', href: location.pathname }, SD.next)));
   }
   // the selected scope in words (never framework ids): one domain by name, otherwise "k of 18 domains"
@@ -1839,7 +1836,7 @@
         persistDisplayName(nm);
         const ok = await publish(nm);
         pubBtn.disabled = false;
-        if (ok) say2('Посилання створено. Сторінку відкриє кожен, хто його має; пошукові системи її не показують.', 'Link created. Anyone who has it can open the page; search engines do not list it.');
+        if (ok) say2('Посилання створено. Сторінку відкриє кожен, хто його має; у пошуку її немає.', 'Link created. Anyone who has it can open the page; search engines do not list it.');
         else say2('Не вдалося створити посилання.', 'Could not create the link.');
         drawPub();
       } }, L === 'uk' ? 'Створити посилання' : 'Create link');
@@ -1870,8 +1867,7 @@
         ? (L === 'uk' ? 'КАРТКА СПЕЦІАЛІСТА ДОМЕНУ' : 'DOMAIN SPECIALIST CARD')
         : (L === 'uk' ? `ФОКУСОВАНА ДНК · ДОМЕНІВ: ${sc.scope_k}` : `FOCUSED DNA · ${sc.scope_k} DOMAINS`);
       shareBox = h('section', { class: 'mx-std mx-cu-card', 'aria-labelledby': 'mx-cu-card-h' },
-        h('p', { class: 'mx-std-tag' }, cardEyebrow),
-        h('h3', { id: 'mx-cu-card-h' }, sc.bold_title || sc.domains[0]),
+        h('div', { class: 'mx-line' }, h('h3', { id: 'mx-cu-card-h' }, sc.bold_title || sc.domains[0]), h('p', { class: 'mx-std-tag' }, cardEyebrow)),
         nameIn,
         h('div', { class: 'mx-act' }, dlBtn, otherBtn, pubBtn),
         pubSlot,
@@ -1931,7 +1927,7 @@
       hlSection,
       growthDrawer,
       consultBlock(id, d, null),
-      d.continuable ? h('section', { class: 'mx-cert-block' }, say(T.cuContinueText), h('p', {}, contBtn)) : '',
+      d.continuable ? h('section', { class: 'mx-cert-block mx-line mx-side-act' }, say(T.cuContinueText), h('p', {}, contBtn)) : '',
       h('p', { class: 'acc-insp-foot mx-share-row' },
         h('a', { class: 'btn ghost', href: accHref }, L === 'uk' ? '← Повернутись до профілю' : '← Back to Account'),
         h('a', { class: 'btn ghost', href: location.pathname }, T.backToList)));
@@ -2270,11 +2266,11 @@
         h('span', { class: 'note' }, ` · ${domainName(byId[f.domain])} · ${f.observed}% · ${scen(f.scenarios)}${f.recheck ? ' · ' + T.recheckNote : ''}`))))] : '');
     // M5.4 (owner, 30 Nov 2026): the final result and its share tools first, then the private report, then the details
     return [
-      h('h2', { tabindex: '-1' }, v.preview ? T.showV2.replace(/^Show |^Показати /, '') : T.reportTitle),
+      h('div', { class: 'mx-line' }, h('h2', { tabindex: '-1' }, v.preview ? T.showV2.replace(/^Show |^Показати /, '') : T.reportTitle),
+        h('p', { class: 'mx-breadth' }, fmt(T.breadth, { n: v.breadth.domains_sampled, t: v.breadth.domains_total, q: v.breadth.answered }))),
       v.preview ? '' : enNote(d.content_locale),
       v.preview ? say(T.previewNote) : '',
       d.mode === 'standard' ? say(T.standardV2Note) : '',
-      h('p', { class: 'mx-breadth' }, fmt(T.breadth, { n: v.breadth.domains_sampled, t: v.breadth.domains_total, q: v.breadth.answered })),
       certV2Block(id, v.preview, d.card),
       h('h3', {}, T.strengthsV2H), summary, strengths,
       growthBlock(d, dev),
@@ -2380,7 +2376,7 @@
         if (r2.status === 200) { keepCode(r2.data); location.hash = '#a=' + r2.data.attempt_id; } else ev.target.disabled = false;
       } }, T.speedrunAgain))) : '';
       const ev = (c.domains || []).filter((d) => d.evidence_ids.length);
-      box.replaceChildren(h('h3', {}, T.certV2H), lay, card, again, nameBox.el, tones, dl, saveBox('result'),
+      box.replaceChildren(h('div', { class: 'mx-line' }, h('h3', {}, T.certV2H), lay), card, again, nameBox.el, tones, dl, saveBox('result'),
         IS_OWNER && ev.length ? h('details', { class: 'mx-tech' }, h('summary', {}, 'Owner audit IDs (card)'), h('ul', { class: 'mx-find' }, ev.map((d) => h('li', { class: 'note' }, `${domainName(d)} · ${T.evidence}: ${d.evidence_ids.join(', ')}`)))) : '');
       if (CELEB_NOW === id && c.kind !== 'speedrun') { CELEB_NOW = null; celebrate(box, MODE); }   // M6.8
     };
@@ -2817,8 +2813,7 @@
       const tgHref = 'https://t.me/share/url?url=' + encodeURIComponent(pageUrl('tg')) + '&text=' + encodeURIComponent(fill(T.fbText, 'tg').replace(/\s*\S*$/, ''));
       const tg = h('a', { class: 'btn ghost', href: tgHref, target: '_blank', rel: 'noopener', onclick: (ev) => { counted('tg'); openShare(ev, tgHref); } }, T.tgShare);
       el.replaceChildren(h('h4', { id: 'mx-share-h' }, T.shareH),
-        h('p', {}, T.publicOn, ' ', h('a', { href: pageUrl(), target: '_blank', rel: 'noopener', onclick: () => counted('open_page') }, T.viewOnline)),
-        h('p', { class: 'mx-share-url' }, h('code', {}, pageUrl())),
+        h('p', { class: 'mx-line mx-share-url' }, T.publicOn, h('a', { href: pageUrl(), target: '_blank', rel: 'noopener', title: T.viewOnline, onclick: () => counted('open_page') }, pageUrl().replace(/^https?:\/\//, ''))),
         h('p', { class: 'mx-share-row' }, copy, li, fb, tg, fbNote), liSlot, downloads, say(T.shareNote), fullLabel, h('p', {}, off), msg);
     }
     api('GET', `/attempts/${id}/public`).then((r) => { pub = r.status === 200 ? r.data.public : null; draw(); });
