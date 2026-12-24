@@ -1017,17 +1017,22 @@ html[data-theme="light"] .acc-pub-cta { background: color-mix(in srgb, #fbbf24 3
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; }
 main.mx:not(.mx-in) > h1, main.wrap.mx:not(.mx-in) > p.lead { max-width: none; }
 .mx-teaser { margin-top: 28px; }
-.mx-teaser ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.mx-teaser li[data-mode="custom"], .mx-teaser li.is-box { grid-column: 1 / -1; }
+/* owner, 24 Dec 2026: three main formats in the first row, the two you set up yourself in the second */
+.mx-teaser ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.mx-teaser li { grid-column: span 2; position: relative; }
+.mx-teaser li[data-mode="single"], .mx-teaser li[data-mode="custom"] { grid-column: span 3; }
+.mx-teaser li.is-box, .mx-teaser ul:has(.is-box) li[data-mode="single"], .mx-teaser ul:has(.is-box) li[data-mode="custom"] { grid-column: 1 / -1; }
 main.wrap .mx-teaser li { max-width: none; }
-@media (max-width: 760px) { .mx-teaser ul { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .mx-teaser ul { grid-template-columns: 1fr; } .mx-teaser ul li[data-mode] { grid-column: 1 / -1; } }
 .mx-teaser li { display: flex; flex-direction: column; gap: 6px; padding: 18px; }
 .mx-teaser li h2 { margin: 0; font-size: 1.3rem; line-height: 1.25; }
 .mx-teaser li .note { margin: 0; }
 .mx-teaser li.is-off { opacity: .7; }
-.mx-teaser li.is-box { padding: 0; border: 0; display: block; }
+.mx-teaser li.is-box { padding: 0; display: block; }
 .mx-teaser li.is-box .mx-cu { margin: 0; }
-.mx-teaser li:not([data-mode="custom"]) .mx-fmt-go .btn { width: 100%; }
+.mx-teaser li .mx-fmt-go { max-width: none; }
+.mx-teaser .mx-fmt-go .btn { width: 100%; margin: 0; min-height: 49px; }
+.mx-teaser li.is-box .mx-start .btn { margin: 0; }
 .mx-fmt-go { margin: auto 0 0; padding-top: 12px; }
 .mx-fmt-go:empty { display: none; }
 .mx-fmt-go .btn { text-align: center; justify-content: center; }
@@ -1040,9 +1045,15 @@ html[data-theme="light"] .mx-fmt-tag.is-signin { background: #fef3c7; color: #92
 html[data-theme="light"] .mx-fmt-tag.is-off { background: #e2e8f0; color: #475569; }
 main.mx:not(.mx-in) #mx { margin-top: 24px; }
 
-/* owner, 17 Dec 2026 (third pass): Express carries the gold highlight; Custom is a calm wide card with a big heading */
-.mx-teaser li[data-mode="express"] { border-color: rgba(251, 191, 36, .6); background: linear-gradient(135deg, rgba(251, 191, 36, .12), rgba(139, 92, 246, .08)); }
-.mx-teaser li.is-box .mx-cu { border: 1px solid var(--line, rgba(148, 163, 184, .3)); background: none; padding: 22px; }
+/* the gold highlight marks the recommended format (Optimal since 24 Dec 2026); the set-up cards have their own violet ground */
+.mx-fmt-rec { position: absolute; top: -12px; right: 16px; margin: 0; padding: 3px 12px; border-radius: 999px; background: #fbbf24; color: #1c1917; font-size: .74rem; font-weight: 800; letter-spacing: .04em; }
+.mx-teaser li[data-mode="single"], .mx-teaser li[data-mode="custom"] { border-color: rgba(139, 92, 246, .45); background: rgba(139, 92, 246, .12); }
+html[data-theme="light"] .mx-teaser li[data-mode="single"], html[data-theme="light"] .mx-teaser li[data-mode="custom"] { border-color: #c4b5fd; background: #f5f3ff; }
+.mx-teaser li.is-box .mx-start { display: flex; flex-wrap: wrap; gap: 10px; }
+.mx-fold { float: right; margin: 0 0 8px 12px; padding: 8px 12px; border: 1px solid currentColor; border-radius: 999px; background: none; color: inherit; font: inherit; font-size: .85rem; cursor: pointer; }
+.mx-fold::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 8px -1px 1px; border: solid currentColor; border-width: 2px 0 0 2px; transform: rotate(45deg); }
+.mx-teaser li[data-mode="optimal"] { border-color: rgba(251, 191, 36, .6); background: linear-gradient(135deg, rgba(251, 191, 36, .12), rgba(139, 92, 246, .08)); }
+.mx-teaser li.is-box .mx-cu { border: 0; background: none; padding: 22px; }
 .mx-teaser li.is-box .mx-cu h2 { margin: 0 0 8px; font-size: 1.6rem; line-height: 1.2; }
 .mx-teaser li.is-box .mx-cu .mx-fmt-tag { margin-bottom: 10px; width: fit-content; }
 /* attempts: a grid of cards, unfinished first with an accent glow */
