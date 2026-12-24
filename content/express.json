@@ -210,12 +210,7 @@
         "Adaptive 90-question diagnostic across all 18 domains. Difficulty adjusts per domain."
       ],
       [
-        "Deep (180 questions)",
-        "Sign-in needed",
-        "Full 180-question deep analysis across all 18 domains. Pause and continue anytime."
-      ],
-      [
-        "Single domain (20⁠–⁠60 questions)",
+        "Single domain (10⁠–⁠60 questions)",
         "Sign-in needed",
         "A close look at one management domain of your choice. A private report on what your answers showed."
       ],
@@ -693,7 +688,9 @@
     "x10ShareText": "My management archetype in Managerial DNA: {title}. What is yours? {url}",
     "fmtExpress10": "Express (10 questions)",
     "x10ProfileH": "Your profile across all Express attempts",
-    "x10Answered": "Answered: {a} of {t}"
+    "x10Answered": "Answered: {a} of {t}",
+    "fmtRec": "Recommended",
+    "fmtCollapse": "Collapse"
   },
   "uk": {
     "pageTitle": "Менеджерська ДНК (Експрес)",
@@ -907,12 +904,7 @@
         "Адаптивна діагностика на 90 запитань у всіх 18 доменах. Складність підлаштовується під ваші відповіді."
       ],
       [
-        "Глибокий аналіз (180 запитань)",
-        "Потрібен вхід",
-        "Повна глибока діагностика на 180 запитань у всіх 18 доменах. Пауза й продовження будь-коли."
-      ],
-      [
-        "Один домен (20⁠–⁠60 запитань)",
+        "Один домен (10⁠–⁠60 запитань)",
         "Потрібен вхід",
         "Глибока перевірка однієї сфери управління на ваш вибір. Приватний звіт про те, що показали ваші відповіді."
       ],
@@ -1389,6 +1381,8 @@
     "x10ShareText": "Мій управлінський архетип у Менеджерській ДНК: «{title}». А який у тебе? {url}",
     "fmtExpress10": "Експрес (10 запитань)",
     "x10ProfileH": "Ваш профіль за всіма спробами Експрес",
-    "x10Answered": "Відповідей: {a} з {t}"
+    "x10Answered": "Відповідей: {a} з {t}",
+    "fmtRec": "Рекомендований",
+    "fmtCollapse": "Згорнути"
   }
 }

@@ -158,7 +158,7 @@ function expressPage(k) {
     <h1 id="mx-title" tabindex="-1">${esc(t.heroTitle)}</h1>
     <p class="lead mx-intro">${esc(t.heroLead)}</p>
     <section class="mx-intro mx-teaser" id="mx-formats" aria-label="${esc(t.teaserH)}">
-      <ul>${t.teaser.map(([n, tag, x], i) => `<li data-mode="${['express', 'optimal', 'standard', 'deep', 'single', 'custom'][i]}"><h2>${esc(n)}</h2><p class="mx-fmt-tag ${i ? 'is-signin' : 'is-on'}">${esc(tag)}</p><p class="note">${esc(x)}</p><p class="mx-fmt-go"></p></li>`).join('')}</ul>
+      <ul>${t.teaser.map(([n, tag, x], i) => `<li data-mode="${['express', 'optimal', 'standard', 'single', 'custom'][i]}">${i === 1 ? `<p class="mx-fmt-rec">${esc(t.fmtRec)}</p>` : ''}<h2>${esc(n)}</h2><p class="mx-fmt-tag ${i ? 'is-signin' : 'is-on'}">${esc(tag)}</p><p class="note">${esc(x)}</p><p class="mx-fmt-go"></p></li>`).join('')}</ul>
     </section>
     <div id="mx" aria-live="polite"><p class="note">${esc(t.loading)}</p></div>
     <noscript><p class="note">${esc(t.noscript)}</p></noscript>
