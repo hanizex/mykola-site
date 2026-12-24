@@ -312,9 +312,9 @@
     PLANS = me.data.plans || []; LIVE = me.data.authenticated ? (me.data.attempts || []).filter((a) => a.status !== 'finished') : [];
     formats(me.data); openList(!m);
     // #go=<mode> (owner, 17 Dec 2026): back from Google after "Sign in and start" on a format card; Standard and Deep
-    // open question 1 at once, Custom opens its settings
+    // open question 1 at once, Custom and Single domain open their settings
     if (location.hash === '#go=optimal') location.hash = '#start-optimal';
-    const goM = location.hash.match(/^#go=(standard|deep|custom)$/);
+    const goM = location.hash.match(/^#go=(standard|deep|custom|single)$/);
     if (goM) {
       history.replaceState(null, '', location.pathname + location.search);
       if (LINKED.length) FLASH = T.signedIn;
@@ -326,6 +326,7 @@
         if (dailyLimit(s)) return;
       }
       if (goM[1] === 'custom') GO_CUSTOM = true;
+      if (goM[1] === 'single') document.querySelector('#mx-formats li[data-mode="single"] .mx-fmt-go button')?.click();
     }
     // #start (owner, 9 Dec 2026): "Start with the Express assessment" on a shared profile opens question 1 of the default
     // round at once; without open access it falls back to the usual start screen
@@ -394,6 +395,16 @@
             if (r.status !== 200) { btn.disabled = false; return r.status === 'held' || dailyLimit(r) || root.prepend(say(T.error, 'note mx-err')); }
             keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;
           } }, T.fmtStart);
+        } else if (!LINKED.length && signHref(mode)) { state = 'signin'; btn = h('a', { class: 'btn', href: signHref(mode), 'data-si': 'express_card' }, T.fmtSignInStart); }
+      } else if (me && mode === 'single') {
+        // the card stays small; its button opens the choice of the domain and the length in the same place
+        if (me.single && me.authenticated) {
+          state = 'on';
+          btn = h('button', { class: 'btn', type: 'button', onclick: () => {
+            const sec = singleBox(me.single);
+            li.classList.add('is-box'); li.replaceChildren(sec);
+            sec.querySelector('.chip')?.focus({ preventScroll: true }); sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          } }, T.fmtCustomStart);
         } else if (!LINKED.length && signHref(mode)) { state = 'signin'; btn = h('a', { class: 'btn', href: signHref(mode), 'data-si': 'express_card' }, T.fmtSignInStart); }
       } else if (me && mode === 'custom') {
         if (me.custom && me.authenticated) { state = 'on'; btn = h('a', { class: 'btn', href: '#custom', onclick: (e) => { e.preventDefault(); document.getElementById('custom')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, T.fmtCustomStart); }
@@ -915,7 +926,7 @@
     };
     const out = h('button', { class: 'linkbtn', type: 'button', onclick: () => (me.owner || LINKED.length ? signOut() : confirmBox(outP, T.signOutVisitor, T.confirmSignOut, signOut)) }, T.signOut);
     const outP = h('p', { class: 'mx-out' }, out);
-    show(privacyLink(), ...(me.single ? [singleBox(me.single)] : []), ...(list ? [h('h2', {}, T.attemptsH), list] : []), ...(me.owner ? [campaignLinks()] : []), outP);
+    show(privacyLink(), ...(list ? [h('h2', {}, T.attemptsH), list] : []), ...(me.owner ? [campaignLinks()] : []), outP);
     if (GO_CUSTOM) { GO_CUSTOM = false; requestAnimationFrame(() => document.getElementById('custom')?.scrollIntoView({ block: 'start' })); }
   }
 
@@ -981,11 +992,10 @@
     if (location.hash === '#custom' || qDoms.length) setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
     return sec;
   }
-  // Private single-domain preview (owner, 22 Dec 2026): only the owner and service accounts get `me.single` from the server,
-  // and only on the preview. One domain and a length; questions in the interface language. The report names what the answers showed.
+  // Single domain (owner, 22 Dec 2026; open to signed-in people since 24 Dec 2026, Anty handoff 140). One domain and a length; questions in the interface language. The report names what the answers showed.
   const SD = L === 'uk'
-    ? { h: 'Один домен', tag: 'Приватне превʼю', text: 'Результат бачите лише ви, і він не входить до загального профілю.', dom: 'Домен', len: 'Кількість питань', start: 'Почати', full: '{n} питань · повна оцінка', again: '{n} питань · повторна', answered: 'Відповідей', skills: 'Навичок у сценаріях', shown: 'Що показали ваші відповіді', repeated: 'Підтверджено в кількох різних сценаріях', once: 'Проявлено у сценарії', none: 'Дайте відповідь ще на кілька питань, і тут зʼявляться ваші спостереження.', grow: 'Показати зони для росту?', more: 'Відповісти на інші питання', next: 'Нова сесія', ex: 'У цьому домені більше немає інших питань для цієї сесії.' }
-    : { h: 'Single domain', tag: 'Private preview', text: 'Only you see the result, and it stays separate from your overall profile.', dom: 'Domain', len: 'Number of questions', start: 'Start', full: '{n} questions · full assessment', again: '{n} questions · retake', answered: 'Answers', skills: 'Skills explored', shown: 'What your answers showed', repeated: 'Confirmed in several different scenarios', once: 'Shown in a scenario', none: 'Answer a few more questions and your observations will appear here.', grow: 'Show areas to grow?', more: 'Answer more questions', next: 'New session', ex: 'This domain has no other questions left for this session.' };
+    ? { h: 'Один домен', text: 'Повна оцінка має 60 запитань, коротші сесії підходять для повтору. Результат бачите лише ви, до загального профілю він не входить. На письмові запитання поки що відповідайте англійською.', dom: 'Домен', len: 'Кількість запитань', start: 'Почати', full: '{n} запитань · повна оцінка', again: '{n} запитань · повторна', answered: 'Відповідей', skills: 'Навичок у сценаріях', shown: 'Що показали ваші відповіді', repeated: 'Підтверджено в кількох різних сценаріях', once: 'Проявлено у сценарії', none: 'Дайте відповідь ще на кілька питань, і тут зʼявляться ваші спостереження.', grow: 'Показати зони для росту?', more: 'Відповісти на інші питання', next: 'Нова сесія', ex: 'У цьому домені більше немає інших питань для цієї сесії.' }
+    : { h: 'Single domain', text: 'A full assessment has 60 questions; shorter sessions suit a retake. Only you see the result, and it stays separate from your overall profile.', dom: 'Domain', len: 'Number of questions', start: 'Start', full: '{n} questions · full assessment', again: '{n} questions · retake', answered: 'Answers', skills: 'Skills explored', shown: 'What your answers showed', repeated: 'Confirmed in several different scenarios', once: 'Shown in a scenario', none: 'Answer a few more questions and your observations will appear here.', grow: 'Show areas to grow?', more: 'Answer more questions', next: 'New session', ex: 'This domain has no other questions left for this session.' };
   const isSingle = (plan) => /^single-/.test(plan || '');
   function singleBox(sd) {
     let dom = sd.domains[0].id, plan = sd.plans[0].version;
@@ -998,12 +1008,12 @@
     const note = h('p', { class: 'note', 'aria-live': 'polite' });
     const go = h('button', { class: 'btn', type: 'button', onclick: async () => {
       go.disabled = true;
-      const r = await api('POST', '/attempts', { locale: L, plan, domains: [dom] });
-      if (r.status !== 200) { go.disabled = false; note.textContent = T.error; return; }
+      const r = await newAttempt({ locale: L, plan, domains: [dom] });
+      if (r.status !== 200) { go.disabled = false; if (r.status !== 'held' && !dailyLimit(r)) note.textContent = T.error; return; }
       keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;
     } }, SD.start);
     draw();
-    return h('section', { class: 'mx-std mx-cu', id: 'single', 'aria-labelledby': 'mx-sd-h' }, h('h2', { id: 'mx-sd-h' }, SD.h), h('p', { class: 'mx-fmt-tag is-on' }, SD.tag), say(SD.text),
+    return h('section', { class: 'mx-std mx-cu', id: 'single', 'aria-labelledby': 'mx-sd-h' }, h('h2', { id: 'mx-sd-h' }, SD.h), h('p', { class: 'mx-fmt-tag is-on' }, T.fmtOn), say(SD.text),
       h('p', { class: 'mx-cu-label' }, SD.dom), doms, h('p', { class: 'mx-cu-label' }, SD.len), lens, note, h('p', { class: 'mx-start' }, go));
   }
   // a question text with paragraphs, a numbered list, a small table or one emphasised word

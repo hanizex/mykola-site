@@ -1018,7 +1018,7 @@ html[data-theme="light"] .acc-pub-cta { background: color-mix(in srgb, #fbbf24 3
 main.mx:not(.mx-in) > h1, main.wrap.mx:not(.mx-in) > p.lead { max-width: none; }
 .mx-teaser { margin-top: 28px; }
 .mx-teaser ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.mx-teaser li[data-mode="custom"] { grid-column: 1 / -1; }
+.mx-teaser li[data-mode="custom"], .mx-teaser li.is-box { grid-column: 1 / -1; }
 main.wrap .mx-teaser li { max-width: none; }
 @media (max-width: 760px) { .mx-teaser ul { grid-template-columns: 1fr; } }
 .mx-teaser li { display: flex; flex-direction: column; gap: 6px; padding: 18px; }
@@ -1044,7 +1044,7 @@ main.mx:not(.mx-in) #mx { margin-top: 24px; }
 .mx-teaser li[data-mode="express"] { border-color: rgba(251, 191, 36, .6); background: linear-gradient(135deg, rgba(251, 191, 36, .12), rgba(139, 92, 246, .08)); }
 .mx-teaser li.is-box .mx-cu { border: 1px solid var(--line, rgba(148, 163, 184, .3)); background: none; padding: 22px; }
 .mx-teaser li.is-box .mx-cu h2 { margin: 0 0 8px; font-size: 1.6rem; line-height: 1.2; }
-.mx-teaser li.is-box .mx-cu .mx-fmt-tag { margin-bottom: 10px; }
+.mx-teaser li.is-box .mx-cu .mx-fmt-tag { margin-bottom: 10px; width: fit-content; }
 /* attempts: a grid of cards, unfinished first with an accent glow */
 .mx-atts { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
 main.wrap .mx-atts li { max-width: none; }
@@ -1130,7 +1130,7 @@ main.wrap .mx-atts li { max-width: none; }
 .acc-x10-next { margin: 18px 0 0; }
 .x10-basis { margin: 10px 0 0; font-size: .9rem; opacity: .8; }
 
-/* private single-domain preview: question texts with paragraphs or a small table, the observations list */
+/* single-domain mode: question texts with paragraphs or a small table, the observations list */
 .mx-stem-p { display: block; }
 .mx-stem-p + .mx-stem-p, .mx-stem-table { display: block; margin-top: .7em; }
 .mx-stem-em { text-decoration: underline; text-underline-offset: .18em; }
