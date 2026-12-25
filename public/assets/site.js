@@ -201,9 +201,11 @@
     });
   }
   const uk = (document.documentElement.lang || 'en').slice(0, 2) === 'uk';
+  // Short on purpose: on a phone the longer text took a third of the screen and became its largest element (25 Dec 2026).
+  // The details are on the privacy page, one tap away.
   const CC = uk
-    ? { t: 'Статистика й cookies', p: 'Я хотів би рахувати відвідування: моя статистика ставить cookie, щоб відрізнити перший візит від повернення, а Google Analytics ставить cookies і передає дані про використання сайту Google. Без вашої згоди працює лише моя статистика без cookies.', a: 'Погодитись', d: 'Відхилити', m: 'Конфіденційність', s: 'Налаштування cookies', href: '/uk/privacy/' }
-    : { t: 'Analytics cookies', p: 'I would like to count visits: my own statistics set a cookie to tell a first visit from a return, and Google Analytics sets cookies and sends usage data to Google. Without your consent only my cookie-free statistics run.', a: 'Accept', d: 'Decline', m: 'Privacy', s: 'Cookie settings', href: '/privacy/' };
+    ? { t: 'Статистика й cookies', p: 'Рахую відвідування з cookies: своїми та Google Analytics (дані отримує Google). Без згоди працює лише моя статистика без cookies.', a: 'Погодитись', d: 'Відхилити', m: 'Конфіденційність', s: 'Налаштування cookies', href: '/uk/privacy/' }
+    : { t: 'Analytics cookies', p: 'I count visits with cookies: my own and Google Analytics (usage data goes to Google). Without consent only my cookie-free statistics run.', a: 'Accept', d: 'Decline', m: 'Privacy', s: 'Cookie settings', href: '/privacy/' };
   function showBar() {
     if (document.getElementById('cc-bar')) return;
     const bar = document.createElement('div');
