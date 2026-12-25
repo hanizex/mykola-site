@@ -1317,7 +1317,7 @@
         style: 'width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid var(--line);flex-shrink:0;',
       }));
     }
-    statusRow.append(el('span', {}, T.signedWith.replace('{p}', me.linked.map((p) => NAME[p] || p).join(' + '))));
+    statusRow.append(el('span', {}, T.signedWith.replace('{p}', me.linked.map((p) => NAME[p] || p).join(' + ') || (L === 'uk' ? 'тестовий акаунт' : 'a test account'))));
     const who = el('div', { class: 'mx-line is-start' }, statusRow);
     settings.append(who);
     // which Google account this is (owner, 9 Dec 2026): the email is shown only here, to the signed-in person
