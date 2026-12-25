@@ -163,6 +163,47 @@ test('service accounts: token sign-in, roles, disabled, never the owner, never l
   assert.equal((await info((await signIn('google', 'g-plain')).session)).role, null);
 });
 
+test('browser ticket: testers only, one use, 60 seconds, never over a person\'s session', async () => {
+  const post = (tok, body) => fetch(BASE + '/api/auth/service/ticket', { method: 'POST', headers: { authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) })
+    .then(async (r) => ({ status: r.status, body: await r.json() }));
+  const info = async (session) => { const r = await req('GET', '/internal/session', { 'x-session': session.split('=')[1] }); return r.status === 200 ? r.body : null; };
+  const link = (c) => '/api/auth/service/redeem?ticket=' + c.repeat(64);
+  assert.equal((await post('0'.repeat(64))).status, 401, 'unknown token');
+  assert.equal((await post(process.env.SVC_OFF)).status, 401, 'disabled account');
+  assert.equal((await post(process.env.SVC_ADMIN)).status, 403, 'an admin account gets no ticket');
+  const person = await signIn('google', 'g-ticket');
+  assert.equal((await fetch(BASE + '/api/auth/service/ticket', { method: 'POST', headers: { cookie: person.session } })).status, 401, 'a session is not enough');
+  const t = await post(process.env.SVC_TESTER, { return: '/uk/account/?tab=1' });
+  assert.equal(t.status, 200); assert.equal(t.body.expires_in, 60);
+  assert.match(t.body.url, /^\/api\/auth\/service\/redeem\?ticket=[0-9a-f]{64}$/);
+  // a person's browser is refused and keeps its session; the ticket still works elsewhere, once
+  const refused = await req('GET', t.body.url, { cookie: person.session });
+  assert.equal(refused.status, 403); assert.deepEqual(cookies(refused.headers), []);
+  assert.equal((await me(person.session)).signed_in, true);
+  const two = await Promise.all([req('GET', t.body.url), req('GET', t.body.url)]);
+  assert.deepEqual(two.map((r) => r.status).sort(), [302, 401], 'one use, also for two requests at once');
+  const ok = two.find((r) => r.status === 302);
+  assert.equal(ok.location, BASE + '/uk/account/?tab=1');
+  for (const c of ok.headers.getSetCookie().filter((x) => x.startsWith('mk_s='))) assert.match(c, /HttpOnly; Secure; SameSite=Lax; Max-Age=86400/);
+  const s1 = cookieVal(ok.headers, 'mk_s'), i1 = await info(s1);
+  assert.equal(i1.service, 'test-tester'); assert.equal(i1.role, 'tester'); assert.equal(i1.owner, false);
+  assert.equal((await req('POST', '/api/auth/delete', { cookie: s1 })).status, 403, 'a tester cannot delete its own account');
+  assert.equal((await info(s1)).service, 'test-tester');
+  // signed in as a tester: a new ticket replaces the session; other sites are not a return path
+  const b = await post(process.env.SVC_TESTER, { return: 'https://evil.example/' });
+  const again = await req('GET', b.body.url, { cookie: s1 });
+  assert.equal(again.location, BASE + '/');
+  assert.equal(await info(s1), null, 'the earlier tester session ended');
+  assert.equal((await post(process.env.SVC_TESTER)).status, 200, 'no body: the default page');
+  assert.equal((await req('GET', link('1'))).status, 401, 'expired');
+  assert.equal((await req('GET', link('2'))).status, 403, 'an admin account never signs in with a ticket');
+  assert.equal((await req('GET', link('3'))).status, 401, 'unknown');
+  assert.equal((await req('GET', '/api/auth/service/redeem?ticket=x')).status, 401);
+  assert.equal((await req('POST', link('3'))).status, 404);
+  const many = []; for (let i = 0; i < 11; i++) many.push((await post(process.env.SVC_BUSY)).status);
+  assert.deepEqual(many, [...Array(10).fill(200), 429], 'ten a minute');
+});
+
 test('premium grant: by Google email, only while active, on /me and the internal lookup', async () => {
   const info = async (session) => (await req('GET', '/internal/session', { 'x-session': session.split('=')[1] })).body;
   const p = await signIn('google', 'g-prem');

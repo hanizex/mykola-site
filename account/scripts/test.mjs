@@ -22,7 +22,7 @@ const persist = ['--persist-to', state];
 if (run(wrangler[0], [...wrangler.slice(1), 'd1', 'migrations', 'apply', 'mykola-account-preview', '-c', 'wrangler.toml', '--local', '--env', 'preview', ...persist], { stdio: ['ignore', 'ignore', 'inherit'] })) process.exit(1);
 // service accounts for the tests: a tester, an admin and a disabled one (tokens only in this process); then the triggers:
 // a person account can never become a service account, and a service account can never get a provider identity
-const svc = { tester: 'c'.repeat(64), admin: 'd'.repeat(64), off: 'b'.repeat(64) };
+const svc = { tester: 'c'.repeat(64), admin: 'd'.repeat(64), off: 'b'.repeat(64), busy: 'f'.repeat(64) };
 const sh256 = (x) => createHash('sha256').update(x).digest('hex');
 const d1 = (sql, stdio = ['ignore', 'ignore', 'inherit']) => run(wrangler[0], [...wrangler.slice(1), 'd1', 'execute', 'mykola-account-preview', '-c', 'wrangler.toml', '--local', '--env', 'preview', ...persist, '--command', sql], { stdio });
 const t0 = new Date().toISOString();
@@ -33,6 +33,9 @@ const rows = Object.entries(svc).map(([name, tok], i) => {
 if (d1(rows)) process.exit(1);
 const person = `INSERT INTO accounts (id, created_at) VALUES ('${'9'.repeat(32)}', '${t0}'); INSERT INTO identities (provider, subject_hash, account_id, created_at) VALUES ('google', '${'9'.repeat(64)}', '${'9'.repeat(32)}', '${t0}');`;
 if (d1(person)) process.exit(1);
+// browser tickets made by hand: one older than 60 seconds, one of an admin account (the API never makes either)
+const ticket = (c, account, ago) => `INSERT INTO auth_states (state_hash, provider, account_id, return_to, ip_hash, created_at) VALUES ('${sh256('t|' + c.repeat(64))}', 'service', '${account.repeat(32)}', '/uk/', 'service', '${new Date(Date.now() + ago).toISOString()}');`;
+if (d1(ticket('1', '1', -120e3) + ticket('2', '2', 600e3))) process.exit(1);
 // premium grants: active (stored lowercase, Google returns the same address), ended, not started yet
 const day = 86400e3, iso = (ms) => new Date(Date.now() + ms).toISOString();
 if (d1(`INSERT INTO grants (email, plan, starts_at, ends_at, note, created_at, greeting_uk, greeting_en) VALUES ('g-prem@example.com', 'premium', '${iso(-day)}', '${iso(day)}', 'test', '${t0}', 'Вітаємо', 'Congrats'), ('g-old@example.com', 'premium', '${iso(-2 * day)}', '${iso(-day)}', 'test', '${t0}', NULL, NULL), ('g-later@example.com', 'premium', '${iso(day)}', '${iso(2 * day)}', 'test', '${t0}', NULL, NULL)`)) process.exit(1);
@@ -68,7 +71,7 @@ for (let i = 0; i < 120 && !up && dev.exitCode === null; i++) {
   if (!up) await new Promise((r) => setTimeout(r, 500));
 }
 if (!up) { console.error('# the local Worker did not start:\n' + log.slice(-3000)); stop(); process.exit(1); }
-failed |= await new Promise((ok) => spawn(process.execPath, ['--test', join(ROOT, 'test/api.test.mjs')], { stdio: 'inherit', cwd: ROOT, env: { ...process.env, ACCOUNT_BASE: base, SVC_TESTER: svc.tester, SVC_ADMIN: svc.admin, SVC_OFF: svc.off } }).on('exit', (c) => ok(c ?? 1)));
+failed |= await new Promise((ok) => spawn(process.execPath, ['--test', join(ROOT, 'test/api.test.mjs')], { stdio: 'inherit', cwd: ROOT, env: { ...process.env, ACCOUNT_BASE: base, SVC_TESTER: svc.tester, SVC_ADMIN: svc.admin, SVC_OFF: svc.off, SVC_BUSY: svc.busy } }).on('exit', (c) => ok(c ?? 1)));
 stop();
 rmSync(state, { recursive: true, force: true });
 process.exit(failed ? 1 : 0);
