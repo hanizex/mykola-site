@@ -1,0 +1,45 @@
+/* /admin/people/ only (owner's statistics). Colours come from the site tokens, so both themes work. */
+.ppl main.wrap { max-width: 1040px; }
+.ppl main h2 { margin: 44px 0 4px; font-size: 1.3rem; }
+.ppl .sub { margin: 0 0 14px; color: var(--text-secondary); font-size: .92rem; max-width: 84ch; }
+.ppl .bar-row { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin: 0 0 20px; }
+.ppl .seg { display: inline-flex; border: 1px solid var(--border-strong); }
+.ppl .seg button { font: inherit; font-size: .9rem; min-height: 40px; padding: 6px 14px; border: 0; background: transparent; color: var(--text-primary); cursor: pointer; }
+.ppl .seg button + button { border-left: 1px solid var(--border-hairline); }
+.ppl .seg button[aria-pressed="true"] { background: var(--accent-primary); color: var(--text-inverse); font-weight: 600; }
+.ppl .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ppl .box { border: 1px solid var(--border-hairline); background: var(--bg-surface-1); padding: 16px 18px; min-width: 0; }
+.ppl .box h3 { margin: 0 0 8px; font-size: 1rem; }
+.ppl .big { font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ppl .box p { margin: 6px 0 0; font-size: .92rem; }
+.ppl .muted { color: var(--text-secondary); }
+.ppl main section { margin: 0; padding: 0; border: 0; max-width: none; }
+.ppl main section::after, .ppl main section::before, .ppl .two::after, .ppl .two::before { content: none; }
+.ppl .two { border: 0; padding: 0; }
+.ppl .way { list-style: none; margin: 0; padding: 0; max-width: none; }
+.ppl .way li::before { content: none; }
+.ppl .way li { display: grid; grid-template-columns: 250px minmax(0, 1fr) 220px; gap: 12px; align-items: center; padding: 6px 0; margin: 0; }
+.ppl .track { height: 18px; background: var(--bg-surface-2); }
+.ppl .fill { display: block; height: 100%; min-width: 2px; background: var(--accent-primary); }
+.ppl .fill.worst { background: var(--state-warning); }
+.ppl .num { font-variant-numeric: tabular-nums; }
+.ppl .scroll { overflow-x: auto; }
+.ppl table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.ppl th, .ppl td { padding: 7px 10px 7px 0; text-align: left; border-bottom: 1px solid var(--border-hairline); vertical-align: top; }
+.ppl th { color: var(--text-secondary); font-weight: 600; }
+.ppl td.num, .ppl th.num { text-align: right; white-space: nowrap; }
+.ppl td:last-child, .ppl th:last-child { padding-right: 0; }
+.ppl .feed { list-style: none; margin: 0; padding: 0; max-width: none; }
+.ppl .feed li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--border-hairline); display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 4px 16px; font-size: .92rem; }
+.ppl dl.words { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 6px 16px; margin: 0; font-size: .92rem; }
+.ppl dl.words dt { font-weight: 600; } .ppl dl.words dd { margin: 0; }
+@media (max-width: 720px) {
+  .ppl table { font-size: .84rem; }
+  .ppl th, .ppl td { padding-right: 6px; }
+  .ppl th { font-size: .62rem; letter-spacing: 0; }
+  .ppl .two { grid-template-columns: minmax(0, 1fr); }
+  .ppl .way li { grid-template-columns: minmax(0, 1fr) auto; }
+  .ppl .way .track { grid-column: 1 / -1; grid-row: 2; }
+  .ppl .feed li, .ppl dl.words { grid-template-columns: minmax(0, 1fr); }
+  .ppl dl.words dd { margin-bottom: 8px; }
+}
