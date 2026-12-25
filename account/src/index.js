@@ -8,6 +8,8 @@
 //   GET  /api/auth/<provider>/callback    (the provider sends the person back here)
 //   POST /api/auth/logout | /api/auth/logout-all | /api/auth/delete
 //   POST /api/auth/service  with header authorization: Bearer <token>   (service accounts, only where SERVICE_SIGNIN="true")
+//   POST /api/auth/service/ticket  same header, { "return": "/uk/account/" }  -> { url, expires_in } (testers only)
+//   GET  /api/auth/service/redeem?ticket=<hex>   opens that tester's session in a browser: one use, 60 seconds
 // Internal route (service binding only; the site never forwards it): any product asks "which account is this?"
 //   GET  https://account/internal/session  with header x-session: <the mk_s cookie value>  -> { account_id, owner, role, service } or 401
 // owner: true only for the account that holds the site owner's Google identity (secret OWNER_GOOGLE_HASH: the keyed hash
@@ -203,9 +205,55 @@ async function serviceSignIn(env, req) {
   return json({ ok: true, role: v.role }, 200, [sessionCookie(token, SERVICE_DAYS * 86400), hintCookie(SERVICE_DAYS * 86400)]);
 }
 
+// One-time browser sign-in for testers (owner, 25 Dec 2026): the agent asks for a ticket with its token outside the browser,
+// then opens the link, so the token itself never enters a browser. Testers only: no admin accounts, and a person account
+// has no service row at all. Tickets live in auth_states (provider 'service', only the hash is stored) and are deleted on use.
+const TICKET_TTL_MS = 60 * 1000;
+const TICKET_LIMIT = 10;                    // unused tickets plus new sessions per tester account in 60 seconds
+const QA_TAGS = { claude: 'claude', anty: 'anty', che: 'che' };   // site.js QA_NAMES: visits of these browsers never count as real
+async function serviceTicket(env, req) {
+  if (env.SERVICE_SIGNIN !== 'true') return json({ error: 'not_found' }, 404);
+  const m = (req.headers.get('authorization') || '').match(/^Bearer ([0-9a-f]{64})$/);
+  const v = m ? await env.DB.prepare('SELECT account_id, name, role, disabled_at FROM service_accounts WHERE token_hash = ?').bind(await sha256('svc|' + m[1])).first() : null;
+  if (!v || v.disabled_at) return json({ error: 'unauthorized' }, 401);
+  if (v.role !== 'tester') return json({ error: 'testers_only' }, 403);
+  const since = new Date(Date.now() - TICKET_TTL_MS).toISOString();
+  await env.DB.prepare("DELETE FROM auth_states WHERE provider = 'service' AND created_at < ?").bind(since).run();
+  const n = await env.DB.prepare(`SELECT (SELECT count(*) FROM auth_states WHERE provider = 'service' AND account_id = ?1)
+    + (SELECT count(*) FROM sessions WHERE account_id = ?1 AND created_at >= ?2) AS n`).bind(v.account_id, since).first();
+  if (n.n >= TICKET_LIMIT) return json({ error: 'too_many_attempts' }, 429);
+  const b = await req.json().catch(() => null);
+  const to = new URL(safeReturn((b && b.return) || '/uk/challenge/express/'), 'https://site.invalid');
+  const tag = QA_TAGS[v.name.split('-')[0]];
+  if (tag) to.searchParams.set('qa', tag);
+  const ticket = randomHex(32);
+  await env.DB.prepare("INSERT INTO auth_states (state_hash, provider, account_id, return_to, verifier, ip_hash, created_at) VALUES (?, 'service', ?, ?, NULL, 'service', ?)")
+    .bind(await sha256('t|' + ticket), v.account_id, to.pathname + to.search + to.hash, now()).run();
+  return json({ url: `/api/auth/service/redeem?ticket=${ticket}`, expires_in: TICKET_TTL_MS / 1000 });
+}
+async function serviceRedeem(env, req, url) {
+  if (env.SERVICE_SIGNIN !== 'true') return json({ error: 'not_found' }, 404);
+  const ticket = url.searchParams.get('ticket') || '';
+  if (!/^[0-9a-f]{64}$/.test(ticket)) return json({ error: 'invalid_ticket' }, 401);
+  // a browser where a person is signed in is never switched to a test account; the ticket stays unused
+  const old = cookieOf(req, SESSION_COOKIE), current = await accountOf(env, old);
+  if (current && !(await serviceOf(env, current))) return json({ error: 'person_signed_in' }, 403);
+  const st = await env.DB.prepare("DELETE FROM auth_states WHERE state_hash = ? AND provider = 'service' RETURNING account_id, return_to, created_at").bind(await sha256('t|' + ticket)).first();   // one use, also for two requests at once
+  if (!st || Date.parse(st.created_at) < Date.now() - TICKET_TTL_MS) return json({ error: 'invalid_ticket' }, 401);
+  const v = await serviceOf(env, st.account_id);
+  if (!v || v.disabled_at || v.role !== 'tester') return json({ error: 'testers_only' }, 403);
+  if (current) await env.DB.prepare('UPDATE sessions SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL').bind(now(), await sha256(old)).run();
+  await env.DB.prepare('UPDATE accounts SET last_seen_at = ? WHERE id = ?').bind(now(), st.account_id).run();
+  const token = await newSession(env, st.account_id, SERVICE_DAYS);
+  const res = back(url, st.return_to, [sessionCookie(token, SERVICE_DAYS * 86400), hintCookie(SERVICE_DAYS * 86400)]);
+  res.headers.set('referrer-policy', 'no-referrer');
+  return res;
+}
+
 async function logout(env, req, scope) {
   const token = cookieOf(req, SESSION_COOKIE);
   const id = await accountOf(env, token);
+  if (id && scope === 'delete' && await serviceOf(env, id)) return json({ error: 'service_account' }, 403);   // a test must not remove its own account (service-account.mjs does)
   if (id && scope === 'all') await env.DB.prepare('UPDATE sessions SET revoked_at = ? WHERE account_id = ? AND revoked_at IS NULL').bind(now(), id).run();
   else if (token) await env.DB.prepare('UPDATE sessions SET revoked_at = ? WHERE token_hash = ?').bind(now(), await sha256(token)).run();
   if (id && scope === 'delete') {
@@ -236,11 +284,13 @@ export default {
       if (path === '/me' && req.method === 'GET') return on(env) ? await me(env, req) : json({ signed_in: false, linked: [], available: available(env) });
       const m = path.match(/^\/([a-z]+)\/(start|callback)$/);
       if (m && PROVIDERS.includes(m[1]) && req.method === 'GET') return await (m[2] === 'start' ? start : callback)(env, req, url, m[1]);
+      if (path === '/service/redeem' && req.method === 'GET' && on(env)) return await serviceRedeem(env, req, url);
       if (req.method === 'POST' && on(env)) {
         if (path === '/logout') return await logout(env, req, 'this');
         if (path === '/logout-all') return await logout(env, req, 'all');
         if (path === '/delete') return await logout(env, req, 'delete');
         if (path === '/service') return await serviceSignIn(env, req);
+        if (path === '/service/ticket') return await serviceTicket(env, req);
       }
       return json({ error: 'not_found' }, 404);
     } catch (e) {
