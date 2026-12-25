@@ -875,6 +875,8 @@ a.acc-cert-pill { cursor: pointer; border-color: var(--accent-primary, var(--acc
 .acc-tone-btn[aria-pressed="true"] { border-color: var(--accent-primary, var(--accent)); background: var(--accent-soft, rgba(0, 229, 255, 0.1)); color: var(--accent-primary, var(--accent)); font-weight: 600; }
 .acc-tone-btn:focus-visible { outline: 2px solid var(--accent-primary, var(--accent)); outline-offset: 2px; }
 .acc-kpis { grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)); }
+.acc-kpis.is-four { grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); }   /* no finished test yet: no zero */
+.acc-cross .acc-h2 + .note { margin-top: 0; }
 .acc-kpi.is-comp { border-color: var(--accent-primary, var(--accent)); }
 .acc-kpi.is-comp small { font-size: 0.85rem; font-weight: 500; color: var(--text-muted, var(--muted)); }
 .acc-strip { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 5px; margin: 4px 0 14px; }
@@ -899,7 +901,7 @@ button.acc-reco-chip { font: inherit; font-size: 0.82rem; cursor: pointer; }
 .dna-cov-arc.is-developing { stroke: #60a5fa; }
 .dna-cov-arc.is-weak { stroke: #f97316; }
 @media (max-width: 860px) {
-  .acc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .acc-kpis, .acc-kpis.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .acc-kpi.is-comp { grid-column: 1 / -1; }
 }
 @media (max-width: 520px) {

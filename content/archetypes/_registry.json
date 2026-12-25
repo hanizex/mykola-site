@@ -11,7 +11,7 @@
       "domain": {
         "id": "SM",
         "en": "Strategic Thinking",
-        "uk": "Стратегічне мислення"
+        "uk": "Стратегічне управління"
       },
       "aspects": [
         {
@@ -41,7 +41,7 @@
       "domain": {
         "id": "FCM",
         "en": "Financial & Commercial Sense",
-        "uk": "Фінанси та комерція"
+        "uk": "Фінанси й комерція"
       },
       "aspects": [
         {
@@ -101,7 +101,7 @@
       "domain": {
         "id": "PRM",
         "en": "Planning & Organization",
-        "uk": "Планування і ресурси"
+        "uk": "Планування й ресурси"
       },
       "aspects": [
         {
@@ -131,7 +131,7 @@
       "domain": {
         "id": "EDM",
         "en": "Getting Things Done",
-        "uk": "Виконання і поставка"
+        "uk": "Виконання й поставка"
       },
       "aspects": [
         {
@@ -161,7 +161,7 @@
       "domain": {
         "id": "POM",
         "en": "Process & Operations",
-        "uk": "Процеси та операції"
+        "uk": "Процеси й операції"
       },
       "aspects": [
         {
@@ -191,7 +191,7 @@
       "domain": {
         "id": "QM",
         "en": "Quality & Standards",
-        "uk": "Якість і стандарти"
+        "uk": "Управління якістю"
       },
       "aspects": [
         {
@@ -221,7 +221,7 @@
       "domain": {
         "id": "RIM",
         "en": "Risk & Problem Solving",
-        "uk": "Ризики та вирішення проблем"
+        "uk": "Управління ризиками й проблемами"
       },
       "aspects": [
         {
@@ -251,7 +251,7 @@
       "domain": {
         "id": "PTM",
         "en": "People & Teamwork",
-        "uk": "Люди та командна робота"
+        "uk": "Управління людьми й командами"
       },
       "aspects": [
         {
@@ -281,7 +281,7 @@
       "domain": {
         "id": "STM",
         "en": "Working with Stakeholders",
-        "uk": "Робота зі стейкхолдерами"
+        "uk": "Робота із зацікавленими сторонами"
       },
       "aspects": [
         {
@@ -311,7 +311,7 @@
       "domain": {
         "id": "CN",
         "en": "Communication & Negotiation",
-        "uk": "Комунікація та переговори"
+        "uk": "Комунікація й переговори"
       },
       "aspects": [
         {
@@ -341,7 +341,7 @@
       "domain": {
         "id": "GEC",
         "en": "Governance & Integrity",
-        "uk": "Управління та етика"
+        "uk": "Керівні практики, етика й дотримання вимог"
       },
       "aspects": [
         {
@@ -371,7 +371,7 @@
       "domain": {
         "id": "CTM",
         "en": "Navigating Change",
-        "uk": "Управління змінами"
+        "uk": "Управління змінами й трансформацією"
       },
       "aspects": [
         {
@@ -401,7 +401,7 @@
       "domain": {
         "id": "MEL",
         "en": "Data & Learning",
-        "uk": "Дані та навчання"
+        "uk": "Вимірювання, оцінювання й навчання"
       },
       "aspects": [
         {
@@ -431,7 +431,7 @@
       "domain": {
         "id": "TM",
         "en": "Technology Decisions",
-        "uk": "Технологічні рішення"
+        "uk": "Управління технологіями"
       },
       "aspects": [
         {
@@ -461,7 +461,7 @@
       "domain": {
         "id": "AIM",
         "en": "AI & Automation",
-        "uk": "ШІ та автоматизація"
+        "uk": "Управління ШІ й автоматизацією"
       },
       "aspects": [
         {

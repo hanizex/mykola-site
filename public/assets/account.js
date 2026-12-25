@@ -132,8 +132,8 @@
   };
   // "10 питань · 1 домен" in full words (owner, 9 Dec 2026)
   const histStats = (q, d) => (L === 'uk'
-    ? `${q} ${plural(q, 'питання', 'питання', 'питань')} · ${d} ${plural(d, 'домен', 'домени', 'доменів')}`
-    : `${q} question${q === 1 ? '' : 's'} · ${d} domain${d === 1 ? '' : 's'}`);
+    ? `${q} ${plural(q, 'питання', 'питання', 'питань')}${d ? ` · ${d} ${plural(d, 'домен', 'домени', 'доменів')}` : ''}`
+    : `${q} question${q === 1 ? '' : 's'}${d ? ` · ${d} domain${d === 1 ? '' : 's'}` : ''}`);
   // a call to action between the blocks of a shared profile
   const pubCta = (text, label, href) => el('section', { class: 'acc-pub-cta' },
     el('p', { class: 'acc-pub-cta-text' }, text),
@@ -479,11 +479,11 @@
     const x10n = profile.express10?.attempts || 0;
     const metaLine = (L === 'uk'
       ? [[s.domains_explored, `${s.domains_explored} ${plural(s.domains_explored, 'домен досліджено', 'домени досліджено', 'доменів досліджено')}`], [unitsObserved, `${unitsObserved} ${plural(unitsObserved, 'компетенція', 'компетенції', 'компетенцій')}`],
-        [s.unique_items_answered, `${s.unique_items_answered} ${plural(s.unique_items_answered, 'рішення', 'рішення', 'рішень')}`], [s.attempts_count, `${s.attempts_count} ${plural(s.attempts_count, 'тест', 'тести', 'тестів')}`],
-        [!s.attempts_count && x10n, 'Архетипи й сфери управління за вашими рішеннями в Експресі']]
+        [s.unique_items_answered, `${s.unique_items_answered} ${plural(s.unique_items_answered, 'рішення', 'рішення', 'рішень')}`], [testsN(s), `${testsN(s)} ${plural(testsN(s), 'тест', 'тести', 'тестів')}`],
+        [!s.domains_explored && x10n, 'Архетипи й сфери управління за вашими рішеннями в Експресі']]
       : [[s.domains_explored, `${s.domains_explored} ${s.domains_explored === 1 ? 'domain' : 'domains'} explored`], [unitsObserved, `${unitsObserved} ${unitsObserved === 1 ? 'competency' : 'competencies'}`],
-        [s.unique_items_answered, `${s.unique_items_answered} ${s.unique_items_answered === 1 ? 'decision' : 'decisions'}`], [s.attempts_count, `${s.attempts_count} ${s.attempts_count === 1 ? 'assessment' : 'assessments'}`],
-        [!s.attempts_count && x10n, 'Archetypes and domains your Express decisions favour']]).filter(([n]) => n).map(([, t]) => t).join('  ·  ');
+        [s.unique_items_answered, `${s.unique_items_answered} ${s.unique_items_answered === 1 ? 'decision' : 'decisions'}`], [testsN(s), `${testsN(s)} ${testsN(s) === 1 ? 'assessment' : 'assessments'}`],
+        [!s.domains_explored && x10n, 'Archetypes and domains your Express decisions favour']]).filter(([n]) => n).map(([, t]) => t).join('  ·  ');
     ctx.fillText(metaLine, 56, 158);
 
     // Express only (owner, 25 Dec 2026): nothing is measured yet, so no empty radar and strip; the four blocks take the card
@@ -727,6 +727,19 @@
   // Express 10 in the profile (owner, 20 Dec 2026): the archetypes and domains with the most decisions in their favour
   // across the person's Express attempts, and what is new or stronger since the attempt before. Only counts of supporting
   // decisions, never a share of a maximum. With no competency assessment yet, it invites to one that confirms them.
+  // every finished test, Express included; older shared snapshots have only attempts_count
+  function testsN(s) { return s.tests_count ?? s.attempts_count; }
+  // Cross-cutting skills shown by answers in different situations (owner, 25 Dec 2026): every answer reaches the profile
+  function crossSection(list) {
+    if (!list || !list.length) return '';
+    const uk = L === 'uk';
+    return el('section', { class: 'panel acc-x10 acc-cross' },
+      el('h2', { class: 'acc-h2' }, uk ? 'Наскрізні вміння' : 'Cross-cutting skills'),
+      PUB ? '' : el('p', { class: 'note' }, uk ? 'Їх видно у ваших відповідях незалежно від домену.' : 'Your answers show them whatever the domain.'),
+      el('div', { class: 'acc-x10-row' }, ...list.map((x) => el('article', { class: 'acc-x10-tile mx-line is-a' },
+        el('h4', {}, x.name?.[L] || x.name?.en || x.id),
+        el('p', { class: 'note' }, uk ? `${x.situations} ${plural(x.situations, 'ситуація', 'ситуації', 'ситуацій')}` : `${x.situations} situations`)))));
+  }
   function express10Section(e, onlyExpress) {
     if (!e || (!e.archetypes.length && !e.domains.length)) return '';
     const uk = L === 'uk';
@@ -738,9 +751,9 @@
       el('p', { class: 'note' }, fmt(uk ? ((x.decisions % 10 >= 1 && x.decisions % 10 <= 4 && (x.decisions % 100 < 11 || x.decisions % 100 > 14)) ? '{n} рішення' : '{n} рішень') : (x.decisions === 1 ? '{n} decision' : '{n} decisions'), { n: x.decisions })));
     const block = (head, list, k) => (list.length ? el('div', { class: 'acc-x10-block' }, el('h3', {}, head), el('div', { class: 'acc-x10-row' }, ...list.map((x, i) => tile(x, k, i)))) : '');
     return el('section', { class: 'panel acc-x10' },
-      el('div', { class: 'mx-line' }, el('h2', { class: 'acc-h2' }, uk ? 'Ваш управлінський стиль' : 'Your management style'),
+      el('div', { class: 'mx-line' }, el('h2', { class: 'acc-h2' }, PUB ? (uk ? 'Управлінський стиль' : 'Management style') : uk ? 'Ваш управлінський стиль' : 'Your management style'),
         el('p', { class: 'eyebrow' }, uk ? 'ЕКСПРЕС · УПРАВЛІНСЬКІ СХИЛЬНОСТІ' : 'EXPRESS · MANAGEMENT PREFERENCES')),
-      el('p', { class: 'note' }, uk ? 'За всіма вашими спробами Експрес: архетипи й сфери, на користь яких ви найчастіше ухвалювали рішення.' : 'Across all your Express attempts: the archetypes and domains your decisions favour most often.'),
+      PUB ? '' : el('p', { class: 'note' }, uk ? 'За всіма вашими спробами Експрес: архетипи й сфери, на користь яких ви найчастіше ухвалювали рішення.' : 'Across all your Express attempts: the archetypes and domains your decisions favour most often.'),
       block(uk ? 'Архетипи' : 'Archetypes', e.archetypes, 'a'),
       block(uk ? 'Сфери управління' : 'Management domains', e.domains, 'd'),
       !PUB && onlyExpress ? el('p', { class: 'note acc-x10-next' }, uk ? 'Щоб підтвердити конкретні компетенції й управлінські стилі, пройдіть Оптимальний, Стандарт або Глибокий аналіз.' : 'To confirm specific competencies and management styles, take Optimal, Standard or Deep.') : '',
@@ -754,13 +767,14 @@
 
     // Only Express 10 so far: what it shows, and the way to confirm competencies
     // plus the card with archetypes and domains (owner, 25 Dec 2026)
-    const onlyX = !s.attempts_count && !!profile.express10;
+    // answers of an unfinished test are measured too, so the profile opens with them
+    const measured = s.attempts_count > 0 || s.domains_explored > 0, onlyX = !measured && !!profile.express10;
     if (onlyX && !profile.genes?.length) {
       wrap.append(express10Section(profile.express10, true));
       return wrap;
     }
     // Empty state: signed in, 0 finished tests yet
-    if (!s.attempts_count && !onlyX) {
+    if (!measured && !onlyX) {
       // an empty account shows one button (owner, 9 Dec 2026)
       wrap.append(
         el('section', { class: 'panel acc-empty' },
@@ -775,12 +789,12 @@
     // 1. Praise-first Top Hero + KPI strip + Cumulative Certificate Card download
     const unitsObserved = profile.domains.reduce((n, d) => n + (d.units_observed || 0), 0);
     const unitsTotal = profile.domains.reduce((n, d) => n + (d.units_total || 0), 0);
-    const kpis = el('div', { class: 'acc-kpis' },
+    const kpis = el('div', { class: testsN(s) ? 'acc-kpis' : 'acc-kpis is-four' },
       el('div', { class: 'acc-kpi is-comp' },
         el('strong', {}, String(unitsObserved)),
         el('span', {}, L === 'uk' ? 'компетенцій спостережено' : 'competencies observed')),
       el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.domains_explored)), el('span', {}, L === 'uk' ? plural(s.domains_explored, 'домен досліджено', 'домени досліджено', 'доменів досліджено') : s.domains_explored === 1 ? 'Domain explored' : T.kpiDomains)),
-      el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.attempts_count)), el('span', {}, L === 'uk' ? plural(s.attempts_count, 'тест пройдено', 'тести пройдено', 'тестів пройдено') : s.attempts_count === 1 ? 'Test completed' : T.kpiTests)),
+      !testsN(s) ? '' : el('div', { class: 'acc-kpi' }, el('strong', {}, String(testsN(s))), el('span', {}, L === 'uk' ? plural(testsN(s), 'тест пройдено', 'тести пройдено', 'тестів пройдено') : testsN(s) === 1 ? 'Test completed' : T.kpiTests)),
       el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.unique_items_answered)), el('span', {}, T.kpiQuestions)),
       el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.strong_domains_count)), el('span', {}, L === 'uk' ? plural(s.strong_domains_count, 'сильний домен', 'сильні домени', 'сильних доменів') : s.strong_domains_count === 1 ? 'Strong domain' : T.kpiStrong))
     );
@@ -986,7 +1000,7 @@
       );
     };
     drawPub();
-    if (!onlyX) fetch('/api/challenge/express/profile/public', { credentials: 'same-origin', cache: 'no-store' })
+    fetch('/api/challenge/express/profile/public', { credentials: 'same-origin', cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (d?.public) { pubState = d.public; drawPub(); } })
       .catch(() => {});
@@ -997,16 +1011,21 @@
         cardBox,
         el('div', { class: 'acc-card-actions' },
           el('button', { type: 'button', class: 'btn', onclick: () => downloadCumulativeCard(profile, currentName) }, T.certDownload),
-          onlyX ? '' : pubBar,
+          pubBar,
           onlyX ? '' : el('a', { class: 'btn ghost', href: strengthenUrl }, T.strengthenCta),
           pubMsg,
-          onlyX ? '' : el('p', { class: 'note acc-card-note' }, L === 'uk'
-            ? 'Карта показує імʼя, сильні сторони й прогрес. За посиланням видно цей профіль: імʼя, гени, радіальну карту й перелік атестацій (деталі лише тих, які ви опублікували). Зони розвитку, звіти й пошта залишаються приватними.'
-            : 'The map shows your name, strengths and progress. The link shows this profile: name, genes, the radial map and the list of assessments (details only for those you published). Growth zones, reports and your email stay private.'))));
+          el('p', { class: 'note acc-card-note' }, L === 'uk'
+            ? 'Карта показує імʼя, сильні сторони й прогрес. За посиланням видно цей профіль: імʼя, гени, управлінський стиль, наскрізні вміння, радіальну карту й перелік атестацій (деталі лише тих, які ви опублікували). Зони розвитку, звіти й пошта залишаються приватними.'
+            : 'The map shows your name, strengths and progress. The link shows this profile: name, genes, management style, cross-cutting skills, the radial map and the list of assessments (details only for those you published). Growth zones, reports and your email stay private.'))));
     }
 
     if (onlyX) {
+      if (PUB) wrap.append(el('section', { class: 'panel acc-hero' },
+        el('p', { class: 'eyebrow' }, L === 'uk' ? 'ПУБЛІЧНИЙ ПРОФІЛЬ МЕНЕДЖЕРСЬКОЇ ДНК' : 'PUBLIC MANAGERIAL DNA PROFILE'),
+        el('h1', { class: 'acc-h2 acc-pub-name' }, PUB.name || '')));
       wrap.append(express10Section(profile.express10, true), cardSection);
+      if (profile.history?.length) addHistory();
+      if (PUB) wrap.append(pubCta(L === 'uk' ? '10 питань, близько 10 хвилин' : '10 questions, about 10 minutes', L === 'uk' ? 'Дізнайся свою Менеджерську ДНК' : 'Discover your Managerial DNA', `${PRE}/challenge/express/?src=${PUB.src}`));
       return wrap;
     }
     wrap.append(
@@ -1028,6 +1047,7 @@
         profile.genes?.length ? genesGrid : ''
       ),
       express10Section(profile.express10, false),
+      crossSection(profile.cross_skills),
       cardSection,
       PUB ? pubCta(fmt(L === 'uk' ? 'Перевіряються {u} компетенцій в {d} управлінських доменах' : '{u} competencies across {d} managerial domains are assessed', { u: unitsTotal, d: s.domains_total || 18 }),
         L === 'uk' ? 'Дізнайся свою Менеджерську ДНК' : 'Discover your Managerial DNA', `${PRE}/challenge/express/?src=${PUB.src}`) : ''
@@ -1061,7 +1081,7 @@
           el('span', {}, `${d.id}${bandLabel(d.band) ? ' · ' + bandLabel(d.band) : ''}${d.confirmed && d.band === 'high' ? ' · ' + T.confirmedTag : ''}`),
           sealTag
         ),
-        el('div', { class: 'mx-line' }, el('h3', {}, d.name?.[L] || d.id), el('p', { class: 'acc-insp-title' }, toneTitle(d))),
+        el('div', { class: 'mx-line' }, el('h3', {}, d.name?.[L] || d.id), toneTitle(d) === (d.name?.[L] || d.id) ? '' : el('p', { class: 'acc-insp-title' }, toneTitle(d))),
         el('div', { class: 'acc-insp-metrics' },
           el('div', {}, el('span', {}, T.mScore), el('strong', {}, fmtScore(d.score), ' ', deltaBadge)),
           el('div', {}, el('span', {}, T.mConf), el('strong', {}, confLabel(d.confidence))),
@@ -1233,6 +1253,8 @@
     }
 
     // 4. Completed Assessments History (Compact rows with certificate/publish/share icon badges + hints)
+    if (profile.history?.length) addHistory();
+    function addHistory() {   // hoisted: a profile with only Express lists its tests too
     const certBadge = (icon, hint, href) => {
       const attrs = { class: 'acc-cert-pill', title: hint, 'aria-label': hint };
       if (href) {
@@ -1284,6 +1306,7 @@
           : ''
       )
     );
+    }
     if (PUB) wrap.append(pubCta(L === 'uk' ? 'Без СМС та реєстрації. Але з профілем буде зручніше' : 'No SMS, no sign-up needed. A profile just makes it handier',
       L === 'uk' ? 'Створити свій акаунт (безкоштовно)' : 'Create your account (free)', `${PRE}/account/`));
 

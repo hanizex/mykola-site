@@ -46,7 +46,7 @@ export function shell(k, { path, otherPath, title, desc, crumbs, body, script, h
   <main class="wrap ${mainClass}">
     ${body}
   </main>
-  <footer class="site"><div class="wrap">© ${new Date().getFullYear()} ${esc(p.name)} · <a href="${p.cvPath}">${p.cv}</a> · <a href="${p.blogPath}">${p.blog}</a> · <a href="${p.toolsPath}">${p.tools}</a> · <a href="${CHANNEL}" rel="noopener">Telegram</a> · <a href="${p.privacyPath}">${p.privacy}</a> · <a href="${p.termsPath}">${p.terms}</a> · <a href="${otherPath}" hreflang="${p.otherHl}" lang="${p.otherHl}">${p.footOther}</a></div></footer>
+  <footer class="site"><div class="wrap">© ${new Date().getFullYear()} ${esc(p.name)} · <a href="${p.cvPath}">${p.cv}</a> · <a href="${p.blogPath}">${p.blog}</a> · <a href="${CHANNEL}" rel="noopener">Telegram</a> · <a href="${p.privacyPath}">${p.privacy}</a> · <a href="${p.termsPath}">${p.terms}</a> · <a href="${otherPath}" hreflang="${p.otherHl}" lang="${p.otherHl}">${p.footOther}</a></div></footer>
   <script src="/assets/site.js" defer></script>${script ? `\n  <script src="${script}" defer></script>` : ''}
 </body>
 </html>
