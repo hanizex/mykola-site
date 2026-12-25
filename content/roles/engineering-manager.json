@@ -1,0 +1,79 @@
+{
+  "slug": "engineering-manager",
+  "order": 4,
+  "short": "EM",
+  "domains": [
+    "PTM",
+    "TM",
+    "QM",
+    "LI",
+    "EDM",
+    "AIM"
+  ],
+  "archetypes": [
+    "team-builder",
+    "technology-strategist"
+  ],
+  "uk": {
+    "name": "Engineering Manager",
+    "title": "Компетенції Engineering Manager: матриця навичок і доменів",
+    "description": "Як рости від Tech Lead до Engineering Manager: 6 доменів від людей і лідерства до технологій, якості та ШІ. Швидкий тест PTM на 10 питань.",
+    "aboutH": "За що відповідає Engineering Manager у реальній роботі",
+    "about": "Engineering Manager поєднує розвиток інженерів, здорову командну культуру, стабільну поставку й технічну якість рішень. Це роль для керівника, який вже не пише більшість коду сам, зате створює умови, щоб команда швидко й надійно вирішувала складні технічні задачі.",
+    "domainsH": "6 ключових доменів для Engineering Manager",
+    "focus": [
+      "найм, онбординг, зворотний зв'язок, ріст людей і справедливе навантаження.",
+      "архітектурні компроміси, техборг, масштабованість і переносимість рішень.",
+      "раннє тестування, надійність у проді й кореневий аналіз інцидентів.",
+      "довіра в команді, вплив без формального тиску й робота з конфліктами.",
+      "передбачуваний ритм релізів і зняття міжкомандних блокерів.",
+      "планомірне впровадження ШІ-інструментів із контролем якості та приватності."
+    ],
+    "gradesH": "Чим відрізняються рівні First-time EM, Senior EM і VP of Engineering",
+    "grades": [
+      {
+        "label": "First-time EM",
+        "text": "веде одну інженерну команду, проводить регулярні 1:1, допомагає з наймом і утримує баланс між фічами та техборгом."
+      },
+      {
+        "label": "Senior EM",
+        "text": "керує кількома командами, розвиває Tech Lead, узгоджує технічну стратегію з продуктом і тримає стабільну надійність системи."
+      },
+      {
+        "label": "VP of Engineering",
+        "text": "відповідає за всю інженерну організацію, бюджет, архітектурний курс компанії та підготовку наступного покоління лідерів."
+      }
+    ]
+  },
+  "en": {
+    "name": "Engineering Manager",
+    "title": "Engineering Manager Competencies: Skills & Domain Matrix",
+    "description": "How to grow from Tech Lead to Engineering Manager across 6 domains: people, architecture, quality, leadership, delivery, and AI. Instant 10-Q PTM test.",
+    "aboutH": "What an Engineering Manager owns in real work",
+    "about": "An Engineering Manager pairs team growth and healthy engineering culture with steady delivery and sound technical choices. Instead of writing most of the code directly, an EM builds the conditions for engineers to solve hard technical problems reliably.",
+    "domainsH": "6 core domains for Engineering Managers",
+    "focus": [
+      "hiring, onboarding, feedback, growth planning, and fair workload.",
+      "architecture trade-offs, tech debt, scalability, and portability.",
+      "shift-left testing, production reliability, and root-cause analysis.",
+      "team trust, cross-team alignment, and calm conflict handling.",
+      "predictable release cadence and clearing blockers across roles.",
+      "measured AI adoption with human review and privacy guardrails."
+    ],
+    "gradesH": "How First-Time EM, Senior EM, and VP of Engineering differ",
+    "grades": [
+      {
+        "label": "First-time EM",
+        "text": "leads one engineering team, holds steady 1:1s, supports hiring, and balances features against tech debt."
+      },
+      {
+        "label": "Senior EM",
+        "text": "manages several teams, coaches Tech Leads, aligns technical direction with product goals, and protects reliability."
+      },
+      {
+        "label": "VP of Engineering",
+        "text": "owns the full engineering org, budget, long-term platform direction, and leadership succession."
+      }
+    ]
+  }
+}

@@ -370,14 +370,15 @@
     api('POST', '/profile/name', { name: clean }).catch(() => null);
   };
   const privacyLink = () => (cfg.privacy ? h('p', { class: 'note' }, h('a', { href: cfg.privacy }, T.privacyLink)) : '');
-  // #start-single-<DOMAIN>-<10|30|60> (owner, 25 Dec 2026): the button of a domain page opens question 1 of that domain at once
-  const START_HASH = /^#(?:start(-optimal|-single-[A-Z]{2,3}-(?:10|30|60))?|go=(\w+))$/;
+  // #start-single-<DOMAIN>-<10|30|60> (owner, 25 Dec 2026): the button of a domain page opens question 1 of that domain at once;
+  // #start-custom-<length>-<DOMAIN,DOMAIN,...> (Anty 159): the same for a set of domains, from a role page
+  const START_HASH = /^#(?:start(-optimal|-single-[A-Z]{2,3}-(?:10|30|60)|-custom-\d{2}-[A-Z]{2,3}(?:[,.][A-Z]{2,3})*)?|go=(\w+))$/;
   async function route() {
     const m = location.hash.match(START_HASH), clean = () => history.replaceState(null, '', location.pathname + location.search);
     if (m && STARTING) return clean();   // a second press while the first one is on its way
     if (EMPTY && location.hash !== '#a=' + EMPTY.id) { nudge(EMPTY.id, 'leave'); touched(); }
     const opens = !!m && !/^(custom|single)$/.test(m[2] || '');
-    if (opens) startOn(m[2] || (m[1] ? (m[1][1] === 's' ? 'single' : 'optimal') : 'express'));
+    if (opens) startOn(m[2] || (m[1] ? (m[1][1] === 's' ? 'single' : m[1][1] === 'c' ? 'custom' : 'optimal') : 'express'));
     try { await view(opens); } finally { if (opens ? !/^#a=/.test(location.hash) : /^#a=/.test(location.hash)) startOff(); }
   }
   let backoff = 0;
@@ -436,8 +437,8 @@
       }
       if (goM[1] === 'custom' || goM[1] === 'single') document.querySelector(`#mx-formats li[data-mode="${goM[1]}"] .mx-fmt-go button`)?.click();
     }
-    const one = location.hash.match(/^#start-single-([A-Z]{2,3})-(\d+)$/);
-    if (one) {
+    const one = location.hash.match(/^#start-single-([A-Z]{2,3})-(\d+)$/), many = location.hash.match(/^#start-custom-(\d+)-([A-Z,.]+)$/);
+    if (one || many) {
       const hash = location.hash, again = () => { location.hash = hash; }, here = location.pathname + location.search;
       history.replaceState(null, '', here);   // "Back" from Google shows the page and does not send the person there again
       const store = (v) => { try { return v === undefined ? +sessionStorage.getItem('mx-single-si') : sessionStorage.setItem('mx-single-si', v); } catch (e) { return 0; } };
@@ -445,14 +446,15 @@
       const prov = AUTH.google ? 'google' : AUTH.telegram ? 'telegram' : null;
       if (!acc.signed_in && !IS_OWNER && prov && Date.now() - store() > 120e3) {   // once: a cancelled sign-in lands on the page
         store(Date.now());
-        location.href = `/api/auth/${prov}/start?return=${encodeURIComponent(here + hash)}`;
+        location.href = `/api/auth/${prov}/start?return=${encodeURIComponent(here + hash.replace(/,/g, '.'))}`;   // the sign-in service accepts no commas in a return address
         return new Promise((ok) => setTimeout(ok, 15e3));   // the loading screen stays until the browser leaves
       }
       if (!acc.signed_in && !IS_OWNER) FLASH = T.signInFailed;
       store(0);
-      const sd = me.data.single, plan = sd && sd.plans.find((p) => p.items === +one[2]);
-      if (plan && sd.domains.some((d) => d.id === one[1])) {
-        const s = await newAttempt({ locale: L, plan: plan.version, domains: [one[1]] }, again);
+      const sd = one ? me.data.single : me.data.custom, ids = one ? [one[1]] : [...new Set(many[2].split(/[,.]/))], items = +(one ? one[2] : many[1]);
+      const plan = sd && sd.plans.find((p) => p.items === items);
+      if (plan && ids.every((id) => sd.domains.some((d) => d.id === id))) {
+        const s = await newAttempt({ locale: L, plan: plan.version, domains: ids }, again);
         if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }
         if (s.status === 'held') return s.go ? undefined : route();
         if (dailyLimit(s)) return;
