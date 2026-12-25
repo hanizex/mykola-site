@@ -29,8 +29,8 @@ export async function gated(context) {
   headers.delete('etag');
   const isXml = /xml/.test(type);
   if (isXml) headers.set('content-type', 'application/xml; charset=utf-8');
-  // The sitemap is read by crawlers but is not a page for the search results (14 Dec 2026: Google listed it as indexed).
-  if (isXml) headers.set('x-robots-tag', 'noindex');
+  // No X-Robots-Tag here: Google's help names a noindex header as the way to make it stop visiting a sitemap. We sent one
+  // from 14 to 25 Dec 2026 and Search Console answered "Sitemap could not be read". A sitemap listed as indexed is harmless.
   headers.set('cache-control', isXml ? 'public, max-age=3600, must-revalidate' : 'public, max-age=0, must-revalidate');
   // The first two covers on a blog index are above the fold: load them right away (which ones depends on the day).
   let n = 0;
