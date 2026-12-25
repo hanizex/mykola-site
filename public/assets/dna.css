@@ -171,6 +171,7 @@ html[data-theme="dark"] .mx-node.unsure { color: #c7d2fe; }
 .mx-node.confirmed.aura1, .mx-node.confirmed.aura2, .mx-node.mastered.aura1, .mx-node.mastered.aura2 { box-shadow: 0 0 0 1.5px rgba(167,139,250,.85), 0 0 10px rgba(251,191,36,.65); }
 .mx-node.confirmed.aura3, .mx-node.mastered.aura3, .mx-node.apex.aura3 { box-shadow: 0 0 0 2px rgba(251,191,36,.95), 0 0 14px rgba(168,85,247,.85); }
 .mx-strip .mx-node { height: 13px; }
+.mx-strip.is-skills { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 5px 4px; margin-bottom: 8px; }
 @media (prefers-reduced-motion: no-preference) {
   .mx-node.pop { animation: mxpop .6s ease-out; }
   .mx-node.rebound { animation: mxrebound .85s ease-out; }
@@ -412,6 +413,7 @@ main.mx.mx-in:has(.mx-q) #mx-title { position: absolute; width: 1px; height: 1px
 .acc-gene.is-extraordinary { border-left-color: #c084fc; }
 .acc-gene.is-extraordinary .acc-gene-lvl { color: #c084fc; }
 .acc-gene.is-confirmed { border-left-color: #f5b700; }
+.acc-gene.is-skill { border-left-color: #10b981; }
 .acc-gene-lvl {
   margin: 0 0 4px;
   font-family: 'JetBrains Mono', monospace;
@@ -1162,17 +1164,7 @@ html[data-theme="light"] .mx-sd-times { color: #b45309; }
 .mx-sd-list .mx-sd-from { margin-top: 6px; font-size: .92rem; line-height: 1.45; color: var(--text-secondary, var(--muted)); }
 .mx-sd-q { margin-right: 8px; font-weight: 600; white-space: nowrap; }
 .mx-sd-sum { font-size: 1.08rem; line-height: 1.55; }
-.mx-finds { margin-top: 10px; }
-.mx-finds p { max-width: none; margin: 0; }
-.mx-finds-row { display: flex; align-items: center; gap: 10px; font-size: .9rem; }
-.mx-finds-n { white-space: nowrap; font-weight: 600; }
-.mx-finds-dots { display: flex; flex-wrap: wrap; gap: 5px; }
-.mx-finds-dots i { width: 10px; height: 10px; border-radius: 50%; background: #f59e0b; }
-.mx-finds-dots i.is-twice { box-shadow: 0 0 0 2px var(--bg-canvas, var(--bg)), 0 0 0 3.5px #f59e0b; margin: 0 3px; }
-.mx-finds .mx-finds-new { margin-top: 6px; padding: 8px 12px; border-left: 3px solid #f59e0b; background: rgba(245,158,11,.12); font-size: .95rem; }
-@media (prefers-reduced-motion: no-preference) { .mx-finds-dots i.is-new { animation: mxfind .7s ease-out; } }
-@keyframes mxfind { 0% { transform: scale(.2); opacity: 0; } 60% { transform: scale(1.6); } 100% { transform: scale(1); opacity: 1; } }
-
+@media (prefers-reduced-motion: no-preference) { 
 /* report summary: long words never leave the card; icons where a value is not a share */
 .mx-ring-icon path { fill: none; stroke: #94A3B8; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .mx-ring.teal .mx-ring-icon path { stroke: var(--teal); }

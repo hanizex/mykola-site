@@ -475,16 +475,25 @@
     const unitsObserved = profile.domains.reduce((n, d) => n + (d.units_observed || 0), 0);
     ctx.fillStyle = P.meta;
     ctx.font = '500 17px Inter, sans-serif';
-    const metaLine = L === 'uk'
-      ? `${s.domains_explored} доменів досліджено  ·  ${unitsObserved} компетенцій  ·  ${s.unique_items_answered} рішень  ·  ${s.attempts_count} тестів`
-      : `${s.domains_explored} domains explored  ·  ${unitsObserved} competencies  ·  ${s.unique_items_answered} decisions  ·  ${s.attempts_count} assessments`;
+    // only what is there: no zeros on the card (owner, 25 Dec 2026)
+    const x10n = profile.express10?.attempts || 0;
+    const metaLine = (L === 'uk'
+      ? [[s.domains_explored, `${s.domains_explored} ${plural(s.domains_explored, 'домен досліджено', 'домени досліджено', 'доменів досліджено')}`], [unitsObserved, `${unitsObserved} ${plural(unitsObserved, 'компетенція', 'компетенції', 'компетенцій')}`],
+        [s.unique_items_answered, `${s.unique_items_answered} ${plural(s.unique_items_answered, 'рішення', 'рішення', 'рішень')}`], [s.attempts_count, `${s.attempts_count} ${plural(s.attempts_count, 'тест', 'тести', 'тестів')}`],
+        [!s.attempts_count && x10n, 'Архетипи й сфери управління за вашими рішеннями в Експресі']]
+      : [[s.domains_explored, `${s.domains_explored} ${s.domains_explored === 1 ? 'domain' : 'domains'} explored`], [unitsObserved, `${unitsObserved} ${unitsObserved === 1 ? 'competency' : 'competencies'}`],
+        [s.unique_items_answered, `${s.unique_items_answered} ${s.unique_items_answered === 1 ? 'decision' : 'decisions'}`], [s.attempts_count, `${s.attempts_count} ${s.attempts_count === 1 ? 'assessment' : 'assessments'}`],
+        [!s.attempts_count && x10n, 'Archetypes and domains your Express decisions favour']]).filter(([n]) => n).map(([, t]) => t).join('  ·  ');
     ctx.fillText(metaLine, 56, 158);
 
+    // Express only (owner, 25 Dec 2026): nothing is measured yet, so no empty radar and strip; the four blocks take the card
+    const bare = !s.domains_explored, bw = bare ? 534 : 320, bh = bare ? 160 : 124;
     // Radar on the right, with the 18 domain codes around it
     const rx = 965;
     const ry = 312;
     const rMax = 128;
     const n = profile.domains.length || 18;
+    if (!bare) {
     const ang = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / n;
     [0.25, 0.5, 0.75, 1].forEach((f) => {
       ctx.beginPath();
@@ -523,46 +532,59 @@
     });
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
+    }
 
     // Top 4 genes on the left (strengths only), titles in the chosen style
     const genes = (profile.genes || []).slice(0, 4);
     genes.forEach((g, idx) => {
-      const gx = 56 + (idx % 2) * 340;
-      const gy = 188 + Math.floor(idx / 2) * 138;
+      const gx = 56 + (idx % 2) * (bw + 20);
+      const gy = 188 + Math.floor(idx / 2) * (bh + (bare ? 20 : 14));
       const top = g.level === 'confirmed' || g.level === 'extraordinary';
       ctx.save();
       if (P.shadow) { ctx.shadowColor = P.shadow; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4; }
       ctx.fillStyle = P.panel;
-      ctx.fillRect(gx, gy, 320, 124);
+      ctx.fillRect(gx, gy, bw, bh);
       ctx.restore();
       ctx.strokeStyle = top ? P.confirmed : P.panelLine;
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(gx, gy, 320, 124);
+      ctx.strokeRect(gx, gy, bw, bh);
 
       ctx.fillStyle = top ? P.confirmed : P.accent;
       ctx.font = '600 12px "JetBrains Mono", monospace';
       ctx.fillText(levelLabel(g.level, idx).toUpperCase(), gx + 16, gy + 26);
 
       ctx.fillStyle = P.name;
-      ctx.font = '700 21px "Exo 2", sans-serif';
-      let gTitle = titleOf(g);
-      while (gTitle.length > 4 && ctx.measureText(gTitle).width > 290) gTitle = gTitle.slice(0, -2).trimEnd() + '…';
-      ctx.fillText(gTitle, gx + 16, gy + 54);
+      ctx.font = `700 ${bare ? 27 : 21}px "Exo 2", sans-serif`;
+      // names of skills are longer than titles of domains: up to two lines
+      const words = titleOf(g).split(' '), tl = [''], long = ctx.measureText(titleOf(g)).width > bw - 30;
+      if (long) ctx.font = '700 18px "Exo 2", sans-serif';
+      for (const w of words) {
+        const test = tl[tl.length - 1] ? `${tl[tl.length - 1]} ${w}` : w;
+        if (long && tl.length < 2 && tl[0] && ctx.measureText(test).width > 290) tl.push(w); else tl[tl.length - 1] = test;
+      }
+      tl.forEach((x, j) => {
+        let gTitle = x;
+        while (gTitle.length > 4 && ctx.measureText(gTitle).width > bw - 30) gTitle = gTitle.slice(0, -2).trimEnd() + '…';
+        ctx.fillText(gTitle, gx + 16, gy + (bare ? 70 : tl.length > 1 ? 50 : 54) + j * 21);
+      });
+      const down = tl.length > 1 ? 16 : 0;
 
       ctx.fillStyle = P.text;
-      ctx.font = '400 14px Inter, sans-serif';
+      ctx.font = `400 ${bare ? 18 : 14}px Inter, sans-serif`;
       const lines = [];
       let line = '';
       for (const w of String(g.praise?.[L] || '').split(' ')) {
         const test = line ? `${line} ${w}` : w;
-        if (ctx.measureText(test).width > 288 && line) { lines.push(line); line = w; } else line = test;
+        if (ctx.measureText(test).width > bw - 32 && line) { lines.push(line); line = w; } else line = test;
       }
       if (line) lines.push(line);
-      if (lines.length > 3) { lines.length = 3; lines[2] = lines[2].replace(/\s*\S*$/, '') + '…'; }
-      lines.forEach((ln, j) => ctx.fillText(ln, gx + 16, gy + 80 + j * 18));
+      const fit = down ? 2 : 3;
+      if (lines.length > fit) { lines.length = fit; lines[fit - 1] = lines[fit - 1].replace(/\s*\S*$/, '') + '…'; }
+      lines.forEach((ln, j) => ctx.fillText(ln, gx + 16, gy + (bare ? 108 : 80) + down + j * 18));
     });
 
     // 18-segment DNA strip: level colour, stars, aura, competency depth bar, code under each segment
+    if (!bare) {
     const sx = 56, sw = W - 112, gap = 6, sy = 494, sh = 26;
     const cw = (sw - gap * (n - 1)) / n;
     ctx.fillStyle = P.label;
@@ -610,6 +632,7 @@
       ctx.fillText(d.id, x + cw / 2, sy + sh + 24);
       ctx.textAlign = 'left';
     });
+    }
 
     // Footer
     ctx.fillStyle = P.label;
@@ -708,6 +731,7 @@
     if (!e || (!e.archetypes.length && !e.domains.length)) return '';
     const uk = L === 'uk';
     const badge = (x) => (x.new ? el('span', { class: 'acc-x10-new' }, uk ? 'нове' : 'new')
+      : x.proof ? el('span', { class: 'acc-x10-new is-more' }, uk ? 'підтверджено відповідями' : 'confirmed by answers')
       : x.more > 0 ? el('span', { class: 'acc-x10-new is-more' }, uk ? 'більше підтверджень' : 'more support') : '');
     const tile = (x, k, i) => el('article', { class: `acc-x10-tile mx-line is-${k}${i === 0 ? ' is-lead' : ''}` },
       el('h4', {}, x.name?.[L] || x.name?.en || x.id, ' ', badge(x)),
@@ -729,12 +753,14 @@
     const s = profile.summary;
 
     // Only Express 10 so far: what it shows, and the way to confirm competencies
-    if (!s.attempts_count && profile.express10) {
+    // plus the card with archetypes and domains (owner, 25 Dec 2026)
+    const onlyX = !s.attempts_count && !!profile.express10;
+    if (onlyX && !profile.genes?.length) {
       wrap.append(express10Section(profile.express10, true));
       return wrap;
     }
     // Empty state: signed in, 0 finished tests yet
-    if (!s.attempts_count) {
+    if (!s.attempts_count && !onlyX) {
       // an empty account shows one button (owner, 9 Dec 2026)
       wrap.append(
         el('section', { class: 'panel acc-empty' },
@@ -753,10 +779,10 @@
       el('div', { class: 'acc-kpi is-comp' },
         el('strong', {}, String(unitsObserved)),
         el('span', {}, L === 'uk' ? 'компетенцій спостережено' : 'competencies observed')),
-      el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.domains_explored)), el('span', {}, T.kpiDomains)),
-      el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.attempts_count)), el('span', {}, T.kpiTests)),
+      el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.domains_explored)), el('span', {}, L === 'uk' ? plural(s.domains_explored, 'домен досліджено', 'домени досліджено', 'доменів досліджено') : s.domains_explored === 1 ? 'Domain explored' : T.kpiDomains)),
+      el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.attempts_count)), el('span', {}, L === 'uk' ? plural(s.attempts_count, 'тест пройдено', 'тести пройдено', 'тестів пройдено') : s.attempts_count === 1 ? 'Test completed' : T.kpiTests)),
       el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.unique_items_answered)), el('span', {}, T.kpiQuestions)),
-      el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.strong_domains_count)), el('span', {}, T.kpiStrong))
+      el('div', { class: 'acc-kpi' }, el('strong', {}, String(s.strong_domains_count)), el('span', {}, L === 'uk' ? plural(s.strong_domains_count, 'сильний домен', 'сильні домени', 'сильних доменів') : s.strong_domains_count === 1 ? 'Strong domain' : T.kpiStrong))
     );
 
     const seenPerLevel = {};
@@ -829,13 +855,13 @@
     const hl = profile.latest_highlights;
     if (hl) {
       const parts = [];
-      if (hl.new_competencies > 0) parts.push(L === 'uk' ? `+${hl.new_competencies} нових компетенцій` : `+${hl.new_competencies} competencies confirmed`);
-      if (hl.new_hard_strong > 0) parts.push(L === 'uk' ? `+${hl.new_hard_strong} складних L4–L5` : `+${hl.new_hard_strong} Hard (L4–L5) passed`);
-      if (hl.new_written4 > 0) parts.push(L === 'uk' ? `+${hl.new_written4} письмових 4/4` : `+${hl.new_written4} written 4/4`);
-      if (hl.new_domains > 0) parts.push(L === 'uk' ? `+${hl.new_domains} нових доменів` : `+${hl.new_domains} new domains`);
-      if (hl.domains_leveled_up > 0) parts.push(L === 'uk' ? `${hl.domains_leveled_up} доменів зросли` : `${hl.domains_leveled_up} domains leveled up`);
+      if (hl.new_competencies > 0) parts.push(L === 'uk' ? `+${hl.new_competencies} ${plural(hl.new_competencies, 'нова компетенція', 'нові компетенції', 'нових компетенцій')}` : `+${hl.new_competencies} competencies confirmed`);
+      if (hl.new_hard_strong > 0) parts.push(L === 'uk' ? `+${hl.new_hard_strong} ${plural(hl.new_hard_strong, 'складне', 'складні', 'складних')} L4–L5` : `+${hl.new_hard_strong} Hard (L4–L5) passed`);
+      if (hl.new_written4 > 0) parts.push(L === 'uk' ? `+${hl.new_written4} ${plural(hl.new_written4, 'письмова', 'письмові', 'письмових')} 4/4` : `+${hl.new_written4} written 4/4`);
+      if (hl.new_domains > 0) parts.push(L === 'uk' ? `+${hl.new_domains} ${plural(hl.new_domains, 'новий домен', 'нові домени', 'нових доменів')}` : `+${hl.new_domains} new ${hl.new_domains === 1 ? 'domain' : 'domains'}`);
+      if (hl.domains_leveled_up > 0) parts.push(L === 'uk' ? `${hl.domains_leveled_up} ${plural(hl.domains_leveled_up, 'домен зріс', 'домени зросли', 'доменів зросли')}` : `${hl.domains_leveled_up} ${hl.domains_leveled_up === 1 ? 'domain' : 'domains'} leveled up`);
       if (parts.length) {
-        const prefix = L === 'uk' ? `Останній ${modeLabel(hl.mode)}:` : `Latest ${modeLabel(hl.mode)}:`;
+        const prefix = hl.mode === 'single' ? (L === 'uk' ? `Останній тест «${modeLabel(hl.mode)}»:` : `Latest ${modeLabel(hl.mode)} test:`) : L === 'uk' ? `Останній ${modeLabel(hl.mode)}:` : `Latest ${modeLabel(hl.mode)}:`;
         highlightsBar = el('p', { class: 'acc-highlights' },
           el('strong', {}, prefix),
           ' ',
@@ -960,7 +986,7 @@
       );
     };
     drawPub();
-    fetch('/api/challenge/express/profile/public', { credentials: 'same-origin', cache: 'no-store' })
+    if (!onlyX) fetch('/api/challenge/express/profile/public', { credentials: 'same-origin', cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (d?.public) { pubState = d.public; drawPub(); } })
       .catch(() => {});
@@ -971,14 +997,18 @@
         cardBox,
         el('div', { class: 'acc-card-actions' },
           el('button', { type: 'button', class: 'btn', onclick: () => downloadCumulativeCard(profile, currentName) }, T.certDownload),
-          pubBar,
-          el('a', { class: 'btn ghost', href: strengthenUrl }, T.strengthenCta),
+          onlyX ? '' : pubBar,
+          onlyX ? '' : el('a', { class: 'btn ghost', href: strengthenUrl }, T.strengthenCta),
           pubMsg,
-          el('p', { class: 'note acc-card-note' }, L === 'uk'
+          onlyX ? '' : el('p', { class: 'note acc-card-note' }, L === 'uk'
             ? 'Карта показує імʼя, сильні сторони й прогрес. За посиланням видно цей профіль: імʼя, гени, радіальну карту й перелік атестацій (деталі лише тих, які ви опублікували). Зони розвитку, звіти й пошта залишаються приватними.'
             : 'The map shows your name, strengths and progress. The link shows this profile: name, genes, the radial map and the list of assessments (details only for those you published). Growth zones, reports and your email stay private.'))));
     }
 
+    if (onlyX) {
+      wrap.append(express10Section(profile.express10, true), cardSection);
+      return wrap;
+    }
     wrap.append(
       el('section', { class: 'panel acc-hero' },
         el('div', { class: 'acc-head-row' },
@@ -1004,7 +1034,7 @@
     );
 
     // 2. Interactive 18-Domain Radial DNA Map + Domain Inspector
-    let activeId = (keepDomain && profile.domains.some((d) => d.id === keepDomain) && keepDomain) || (profile.genes?.[0]?.id) || (profile.domains.find((d) => d.score !== null)?.id) || profile.domains[0]?.id;
+    let activeId = (keepDomain && profile.domains.some((d) => d.id === keepDomain) && keepDomain) || (profile.genes || []).map((g) => g.domain_id || g.id).find((id) => profile.domains.some((d) => d.id === id && d.score !== null)) || (profile.domains.find((d) => d.score !== null)?.id) || profile.domains[0]?.id;
     const radarSlot = el('div', { class: 'dna-radar-slot' });
     const inspector = el('div', { class: 'dna-inspector', 'aria-live': 'polite' });
     const radarSection = el('section', { class: 'panel acc-radar-section' });

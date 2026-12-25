@@ -8,8 +8,8 @@ export const DOMAINS_UK = { SM: 'Стратегічний менеджмент',
 export const LEVELS = {
   // M5.5 (owner, 30 Nov 2026): generous public labels; the private report keeps its evidence labels
   // M6.5 (owner): no '· Express' on the badges (the page is the Express result anyway); speedrun: the Speedrunner card
-  en: { confirmed: 'Superpower', observed: 'Standout Edge', supporting: 'Supporting Talent', peak: 'Signature Talent', zero: 'Rare result', speedrun: 'Easter egg' },
-  uk: { confirmed: 'Суперсила', observed: 'Яскрава грань', supporting: 'Сильна грань', peak: 'Головний козир', zero: 'Рідкісний результат', speedrun: 'Пасхалка' },
+  en: { confirmed: 'Superpower', observed: 'Standout Edge', supporting: 'Supporting Talent', peak: 'Signature Talent', skill: 'Shown skill', explored: 'In focus', archetype: 'Archetype', sphere: 'Management domain', zero: 'Rare result', speedrun: 'Easter egg' },
+  uk: { confirmed: 'Суперсила', observed: 'Яскрава грань', supporting: 'Сильна грань', peak: 'Головний козир', skill: 'Показана навичка', explored: 'У фокусі', archetype: 'Архетип', sphere: 'Сфера управління', zero: 'Рідкісний результат', speedrun: 'Пасхалка' },
 };
 
 // Ukrainian cannot put a name into "compare with <name>" without declining it, so the Ukrainian heading has no name.
