@@ -164,9 +164,10 @@
   // as denied); everywhere else it loads without a question (/api/geo decides, the answer is kept for the browser session).
   // Anyone can decline later with "Cookie settings" in the footer.
   // A GPC browser is asked everywhere (see above). The owner's browser, agents and previews never load it (quiet).
-  // The measurement IDs are public identifiers, not secrets. Two GA4 properties get every hit (owner, 9 Dec 2026): the
-  // original one keeps its history, the new "Mykola.pp.ua" stream (G-F7F5KGERXE) starts collecting. One gtag.js serves both.
-  const GA_IDS = ['G-2V8P5MMY2K', 'G-F7F5KGERXE'], CHOICE_KEY = 'ga-consent';
+  // The measurement ID is a public identifier, not a secret. One GA4 property, "Mykola.pp.ua". The older G-2V8P5MMY2K was
+  // removed on 25 Dec 2026 (owner): its Google tag also sent our visits to the PM Coffee Time property and picked up the
+  // email address printed on the page as visitor data. Do not add it back.
+  const GA_ID = 'G-F7F5KGERXE', CHOICE_KEY = 'ga-consent';
   let gaLoaded = false;
   // A link with utm_source but no utm_medium (?utm_source=telegram) shows as "telegram / (not set)" in Google Analytics
   // (25 Dec 2026). The page names the medium: "social" for our channels and networks, "referral" for any other source.
@@ -182,12 +183,12 @@
     gaLoaded = true;
     gtag('consent', 'update', { analytics_storage: 'granted' });
     const s = document.createElement('script');
-    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_IDS[0];
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
     document.head.appendChild(s);
     // 'set', not 'config': gtag.js ignores these fields in 'config' (checked in the requests it sends, 25 Dec 2026)
     if (utmSource && !q.get('utm_medium')) gtag('set', { campaign_source: utmSource, campaign_medium: utmMedium, ...(q.get('utm_campaign') ? { campaign_name: q.get('utm_campaign') } : {}), ...(q.get('utm_content') ? { campaign_content: q.get('utm_content') } : {}) });
     gtag('js', new Date());
-    GA_IDS.forEach((id) => gtag('config', id, { allow_google_signals: false, allow_ad_personalization_signals: false }));
+    gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
   }
   function dropGa() {
     gtag('consent', 'update', { analytics_storage: 'denied' });
