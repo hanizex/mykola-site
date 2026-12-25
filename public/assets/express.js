@@ -1144,14 +1144,14 @@
     for (let i = n - 1; i > 0; i--) { x = (x * 1103515245 + 12345) >>> 0; const j = x % (i + 1); [order[i], order[j]] = [order[j], order[i]]; }
     return order;
   }
-  const TIER_STAGE = { scanning: 'coral', emerging: 'teal', unlocked: 'amber', ready: 'green', gold: 'gold', cosmic: 'cosmic', rare_zero: 'violet' };
   // M6.5b: a small DNA helix instead of the ★ / ✦ marks in the scan pill and the praise callout
   const HELIX = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 1.5c0 4.5 6 3.5 6 6.5s-6 2-6 6.5"/><path d="M11 1.5c0 4.5-6 3.5-6 6.5s6 2 6 6.5"/><path d="M6.2 4.2h3.6M6.2 11.8h3.6"/></svg>';
   const helix = () => { const e = document.createElement('span'); e.className = 'mx-hx'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = HELIX; return e; };
   const pillLabel = (text) => { const m = String(text).match(/^[✦★]\s*(.*)$/); return m ? [helix(), m[1]] : [text]; };
-  const pillKey = (d) => (!d ? 't0' : d.tier === 'rare_zero' ? 'rare' : (d.tier === 'gold' || d.tier === 'cosmic') ? 't6' : d.confirmed_count >= 1 ? 't5'
-    : d.strong_count >= 4 ? 't4' : d.strong_count === 3 ? 't3' : d.strong_count === 2 ? 't2' : d.strong_count === 1 ? 't1'
-    : d.scanned_count >= 18 ? 'full' : d.card_possible ? 'peak' : d.secondary_hits > 0 ? 'aura' : 't0');
+  // praise levels (owner, 25 Dec 2026): the Worker sends a level 0-9 from the share of strong answers; it never falls in a round
+  const ladderOf = (d) => Math.max(0, Math.min(9, Number(d && d.ladder) || 0));
+  const LADDER_STAGE = ['coral', 'teal', 'teal', 'amber', 'amber', 'green', 'gold', 'gold', 'cosmic', 'cosmic'];
+  const stageOf = (d) => (d.tier === 'rare_zero' ? 'violet' : LADDER_STAGE[ladderOf(d)]);
   const isCalm = (p) => !!(p && p.dna && p.answered && p.dna.latest_strong === false);
   function progressBox(p, seq) {
     const n = seq || p.shown, of = Math.max(p.plan || 1, n), pc = Math.min(100, Math.round((n / of) * 100));
@@ -1160,16 +1160,9 @@
     const ex = sc ? sc.domains.map((x) => (p.explored || [])[x.idx] || 0) : p.explored || [];
     const nowAt = sc ? sc.domains.findIndex((x) => x.idx === p.domain_now) : p.domain_now;
     // gold only right after a strong answer (owner, 25 Dec 2026); after any other answer the colours rest
-    const calm = isCalm(p), stage = calm ? 'calm' : d ? TIER_STAGE[d.tier] || 'coral' : pc >= 75 ? 'gold' : pc >= 50 ? 'green' : pc >= 25 ? 'amber' : 'coral';
-    const longRankLabel = (rank) => (L === 'uk'
-      ? { scanning: 'Сканування ДНК', emerging: 'ДНК формується', strong_profile: 'Є сильні сторони', mastery: 'Сильні сторони підтверджено', elite: 'Багато сильних сторін', cosmic: 'Багато підтверджених сильних сторін' }
-      : { scanning: 'Scanning DNA', emerging: 'DNA taking shape', strong_profile: 'Strengths found', mastery: 'Strengths confirmed', elite: 'Many strengths', cosmic: 'Many confirmed strengths' }
-    )[rank] || '';
-    const key = pillKey(d);
-    const pillText = (d && d.long_rank && longRankLabel(d.long_rank))
-      || (T.dnaPill && T.dnaPill[key])
-      || fmt(T.scanPill, { x: ex.filter(Boolean).length, t: ex.length || 18 });
-    const stageCls = calm ? stage : (d && (d.long_rank === 'cosmic' || d.tier === 'cosmic')) ? 'cosmic is-cosmic' : d && d.long_rank === 'elite' ? 'gold' : stage;
+    const calm = isCalm(p), stage = calm ? 'calm' : d ? stageOf(d) : pc >= 75 ? 'gold' : pc >= 50 ? 'green' : pc >= 25 ? 'amber' : 'coral';
+    const pillText = !d ? fmt(T.scanPill, { x: ex.filter(Boolean).length, t: ex.length || 18 }) : d.tier === 'rare_zero' ? T.dnaRare : T.dnaLadder[ladderOf(d)];
+    const stageCls = stage === 'cosmic' ? 'cosmic is-cosmic' : stage;
     const pill = A && A.id && n < of && !sc ? h('button', { class: 'mx-scan-pill ' + stageCls, type: 'button', 'aria-expanded': 'false', onclick: () => scanHint(pill, p) }, ...pillLabel(pillText))
       : h('span', { class: 'mx-scan-pill ' + stageCls }, ...pillLabel(pillText));
     const sprintPill = d && d.sprint
@@ -1245,7 +1238,7 @@
   // the effort; lines rotate per attempt so they do not repeat in a row
   function thanks(p) {
     const d = p && p.dna, a = (p && p.answered) || 0;
-    const calm = isCalm(p), stage = calm ? 'calm' : d ? TIER_STAGE[d.tier] || 'coral' : 'coral';
+    const calm = isCalm(p), stage = calm ? 'calm' : d ? stageOf(d) : 'coral';
     // M6.4 + Event-driven praise: celebrate concrete wins (sprint checkpoints, Hard L4-L5 conquered, streaks, written bonus, gene confirmed)
     const callout = (text, extraCls = '') => h('div', { class: `mx-thanks ${stage}${extraCls ? ' ' + extraCls : ''}`, role: 'status' }, h('span', { class: 'mx-spark' }, helix()), h('span', {}, text));
     if (d && d.event) {
@@ -1312,16 +1305,13 @@
       }
     }
     if (geneHit) { const g = geneHit; geneHit = null; return callout(fmt(g.confirmed ? T.geneConfirmed : T.geneActivated, { gene: ukT(g.title.uk, g.title.en) }), 'gene'); }
-    let key = pillKey(d);
-    if (key === 't0' && a >= 6) key = 'mid';
-    if (calm && a > 1 && key !== 'rare') key = 'mid';   // thanks for the effort, no praise for strength
-    let bank = (T.dnaPraise && T.dnaPraise[key]) || T.thanksEarly;
-    if (!bank || !bank.length) return '';
-    // M6.5b: before the first answer only the start line; after it "good start"; no pace praise before 2 answers
-    // (the t0 bank is ordered: start, good start, pace)
-    if (key === 't0') { if (a === 0) return callout(bank[0]); if (a === 1) return callout(bank[1] || bank[0]); bank = bank.slice(1); }
-    const k = (parseInt(String(A.id).slice(0, 6), 16) + a) % bank.length;
-    return callout(fmt(bank[k], { strong: d ? d.strong_count : 0, auras: d ? d.secondary_hits : 0, answered: a }));
+    // praise only a strong answer (owner, 25 Dec 2026); before the first answer the start line, after it "good start", then thanks
+    const P = T.dnaPraise, rare = d && d.tier === 'rare_zero';
+    if (!rare && a === 0) return callout(P.start[0]);
+    const strong = !!(d && d.latest_strong);
+    if (!rare && !strong && a === 1) return callout(P.start[1]);
+    const bank = rare ? P.rare : strong ? P.strong : P.mid;
+    return callout(bank[(parseInt(String(A.id).slice(0, 6), 16) + a) % bank.length]);
   }
 
   // Feedback on the open question (owner, 22 Dec 2026): one quiet line beside the answer hint. ⚑ turns into "what" (question

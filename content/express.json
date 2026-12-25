@@ -306,70 +306,33 @@
     "scanHintSure": "Your card is available. You can create it now, but a full round will show more.",
     "keepScanning": "Keep scanning",
     "generateNow": "Generate as is",
-    "thanksEarly": [
-      "Thank you for a thoughtful answer. Each one makes the report more precise.",
-      "A good start. Each answer makes your DNA map more precise."
+    "dnaLadder": [
+      "Scanning DNA",
+      "First strong decision",
+      "Strengths are showing",
+      "Clear managerial DNA",
+      "Bright Managerial DNA",
+      "Powerful Managerial DNA",
+      "Superpower confirmed",
+      "Legendary Managerial DNA",
+      "Cosmic Managerial DNA",
+      "ULTRA-SUPER-MEGA-Cosmic Managerial DNA"
     ],
-    "dnaPill": {
-      "t0": "Scanning DNA...",
-      "t1": "First strength found",
-      "t2": "Two strengths found",
-      "t3": "Three strengths found",
-      "t4": "Several strengths found",
-      "t5": "A strength confirmed",
-      "t6": "Strengths confirmed",
-      "aura": "Supporting skills showing",
-      "peak": "DNA profile ready",
-      "full": "All 18 domains covered",
-      "rare": "An unusual DNA profile"
-    },
+    "dnaRare": "An unusual DNA profile",
     "dnaPraise": {
-      "t0": [
+      "start": [
         "Let us start. Answer the way you would really act.",
-        "A good start. Each answer makes your DNA map more precise.",
-        "Good pace. Moving on."
+        "A good start. Each answer makes your DNA map more precise."
       ],
-      "t1": [
-        "Good: your first strength is on the map.",
-        "A good decision. Your first strength is here."
-      ],
-      "t2": [
-        "Good: two strengths already.",
-        "A good decision. Two strengths are on the map."
-      ],
-      "t3": [
-        "Very good: three strengths already.",
-        "A good decision. Three strengths are on the map."
-      ],
-      "t4": [
-        "Very good. Strengths so far: {strong}.",
-        "A strong decision. Strengths on the map: {strong}."
-      ],
-      "t5": [
-        "One more scenario confirms this strength.",
-        "Very good: a second confirmation of the same strength."
-      ],
-      "t6": [
-        "A strong decision. It adds to your profile.",
-        "Very good. Your strengths are being confirmed.",
-        "Good work. All of this will be in your report."
-      ],
-      "aura": [
-        "Good: a supporting skill has shown up.",
-        "This answer added depth to your profile."
+      "strong": [
+        "A strong decision.",
+        "A good decision.",
+        "Very good: a strong answer."
       ],
       "mid": [
         "Thank you for a thoughtful answer. Each one makes the report more precise.",
         "Moving on. Your DNA map is taking shape.",
         "Answer saved. The next scenario will show another side."
-      ],
-      "peak": [
-        "Thank you for your time and focus. Your card is available, and more answers will make it more precise.",
-        "There are enough answers for a card. You can keep going."
-      ],
-      "full": [
-        "Thank you for your focus. All 18 domains are on the map.",
-        "All domains are covered. The last questions refine the picture."
       ],
       "rare": [
         "Your decisions differ from the typical ones. Keep going to see the full picture.",
@@ -967,70 +930,33 @@
     "scanHintSure": "Картка вже доступна. Можна створити її зараз, але повний раунд покаже більше.",
     "keepScanning": "Продовжити сканування",
     "generateNow": "Згенерувати як є",
-    "thanksEarly": [
-      "Дякуємо за вдумливу відповідь. Кожна відповідь робить звіт точнішим.",
-      "Гарний початок. Кожна відповідь робить карту ДНК точнішою."
+    "dnaLadder": [
+      "Скануємо ДНК",
+      "Є перше сильне рішення",
+      "Сильні сторони проявляються",
+      "Виразна управлінська ДНК",
+      "Яскрава Менеджерська ДНК",
+      "Потужна Менеджерська ДНК",
+      "Суперсила підтверджена",
+      "Легендарна Менеджерська ДНК",
+      "Космічна Менеджерська ДНК",
+      "УЛЬТРА-СУПЕР-МЕГА-Космічно-Бомбезна ДНК"
     ],
-    "dnaPill": {
-      "t0": "Скануємо ДНК...",
-      "t1": "Є перша сильна сторона",
-      "t2": "Є дві сильні сторони",
-      "t3": "Є три сильні сторони",
-      "t4": "Є кілька сильних сторін",
-      "t5": "Сильну сторону підтверджено",
-      "t6": "Сильні сторони підтверджено",
-      "aura": "Проявляються додаткові навички",
-      "peak": "Профіль ДНК готовий",
-      "full": "Усі 18 доменів пройдено",
-      "rare": "Незвичний профіль ДНК"
-    },
+    "dnaRare": "Незвичний профіль ДНК",
     "dnaPraise": {
-      "t0": [
+      "start": [
         "Починаємо. Відповідайте так, як вчинили б насправді.",
-        "Гарний початок. Кожна відповідь робить карту ДНК точнішою.",
-        "Гарний темп. Рухаємося далі."
+        "Гарний початок. Кожна відповідь робить карту ДНК точнішою."
       ],
-      "t1": [
-        "Добре: перша сильна сторона вже на карті.",
-        "Гарне рішення. Є перша сильна сторона."
-      ],
-      "t2": [
-        "Добре: сильних сторін уже дві.",
-        "Гарне рішення. Дві сильні сторони вже на карті."
-      ],
-      "t3": [
-        "Дуже добре: сильних сторін уже три.",
-        "Гарне рішення. Три сильні сторони вже на карті."
-      ],
-      "t4": [
-        "Дуже добре. Сильних сторін уже {strong}.",
-        "Сильне рішення. Сильних сторін на карті: {strong}."
-      ],
-      "t5": [
-        "Сильну сторону підтверджено ще одним сценарієм.",
-        "Дуже добре: це вже друге підтвердження тієї самої сильної сторони."
-      ],
-      "t6": [
-        "Сильне рішення. Воно зміцнює ваш профіль.",
-        "Дуже добре. Ваші сильні сторони підтверджуються.",
-        "Гарна робота. Усе це буде у звіті."
-      ],
-      "aura": [
-        "Добре: проявилася додаткова навичка.",
-        "Ця відповідь додала глибини вашому профілю."
+      "strong": [
+        "Сильне рішення.",
+        "Гарне рішення.",
+        "Дуже добре: це сильна відповідь."
       ],
       "mid": [
         "Дякуємо за вдумливу відповідь. Кожна відповідь робить звіт точнішим.",
         "Рухаємося далі. Карта вашої ДНК поступово складається.",
         "Відповідь збережено. Наступний сценарій покаже ще одну грань."
-      ],
-      "peak": [
-        "Дякуємо за час і увагу. Картка вже доступна, а наступні відповіді зроблять її точнішою.",
-        "Відповідей уже достатньо для картки. Можна продовжувати."
-      ],
-      "full": [
-        "Дякуємо за увагу. Усі 18 доменів уже на карті.",
-        "Усі домени пройдено. Останні запитання уточнюють картину."
       ],
       "rare": [
         "Ваші рішення відрізняються від типових. Продовжуйте, картина стане повнішою.",
