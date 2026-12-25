@@ -140,6 +140,7 @@
         await new Promise((ok) => setTimeout(ok, wait * (0.75 + Math.random() * 0.5)));
         continue;
       }
+      if (r.ok && /\/answer$/.test(path)) touched();
       return { status: r.status, data: data || {} };
     }
   }
@@ -156,33 +157,112 @@
     SRC = sessionStorage.getItem('mx-src');
     UTM = sessionStorage.getItem('mx-utm');
   } catch (e) { /* storage blocked: no source */ }
-  // Capacity plan 0.5 (12 Dec 2026): Cloudflare Turnstile before a new anonymous account. Usually invisible; a check box
-  // appears (bottom centre) only when Cloudflare is unsure. Previews use Cloudflare's always-pass test key.
+  // Cloudflare Turnstile (capacity plan 0.5). Owner, 25 Dec 2026: nobody waits for it. It runs quietly in the background once
+  // the start page is open (first touch, or 4 s) and a start takes the token if there is one by then. The server lets a start
+  // without a token through and logs why; the limits per address and per day are the real protection. Never shown: a person
+  // Cloudflare is unsure about simply starts without a token. Previews use Cloudflare's always-pass test key.
   const TS_KEY = /\.pages\.dev$|^localhost$|^127\./.test(location.hostname) ? '1x00000000000000000000AA' : '0x4AAAAAAGr_ANWk8kXfxt7a';
-  let tsLoad = null, tsWhy = '';
-  const turnstileToken = () => new Promise((resolve) => {
-    let settled = false;
-    // owner, 17 Dec 2026: the check never holds a person for long; without a token the server lets them go on (reason logged)
-    const done = (t, why) => { if (!settled) { settled = true; tsWhy = t ? '' : (why || 'none'); resolve(t || ''); } };
-    setTimeout(() => done('', 'timeout'), 8000);
-    const run = () => {
-      let box = document.getElementById('mx-ts');
-      if (!box) { box = document.createElement('div'); box.id = 'mx-ts'; box.className = 'mx-ts'; document.body.append(box); }
-      box.replaceChildren();
-      try {
-        window.turnstile.render(box, { sitekey: TS_KEY, appearance: 'interaction-only', language: L === 'uk' ? 'uk' : 'en',
-          callback: (t) => { done(t); setTimeout(() => box.replaceChildren(), 500); }, 'error-callback': (code) => done('', 'error ' + String(code || '').slice(0, 20)), 'timeout-callback': () => done('', 'widget_timeout') });
-      } catch (e) { done('', 'render'); }
+  let tsToken = '', tsWhy = 'not_started', tsOn = false;
+  function quietCheck() {
+    if (tsOn) return;
+    tsOn = true;
+    const events = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+    const go = () => {
+      clearTimeout(timer); events.forEach((n) => removeEventListener(n, go));
+      tsWhy = 'pending';
+      const box = h('div', { id: 'mx-ts', class: 'mx-ts', 'aria-hidden': 'true' }); document.body.append(box);
+      const src = document.createElement('script');
+      src.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; src.async = true;
+      src.onerror = () => { tsWhy = 'script_blocked'; };
+      src.onload = () => {
+        try {
+          window.turnstile.render(box, { sitekey: TS_KEY, appearance: 'interaction-only', language: L === 'uk' ? 'uk' : 'en',
+            callback: (t) => { tsToken = t; tsWhy = ''; }, 'expired-callback': () => { tsToken = ''; tsWhy = 'expired'; },
+            'error-callback': (code) => { tsWhy = 'error ' + String(code || '').slice(0, 20); return true; }, 'timeout-callback': () => { tsWhy = 'widget_timeout'; } });
+        } catch (e) { tsWhy = 'render'; }
+      };
+      document.head.append(src);
     };
-    if (window.turnstile) return run();
-    tsLoad = tsLoad || new Promise((ok, no) => {
-      const s = document.createElement('script');
-      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = ok; s.onerror = no;
-      document.head.append(s);
-    });
-    tsLoad.then(run, () => { tsLoad = null; done('', 'script_blocked'); });
-  });
-  const newVisitor = async () => { const ts = await turnstileToken(); return api('POST', '/visitor', tsWhy ? { ts, ts_err: tsWhy } : { ts }); };
+    const timer = setTimeout(go, 4000);
+    events.forEach((n) => addEventListener(n, go, { passive: true }));
+  }
+  const newVisitor = async () => {
+    const ts = tsToken; tsToken = '';   // a token works once
+    const r = await sure('POST', '/visitor', ts ? { ts } : { ts: '', ts_err: tsWhy || 'used' });
+    // a token Cloudflare calls invalid is not the person's fault: once more without it
+    return r.status === 403 && r.data?.error === 'bot_check' ? sure('POST', '/visitor', { ts: '', ts_err: 'refused' }) : r;
+  };
+
+  // ---------------------------------------------------------------- a start always starts (owner, 25 Dec 2026)
+  // From the press of Start to the first question one screen covers the page: it moves at once, takes no second press and
+  // says what is going on. A dropped connection or a server that is being updated is asked again for about two minutes.
+  let STARTING = false, bootBox = null, bootTimer = null;
+  const BOOT = L === 'uk'
+    ? { h: 'Готуємо ваш тест', soon: 'Ще мить, підбираємо запитання.', again: "Зв'язок перервався або ми саме оновлюємо сайт. Пробуємо ще раз, натискати нічого не потрібно.",
+      failH: 'Тест поки не відкрився', fail: "Ми пробували кілька разів. Перевірте інтернет і натисніть «Спробувати ще».", many: "З вашої мережі щойно почали дуже багато тестів. Зачекайте кілька хвилин або перейдіть на мобільний інтернет.",
+      cookies: 'Браузер не зберігає cookies цього сайту, а без них тест не запам\'ятає ваші відповіді. Відкрийте сторінку у звичайному вікні Chrome або Safari.', retry: 'Спробувати ще' }
+    : { h: 'Preparing your test', soon: 'One moment, we are picking the questions.', again: 'The connection dropped or we are updating the site right now. Trying again, no need to press anything.',
+      failH: 'The test did not open yet', fail: 'We tried several times. Check your connection and press "Try again".', many: 'Very many tests were just started from your network. Wait a few minutes or switch to mobile internet.',
+      cookies: 'Your browser does not keep cookies of this site, and without them the test cannot remember your answers. Open the page in a normal Chrome or Safari window.', retry: 'Try again' };
+  function startOn(mode) {
+    if (!STARTING) { STARTING = true; try { window.__send && window.__send('challenge_start_click', { e: mode || '' }); } catch (e) { /* tracking only */ } }
+    if (bootBox) return;
+    const text = h('p', { class: 'mx-boot-text' });
+    bootBox = h('div', { class: 'mx-boot', role: 'status', 'aria-live': 'polite' }, h('div', { class: 'mx-boot-in' },
+      h('span', { class: 'mx-wait-fx', 'aria-hidden': 'true' }, ...Array.from({ length: 9 }, (_, i) => h('i', { style: `--i:${i}` }))), h('p', { class: 'mx-boot-h' }, BOOT.h), text));
+    document.body.append(bootBox);
+    bootTimer = setTimeout(() => bootSay(BOOT.soon), 2500);
+  }
+  const bootSay = (t) => { const p = bootBox && bootBox.querySelector('.mx-boot-text'); if (p && p.textContent !== t) p.textContent = t; };
+  function bootHide() { clearTimeout(bootTimer); if (bootBox) bootBox.remove(); bootBox = null; }
+  function startOff() { STARTING = false; bootHide(); }
+  function startFail(r, again) {
+    startOff();
+    document.getElementById('mx-fail')?.remove();
+    const why = r.status === 401 ? BOOT.cookies : r.status === 429 ? BOOT.many : BOOT.fail;
+    const box = h('dialog', { class: 'mx-ask', id: 'mx-fail', 'aria-labelledby': 'mx-fail-h' }, h('h2', { id: 'mx-fail-h' }, BOOT.failH), h('p', {}, why),
+      h('p', { class: 'mx-ask-end' }, h('button', { class: 'btn', type: 'button', onclick: () => { box.close(); again(); } }, BOOT.retry), h('button', { class: 'linkbtn', type: 'button', onclick: () => box.close() }, T.cancel)));
+    box.addEventListener('close', () => box.remove());
+    document.body.append(box); box.showModal();
+  }
+  // asks again while the answer says "not now" (no connection, an update, a busy server); any real answer comes back at once
+  const NOT_NOW = (r) => r.status === 0 || r.status >= 500 || (r.status === 429 && r.data?.error === 'rate_limited');
+  async function sure(method, path, body) {
+    const until = Date.now() + 120e3;
+    for (let n = 0; ; n++) {
+      const r = await api(method, path, body);
+      if (!NOT_NOW(r) || Date.now() > until) return r;
+      clearTimeout(bootTimer); bootSay(BOOT.again);
+      await new Promise((ok) => setTimeout(ok, Math.min(8000, 700 * 2 ** n) * (0.8 + Math.random() * 0.4)));
+    }
+  }
+
+  // A test nobody answered is removed by the server three minutes after the person left (owner, 25 Dec 2026). The page says
+  // "left" when it closes and "still here" when it opens, comes back to the front and once a minute until the first answer.
+  // If the test is gone after a long break, a new one opens by itself.
+  let EMPTY = null;
+  const nudge = (id, what) => { try { fetch(`${API}/attempts/${id}/${what}`, { method: 'POST', body: '{}', keepalive: true, credentials: 'same-origin', headers: { 'content-type': 'application/json' } }).catch(() => {}); } catch (e) { /* ignore */ } };
+  const touched = () => { if (EMPTY) { clearInterval(EMPTY.timer); EMPTY = null; } };
+  function watchEmpty(id, plan) {
+    if (EMPTY && EMPTY.id === id) return;
+    touched();
+    const until = Date.now() + 30 * 60e3;
+    EMPTY = { id, plan, timer: setInterval(() => { if (document.visibilityState === 'visible' && Date.now() < until) here(); }, 60e3) };
+    here();
+  }
+  async function here() {
+    const e = EMPTY; if (!e) return;
+    const r = await apiTry('POST', `/attempts/${e.id}/stay`, {});
+    if (r.status !== 404 || EMPTY !== e) return;
+    // 404 is also what a Worker from before 25 Dec 2026 says to "stay" (after a rollback): only a test that is really gone restarts
+    if ((await apiTry('GET', `/attempts/${e.id}`)).status !== 404 || EMPTY !== e) return;
+    touched();
+    location.hash = /^express10/.test(e.plan) ? '#start' : /^express-24/.test(e.plan) ? '#start-optimal' : '';
+  }
+  addEventListener('pagehide', () => { if (EMPTY) nudge(EMPTY.id, 'leave'); });
+  addEventListener('pageshow', (e) => { if (e.persisted) here(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') here(); });
+
   // capacity plan 0.2: a start refused by the daily limit says so (instead of a silent return to the start page)
   const dailyLimit = (r) => {
     if (r.status !== 429 || r.data?.error !== 'daily_limit') return false;
@@ -217,15 +297,25 @@
     box.addEventListener('close', () => { box.remove(); done(out); });
     document.body.append(box); box.showModal();
   });
-  // every new test starts here. status 'held': nothing was started; `go` = the person continues an open one
-  async function newAttempt(body) {
+  // every new test starts here. status 'held': nothing was started (`go` = the person continues an open one), or the start
+  // failed and the person has been told. One press = one start_key, so asking again never makes a second test.
+  async function newAttempt(body, again) {
+    const mode = body.plan || 'express-24-v2';
     if (LIVE.length) {
+      bootHide();
       const c = await askUnfinished(), go = c !== 'new' && c !== 'close';
       try { window.__send && window.__send('challenge_unfinished', { e: `${go ? 'continue a=' + c : c} open=${LIVE.length}` }); } catch (e) { /* tracking only */ }
       if (go) location.hash = '#a=' + c;
-      if (c !== 'new') return { status: 'held', go, data: {} };
+      if (c !== 'new') { startOff(); return { status: 'held', go, data: {} }; }
     }
-    return api('POST', '/attempts', { ...body, ...takeSrc() });
+    startOn(mode);
+    const full = { ...body, ...takeSrc(), start_key: key() };
+    const r = await sure('POST', '/attempts', full);
+    if (r.status === 200) return r;             // the screen stays until the first question is drawn (route)
+    startOff();
+    if ((r.status === 429 && r.data?.error === 'daily_limit') || r.data?.error === 'no_supply') return r;   // the caller explains these
+    startFail(r, again || (() => { location.hash = /^express10/.test(mode) ? '#start' : /^express-/.test(mode) ? '#start-optimal' : ''; }));
+    return { status: 'held', go: false, told: true, data: {} };
   }
   // the source tags of the first new attempt in this tab (then cleared)
   const takeSrc = () => {
@@ -280,7 +370,17 @@
     api('POST', '/profile/name', { name: clean }).catch(() => null);
   };
   const privacyLink = () => (cfg.privacy ? h('p', { class: 'note' }, h('a', { href: cfg.privacy }, T.privacyLink)) : '');
+  const START_HASH = /^#(?:start(-optimal)?|go=(\w+))$/;
   async function route() {
+    const m = location.hash.match(START_HASH), clean = () => history.replaceState(null, '', location.pathname + location.search);
+    if (m && STARTING) return clean();   // a second press while the first one is on its way
+    if (EMPTY && location.hash !== '#a=' + EMPTY.id) { nudge(EMPTY.id, 'leave'); touched(); }
+    const opens = !!m && !/^(custom|single)$/.test(m[2] || '');
+    if (opens) startOn(m[2] || (m[1] ? 'optimal' : 'express'));
+    try { await view(opens); } finally { if (opens ? !/^#a=/.test(location.hash) : /^#a=/.test(location.hash)) startOff(); }
+  }
+  let backoff = 0;
+  async function view(opens) {
     stopBeat(); cur = null;
     // M6.3: a private resume link (#resume=<code>) signs this browser into the attempt's account and opens the attempt;
     // the code stays in the hash (never sent to the server in a URL or a Referer) and is removed from the address bar
@@ -302,18 +402,26 @@
     title.textContent = m ? T.expressTitle : T.heroTitle;
     show(say(T.loading));
     // sign-in belongs to the whole site (/api/auth, owner 3 Dec 2026): which providers are on and which this person linked
-    const [me, acc] = await Promise.all([api('GET', '/me'), fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
-    if (me.status === 503 || me.status === 0 || me.status >= 500) { formats(null); return unavailable(); }
+    const [me, acc] = await Promise.all([opens ? sure('GET', '/me') : api('GET', '/me'), fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+    if (me.status === 503 || me.status === 0 || me.status >= 500) {
+      const hash = location.hash;
+      formats(null); unavailable();
+      if (opens) { history.replaceState(null, '', location.pathname + location.search); return startFail(me, () => { location.hash = hash; }); }
+      // the page heals itself after an update: looked at again after 2, 3, 5 ... 10 s
+      return void setTimeout(() => { if (location.hash === hash && !STARTING) route(); }, Math.min(10e3, 2000 * 1.6 ** backoff++));
+    }
+    backoff = 0;
     OPEN = !!me.data.open; IS_OWNER = !!me.data.owner;
     if (me.data.display_name) writeNameCookie(me.data.display_name);
     else SAVED_NAME = readNameCookie();
     AUTH = (acc && acc.available) || { google: false, telegram: false }; LINKED = acc && acc.signed_in ? (acc.linked.length ? acc.linked : ['test']) : [];   // signed in without a provider: a tester account
-    PLANS = me.data.plans || []; LIVE = me.data.authenticated ? (me.data.attempts || []).filter((a) => a.status !== 'finished') : [];
+    PLANS = me.data.plans || []; LIVE = me.data.authenticated ? (me.data.attempts || []).filter((a) => a.status !== 'finished' && !a.empty) : [];   // a test without answers is not unfinished business
+    if (!me.data.authenticated && OPEN && !m) quietCheck();
     if (m) OPEN_SETUP.clear();   // back from a session the setup cards are small again
     formats(me.data); openList(!m);
     // #go=<mode> (owner, 17 Dec 2026): back from Google after "Sign in and start" on a format card; Standard and Deep
     // open question 1 at once, Custom and Single domain open their settings
-    if (location.hash === '#go=optimal') location.hash = '#start-optimal';
+    if (location.hash === '#go=optimal') history.replaceState(null, '', location.pathname + location.search + '#start-optimal');
     const goM = location.hash.match(/^#go=(standard|deep|custom|single)$/);
     if (goM) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -327,29 +435,22 @@
       }
       if (goM[1] === 'custom' || goM[1] === 'single') document.querySelector(`#mx-formats li[data-mode="${goM[1]}"] .mx-fmt-go button`)?.click();
     }
-    // #start (owner, 9 Dec 2026): "Start with the Express assessment" on a shared profile opens question 1 of the default
-    // round at once; without open access it falls back to the usual start screen
-    if (location.hash === '#start') {
+    // #start (owner, 9 Dec 2026): opens question 1 of Express at once, from the card or from a link on another page;
+    // #start-optimal (owner, 20 Dec 2026): the 24-question round, now called Optimal
+    if (location.hash === '#start' || location.hash === '#start-optimal') {
+      const hash = location.hash, again = () => { location.hash = hash; };
       history.replaceState(null, '', location.pathname + location.search);
-      const ok = me.data.authenticated || (OPEN && (await newVisitor()).status === 200);
-      if (ok) {
-        const me2 = me.data.authenticated ? me.data : (await api('GET', '/me')).data;   // a new visitor: its own plans
-        if (x10Plan(me2)) { if (await x10Start(me2)) return; else return; }
-        const s = await newAttempt({ locale: L });
-        if (s.status === 'held') return s.go ? undefined : route();
-        if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }
-        if (dailyLimit(s)) return;
+      let now = me.data;
+      if (!now.authenticated && OPEN) {
+        const v = await newVisitor();
+        if (v.status !== 200) { access(); return startFail(v, again); }
+        if (!now.express10) now = (await sure('GET', '/me')).data;   // an older server: the plans come with the new account
       }
-      return route();
-    }
-    // #start-optimal (owner, 20 Dec 2026): the former 24-question Express, now called Optimal
-    if (location.hash === '#start-optimal') {
-      history.replaceState(null, '', location.pathname + location.search);
-      const ok = me.data.authenticated || (OPEN && (await newVisitor()).status === 200);
-      if (ok) {
-        const s = await newAttempt({ locale: L, plan: 'express-24-v2' });
-        if (s.status === 'held') return s.go ? undefined : route();
+      if (now.authenticated || OPEN) {
+        const plan = hash === '#start-optimal' ? 'express-24-v2' : now.express10 || (x10Plan(now) || {}).version;
+        const s = await newAttempt({ locale: L, ...(plan ? { plan } : {}) }, again);
         if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }
+        if (s.status === 'held') return s.go ? undefined : route();
         if (dailyLimit(s)) return;
       }
       return route();
@@ -395,8 +496,8 @@
       li.replaceChildren(...li.mxOrig.map((n) => n.cloneNode(true)));
       const mode = li.dataset.mode, tag = li.querySelector('.mx-fmt-tag'), go = li.querySelector('.mx-fmt-go');
       let state = 'off', btn = null, setup = null;
-      if (me && mode === 'express') {
-        if (me.authenticated || me.open) { state = 'free'; btn = h('a', { class: 'btn', href: '#start' }, T.fmtStart); }
+      if (mode === 'express') {   // stays there while the server does not answer: the start itself asks again
+        if (!me || me.authenticated || me.open) { state = 'free'; btn = h('a', { class: 'btn', href: '#start' }, T.fmtStart); }
       } else if (me && mode === 'optimal') {
         // owner, 20 Dec 2026: only Express is open without an account; Optimal measures competencies, so it needs one
         if (LINKED.length && (me.authenticated || me.open)) { state = 'on'; btn = h('a', { class: 'btn', href: '#start-optimal' }, T.fmtStart); }
@@ -408,7 +509,7 @@
           btn = h('button', { class: 'btn', type: 'button', onclick: async () => {
             btn.disabled = true;
             const r = await newAttempt({ locale: L, plan: p.version });
-            if (r.status !== 200) { btn.disabled = false; return r.status === 'held' || dailyLimit(r) || root.prepend(say(T.error, 'note mx-err')); }
+            if (r.status !== 200) { btn.disabled = false; return r.status === 'held' || dailyLimit(r); }
             keepCode(r.data); location.hash = '#a=' + r.data.attempt_id;
           } }, T.fmtStart);
         } else if (!LINKED.length && signHref(mode)) { state = 'signin'; btn = h('a', { class: 'btn', href: signHref(mode), 'data-si': 'express_card' }, T.fmtSignInStart); }
@@ -431,14 +532,6 @@
   const X10 = { id: null, revision: 0, prog: null, cur: null };
   const isX10 = (plan) => /^express10/.test(plan || '');
   const x10Plan = (me) => ((me && me.plans) || []).find((p) => p.mode === 'express10') || null;
-  async function x10Start(me) {
-    const p = x10Plan(me);
-    const r = await newAttempt({ locale: L, ...(p ? { plan: p.version } : {}) });
-    if (r.status === 'held') { if (!r.go) route(); return false; }
-    if (r.status === 200) { keepCode(r.data); location.hash = '#a=' + r.data.attempt_id; return true; }
-    dailyLimit(r) || show(say(T.error, 'note mx-err'));
-    return false;
-  }
   async function x10Attempt(id, st) {
     X10.id = id; X10.revision = st.revision; X10.prog = st.progress; X10.cur = null; X10.hx = st.helix || null; X10.flash = null;
     // reopened to answer skipped questions: every question already has an answer or a skip
@@ -634,7 +727,7 @@
     draw(); onTheme(() => { if (cardBox.isConnected) draw(); });
     const share = x10Share(id, d);
     const partial = d.answered < 10;
-    const again = h('button', { type: 'button', class: 'btn' + (partial ? ' ghost' : ''), onclick: async (e) => { e.target.disabled = true; await x10Start((await api('GET', '/me')).data); } }, T.x10Again);
+    const again = h('button', { type: 'button', class: 'btn' + (partial ? ' ghost' : ''), onclick: () => { location.hash = '#start'; } }, T.x10Again);
     const more = partial ? h('button', { type: 'button', class: 'btn', onclick: async () => {
       const r = await api('POST', `/attempts/${id}/reopen`, {});
       if (r.status === 200) location.hash = '#a=' + id;   // hashchange opens the first skipped question
@@ -823,17 +916,7 @@
   }
   // Open mode: one button starts a private anonymous account; sign-in and recovery stay below.
   function openAccess(errorMsg, errorFrom) {
-    const go = h('button', { class: 'btn', type: 'button', onclick: async () => {
-      go.disabled = true;
-      const r = await newVisitor();
-      if (r.status !== 200) return access(r.status === 429 ? T.tooMany : r.data?.error === 'bot_check'
-        ? (L === 'uk' ? 'Не вдалося перевірити, що ви не бот. Оновіть сторінку і спробуйте ще раз.' : "We couldn't confirm you're not a bot. Reload the page and try again.") : T.error);
-      // M5.7: one click opens question 1 (the default round); the recovery code is kept for Pause and the report
-      const s = await api('POST', '/attempts', { locale: L, ...takeSrc() });
-      if (s.status === 200) { keepCode(s.data); location.hash = '#a=' + s.data.attempt_id; return; }
-      if (dailyLimit(s)) return;
-      route();
-    } }, T.startOpen);
+    const go = h('button', { class: 'btn', type: 'button', onclick: () => { location.hash = '#start'; } }, T.startOpen);
     // owner, 17 Dec 2026: the format cards above start everything; this area keeps errors, the privacy link and recovery
     show(errorMsg ? h('p', { class: 'mx-err', id: 'mx-err', role: 'alert' }, errorMsg) : '', errorMsg ? h('p', { class: 'mx-start' }, go) : '', privacyLink());
     // M5.7: the secondary links (sign-in, recovery, privacy) go below the benefit pills
@@ -1082,6 +1165,8 @@
     const s = await api('GET', `/attempts/${id}`);
     if (s.status === 404) { location.hash = ''; return; }
     if (s.status !== 200) return show(say(T.error, 'note mx-err'));
+    const pr = s.data.progress || {};
+    if (s.data.status === 'active' && !pr.answered && !pr.skipped) watchEmpty(id, s.data.mode === 'express10' ? 'express10' : pr.plan_version || '');
     if (s.data.mode === 'express10') return x10Attempt(id, s.data);
     A = { id, revision: s.data.revision, status: s.data.status, scope: s.data.scope || null, single: isSingle(s.data.progress?.plan_version) };
     if (/^standard-/.test(s.data.progress?.plan_version || '')) title.textContent = T.standardTitle || T.expressTitle;   // S1

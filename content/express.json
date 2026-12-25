@@ -184,7 +184,9 @@
     "heroTitle": "Discover your Managerial DNA",
     "expressTitle": "Managerial DNA",
     "optimalTitle": "Optimal",
-    "heroLead": "Everyone manages something: a home, a project, a study plan, or a team. Answer real decision scenarios, see your managerial DNA come alive, and get a result worth sharing. Pause anytime.",
+    "heroLeadMore": "Everyone manages something: a home, a project, a study plan, or a team.",
+    "heroLead": "Answer real decision scenarios, see your managerial DNA come alive, and get a result worth sharing.",
+    "heroLeadEnd": "Pause anytime.",
     "heroPills": [
       "Real dilemmas that make you think",
       "Take it at your own comfortable pace",
@@ -810,7 +812,9 @@
     "heroTitle": "Відкрийте свою Менеджерську ДНК",
     "expressTitle": "Менеджерська ДНК",
     "optimalTitle": "Оптимальний",
-    "heroLead": "Усі ми чимось керуємо: домом, навчанням, власною справою чи командою. Пройдіть реальні управлінські сценарії, дізнайтесь свої сильні грані та отримайте результат, яким хочеться поділитися. Пауза будь-коли.",
+    "heroLeadMore": "Усі ми чимось керуємо: домом, навчанням, власною справою чи командою.",
+    "heroLead": "Пройдіть реальні управлінські сценарії, дізнайтесь свої сильні грані та отримайте результат, яким хочеться поділитися.",
+    "heroLeadEnd": "Пауза будь-коли.",
     "heroPills": [
       "Реальні дилеми, над якими цікаво подумати",
       "Можна робити в своєму зручному темпі",

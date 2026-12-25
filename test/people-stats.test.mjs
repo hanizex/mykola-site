@@ -40,12 +40,24 @@ test('one person on two devices with an account is one person, back on another d
 test('steps, stops and pace', () => {
   const d = run([...take('aaaaaaaa', { did: A('a') }, NOW - 5 * H, 10, true), ...take('bbbbbbbb', { did: A('b') }, NOW - 5 * H, 2, false),
     ...take('cccccccc', { did: A('c') }, NOW - 5 * H, 0, false), ...take('dddddddd', { did: A('d') }, NOW - 300, 1, false), ev(NOW - 5 * H, 'page_view', { did: A('e') })]);
-  assert.deepEqual(d.funnel.map((s) => s.people), [5, 4, 3, 1, 1]);
+  assert.deepEqual(d.funnel.map((s) => s.people), [5, 4, 4, 3, 1, 1]);
   const t = d.tests[0]; assert.equal(d.tests.length, 1);
   assert.deepEqual([t.mode, t.started, t.done, t.going, t.stopped], ['express', 4, 1, 1, 2]);
   assert.equal(t.started, t.done + t.going + t.stopped);
   assert.deepEqual(t.stops, [{ q: 1, n: 1 }, { q: 3, n: 1 }]);
   assert.deepEqual(t.pace, [{ q: 1, sec: 30, n: 3 }]);
+});
+test('two presses of Start are one test, the one that went further; a press that led nowhere is seen', () => {
+  const who = { did: A('a') }, t = NOW - 5 * H;
+  const d = run([...take('aaaaaaaa', who, t, 0, false), ...take('bbbbbbbb', who, t + 5, 10, true), ...take('cccccccc', who, t + 7, 0, false), ...take('dddddddd', who, t + 2000, 1, false),
+    ev(t, 'page_view', { did: A('b') }), ev(t + 4, 'challenge_start_click', { did: A('b') }, { detail: 'express' }), ev(t, 'page_view', { did: A('c') })]);
+  const x = d.tests[0];
+  assert.deepEqual([x.started, x.done, x.stopped], [2, 1, 1]);
+  assert.deepEqual(d.funnel.map((s) => s.people), [3, 2, 1, 1, 1, 1]);
+});
+test('a skipped question counts as an answered step', () => {
+  const who = { did: A('a') }, t = NOW - 5 * H, d = run([...take('aaaaaaaa', who, t, 0, false), ev(t + 90, 'challenge_skip', who, { detail: 'a=aaaaaaaa n=1/10' })]);
+  assert.equal(d.funnel[3].people, 1);
 });
 test('opening an old result is not a lost start', () => {
   const d = run([ev(NOW - H, 'page_view', { did: A('a') }), ev(NOW - H + 1, 'challenge_open', { did: A('a') }, { detail: 'a=aaaaaaaa status=finished n=10/10' })]);

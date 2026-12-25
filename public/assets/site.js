@@ -201,19 +201,18 @@
     });
   }
   const uk = (document.documentElement.lang || 'en').slice(0, 2) === 'uk';
-  // Short on purpose: on a phone the longer text took a third of the screen and became its largest element (25 Dec 2026).
-  // The details are on the privacy page, one tap away.
+  // Owner, 25 Dec 2026: a cookie, a question mark and two buttons, so nothing on the page is covered. "Yes" stands out, "No"
+  // is quieter; the word itself leads to the explanation on the privacy page.
   const CC = uk
-    ? { t: 'Статистика й cookies', p: 'Рахую відвідування з cookies: своїми та Google Analytics (дані отримує Google). Без згоди працює лише моя статистика без cookies.', a: 'Погодитись', d: 'Відхилити', m: 'Конфіденційність', s: 'Налаштування cookies', href: '/uk/privacy/' }
-    : { t: 'Analytics cookies', p: 'I count visits with cookies: my own and Google Analytics (usage data goes to Google). Without consent only my cookie-free statistics run.', a: 'Accept', d: 'Decline', m: 'Privacy', s: 'Cookie settings', href: '/privacy/' };
+    ? { t: 'Cookies для статистики відвідувань: погодитись?', p: 'Cookies?', a: 'Так', d: 'Ні', m: 'Cookies для статистики: мої та Google Analytics. Докладніше', s: 'Налаштування cookies', href: '/uk/privacy/' }
+    : { t: 'Cookies for visit statistics: is that fine?', p: 'Cookies?', a: 'Yes', d: 'No', m: 'Cookies for statistics: my own and Google Analytics. Read more', s: 'Cookie settings', href: '/privacy/' };
+  const COOKIE = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="#d99a4e" d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-4.6-4.6A4 4 0 0 1 12 2Z"/><g fill="#6b3f17"><circle cx="8.5" cy="9" r="1.5"/><circle cx="8" cy="15" r="1.4"/><circle cx="13.2" cy="12.6" r="1.4"/><circle cx="14.6" cy="17.4" r="1.3"/></g></svg>';
   function showBar() {
     if (document.getElementById('cc-bar')) return;
     const bar = document.createElement('div');
     bar.id = 'cc-bar'; bar.className = 'cc-bar'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-label', CC.t);
-    bar.innerHTML = '<div class="cc-t"><b></b><p></p></div><div class="cc-b"><button type="button" data-cc="denied"></button><button type="button" data-cc="granted"></button></div>';
-    bar.querySelector('b').textContent = CC.t;
-    const p = bar.querySelector('p'); p.textContent = CC.p + ' ';
-    const a = document.createElement('a'); a.href = CC.href; a.textContent = CC.m; p.appendChild(a);
+    bar.innerHTML = COOKIE + '<a class="cc-q"></a><button type="button" data-cc="denied"></button><button type="button" data-cc="granted"></button>';
+    const a = bar.querySelector('.cc-q'); a.href = CC.href; a.textContent = CC.p; a.title = CC.m; a.setAttribute('aria-label', CC.m);
     bar.querySelector('[data-cc=denied]').textContent = CC.d;
     bar.querySelector('[data-cc=granted]').textContent = CC.a;
     bar.addEventListener('click', (e) => {

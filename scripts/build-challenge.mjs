@@ -156,9 +156,9 @@ function expressPage(k) {
   <main class="wrap mx">
     <p class="note"><a href="${u.pre}/challenge/">${u.hub}</a></p>
     <h1 id="mx-title" tabindex="-1">${esc(t.heroTitle)}</h1>
-    <p class="lead mx-intro">${esc(t.heroLead)}</p>
+    <p class="lead mx-intro"><span class="mx-lead-more">${esc(t.heroLeadMore)} </span>${esc(t.heroLead)}<span class="mx-lead-more"> ${esc(t.heroLeadEnd)}</span></p>
     <section class="mx-intro mx-teaser" id="mx-formats" aria-label="${esc(t.teaserH)}">
-      <ul>${t.teaser.map(([n, tag, x], i) => `<li data-mode="${['express', 'optimal', 'standard', 'single', 'custom'][i]}">${i === 1 ? `<p class="mx-fmt-rec">${esc(t.fmtRec)}</p>` : ''}<div class="mx-line"><h2>${esc(n)}</h2><p class="mx-fmt-tag ${i ? 'is-signin' : 'is-on'}">${esc(tag)}</p></div><p class="note">${esc(x)}</p><p class="mx-fmt-go"></p></li>`).join('')}</ul>
+      <ul>${t.teaser.map(([n, tag, x], i) => `<li data-mode="${['express', 'optimal', 'standard', 'single', 'custom'][i]}">${i === 1 ? `<p class="mx-fmt-rec">${esc(t.fmtRec)}</p>` : ''}<div class="mx-line"><h2>${esc(n)}</h2><p class="mx-fmt-tag ${i ? 'is-signin' : 'is-on'}">${esc(tag)}</p></div><p class="note">${esc(x)}</p><p class="mx-fmt-go">${i ? '' : `<a class="btn" href="#start">${esc(t.fmtStart)}</a>`}</p></li>`).join('')}</ul>
     </section>
     <div id="mx" aria-live="polite"><p class="note">${esc(t.loading)}</p></div>
     <noscript><p class="note">${esc(t.noscript)}</p></noscript>

@@ -51,7 +51,12 @@ export async function onRequest({ request, env, waitUntil }) {
     }
     if (!v || !v.success) console.log(JSON.stringify({ gate: 'soft_pass', codes: v ? v.codes : ['unreachable'], client: why || null }));
   }
-  const res = await env.EXPRESS.fetch(request);
+  // a Worker that does not answer (a release in progress, a crash) is "busy": the page waits and asks again instead of failing
+  let res;
+  try { res = await env.EXPRESS.fetch(request); } catch (e) {
+    console.warn(JSON.stringify({ express: 'unreachable', error: String(e && e.message).slice(0, 200) }));
+    return new Response(JSON.stringify({ error: 'busy' }), { status: 503, headers: { 'content-type': 'application/json', 'cache-control': 'private, no-store', 'retry-after': '2' } });
+  }
   if (res.headers.get('x-mdna-public') !== 'created') return res;
   const origin = new URL(request.url).origin;
   waitUntil(res.clone().json().then((d) => tellOwner(env, origin, d), () => {}));
