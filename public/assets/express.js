@@ -307,7 +307,7 @@
     OPEN = !!me.data.open; IS_OWNER = !!me.data.owner;
     if (me.data.display_name) writeNameCookie(me.data.display_name);
     else SAVED_NAME = readNameCookie();
-    AUTH = (acc && acc.available) || { google: false, telegram: false }; LINKED = acc && acc.signed_in ? acc.linked : [];
+    AUTH = (acc && acc.available) || { google: false, telegram: false }; LINKED = acc && acc.signed_in ? (acc.linked.length ? acc.linked : ['test']) : [];   // signed in without a provider: a tester account
     PLANS = me.data.plans || []; LIVE = me.data.authenticated ? (me.data.attempts || []).filter((a) => a.status !== 'finished') : [];
     if (m) OPEN_SETUP.clear();   // back from a session the setup cards are small again
     formats(me.data); openList(!m);
