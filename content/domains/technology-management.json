@@ -1,0 +1,74 @@
+{
+  "id": "TM",
+  "slug": "technology-management",
+  "order": 17,
+  "archetype": "technology-strategist",
+  "uk": {
+    "name": "Управління технологіями",
+    "title": "Управління технологіями в ІТ: 71 компетенція керівника",
+    "description": "Архітектурні рішення, надійність, техборг, безпека й залежність від постачальників: 15 напрямів, 71 компетенція та тест TM на 10 питань.",
+    "about": "Управління технологіями допомагає керівнику ухвалювати зважені технічні рішення, які підтримують ріст бізнесу без зайвої складності й ризику. Домен охоплює 15 напрямів: технологічну стратегію, архітектурні компроміси, управління технічним боргом, інфраструктуру, безпеку, масштабованість, інтеграції та оцінювання залежності від постачальників (vendor lock-in).",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Розуміє базові обмеження системи, коректно передає технічні ризики бізнесу й перевіряє, чи узгоджені інтеграції та доступи."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Оцінює компроміси \"купити чи розробити\", тримає під контролем технічний борг і інциденти, планує міграції без зупинки бізнесу й перевіряє переносимість рішень."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Визначає багаторічну технологічну платформу компанії, балансує інновації з надійністю та безпекою на великому масштабі та захищає бізнес від технологічних тупиків."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Техборг без бюджету на погашення.",
+        "text": "Нові функції постійно накручують зверху, поки швидкість змін не падає в рази, а прості оновлення починають ламати сусідні модулі."
+      },
+      {
+        "lead": "Непродумана залежність від одного вендора.",
+        "text": "Критичний компонент зав'язаний на пропрієтарний сервіс без плану виходу й оцінки росту тарифів."
+      },
+      {
+        "lead": "Технології заради моди.",
+        "text": "Команда впроваджує складний інструмент, який не вирішує реальної проблеми продукту й створює зайві витрати на підтримку."
+      }
+    ]
+  },
+  "en": {
+    "name": "Technology Management",
+    "title": "Technology Management for Leaders: 71 Competencies",
+    "description": "Architecture trade-offs, reliability, tech debt, security, and vendor lock-in: 15 aspects, 71 competencies, and an instant 10-Q TM assessment.",
+    "about": "Technology Management helps leaders make grounded technical calls that support growth without unnecessary complexity or lock-in. Across fifteen areas, it covers tech strategy, architecture trade-offs, tech debt, infrastructure, security, scalability, integrations, and vendor portability.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You grasp core system constraints, translate technical risks into plain business terms, and verify access and integration dependencies."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You weigh build-vs-buy choices, manage tech debt alongside feature work, plan low-downtime migrations, and check portability before committing."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You guide multi-year platform direction, balance innovation with reliability and security at scale, and prevent costly architectural dead ends."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Unfunded tech debt.",
+        "text": "Features stack up until delivery slows sharply and small updates break neighboring modules."
+      },
+      {
+        "lead": "Blind vendor lock-in.",
+        "text": "Critical workflows depend on one proprietary service with no exit path or pricing protection."
+      },
+      {
+        "lead": "Complexity for its own sake.",
+        "text": "Teams adopt heavy tooling that solves no real product problem and inflates maintenance cost."
+      }
+    ]
+  }
+}

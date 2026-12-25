@@ -1,0 +1,74 @@
+{
+  "id": "PVM",
+  "slug": "product-value",
+  "order": 3,
+  "archetype": "value-creator",
+  "uk": {
+    "name": "Продукт і цінність",
+    "title": "Продукт і цінність для клієнта: 56 компетенцій менеджера",
+    "description": "Повна структура продуктового управління: 13 напрямів, 56 компетенцій від discovery і пріоритизації до go-to-market та вимірювання користі.",
+    "about": "Продукт і цінність охоплює повний шлях від виявлення реальної потреби користувача до вимірюваного результату після запуску. У домені 13 напрямів: продуктове бачення, дослідження клієнтів і ринку, discovery, формування ціннісної пропозиції, вимоги, пріоритизація, роудмапінг, валідація, продуктова аналітика, вихід на ринок і життєвий цикл продукту.",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Чітко описує вимоги, збирає фідбек користувачів і перевіряє, чи працює нова функція за задуманим сценарієм."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Проводить discovery до старту розробки, перевіряє гіпотези на прототипах, формує прозорий роудмап і оцінює релізи за продуктовими метриками."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Визначає стратегію продукту на ринку, знаходить нові точки росту, керує портфелем продуктових напрямів і приймає рішення про запуск або закриття функцій на основі реальної користі й економіки."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Розробка без перевірки попиту.",
+        "text": "Команда витрачає місяці на функцію, якою після релізу користується мінімальна частка клієнтів."
+      },
+      {
+        "lead": "Перевантажений беклог без критеріїв відбору.",
+        "text": "Запити накопичуються хаотично, і в роботу потрапляють ідеї найгучніших стейкхолдерів."
+      },
+      {
+        "lead": "Відсутність метрик після релізу.",
+        "text": "Функцію випустили, але ніхто не заміряє, чи вирішила вона проблему клієнта."
+      }
+    ]
+  },
+  "en": {
+    "name": "Product & Value Management",
+    "title": "Product & Value Management: 56 Manager Competencies",
+    "description": "A practical map of Product & Value Management: 13 aspects and 56 competencies from discovery and prioritization to launch and measured impact.",
+    "about": "Product & Value Management covers the whole arc from understanding a real user problem to confirming measurable value after launch. Its thirteen areas include product vision, user insight, market analysis, discovery, solution fit, requirements, prioritization, roadmapping, validation, analytics, go-to-market, lifecycle, and value realization.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You write clear requirements, gather user feedback, and verify that shipped features actually work the way users expect."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You run discovery before engineering commits, test risky assumptions with prototypes, keep a transparent roadmap, and judge releases by outcome metrics."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You shape market direction, pick which bets to scale or retire, and tie product choices directly to customer value and business economics."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Building first and checking demand later.",
+        "text": "Months of engineering produce a feature that almost nobody uses."
+      },
+      {
+        "lead": "Roadmaps driven by volume, not evidence.",
+        "text": "Requests pile up and the loudest stakeholder wins the next sprint."
+      },
+      {
+        "lead": "No post-release check.",
+        "text": "The team ships the release and moves on without verifying whether the user problem actually improved."
+      }
+    ]
+  }
+}

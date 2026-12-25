@@ -1,0 +1,74 @@
+{
+  "id": "IE",
+  "slug": "innovation-experimentation",
+  "order": 10,
+  "archetype": "innovation-pioneer",
+  "uk": {
+    "name": "Інновації та експерименти",
+    "title": "Інновації та експерименти в управлінні: 49 компетенцій",
+    "description": "Як перевіряти нові ідеї дешево й швидко: 12 напрямів, 49 компетенцій від гіпотез до масштабування та тест IE на 10 питань.",
+    "about": "Інновації та експерименти перетворюють ідеї на перевірені рішення з контрольованим ризиком. Домен охоплює 12 напрямів: формулювання гіпотез, дизайн експериментів, прототипування, критерії зупинки, навчання на невдалих тестах, оцінку новизни та перехід від пілоту до промислового масштабування.",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Чітко формулює припущення, допомагає зібрати простий прототип і чесно фіксує результати тесту."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Обирає найдешевший спосіб перевірити ризикову ідею, заздалегідь домовляється про умови зупинки експерименту й розрізняє корисне відкриття від випадкового шуму."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Керує портфелем експериментів поруч з основним бізнесом, знає, коли варто швидко масштабувати успішний пілот, і підтримує безпечний простір для обдуманих спроб."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Експерименти без критерію успіху.",
+        "text": "Команда запускає пілот, але заздалегідь не вирішує, який результат означає \"продовжуємо\", а який \"закриваємо\"."
+      },
+      {
+        "lead": "Занадто довгі прототипи.",
+        "text": "Замість швидкої перевірки гіпотези за тиждень команда місяцями будує повноцінну систему."
+      },
+      {
+        "lead": "Закохування в ідею.",
+        "text": "Навіть коли дані показують слабкий інтерес користувачів, ініціативу продовжують фінансувати за інерцією."
+      }
+    ]
+  },
+  "en": {
+    "name": "Innovation & Experimentation",
+    "title": "Innovation & Experimentation: 49 Manager Competencies",
+    "description": "Test new ideas cheaply and scale what works: 12 aspects, 49 competencies from hypothesis design to pilots, and an instant 10-Q IE assessment.",
+    "about": "Innovation & Experimentation turns raw ideas into validated decisions with bounded risk. Across twelve areas, it spans hypothesis framing, experiment design, prototyping, stop conditions, learning from failed tests, evaluating novelty, and moving from pilot to scale.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You write down clear assumptions, help run small prototypes, and report test outcomes honestly."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You pick the cheapest way to test a risky bet, agree on stop criteria up front, and separate real signal from noise."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You manage an experiment portfolio alongside core operations, scale proven pilots decisively, and keep space safe for thoughtful trials."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Pilots without stop criteria.",
+        "text": "Teams launch experiments without agreeing what result counts as \"scale\" or \"stop.\""
+      },
+      {
+        "lead": "Overbuilt prototypes.",
+        "text": "Months go into building full infrastructure for an idea that could have been tested in a week."
+      },
+      {
+        "lead": "Sunk-cost momentum.",
+        "text": "Weak user evidence keeps getting ignored because leadership is already attached to the original pitch."
+      }
+    ]
+  }
+}

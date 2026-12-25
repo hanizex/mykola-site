@@ -1,0 +1,74 @@
+{
+  "id": "LI",
+  "slug": "leadership-influence",
+  "order": 14,
+  "archetype": "bridge-builder",
+  "uk": {
+    "name": "Лідерство й вплив",
+    "title": "Лідерство та управлінський вплив: 40 компетенцій керівника",
+    "description": "Як вести за собою без формального тиску, тримати довіру й ухвалювати непрості рішення: 10 напрямів, 40 компетенцій та тест LI на 10 питань.",
+    "about": "Лідерство й вплив показує, як керівник вирівнює людей навколо спільного курсу, особливо там, де немає прямої підпорядкованості. Домен охоплює 10 напрямів: довіру й особисту надійність, вплив без формальної влади, прийняття рішень у невизначеності, роботу з конфліктами, емоційну стійкість і розвиток інших лідерів.",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Дотримується власних обіцянок, зберігає спокій у напружених обговореннях і прямо бере відповідальність за свою ділянку."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Вміє аргументовано переконати суміжні команди, допомагає сторонам домовитися в конфлікті й тримає чітку позицію, коли доводиться говорити \"ні\"."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Об'єднує керівників різних функцій навколо стратегічних змін, формує культуру довіри на рівні компанії й виховує наступне покоління лідерів."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Управління лише через посаду.",
+        "text": "Рішення просуваються тільки тиском згори, тому без постійного контролю виконання зупиняється."
+      },
+      {
+        "lead": "Уникнення складних розмов.",
+        "text": "Конфлікт між двома напрямами ігнорують, поки він не починає руйнувати спільний результат."
+      },
+      {
+        "lead": "Непослідовність в обіцянках.",
+        "text": "Керівник сьогодні просить фокус на одному пріоритеті, а завтра змінює позицію без пояснення причин."
+      }
+    ]
+  },
+  "en": {
+    "name": "Leadership & Influence",
+    "title": "Leadership & Influence: 40 Manager Competencies (L1-L5)",
+    "description": "Lead across teams without formal authority, keep trust steady, and navigate tough calls: 10 aspects, 40 competencies, and an instant 10-Q LI test.",
+    "about": "Leadership & Influence reflects how a manager aligns people around a shared direction, especially where formal authority ends. Across ten areas, it spans credibility, influencing without rank, deciding under uncertainty, resolving conflict, staying steady under pressure, and developing other leaders.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You keep your commitments, stay calm in tense discussions, and own outcomes inside your area cleanly."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You persuade peer teams with evidence, guide conflicting groups to workable agreements, and hold firm when saying no."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You align leaders across functions during major shifts, build organizational trust, and grow the next layer of leadership."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Relying strictly on title.",
+        "text": "Decisions move only when escalated upward, stalling as soon as direct oversight drops."
+      },
+      {
+        "lead": "Dodging hard conversations.",
+        "text": "Friction between two leads gets ignored until it damages shared delivery."
+      },
+      {
+        "lead": "Moving the goalposts.",
+        "text": "Priorities flip from week to week with no clear reason, leaving teams cynical about the next ask."
+      }
+    ]
+  }
+}

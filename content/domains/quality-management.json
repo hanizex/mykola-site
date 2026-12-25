@@ -1,0 +1,74 @@
+{
+  "id": "QM",
+  "slug": "quality-management",
+  "order": 7,
+  "archetype": "quality-guardian",
+  "uk": {
+    "name": "Управління якістю",
+    "title": "Управління якістю (QA) в ІТ: 45 компетенцій керівника",
+    "description": "Як будувати якість у продукті й процесах: 11 напрямів, 45 компетенцій L1-L5 та швидкий тест на 10 питань з домену QM.",
+    "about": "Управління якістю гарантує, що команда стабільно випускає надійний результат, який відповідає очікуванням користувача та бізнесу. Домен охоплює 11 напрямів: стандарти й критерії якості, раннє тестування (shift-left), запобігання дефектам, контроль релізів, управління технічним боргом, кореневий аналіз збоїв і безперервне покращення надійності.",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Перевіряє готовність задач за погодженими критеріями, фіксує дефекти з чітким відтворенням і стежить за базовим тестуванням перед релізом."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Вбудовує перевірки якості на ранніх етапах роботи, відділяє критичні збої від дрібних доробок, розбирає причини повторюваних інцидентів і зменшує кількість регресій."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Вибудовує культуру якості на рівні кількох команд, балансує швидкість випуску з прийнятною вартістю помилки та захищає репутацію продукту під час масштабних запусків."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Тестування лише в кінці циклу.",
+        "text": "Дефекти знаходять перед самим релізом, коли виправляти їх найдорожче, і строки щоразу зсуваються."
+      },
+      {
+        "lead": "Патчі, костилі й воркераунди замість усунення причини.",
+        "text": "Команда регулярно латає одні й ті самі збої в проді, бо ніхто не виділяє час на кореневий аналіз і системне виправлення."
+      },
+      {
+        "lead": "Розмиті критерії готовності.",
+        "text": "Розробник, тестувальник і замовник по-різному розуміють слово \"готово\", що призводить до зайвих повернень задач."
+      }
+    ]
+  },
+  "en": {
+    "name": "Quality Management",
+    "title": "Quality Management for Leaders: 45 Competencies (L1-L5)",
+    "description": "Explore Quality Management across 11 aspects and 45 competencies: shift-left testing, defect prevention, reliability, and an instant 10-Q QM test.",
+    "about": "Quality Management ensures teams ship dependable work that actually meets user and business expectations. Across eleven areas, it covers quality standards, shift-left testing, defect prevention, release gates, technical debt trade-offs, root-cause analysis, and ongoing reliability improvement.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You verify tasks against agreed criteria, log clear reproduction steps for defects, and keep basic release checks intact."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You move quality checks earlier in the workflow, separate critical failures from minor polish, investigate root causes of repeat bugs, and cut regression rates."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You build a quality culture across multiple teams, weigh delivery speed against the real cost of failure, and protect product reputation on high-stakes launches."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Quality checked only at the finish line.",
+        "text": "Defects surface days before release, when fixes cost the most and dates slip every cycle."
+      },
+      {
+        "lead": "Patches, hacks, and workarounds instead of root-cause fixes.",
+        "text": "Teams keep patching the same production failures repeatedly because nobody protects time for real root-cause work."
+      },
+      {
+        "lead": "Fuzzy definitions of done.",
+        "text": "Engineers, QA, and stakeholders hold different standards, causing constant rework and late surprises."
+      }
+    ]
+  }
+}

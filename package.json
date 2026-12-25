@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "build": "node scripts/build-landing.mjs && node scripts/build-flow.mjs && node scripts/build-cv.mjs && node scripts/build-challenge.mjs && node scripts/build-prep.mjs && node scripts/build-examples.mjs && node scripts/build-tools.mjs && node scripts/build-guide.mjs && node scripts/build-hosted.mjs && node scripts/build-blog.mjs && node scripts/build-archetypes.mjs && node scripts/build-partner.mjs && node scripts/build-community.mjs && node scripts/finalize-uk.mjs && node scripts/finalize-html.mjs",
+    "build": "node scripts/build-landing.mjs && node scripts/build-flow.mjs && node scripts/build-cv.mjs && node scripts/build-challenge.mjs && node scripts/build-prep.mjs && node scripts/build-examples.mjs && node scripts/build-tools.mjs && node scripts/build-guide.mjs && node scripts/build-hosted.mjs && node scripts/build-blog.mjs && node scripts/build-archetypes.mjs && node scripts/build-domains.mjs && node scripts/build-partner.mjs && node scripts/build-community.mjs && node scripts/finalize-uk.mjs && node scripts/finalize-html.mjs",
     "build:express": "node scripts/build-challenge.mjs --express && node scripts/finalize-uk.mjs && node scripts/finalize-html.mjs",
     "cv:pdf": "node scripts/make-cv-pdf.mjs",
     "preview": "node scripts/build-landing.mjs && node scripts/build-flow.mjs && node scripts/build-cv.mjs && node scripts/build-blog.mjs --drafts && npx wrangler pages dev --port 8788",

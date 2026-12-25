@@ -1,0 +1,74 @@
+{
+  "id": "AIM",
+  "slug": "ai-automation-management",
+  "order": 18,
+  "archetype": "ai-architect",
+  "uk": {
+    "name": "Управління ШІ й автоматизацією",
+    "title": "Управління ШІ та автоматизацією: 63 компетенції керівника",
+    "description": "Як планомірно впроваджувати ШІ, перевіряти якість виходів, контролювати ризики й приватність: 15 напрямів, 63 компетенції та тест AIM на 10 питань.",
+    "about": "Управління ШІ й автоматизацією допомагає використовувати моделі там, де вони справді дають користь, і контролювати нові ризики. Домен охоплює 15 напрямів: відмінність правил, моделей і генерації, готовність даних і процесів, вибір рівня автономності, контроль якості (human-in-the-loop), моніторинг дрейфу, безпеку, приватність, економіку інференсу та відповідальне впровадження.",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Розрізняє, де краще просте правило, а де модель ШІ, перевіряє приватність даних перед відправкою в сервіс і завжди контролює критичний результат людиною."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Починає з аналізу процесу й вимірювань до автоматизації, налаштовує контрольні точки перевірки, рахує орієнтовну вартість роботи моделі та готує план відкату."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Будує системну ШІ-стратегію компанії, встановлює політики безпеки й відповідальності, керує якістю кількох ШІ-процесів у продакшні та відрізняє реальний ефект від хайпу."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Автоматизація хаотичного процесу.",
+        "text": "ШІ підключають до процесу, який ще не виміряний і не працює стабільно руками, лише прискорюючи кількість помилок."
+      },
+      {
+        "lead": "Відсутність перевірки якості й плану відкату.",
+        "text": "Результати моделі напряму йдуть користувачам без вибіркового моніторингу та можливості швидко повернути ручний режим."
+      },
+      {
+        "lead": "Витік чутливих даних.",
+        "text": "Команда використовує публічні сервіси для внутрішніх або клієнтських документів без погоджених правил конфіденційності."
+      }
+    ]
+  },
+  "en": {
+    "name": "AI & Automation Management",
+    "title": "AI & Automation Management: 63 Manager Competencies",
+    "description": "Adopt AI with measured workflows, human-in-the-loop checks, privacy, and rollback plans: 15 aspects, 63 competencies, and an instant 10-Q AIM test.",
+    "about": "AI & Automation Management helps teams apply models where they genuinely add value while keeping new risks under control. Across fifteen areas, it spans distinguishing rules, predictions, and generation, checking process and data readiness, picking autonomy levels, human-in-the-loop quality checks, drift monitoring, privacy, inference cost, and rollback readiness.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You tell where a plain rule beats a model, verify data privacy before sending inputs to external tools, and keep human review on critical outputs."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You map and measure the workflow before automating, set clear verification checkpoints, estimate approximate running costs, and maintain a rollback plan."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You shape company-wide AI strategy, define safety and ownership policies, govern multiple live AI workflows, and separate real leverage from hype."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Automating a broken workflow.",
+        "text": "AI plugs into an unmeasured process and simply produces errors faster."
+      },
+      {
+        "lead": "No monitoring or rollback.",
+        "text": "Model outputs reach users directly with no sampling checks and no fast switch back to manual handling."
+      },
+      {
+        "lead": "Casual handling of sensitive data.",
+        "text": "Internal or customer records go into public tools without approved privacy boundaries."
+      }
+    ]
+  }
+}

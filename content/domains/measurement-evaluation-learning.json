@@ -1,0 +1,74 @@
+{
+  "id": "MEL",
+  "slug": "measurement-evaluation-learning",
+  "order": 11,
+  "archetype": "evidence-navigator",
+  "uk": {
+    "name": "Вимірювання, оцінювання й навчання",
+    "title": "Метрики, оцінювання та навчання команд: 58 компетенцій",
+    "description": "Як вибирати правильні метрики, читати дані без самообману й перетворювати досвід на рішення: 14 напрямів, 58 компетенцій та тест MEL.",
+    "about": "Вимірювання, оцінювання й навчання допомагають ухвалювати рішення на перевірених фактах і реальних показниках. Домен охоплює 14 напрямів: вибір індикаторів, якість даних, базові лінії (baselines), інтерпретацію трендів, відмінність кореляції від причинності, ретроспективи, фіксацію уроків і корекцію курсу на основі доказів.",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Акуратно збирає базові метрики проєкту, бачить прості відхилення й бере участь у ретроспективах з конкретними висновками."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Пов'язує метрики з бізнес-цілями, перевіряє надійність вхідних даних, відокремлює реальну причину від збігу та стежить, щоб рішення з ретроспектив дійсно впроваджувалися."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Будує систему оцінювання ефективності на рівні компанії, захищає команди від маніпулятивних показників і перетворює повторювані помилки на системні покращення."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Цілі та метрики без зв'язку з реальними потребами.",
+        "text": "Команда будує десятки графіків і женеться за показниками лише тому, що хтось вважає конкретну метрику чи звіт важливим для себе."
+      },
+      {
+        "lead": "Підміна результату активністю.",
+        "text": "Оцінюють кількість закритих тікетів або годин замість реального впливу на користувача й бізнес."
+      },
+      {
+        "lead": "Постійне підняття планки OKR без зміни ресурсів.",
+        "text": "Цільові показники щокварталу підвищують, тоді як процеси, інструменти й ресурси команди залишаються незмінними."
+      }
+    ]
+  },
+  "en": {
+    "name": "Measurement, Evaluation & Learning",
+    "title": "Measurement, Evaluation & Learning: 58 Competencies",
+    "description": "Choose metrics that matter, read data honestly, and turn lessons into action: 14 aspects, 58 competencies, and an instant 10-Q MEL assessment.",
+    "about": "Measurement, Evaluation & Learning anchors management decisions in real evidence. Across fourteen areas, it includes selecting indicators, checking data quality, setting baselines, reading trends, separating correlation from causation, running retrospectives, capturing lessons, and adjusting course when numbers disagree with assumptions.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You track core metrics accurately, spot straightforward variances, and contribute concrete takeaways in retrospectives."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You tie metrics to business goals, check data reliability before acting, distinguish cause from coincidence, and follow through on retrospective actions."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You design company-wide evaluation systems, guard teams against vanity metrics, and convert recurring mistakes into systemic improvements."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Targets disconnected from real needs.",
+        "text": "Teams maintain charts and chase numbers simply because someone views a specific metric or report as important on its own."
+      },
+      {
+        "lead": "Counting activity instead of outcome.",
+        "text": "Ticket volume and hours logged replace actual customer and business impact."
+      },
+      {
+        "lead": "Raising OKRs without changing processes or resources.",
+        "text": "Target metrics move higher every quarter while the team's workflows, tooling, and capacity stay flat."
+      }
+    ]
+  }
+}

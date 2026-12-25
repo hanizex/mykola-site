@@ -1,0 +1,74 @@
+{
+  "id": "CN",
+  "slug": "communication-negotiation",
+  "order": 16,
+  "archetype": "bridge-builder",
+  "uk": {
+    "name": "Комунікація й переговори",
+    "title": "Комунікація та переговори для керівника: 49 компетенцій",
+    "description": "Як домовлятися, вести складні розмови й чітко формулювати рішення: 12 напрямів, 49 компетенцій та тест CN на 10 питань.",
+    "about": "Комунікація й переговори перетворюють складні думки на зрозумілі домовленості, які однаково розуміють усі сторони. Домен охоплює 12 напрямів: структурування повідомлень, активне слухання, уточнення потреб, письмову чіткість, фасилітацію зустрічей, підготовку до переговорів, роботу з запереченнями й фіксацію домовленостей.",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Пише короткі зрозумілі повідомлення, уважно слухає співрозмовника, перевіряє правильність розуміння й фіксує підсумки зустрічей."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Веде складні переговори щодо строків, бюджету й скоупу, розділяє позицію співрозмовника від його реальної потреби та проводить продуктивні робочі обговорення."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Керує переговорами з високими ставками, формулює ясні стратегічні повідомлення для всієї компанії та знаходить взаємовигідні умови в глухих кутах."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Зустрічі без підсумку.",
+        "text": "Година обговорення закінчується словами \"добре поговорили\", але ніхто не знає, хто, що і до коли робить."
+      },
+      {
+        "lead": "Поступки без обміну.",
+        "text": "Керівник погоджується на додатковий обсяг або знижку, не отримуючи натомість ні перегляду строків, ні інших ресурсів."
+      },
+      {
+        "lead": "Занадто багато зайвих деталей.",
+        "text": "Головна думка й запит на рішення губляться в довгих листах на кілька екранів."
+      }
+    ]
+  },
+  "en": {
+    "name": "Communication & Negotiation",
+    "title": "Communication & Negotiation: 49 Manager Competencies",
+    "description": "Structure clear decisions, run focused meetings, and negotiate real trade-offs: 12 aspects, 49 competencies, and an instant 10-Q CN test.",
+    "about": "Communication & Negotiation turns complex context into shared agreements everyone understands the same way. Across twelve areas, it covers clear framing, active listening, uncovering needs, written precision, meeting facilitation, negotiation prep, handling objections, and confirming commitments.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You write concise updates, listen carefully, check shared understanding, and capture clear meeting notes."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You negotiate dates, scope, and budget effectively, look past stated positions to real needs, and run productive working sessions."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You handle high-stakes negotiations, craft clear strategic narratives for large groups, and break deadlocks with workable terms."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Meetings with no owner.",
+        "text": "An hour ends politely, yet nobody leaves knowing who owes what and by when."
+      },
+      {
+        "lead": "Giving concessions for free.",
+        "text": "Extra scope or discounts get approved with zero adjustment to dates, budget, or priorities."
+      },
+      {
+        "lead": "Buried conclusions.",
+        "text": "Long messages hide the actual decision needed behind pages of background detail."
+      }
+    ]
+  }
+}
