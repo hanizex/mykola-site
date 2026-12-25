@@ -12,6 +12,7 @@ export const PREP = { en: '/pm-interview-prep/', uk: '/uk/pm-interview-prep/' };
 
 
 // Single consistent top navigation bar shared across every page on the site.
+// hidden: out of the menu for now, the page itself and the footer link stay (CV: owner, 25 Dec 2026)
 const NAV_COPY = {
   en: {
     name: 'Mykola Kalakutskyi',
@@ -21,7 +22,7 @@ const NAV_COPY = {
     otherLabel: 'UA',
     otherTitle: 'Читати українською',
     items: [
-      { key: 'cv', label: 'CV', href: '/cv/' },
+      { key: 'cv', label: 'CV', href: '/cv/', hidden: true },
       { key: 'projects', label: 'Projects', href: '/#projects', homeHref: '#projects' },
       { key: 'blog', label: 'Blog', href: '/blog/' },
       { key: 'challenge', label: 'Managerial DNA', href: '/challenge/' },
@@ -36,7 +37,7 @@ const NAV_COPY = {
     otherLabel: 'EN',
     otherTitle: 'Read in English',
     items: [
-      { key: 'cv', label: 'Резюме', href: '/uk/cv/' },
+      { key: 'cv', label: 'Резюме', href: '/uk/cv/', hidden: true },
       { key: 'projects', label: 'Проєкти', href: '/uk/#projects', homeHref: '#projects' },
       { key: 'blog', label: 'Блог', href: '/uk/blog/' },
       { key: 'challenge', label: 'Менеджерська ДНК', href: '/uk/challenge/' },
@@ -48,7 +49,7 @@ const NAV_COPY = {
 export function siteHeader(lang, { current = null, otherPath = '', otherId = '', otherHtml = '' } = {}) {
   const n = NAV_COPY[lang === 'uk' ? 'uk' : 'en'];
   const isHome = current === 'home';
-  const links = n.items.map((item) => {
+  const links = n.items.filter((item) => !item.hidden).map((item) => {
     const href = isHome && item.homeHref ? item.homeHref : item.href;
     const cur = current === item.key ? ' aria-current="page"' : '';
     return `<a href="${href}"${cur}>${item.label}</a>`;
