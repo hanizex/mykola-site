@@ -12,6 +12,7 @@ const EXPRESS_PAGE = /\/challenge\/express\/$/;
 // Visitors are recognised and test steps are recorded since 13 Dec 2026; the 14th is the first full day. Earlier days would
 // show everyone as new and every opened test page as a lost start, so no period reaches further back.
 const FIRST_DAY = Date.UTC(2026, 11, 14) / 1000 / DAY;
+const TWIN = 30;            // seconds
 const IDLE = 3600;          // an attempt with no step for an hour is counted as stopped, not as still going
 const LONG_THINK = 15 * 60; // a longer gap between a question and its answer is a break, not thinking
 
@@ -121,10 +122,19 @@ export function compute({ rows, hist, links, plans, now, days, device = '' }) {
     if (e.name === 'challenge_start') a.start = a.start || e.ts;
     if (e.name === 'challenge_done') a.end = a.end || e.ts;
     if (e.name === 'challenge_question') { const q = Number((/ q=(\d+)/.exec(e.detail) || [])[1]) || 0; a.shown = Math.max(a.shown, q); if (!a.q || a.q.q !== q) a.q = { q, ts: e.ts }; }
-    if (e.name === 'challenge_answer') { a.answers++; if (a.q && a.q.q && e.ts - a.q.ts <= LONG_THINK) a.pace.push([a.q.q, e.ts - a.q.ts]); a.q = null; }
+    if (e.name === 'challenge_answer' || e.name === 'challenge_skip') { a.answers++; if (a.q && a.q.q && e.ts - a.q.ts <= LONG_THINK) a.pace.push([a.q.q, e.ts - a.q.ts]); a.q = null; }
     att.set(e.att, a);
   }
-  const attempts = [...att.values()], byMode = (list) => { const o = {}; for (const a of list) o[a.mode] = (o[a.mode] || 0) + 1; return o; };
+  // Until 25 Dec 2026 a second press of "Start" made a second test. Tests of one kind that one person started within 30 s
+  // are one test: the one that went furthest counts, with the earliest start.
+  const twins = new Map(), attempts = [];
+  for (const a of [...att.values()].sort((x, y) => x.start - y.start)) {
+    const k = twins.get(a.p) || {}, b = k[a.mode], far = (x) => (x.end ? 1e6 : 0) + x.answers * 1000 + x.shown;
+    if (!a.start || !b || a.start - b.first > TWIN) { attempts.push(a); if (a.start) { k[a.mode] = { first: a.start, at: attempts.length - 1 }; twins.set(a.p, k); } continue; }
+    const old = attempts[b.at], best = far(a) > far(old) ? a : old;
+    best.last = Math.max(a.last, old.last); best.start = b.first; attempts[b.at] = best;
+  }
+  const byMode = (list) => { const o = {}; for (const a of list) o[a.mode] = (o[a.mode] || 0) + 1; return o; };
 
   // 3. days (always at least today and yesterday, for the two cards on top)
   const dayRow = (d) => {
@@ -142,7 +152,8 @@ export function compute({ rows, hist, links, plans, now, days, device = '' }) {
   // read an old result or to go on with an older test is not on this way.
   const way = [
     ['opened', (x) => opened(x) && (has(x, 'challenge_start') || !has(x, 'challenge_open'))],
-    ['started', (x) => has(x, 'challenge_start')], ['answered', (x) => has(x, 'challenge_answer')],
+    ['pressed', (x) => has(x, 'challenge_start_click') || has(x, 'challenge_start')],
+    ['started', (x) => has(x, 'challenge_start')], ['answered', (x) => has(x, 'challenge_answer') || has(x, 'challenge_skip') || has(x, 'challenge_done')],
     ['done', (x) => has(x, 'challenge_done')], ['report', (x) => has(x, 'challenge_report')],
   ];
   let rest = now_; const funnel = way.map(([k, f]) => { rest = rest.filter(f); return { step: k, people: rest.length }; });
@@ -208,7 +219,8 @@ export function compute({ rows, hist, links, plans, now, days, device = '' }) {
     let answers = null;
     for (const e of ev) {
       if (e.name === 'challenge_answer') { if (!answers) { answers = { k: 'answers', v: 0 }; steps.push(answers); } answers.v++; continue; }
-      if (e.name === 'challenge_question') continue;
+      if (e.name === 'challenge_question' || e.name === 'challenge_skip') continue;
+      if (e.name === 'challenge_start_click') { push('press'); continue; }
       if (e.name === 'page_view') push('page', pageOf(e.path));
       else if (e.name === 'challenge_start') { answers = null; push('start', planOf.get(e.att) || 'other'); }
       else if (e.name === 'challenge_done') { answers = null; push('done', planOf.get(e.att) || 'other'); }
