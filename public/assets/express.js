@@ -1709,15 +1709,6 @@
     let st = statTxt; while (st.length > 20 && g.measureText(st).width > W - 56 - TX) st = st.slice(0, -2).trimEnd() + '…';
     g.fillText(st, TX, 164);
 
-    // Helper: turn Ukrainian infinitive ("Порівнювати...") into "Вміє порівнювати..." for natural certificate phrasing
-    const phraseUk = (s) => {
-      const txt = String(s || '').trim();
-      if (L !== 'uk' || !txt || /^Вміє\s/i.test(txt)) return txt;
-      const m = txt.match(/^([А-ЯІЇЄҐ][а-яіїєґ'’ʼ]+(?:ти|тися|тись))(\s|,|$)/);   // З’ясовувати: typographic apostrophes too
-      if (!m) return txt;
-      return 'Вміє ' + txt[0].toLowerCase() + txt.slice(1);
-    };
-
     // Top 3-4 highlighted strengths (strengths only, never weaknesses)
     const items = (sc.highlights || []).slice(0, 4);
     const lvl = (it) => (Number.isFinite(Number(it.best)) ? Number(it.best) : it.tier === 'confirmed' || it.tier === 'strong' ? 3 : it.tier === 'solid' ? 2 : 1);
@@ -1740,7 +1731,7 @@
       for (let k = 0; k < lit; k++) g.fillRect(sx + k * (sw + 5), y + 21, sw, sh);
       g.restore();
       g.fillStyle = P.text; g.font = '600 19px Inter, sans-serif';
-      const words = phraseUk(it.statement).split(' ');
+      const words = String(it.statement || '').trim().split(' ');
       let line = '', ly = y + 66;
       for (const w of words) {
         const test = line ? line + ' ' + w : w;
