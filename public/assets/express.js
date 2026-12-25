@@ -1097,8 +1097,12 @@
   }
   // Single domain (owner, 22 Dec 2026; open to signed-in people since 24 Dec 2026, Anty handoff 140). One domain and a length; questions in the interface language. The report names what the answers showed.
   const SD = L === 'uk'
-    ? { h: 'Один домен', text: 'Оберіть домен і рівень перевірки: що більше запитань, то більше різних ситуацій. Результат бачите лише ви, до загального профілю він не входить.', dom: 'Домен', len: 'Рівень перевірки', start: 'Почати', levels: { 10: 'Швидкий · 10 запитань', 30: 'Середній · 30 запитань', 60: 'Глибокий · 60 запитань' }, answered: 'Відповідей', skills: 'Навичок у сценаріях', shown: 'Що показали ваші відповіді', repeated: 'Підтверджено в кількох різних сценаріях', once: 'Проявлено у сценарії', none: 'Дайте відповідь ще на кілька питань, і тут зʼявляться ваші спостереження.', grow: 'Показати зони для росту?', more: 'Відповісти на інші питання', next: 'Нова сесія', ex: 'У цьому домені більше немає інших питань для цієї сесії.' }
-    : { h: 'Single domain', text: 'Choose a domain and a level: more questions mean more different situations. Only you see the result, and it stays separate from your overall profile.', dom: 'Domain', len: 'Level', start: 'Start', levels: { 10: 'Quick · 10 questions', 30: 'Medium · 30 questions', 60: 'Deep · 60 questions' }, answered: 'Answers', skills: 'Skills explored', shown: 'What your answers showed', repeated: 'Confirmed in several different scenarios', once: 'Shown in a scenario', none: 'Answer a few more questions and your observations will appear here.', grow: 'Show areas to grow?', more: 'Answer more questions', next: 'New session', ex: 'This domain has no other questions left for this session.' };
+    ? { h: 'Один домен', text: 'Оберіть домен і рівень перевірки: що більше запитань, то більше різних ситуацій. Результат бачите лише ви, до загального профілю він не входить.', dom: 'Домен', len: 'Рівень перевірки', start: 'Почати', levels: { 10: 'Швидкий · 10 запитань', 30: 'Середній · 30 запитань', 60: 'Глибокий · 60 запитань' }, shown: 'Навички, які ви показали', none: 'Дайте відповідь ще на кілька питань, і тут зʼявляться ваші спостереження.', grow: 'Показати зони для росту?', more: 'Відповісти на інші питання', toProfile: 'Перейти в мій профіль', finds: 'Знахідки', found: 'Нова знахідка: {s}.', foundMore: 'Знову показали: {s}.', foundMany: 'Нові знахідки: {s}.', q: 'Питання {n}', times: 'у {n} різних ситуаціях',
+        did: ['Ви розібрали {n} робочу ситуацію', 'Ви розібрали {n} робочі ситуації', 'Ви розібрали {n} робочих ситуацій'], showed: [' і показали {n} навичку.', ' і показали {n} навички.', ' і показали {n} навичок.'],
+        best: 'Найвиразніше: «{s}». Цю навичку ви показали {t}.', how: 'Під кожною навичкою написано, у якій ситуації ви її показали.', growLead: 'Ці навички теж були у ваших ситуаціях, і їх варто розвивати. Під кожною написано, де вона була потрібна.', ex: 'У цьому домені більше немає інших питань для цієї сесії.' }
+    : { h: 'Single domain', text: 'Choose a domain and a level: more questions mean more different situations. Only you see the result, and it stays separate from your overall profile.', dom: 'Domain', len: 'Level', start: 'Start', levels: { 10: 'Quick · 10 questions', 30: 'Medium · 30 questions', 60: 'Deep · 60 questions' }, shown: 'Skills you showed', none: 'Answer a few more questions and your observations will appear here.', grow: 'Show areas to grow?', more: 'Answer more questions', toProfile: 'Go to my profile', finds: 'Finds', found: 'New find: {s}.', foundMore: 'Shown again: {s}.', foundMany: 'New finds: {s}.', q: 'Question {n}', times: 'in {n} different situations',
+        did: ['You worked through {n} situation', 'You worked through {n} situations'], showed: [' and showed {n} skill.', ' and showed {n} skills.'],
+        best: 'Clearest of all: “{s}”. You showed it {t}.', how: 'Under each skill is the situation where you showed it.', growLead: 'These skills were part of your situations too and are worth developing. Under each one is where it was needed.', ex: 'This domain has no other questions left for this session.' };
   const isSingle = (plan) => /^single-/.test(plan || '');
   function singleBox(sd) {
     const plans = sd.plans.filter((p) => SD.levels[p.items]).sort((a, b) => a.items - b.items);
@@ -1134,21 +1138,42 @@
       return h('span', { class: 'mx-stem-p' }, lines.flatMap((l, i) => [...(i ? [h('br')] : []), ...words(l)]));
     });
   }
+  // the right word form for a number (1 навичка, 2 навички, 5 навичок)
+  const countForm = (n, forms) => fmt(forms[L === 'uk' ? { one: 0, few: 1 }[new Intl.PluralRules('uk').select(n)] ?? 2 : n === 1 ? 0 : 1], { n });
+  // The report of one domain (owner, 25 Dec 2026): a summary in words, then every shown skill with the situation behind it
   function singleReport(id, d) {
     title.textContent = `${SD.h}: ${d.scope.domains[0].name}`;
-    const x = d.single, rep = x.shown.filter((s) => s.repeated), one = x.shown.filter((s) => !s.repeated);
-    const list = (items) => h('ul', { class: 'mx-sd-list' }, items.map((s) => h('li', {}, s.statement)));
-    const more = d.continuable ? h('button', { class: 'btn', type: 'button', onclick: async () => {
+    const x = d.single, best = x.shown.find((s) => s.repeated);
+    const times = (s) => fmt(SD.times, { n: (s.from || []).length });
+    const list = (items, lit) => h('ul', { class: 'mx-sd-list' + (lit ? ' is-lit' : '') }, items.map((s) => h('li', {},
+      h('p', { class: 'mx-sd-skill' }, h('strong', {}, s.statement), lit && s.repeated ? h('span', { class: 'mx-sd-times' }, times(s)) : ''),
+      ...(s.from || []).map((f) => h('p', { class: 'mx-sd-from' }, h('span', { class: 'mx-sd-q' }, fmt(SD.q, { n: f.seq })), f.text)))));
+    const more = d.continuable ? h('button', { class: 'btn ghost', type: 'button', onclick: async () => {
       more.disabled = true;
       const r = await api('POST', `/attempts/${id}/reopen`, {});
       if (r.status !== 200) { more.replaceWith(say(SD.ex)); return; }
       location.hash = '#a=' + id;
     } }, SD.more) : '';
-    show(h('dl', { class: 'mx-head' }, h('div', {}, h('dt', {}, SD.answered), h('dd', {}, String(x.answered))), h('div', {}, h('dt', {}, SD.skills), h('dd', {}, String(x.skills)))),
-      h('h2', {}, SD.shown), x.shown.length ? '' : say(SD.none),
-      ...(rep.length ? [h('h3', {}, SD.repeated), list(rep)] : []), ...(one.length ? [h('h3', {}, SD.once), list(one)] : []),
-      x.explore.length ? h('details', { class: 'mx-growth-drawer' }, h('summary', { class: 'btn ghost' }, SD.grow), h('div', { class: 'mx-growth-body' }, list(x.explore))) : '',
-      h('p', { class: 'mx-actions' }, more, h('a', { class: 'btn ghost', href: location.pathname }, SD.next)));
+    show(x.shown.length ? h('p', { class: 'mx-sd-sum' }, countForm(x.answered, SD.did) + countForm(x.shown.length, SD.showed) + ' ' + (best ? fmt(SD.best, { s: best.statement, t: times(best) }) : SD.how)) : say(SD.none),
+      ...(x.shown.length ? [h('h2', {}, SD.shown), list(x.shown, true)] : []),
+      x.explore.length ? h('details', { class: 'mx-growth-drawer' }, h('summary', { class: 'btn ghost' }, SD.grow), h('div', { class: 'mx-growth-body' }, say(SD.growLead), list(x.explore))) : '',
+      h('p', { class: 'mx-actions' }, h('a', { class: 'btn', href: L === 'uk' ? '/uk/account/' : '/account/' }, SD.toProfile), more));
+  }
+  // Finds during the test: one light per skill shown so far, the same skills as in the report. No total and nothing about
+  // weaker answers. A new find is named once, on the question after it was scored (a written answer takes a few seconds).
+  let lastFinds = null;
+  function findsLine(p) {
+    const now = p.finds || [], prev = lastFinds && lastFinds.id === A.id ? lastFinds.by : null;
+    const by = new Map(now.map((f) => [f.statement, f.seq.length]));
+    const fresh = prev ? now.filter((f) => !prev.has(f.statement)) : [], again = prev ? now.filter((f) => prev.has(f.statement) && f.seq.length > prev.get(f.statement)) : [];
+    lastFinds = { id: A.id, by };
+    if (!now.length) return '';
+    const names = (items) => items.map((f) => f.statement).join('; ');
+    const text = fresh.length ? fmt(fresh.length > 1 ? SD.foundMany : SD.found, { s: names(fresh) }) : again.length ? fmt(SD.foundMore, { s: names(again) }) : '';
+    const hit = new Set([...fresh, ...again]);
+    return h('div', { class: 'mx-finds' }, h('p', { class: 'mx-finds-row' }, h('span', { class: 'mx-finds-n' }, `${SD.finds}: ${now.length}`),
+      h('span', { class: 'mx-finds-dots', 'aria-hidden': 'true' }, now.map((f) => h('i', { class: (f.repeated ? 'is-twice' : '') + (hit.has(f) ? ' is-new' : '') })))),
+      text ? h('p', { class: 'mx-finds-new', role: 'status' }, text) : '');
   }
   // the selected scope in words (never framework ids): one domain by name, otherwise "k of 18 domains"
   const scopeLine = (sc) => (sc.k === 1 ? fmt(T.cuScopeOne, { d: sc.domains[0].name }) : fmt(T.cuScope, { k: sc.k, t: sc.total }));
@@ -1324,7 +1349,8 @@
       A && A.single ? '' : strip,
       h('div', { class: barCls, role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(of), 'aria-valuenow': String(n), 'aria-label': fmt(T.qOf, { n, p: p.plan }) },
         h('span', { style: `width:${pc}%` }),
-        ...barNotches));
+        ...barNotches),
+      A && A.single ? findsLine(p) : '');
   }
   // the pill's choice: keep scanning first; "generate as is" is never the headline while no strong signal exists
   function scanHint(pill, p) {
