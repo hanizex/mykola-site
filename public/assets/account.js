@@ -1334,7 +1334,7 @@
       })));
     }
     // no "back" buttons (owner, 9 Dec 2026): the menu and the logo are always at hand
-    if (me.owner) settings.append(el('p', { class: 'cta-row' }, el('a', { class: 'btn ghost', href: '/admin/item-stats/' }, 'Item Stats (Admin)'), ' ', el('a', { class: 'btn ghost', href: '/admin/feedback/' }, 'Відгуки (Admin)'), ' ', el('a', { class: 'btn ghost', href: '/admin/mimeon/' }, 'Mimeon (Admin)')));
+    if (me.owner) settings.append(el('p', { class: 'cta-row' }, el('a', { class: 'btn ghost', href: '/admin/people/' }, 'Відвідувачі (Admin)'), ' ', el('a', { class: 'btn ghost', href: '/admin/item-stats/' }, 'Item Stats (Admin)'), ' ', el('a', { class: 'btn ghost', href: '/admin/feedback/' }, 'Відгуки (Admin)'), ' ', el('a', { class: 'btn ghost', href: '/admin/mimeon/' }, 'Mimeon (Admin)')));
     const ask = el('p', { class: 'note', hidden: '' });
     // owner, 17 Dec 2026: after signing out the person lands on the Express start page
     const out = (path) => async () => { const ok = await postAuth(path); if (ok) { location.href = `${PRE}/challenge/express/`; return; } draw(T.err); };
