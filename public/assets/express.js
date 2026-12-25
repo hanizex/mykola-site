@@ -1097,8 +1097,12 @@
   }
   // Single domain (owner, 22 Dec 2026; open to signed-in people since 24 Dec 2026, Anty handoff 140). One domain and a length; questions in the interface language. The report names what the answers showed.
   const SD = L === 'uk'
-    ? { h: 'Один домен', text: 'Оберіть домен і рівень перевірки: що більше запитань, то більше різних ситуацій. Результат бачите лише ви, до загального профілю він не входить.', dom: 'Домен', len: 'Рівень перевірки', start: 'Почати', levels: { 10: 'Швидкий · 10 запитань', 30: 'Середній · 30 запитань', 60: 'Глибокий · 60 запитань' }, answered: 'Відповідей', skills: 'Навичок у сценаріях', shown: 'Що показали ваші відповіді', repeated: 'Підтверджено в кількох різних сценаріях', once: 'Проявлено у сценарії', none: 'Дайте відповідь ще на кілька питань, і тут зʼявляться ваші спостереження.', grow: 'Показати зони для росту?', more: 'Відповісти на інші питання', next: 'Нова сесія', ex: 'У цьому домені більше немає інших питань для цієї сесії.' }
-    : { h: 'Single domain', text: 'Choose a domain and a level: more questions mean more different situations. Only you see the result, and it stays separate from your overall profile.', dom: 'Domain', len: 'Level', start: 'Start', levels: { 10: 'Quick · 10 questions', 30: 'Medium · 30 questions', 60: 'Deep · 60 questions' }, answered: 'Answers', skills: 'Skills explored', shown: 'What your answers showed', repeated: 'Confirmed in several different scenarios', once: 'Shown in a scenario', none: 'Answer a few more questions and your observations will appear here.', grow: 'Show areas to grow?', more: 'Answer more questions', next: 'New session', ex: 'This domain has no other questions left for this session.' };
+    ? { h: 'Один домен', text: 'Оберіть домен і рівень перевірки: що більше запитань, то більше різних ситуацій. Звіт бачите лише ви, а сильні відповіді підсилюють ваш профіль.', strip: 'Навички цієї сесії', dom: 'Домен', len: 'Рівень перевірки', start: 'Почати', levels: { 10: 'Швидкий · 10 запитань', 30: 'Середній · 30 запитань', 60: 'Глибокий · 60 запитань' }, shown: 'Навички, які ви показали', none: 'Дайте відповідь ще на кілька питань, і тут зʼявляться ваші спостереження.', grow: 'Показати зони для росту?', more: 'Відповісти на інші питання', toProfile: 'Перейти в мій профіль', q: 'Питання {n}', times: 'у {n} різних ситуаціях',
+        did: ['Ви розібрали {n} робочу ситуацію', 'Ви розібрали {n} робочі ситуації', 'Ви розібрали {n} робочих ситуацій'], showed: [' і показали {n} навичку.', ' і показали {n} навички.', ' і показали {n} навичок.'],
+        best: 'Найвиразніше: «{s}». Цю навичку ви показали {t}.', how: 'Під кожною навичкою написано, у якій ситуації ви її показали.', growLead: 'Ці навички теж були у ваших ситуаціях, і їх варто розвивати. Під кожною написано, де вона була потрібна.', ex: 'У цьому домені більше немає інших питань для цієї сесії.' }
+    : { h: 'Single domain', text: 'Choose a domain and a level: more questions mean more different situations. Only you see the report, and strong answers strengthen your profile.', strip: 'Skills of this session', dom: 'Domain', len: 'Level', start: 'Start', levels: { 10: 'Quick · 10 questions', 30: 'Medium · 30 questions', 60: 'Deep · 60 questions' }, shown: 'Skills you showed', none: 'Answer a few more questions and your observations will appear here.', grow: 'Show areas to grow?', more: 'Answer more questions', toProfile: 'Go to my profile', q: 'Question {n}', times: 'in {n} different situations',
+        did: ['You worked through {n} situation', 'You worked through {n} situations'], showed: [' and showed {n} skill.', ' and showed {n} skills.'],
+        best: 'Clearest of all: “{s}”. You showed it {t}.', how: 'Under each skill is the situation where you showed it.', growLead: 'These skills were part of your situations too and are worth developing. Under each one is where it was needed.', ex: 'This domain has no other questions left for this session.' };
   const isSingle = (plan) => /^single-/.test(plan || '');
   function singleBox(sd) {
     const plans = sd.plans.filter((p) => SD.levels[p.items]).sort((a, b) => a.items - b.items);
@@ -1134,21 +1138,26 @@
       return h('span', { class: 'mx-stem-p' }, lines.flatMap((l, i) => [...(i ? [h('br')] : []), ...words(l)]));
     });
   }
+  // the right word form for a number (1 навичка, 2 навички, 5 навичок)
+  const countForm = (n, forms) => fmt(forms[L === 'uk' ? { one: 0, few: 1 }[new Intl.PluralRules('uk').select(n)] ?? 2 : n === 1 ? 0 : 1], { n });
+  // The report of one domain (owner, 25 Dec 2026): a summary in words, then every shown skill with the situation behind it
   function singleReport(id, d) {
     title.textContent = `${SD.h}: ${d.scope.domains[0].name}`;
-    const x = d.single, rep = x.shown.filter((s) => s.repeated), one = x.shown.filter((s) => !s.repeated);
-    const list = (items) => h('ul', { class: 'mx-sd-list' }, items.map((s) => h('li', {}, s.statement)));
-    const more = d.continuable ? h('button', { class: 'btn', type: 'button', onclick: async () => {
+    const x = d.single, best = x.shown.find((s) => s.repeated);
+    const times = (s) => fmt(SD.times, { n: (s.from || []).length });
+    const list = (items, lit) => h('ul', { class: 'mx-sd-list' + (lit ? ' is-lit' : '') }, items.map((s) => h('li', {},
+      h('p', { class: 'mx-sd-skill' }, h('strong', {}, s.statement), lit && s.repeated ? h('span', { class: 'mx-sd-times' }, times(s)) : ''),
+      ...(s.from || []).map((f) => h('p', { class: 'mx-sd-from' }, h('span', { class: 'mx-sd-q' }, fmt(SD.q, { n: f.seq })), f.text)))));
+    const more = d.continuable ? h('button', { class: 'btn ghost', type: 'button', onclick: async () => {
       more.disabled = true;
       const r = await api('POST', `/attempts/${id}/reopen`, {});
       if (r.status !== 200) { more.replaceWith(say(SD.ex)); return; }
       location.hash = '#a=' + id;
     } }, SD.more) : '';
-    show(h('dl', { class: 'mx-head' }, h('div', {}, h('dt', {}, SD.answered), h('dd', {}, String(x.answered))), h('div', {}, h('dt', {}, SD.skills), h('dd', {}, String(x.skills)))),
-      h('h2', {}, SD.shown), x.shown.length ? '' : say(SD.none),
-      ...(rep.length ? [h('h3', {}, SD.repeated), list(rep)] : []), ...(one.length ? [h('h3', {}, SD.once), list(one)] : []),
-      x.explore.length ? h('details', { class: 'mx-growth-drawer' }, h('summary', { class: 'btn ghost' }, SD.grow), h('div', { class: 'mx-growth-body' }, list(x.explore))) : '',
-      h('p', { class: 'mx-actions' }, more, h('a', { class: 'btn ghost', href: location.pathname }, SD.next)));
+    show(x.shown.length ? h('p', { class: 'mx-sd-sum' }, countForm(x.answered, SD.did) + countForm(x.shown.length, SD.showed) + ' ' + (best ? fmt(SD.best, { s: best.statement, t: times(best) }) : SD.how)) : say(SD.none),
+      ...(x.shown.length ? [h('h2', {}, SD.shown), list(x.shown, true)] : []),
+      x.explore.length ? h('details', { class: 'mx-growth-drawer' }, h('summary', { class: 'btn ghost' }, SD.grow), h('div', { class: 'mx-growth-body' }, say(SD.growLead), list(x.explore))) : '',
+      h('p', { class: 'mx-actions' }, h('a', { class: 'btn', href: L === 'uk' ? '/uk/account/' : '/account/' }, SD.toProfile), more));
   }
   // the selected scope in words (never framework ids): one domain by name, otherwise "k of 18 domains"
   const scopeLine = (sc) => (sc.k === 1 ? fmt(T.cuScopeOne, { d: sc.domains[0].name }) : fmt(T.cuScope, { k: sc.k, t: sc.total }));
@@ -1263,12 +1272,13 @@
   const isCalm = (p) => !!(p && p.dna && p.answered && p.dna.latest_strong === false);
   function progressBox(p, seq) {
     const n = seq || p.shown, of = Math.max(p.plan || 1, n), pc = Math.min(100, Math.round((n / of) * 100));
-    const d = p.dna, sc = A && A.scope;
+    // Single domain (owner, 25 Dec 2026): the cells are the skills of this session, without names; no pill and no sprints
+    const own = !!(A && A.single), d = p.dna || (own && p.skills ? { nodes: p.skills } : null), sc = A && A.scope;
     // Custom: the strip and the count cover the selected domains only (a narrow focus never looks like an unfinished full scan)
     const ex = sc ? sc.domains.map((x) => (p.explored || [])[x.idx] || 0) : p.explored || [];
     const nowAt = sc ? sc.domains.findIndex((x) => x.idx === p.domain_now) : p.domain_now;
     // gold only right after a strong answer (owner, 25 Dec 2026); after any other answer the colours rest
-    const calm = isCalm(p), stage = calm ? 'calm' : d ? stageOf(d) : pc >= 75 ? 'gold' : pc >= 50 ? 'green' : pc >= 25 ? 'amber' : 'coral';
+    const calm = isCalm(p), stage = calm || own ? 'calm' : d ? stageOf(d) : pc >= 75 ? 'gold' : pc >= 50 ? 'green' : pc >= 25 ? 'amber' : 'coral';
     const pillText = !d ? fmt(T.scanPill, { x: ex.filter(Boolean).length, t: ex.length || 18 }) : d.tier === 'rare_zero' ? T.dnaRare : T.dnaLadder[ladderOf(d)];
     const stageCls = stage === 'cosmic' ? 'cosmic is-cosmic' : stage;
     const pill = A && A.id && n < of && !sc ? h('button', { class: 'mx-scan-pill ' + stageCls, type: 'button', 'aria-expanded': 'false', onclick: () => scanHint(pill, p) }, ...pillLabel(pillText))
@@ -1303,10 +1313,11 @@
       const symOf = (st) => (st === 'apex' ? '✦' : st === 'mastered' ? '★★' : st === 'confirmed' ? '★' : st === 'mixed' ? '~' : st === 'unsure' ? '?' : st === 'skipped' ? '›' : '');
       const cells = order.map((i) => {
         const x = d.nodes[i];
-        const cls = `mx-node ${x.state}${x.aura ? ' aura' + x.aura : ''}${x.hard ? ' has-hard' : ''}${x.written ? ' has-written' : ''}${calm && sc ? ' is-calm' : ''}${nodeAnim(i)}${i === now ? ' now' : ''}`;
+        const cls = `mx-node ${x.state}${x.aura ? ' aura' + x.aura : ''}${x.hard ? ' has-hard' : ''}${x.written ? ' has-written' : ''}${calm && sc ? ' is-calm' : ''}${nodeAnim(i)}${(own ? x.now : i === now) ? ' now' : ''}`;
         return h('span', { class: cls }, symOf(x.state));
       });
-      strip = h('div', { class: 'mx-strip' + (ripple ? ' ripple' : ''), role: 'img', 'aria-label': pillText }, cells);
+      const rows = own ? Math.ceil(cells.length / 26) : 1;   // up to 70 skills: equal rows, so a cell stays wide enough on a phone
+      strip = h('div', { class: 'mx-strip' + (own ? ' is-skills' : '') + (ripple ? ' ripple' : ''), ...(own ? { style: `--cols:${Math.ceil(cells.length / rows)}` } : {}), role: 'img', 'aria-label': own ? SD.strip : pillText }, cells);
       lastDna = { nodes: d.nodes, answered: p.answered || 0 }; lastDnaAttempt = A.id;
     } else if (ex.length) {
       strip = h('div', { class: 'mx-strip' }, ex.map((v, i) => h('span', { class: 'mx-node' + (v ? ' scanned' : '') + (i === nowAt ? ' now' : '') })));
@@ -1320,8 +1331,8 @@
     }
     const barCls = `mx-bar ${stage}${!calm && d && d.streak >= 3 ? ' is-streak' : ''}`;
     return h('div', { class: 'mx-progress' },
-      h('p', { class: 'mx-qof' }, fmt(T.qOf, { n, p: p.plan }), ...(A && A.single ? [] : [' ', pill, ' ', sprintPill])),
-      A && A.single ? '' : strip,
+      h('p', { class: 'mx-qof' }, fmt(T.qOf, { n, p: p.plan }), ...(own ? [] : [' ', pill, ' ', sprintPill])),
+      strip,
       h('div', { class: barCls, role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(of), 'aria-valuenow': String(n), 'aria-label': fmt(T.qOf, { n, p: p.plan }) },
         h('span', { style: `width:${pc}%` }),
         ...barNotches));
