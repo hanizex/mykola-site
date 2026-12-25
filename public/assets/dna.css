@@ -5,7 +5,7 @@
    --radius-pill (style.css). Buttons: one height, no margins of their own; a group sets the gap. */
 main .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4em; min-height: 44px; margin: 0; padding: 10px 18px; line-height: 1.2; text-align: center; }
 main .btn.ghost { margin: 0; }
-main .btn[hidden] { display: none; }
+main [hidden] { display: none !important; }   /* a hidden block stays hidden, whatever layout rule matches it */
 :where(main) :where(p, div):where(:has(> .btn + .btn, > .btn + .linkbtn)) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .mx-confirm > :not(.btn) { flex: 1 1 100%; margin: 0; }
 main :is(input[type=text], input[type=email], input[type=url], input[type=password], input:not([type]), select) { min-height: 44px; padding-block: 8px; line-height: 1.5; border-radius: var(--radius-control); }
