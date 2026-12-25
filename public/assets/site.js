@@ -168,6 +168,10 @@
   // original one keeps its history, the new "Mykola.pp.ua" stream (G-F7F5KGERXE) starts collecting. One gtag.js serves both.
   const GA_IDS = ['G-2V8P5MMY2K', 'G-F7F5KGERXE'], CHOICE_KEY = 'ga-consent';
   let gaLoaded = false;
+  // A link with utm_source but no utm_medium (?utm_source=telegram) shows as "telegram / (not set)" in Google Analytics
+  // (25 Dec 2026). The page names the medium: "social" for our channels and networks, "referral" for any other source.
+  const utmSource = q.get('utm_source') || '';
+  const utmMedium = q.get('utm_medium') || (!utmSource ? '' : /telegram|outstanding_pm|aiforbusiness|facebook|linkedin|instagram|threads|^(tg|fb|li)([_.-]|$)/i.test(utmSource) ? 'social' : 'referral');
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
   gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
@@ -180,6 +184,8 @@
     const s = document.createElement('script');
     s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_IDS[0];
     document.head.appendChild(s);
+    // 'set', not 'config': gtag.js ignores these fields in 'config' (checked in the requests it sends, 25 Dec 2026)
+    if (utmSource && !q.get('utm_medium')) gtag('set', { campaign_source: utmSource, campaign_medium: utmMedium, ...(q.get('utm_campaign') ? { campaign_name: q.get('utm_campaign') } : {}), ...(q.get('utm_content') ? { campaign_content: q.get('utm_content') } : {}) });
     gtag('js', new Date());
     GA_IDS.forEach((id) => gtag('config', id, { allow_google_signals: false, allow_ad_personalization_signals: false }));
   }
@@ -248,12 +254,12 @@
     let ref = '';
     try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) { /* ignore */ }
     if (ref === location.hostname) ref = '';
-    touch = { r: ref, s: q.get('utm_source') || q.get('src') || '', m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '', u: q.get('utm_content') || '', lp: location.pathname };
+    touch = { r: ref, s: q.get('utm_source') || q.get('src') || '', m: utmMedium, c: q.get('utm_campaign') || '', u: q.get('utm_content') || '', lp: location.pathname };
     store.set('ft', JSON.stringify(touch));
   } else if (!touch.s && !touch.c && q.get('utm_source')) {
     // The visit began without a source (Telegram sends no referrer) and now follows a tagged link, such as a community
     // landing button into Express: the session takes that campaign, keeping the original referrer and landing page.
-    touch = { ...touch, s: q.get('utm_source'), m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '', u: q.get('utm_content') || '' };
+    touch = { ...touch, s: q.get('utm_source'), m: utmMedium, c: q.get('utm_campaign') || '', u: q.get('utm_content') || '' };
     store.set('ft', JSON.stringify(touch));
   }
   window.__touch = touch; // used by pay/book pages when creating an order
