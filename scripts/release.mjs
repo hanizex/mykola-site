@@ -2,7 +2,8 @@
 //   node scripts/release.mjs preview                  # https://preview.mykola-5ut.pages.dev from origin/main
 //   node scripts/release.mjs production --ref <sha>   # https://mykola.pp.ua from that commit
 // Steps: temporary git worktree (never the working folder) -> full build (production also renders the social images)
-// -> wrangler pages deploy -> key pages answer 200 and the Express pages load the current assets -> remove the worktree.
+// -> wrangler pages deploy -> key pages answer 200 and the Express pages load the current assets -> every versioned file on
+// the site is the released one (check-assets.mjs; an old file in the cache fails the release) -> remove the worktree.
 // Options: --ref <git ref> (default origin/main), --dry-run (build only). The JSE guide text comes from
 // ../job-search-automation/assistant next to this repo (or $JSE_PACK_DIR). Wrangler: $WRANGLER, else `npx wrangler@4.168.0`.
 import { spawnSync } from 'node:child_process';
@@ -10,6 +11,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { advice, checkAssets, refsIn } from './check-assets.mjs';
 
 const TARGETS = { preview: { branch: 'preview', url: 'https://preview.mykola-5ut.pages.dev' }, production: { branch: 'main', url: 'https://mykola.pp.ua' } };
 const PAGES = ['/', '/uk/', '/challenge/', '/uk/challenge/', '/challenge/express/', '/uk/challenge/express/', '/cv/', '/uk/cv/', '/tools/', '/uk/tools/', '/blog/', '/uk/blog/'];
@@ -51,7 +53,7 @@ try {
     const out = sh(wrangler[0], [...wrangler.slice(1), 'pages', 'deploy', 'public', '--project-name', 'mykola', '--branch', target.branch,
       '--commit-hash', sha, '--commit-message', subject.slice(0, 200), '--commit-dirty=true'], tree, true);
     process.stdout.write(out);
-    const deployment = (out.match(/https:\/\/([0-9a-f]{8})\.mykola\.pages\.dev/) || [])[1] || '(see output above)';
+    const deployment = (out.match(/https:\/\/([0-9a-f]{8})\.mykola[\w-]*\.pages\.dev/) || [])[1] || '(see output above)';
     const bad = [];
     for (const p of PAGES) {
       let ok = false;
@@ -66,7 +68,10 @@ try {
       if (!ok) bad.push(p);
     }
     console.log(`# deployment ${deployment}; ${bad.length ? 'NOT OK: ' + bad.join(', ') : `all ${PAGES.length} key pages answer 200, Express pages load v=${asset}`}`);
-    if (bad.length) code = 1;
+    const refs = refsIn(join(tree, 'public')), files = await checkAssets({ site: target.url, refs, want: (p) => readFileSync(join(tree, 'public', p)) });
+    const wrong = files.stale.length + files.late.length;
+    console.log(wrong ? advice(target.url, files) : `# all ${refs.length} versioned files on ${target.url} are the released ones`);
+    if (bad.length || wrong) code = 1;
   }
 } catch (e) {
   console.error('# release stopped: ' + e.message);
