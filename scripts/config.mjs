@@ -10,8 +10,6 @@ export const ogPath = (p) => `/assets/og/${(p.replace(/^\/|\/$/g, '').replace(/\
 export const CHANNEL = 'https://t.me/outstanding_pm';
 export const PREP = { en: '/pm-interview-prep/', uk: '/uk/pm-interview-prep/' };
 
-// Header menu link to the Tools section. Pass any path of the page language (anything under /uk is Ukrainian).
-export const toolsLink = (anyPath) => (String(anyPath).startsWith('/uk') ? '<a href="/uk/tools/">Інструменти</a>' : '<a href="/tools/">Tools</a>');
 
 // Single consistent top navigation bar shared across every page on the site.
 const NAV_COPY = {
@@ -27,7 +25,6 @@ const NAV_COPY = {
       { key: 'projects', label: 'Projects', href: '/#projects', homeHref: '#projects' },
       { key: 'blog', label: 'Blog', href: '/blog/' },
       { key: 'challenge', label: 'Managerial DNA', href: '/challenge/' },
-      { key: 'tools', label: 'Tools', href: '/tools/' },
       { key: 'consult', label: 'Consultation', href: '/#consult', homeHref: '#consult' },
     ],
   },
@@ -43,7 +40,6 @@ const NAV_COPY = {
       { key: 'projects', label: 'Проєкти', href: '/uk/#projects', homeHref: '#projects' },
       { key: 'blog', label: 'Блог', href: '/uk/blog/' },
       { key: 'challenge', label: 'Менеджерська ДНК', href: '/uk/challenge/' },
-      { key: 'tools', label: 'Інструменти', href: '/uk/tools/' },
       { key: 'consult', label: 'Консультація', href: '/uk/#consult', homeHref: '#consult' },
     ],
   },

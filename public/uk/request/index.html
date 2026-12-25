@@ -16,7 +16,7 @@
   <link rel="alternate" hreflang="uk" href="https://mykola.pp.ua/uk/request/">
   <link rel="alternate" hreflang="x-default" href="https://mykola.pp.ua/request/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/style.css?v=5f3cefa67d">
+  <link rel="stylesheet" href="/assets/style.css?v=717800c971">
   <meta property="og:title" content="Запит на консультацію – Микола Калакуцький">
   <meta property="og:description" content="Одна година, онлайн, €50. Коротко опишіть свою ситуацію. Я відповім особисто протягом 1-2 робочих днів з посиланням на оплату та вільними слотами. Наперед нічого платити не потрібно.">
   <meta property="og:type" content="website">
@@ -36,10 +36,10 @@
 </head>
 <body>
   <a class="skip" href="#main">Перейти до змісту</a>
-  <header class="site"><div class="wrap"><a class="brand" href="/uk/">Микола Калакуцький</a><nav><a href="/uk/cv/">Резюме</a><a href="/uk/#projects">Проєкти</a><a href="/uk/blog/">Блог</a><a href="/uk/challenge/">Менеджерська ДНК</a><a href="/uk/tools/">Інструменти</a><a href="/uk/#consult">Консультація</a><a href="/request/" hreflang="en" lang="en" title="Read in English">EN</a></nav></div></header>
+  <header class="site"><div class="wrap"><a class="brand" href="/uk/">Микола Калакуцький</a><nav><a href="/uk/cv/">Резюме</a><a href="/uk/#projects">Проєкти</a><a href="/uk/blog/">Блог</a><a href="/uk/challenge/">Менеджерська ДНК</a><a href="/uk/#consult">Консультація</a><a href="/request/" hreflang="en" lang="en" title="Read in English">EN</a></nav></div></header>
   <main id="main" class="wrap">
     <h1 style="font-size:2rem">Запит на консультацію</h1>
-    <p class="lead">Одна година, онлайн, €50. Коротко опишіть свою ситуацію. Я відповім особисто протягом 1-2 робочих днів з посиланням на оплату та вільними слотами. Наперед нічого платити не потрібно.</p>
+    <p class="lead" id="rq-lead">Одна година, онлайн, €50. Коротко опишіть свою ситуацію. Я відповім особисто протягом 1-2 робочих днів з посиланням на оплату та вільними слотами. Наперед нічого платити не потрібно.</p>
     <form id="rq" class="panel" autocomplete="on" novalidate toolname="request_consultation" tooldescription="Попросити Миколу Калакуцького про консультацію або вступний дзвінок щодо ІТ-проєкту, поставки, команди чи карʼєри. Людина перевіряє й надсилає форму сама.">
       <p style="margin:0 0 6px"><label for="n"><strong>Ваше ім'я</strong></label></p>
       <input id="n" name="name" toolparamdescription="Імʼя людини, яка звертається" type="text" maxlength="80" autocomplete="name" required>
@@ -49,7 +49,7 @@
       <input id="l" name="linkedin" toolparamdescription="Посилання на профіль LinkedIn; обовʼязково лише без email чи Telegram" type="text" inputmode="url" maxlength="200" placeholder="https://www.linkedin.com/in/your-name">
       <p style="margin:16px 0 6px"><label for="m"><strong>Кілька слів про проблему</strong></label></p>
       <textarea id="m" name="message" toolparamdescription="Ситуація до 1000 символів: що відбувається, що вже пробували, який результат потрібен" rows="5" maxlength="1000" placeholder="Що відбувається, що ви вже пробували, який результат потрібен." required></textarea>
-      <p class="note" id="pf" hidden>Заповнено з вашого результату в тесті. Редагуйте що завгодно. Нічого не надсилається, доки ви не натиснете «Надіслати».</p>
+      <p class="note" id="pf" hidden>Заповнено за вашим вибором. Редагуйте що завгодно. Нічого не надсилається, доки ви не натиснете «Надіслати».</p>
       <p class="note" id="err" role="alert" style="margin:8px 0 0;padding:8px 12px;border-left:4px solid #d64545;background:rgba(214,69,69,.1);font-weight:600" hidden></p>
       <div id="ts" style="margin-top:14px"></div>
       <p style="margin-top:18px"><button class="btn" type="submit" id="go">Надіслати запит</button></p>
@@ -60,9 +60,9 @@
     <div id="ok" class="panel" hidden><h2>Дякую</h2><p>Я отримав ваш запит і напишу вам особисто протягом 1-2 робочих днів. Якщо відповіді не буде, напишіть на hanizex@gmail.com.</p></div>
   </main>
   <footer class="site"><div class="wrap"><a href="/uk/privacy/">Конфіденційність</a> · <a href="/uk/terms/">Умови</a></div></footer>
-  <script src="/assets/site.js?v=5a26b28f29" defer></script>
+  <script src="/assets/site.js?v=9908cc57eb" defer></script>
   <script>
-    const CFG = {"lang":"uk","errName":"Будь ласка, вкажіть ім'я.","errContact":"Вкажіть email або Telegram @username, або посилання на профіль у LinkedIn.","errLi":"Будь ласка, вставте посилання на ваш профіль у LinkedIn.","errMsg":"Опишіть проблему кількома словами (щонайменше 10 символів).","errSend":"Не вдалося надіслати запит. Спробуйте ще раз або напишіть на hanizex@gmail.com.","send":"Надіслати запит","sending":"Надсилаю..."};
+    const CFG = {"lang":"uk","errName":"Будь ласка, вкажіть ім'я.","errContact":"Вкажіть email або Telegram @username, або посилання на профіль у LinkedIn.","errLi":"Будь ласка, вставте посилання на ваш профіль у LinkedIn.","errMsg":"Опишіть проблему кількома словами (щонайменше 10 символів).","errSend":"Не вдалося надіслати запит. Спробуйте ще раз або напишіть на hanizex@gmail.com.","send":"Надіслати запит","sending":"Надсилаю...","pkg":{"debrief":{"name":"Розбір звіту ДНК","price":"2 500 грн"},"deep":{"name":"Глибокий розбір і план на 90 днів","price":"4 000 грн"},"mentoring":{"name":"Менторство на місяць","price":"12 000-16 000 грн (на місяць)"},"team":{"name":"ДНК команди","price":"25 000-45 000 грн"}},"pkgLead":"Пакет: {name}, {price}. Коротко опишіть свою ситуацію. Я відповім особисто протягом 1-2 робочих днів, і ми узгодимо час та оплату. Нічого не платите наперед.","pkgMsg":"Пакет: {name} ({price}).\nМоя ситуація: "};
     // The page the person came from on this site (path and query only, e.g. /uk/?src=mdna_report&v=a): tells the owner which
     // button led to the request (first-touch source alone misses it: the report is rarely the first page of a visit).
     const from = () => { try { const u = new URL(document.referrer); return u.origin === location.origin ? (u.pathname + u.search).slice(0, 120) : ''; } catch (e) { return ''; } };
@@ -73,6 +73,9 @@
       const show = (m, el) => { f.querySelectorAll('[aria-invalid]').forEach((x) => x.removeAttribute('aria-invalid')); err.hidden = false; err.textContent = m; if (el) { el.after(err); el.setAttribute('aria-invalid', 'true'); el.focus(); } else { document.getElementById('ts').before(err); } err.scrollIntoView({ block: 'nearest' }); };
       // LinkedIn: a bare handle ("name", "@name", "in/name") becomes the profile link.
       const liUrl = (v) => { v = v.replace(/\s+/g, ''); if (!v || /linkedin\.com\//i.test(v)) return v; const h = v.match(/^@?(?:in\/)?([A-Za-z0-9_%.-]{3,100})\/?$/); return h ? 'https://www.linkedin.com/in/' + h[1] : v; };
+      // ?pkg=<id> from the Managerial DNA consult page: the lead and the message name the package and its price
+      const pk = CFG.pkg[new URLSearchParams(location.search).get('pkg')], fillP = (t) => t.replace('{name}', () => pk.name).replace('{price}', () => pk.price);
+      if (pk) { document.getElementById('rq-lead').textContent = fillP(CFG.pkgLead); if (!f.m.value) { f.m.value = fillP(CFG.pkgMsg); document.getElementById('pf').hidden = false; } }
       try { const q = sessionStorage.getItem('qz_result'); if (q && !f.m.value) { f.m.value = q.slice(0, 1000); document.getElementById('pf').hidden = false; } } catch (x) { /* ignore */ }
       // Turnstile (12 Dec 2026): a token before sending; usually invisible, a checkbox only when Cloudflare is unsure.
       // Previews use Cloudflare's always-pass test key. No token in 30 s: sent without one (the server decides).
