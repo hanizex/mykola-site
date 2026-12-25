@@ -65,6 +65,8 @@ const pub = (d, s) => `<!--pub:${d}-->${s}<!--/pub-->`;
 const pla = (d, s) => `<!--pla:${d}-->${s}<!--/pla-->`;
 const isoDay = (d) => `${d}T00:00:00Z`;
 
+const DOMS = join(ROOT, 'content', 'domains');
+const domainPage = Object.fromEntries((existsSync(DOMS) ? readdirSync(DOMS) : []).filter((f) => f.endsWith('.json') && !f.startsWith('_')).map((f) => JSON.parse(readFileSync(join(DOMS, f), 'utf8'))).map((d) => [d.id, d]));
 const registry = JSON.parse(readFileSync(join(DIR, '_registry.json'), 'utf8')).archetypes;
 const reg = Object.fromEntries(registry.map((a) => [a.slug, a]));
 const img = (p, theme, w = '') => `/assets/archetypes/${p.slug}-${theme}${w ? '-' + w : ''}.jpg`;
@@ -170,7 +172,7 @@ function profile(p, l) {
         ${svg}
         <ol class="at-legend">${items}<li class="at-b"><span class="at-k">!</span><span><small>${t.blind}</small>${esc(blind)}</span></li></ol>
       </div>
-      <p class="note">${t.profileNote}</p>
+      <p class="note">${t.profileNote}</p>${domainPage[r.domain.id] ? `\n      <p class="note">${l === 'uk' ? 'Домен' : 'Domain'}: <a href="${t.pre}/domains/${domainPage[r.domain.id].slug}/">${esc(domainPage[r.domain.id][l].name)} →</a></p>` : ''}
     </section>`;
 }
 

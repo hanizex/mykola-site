@@ -1,0 +1,74 @@
+{
+  "id": "CTM",
+  "slug": "change-transformation",
+  "order": 9,
+  "archetype": "transformation-catalyst",
+  "uk": {
+    "name": "Управління змінами й трансформацією",
+    "title": "Управління змінами та трансформацією: 44 компетенції керівника",
+    "description": "Як впроваджувати нові процеси та інструменти так, щоб команда реально ними користувалася: 11 напрямів, 44 компетенції та тест CTM.",
+    "about": "Управління змінами відповідає за те, щоб важливі рішення реально приживалися в щоденній роботі людей. Домен охоплює 11 напрямів: оцінку готовності до змін, роботу з опором, комунікацію сенсу, навчання команд, пілотне впровадження, закріплення нових звичок і підтримку організаційної трансформації.",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Чітко пояснює команді, що змінюється в щоденній роботі, збирає перші питання й допомагає колегам освоїти нові правила."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Планує зміни поступово через пілот, виявляє реальні причини опору людей, залучає ключових амбасадорів і перевіряє, чи закріпилася нова практика."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Керує масштабними трансформаціями кількох підрозділів, узгоджує темп змін з навантаженням бізнесу та вибудовує культуру адаптивності."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Зміни наказом без пояснення сенсу.",
+        "text": "Команда формально погоджується з новим процесом, але через два тижні повертається до старих звичок."
+      },
+      {
+        "lead": "Ігнорування навантаження під час переходу.",
+        "text": "Нові правила й інструменти запускають одночасно з піковим релізом без часу на адаптацію."
+      },
+      {
+        "lead": "Поспішні зміни всупереч процесам.",
+        "text": "Зміни впроваджують настільки швидко, що вони суперечать чинним правилам, створюють неоднозначності в документації та додають зайвих труднощів для тестування і підтримки."
+      }
+    ]
+  },
+  "en": {
+    "name": "Change & Transformation Management",
+    "title": "Change & Transformation Management: 44 Competencies (L1-L5)",
+    "description": "Roll out new processes and tools that teams actually adopt: 11 aspects, 44 competencies, and an instant 10-Q CTM assessment.",
+    "about": "Change & Transformation Management makes sure important shifts actually stick in daily work. Across eleven areas, it covers readiness checks, working through resistance, explaining why a change matters, training, pilot rollouts, reinforcing new habits, and steering multi-team transformation.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You explain clearly what changes in daily work, collect early questions, and help colleagues adopt new agreements."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You pilot changes before scaling, surface real reasons people push back, involve credible champions, and verify new habits hold."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You lead transformation across departments, pace change against business load, and build an organization that adapts cleanly."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Changes announced by memo only.",
+        "text": "People nod in the meeting and drift back to old habits two weeks later."
+      },
+      {
+        "lead": "Stacking transition load on peak delivery.",
+        "text": "New tools and workflows launch during a crunch with zero buffer for learning."
+      },
+      {
+        "lead": "Rushed changes that fight existing processes.",
+        "text": "Changes roll out so fast that they conflict with established workflows, leave documentation ambiguous, and add friction for testing and support."
+      }
+    ]
+  }
+}

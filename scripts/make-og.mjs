@@ -70,6 +70,18 @@ async function pages() {
         pill: l === 'uk' ? 'МЕНЕДЖЕРСЬКА ДНК · АРХЕТИП' : 'MANAGERIAL DNA · ARCHETYPE', author: l === 'uk' ? 'Микола Калакуцький' : 'Mykola Kalakutskyi' } });
     }
   }
+  // Domain pages (scripts/build-domains.mjs)
+  const DOM = join(ROOT, 'content', 'domains');
+  if (existsSync(DOM)) {
+    out.push({ path: '/domains/', card: { kicker: 'Managerial DNA · domains', title: '18 domains of management', sub: 'A map of 900 competencies: what each domain covers and how managers grow in it.' } });
+    out.push({ path: '/uk/domains/', card: { kicker: 'Менеджерська ДНК · домени', title: '18 доменів управління', sub: 'Карта 900 компетенцій: що входить у кожен домен і як зростає рівень керівника.' } });
+    const map = JSON.parse(readFileSync(join(DOM, '_map.json'), 'utf8'));
+    for (const f of (await readdir(DOM)).filter((x) => x.endsWith('.json') && !x.startsWith('_'))) {
+      const d = JSON.parse(readFileSync(join(DOM, f), 'utf8')), n = map[d.id].reduce((k, a) => k + a.items.length, 0);
+      for (const l of ['en', 'uk']) out.push({ path: `${l === 'uk' ? '/uk' : ''}/domains/${d.slug}/`, card: { poster: true, img: `/assets/domains/${d.slug}-dark.webp`, accent: '#00D4FF', quote: d[l].name, name: l === 'uk' ? `Компетенцій: ${n}` : `${n} competencies`,
+        pill: l === 'uk' ? 'МЕНЕДЖЕРСЬКА ДНК · ДОМЕН' : 'MANAGERIAL DNA · DOMAIN', author: l === 'uk' ? 'Микола Калакуцький' : 'Mykola Kalakutskyi' } });
+    }
+  }
   for (const [path, file] of list) {
     const html = await readFile(join(PUB, file), 'utf8');
     const uk = path.startsWith('/uk/');

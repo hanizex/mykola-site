@@ -1,0 +1,74 @@
+{
+  "id": "RIM",
+  "slug": "risk-issue-management",
+  "order": 8,
+  "archetype": "risk-navigator",
+  "uk": {
+    "name": "Управління ризиками й проблемами",
+    "title": "Управління ризиками та проблемами: 40 компетенцій керівника",
+    "description": "Як помічати ризики завчасно, готувати плани дій і вирішувати інциденти: 10 напрямів, 40 компетенцій та тест RIM на 10 питань.",
+    "about": "Управління ризиками й проблемами допомагає команді працювати передбачувано навіть у нестабільних умовах. Домен охоплює 10 напрямів: виявлення загроз, оцінювання ймовірності та впливу, резерви, плани реагування, моніторинг тригерів, ескалацію і стабілізацію вже виниклих проблем.",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Вчасно помічає блокери, записує відомі ризики в реєстр і передає проблемні новини керівнику з конкретними фактами."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Оцінює реальні наслідки ризиків для строків і бюджету, визначає відповідальних за кожну загрозу, формує реалістичний запасний план і швидко переводить команду в режим стабілізації."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Керує ризиками на рівні портфеля та контрактів, розрізняє керовані ставки й небезпечні концентрації залежностей, зберігає спокійну роботу компанії в кризових ситуаціях."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Мертвий реєстр ризиків.",
+        "text": "Таблицю оновлюють раз на квартал для звітності, але жоден ризик не має конкретного тригера і власника."
+      },
+      {
+        "lead": "Оптимізм без запасного варіанта.",
+        "text": "У критичній інтеграції немає резервного плану, тому будь-яка затримка підрядника зупиняє реліз."
+      },
+      {
+        "lead": "Реактивне управління ризиками.",
+        "text": "Ними займаються лише після того, як проблема вже вдарила по строках або бюджету. Запізніла ескалація тут уже наслідок відсутності регулярного проактивного моніторингу."
+      }
+    ]
+  },
+  "en": {
+    "name": "Risk & Issue Management",
+    "title": "Risk & Issue Management: 40 Manager Competencies (L1-L5)",
+    "description": "Spot threats early, build real fallback plans, and stabilize active issues: 10 aspects, 40 competencies, and an instant 10-Q RIM assessment.",
+    "about": "Risk & Issue Management keeps teams steady when conditions shift. Across ten areas, it spans identifying threats, judging likelihood and impact, holding sensible reserves, designing response plans, watching early triggers, escalating clearly, and stabilizing active problems.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You notice blockers early, keep known risks logged cleanly, and escalate bad news with concrete facts."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You assess real schedule and budget exposure, assign clear owners to key risks, prepare practical fallback options, and pivot quickly when issues hit."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You manage risk across portfolios and contracts, separate smart bets from dangerous single-point exposure, and keep execution calm under real pressure."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Checkbox risk logs.",
+        "text": "Teams update the spreadsheet quarterly for reporting, while major risks have no owner and no trigger."
+      },
+      {
+        "lead": "No fallback for critical dependencies.",
+        "text": "A single vendor slip or integration snag stops the entire release cold."
+      },
+      {
+        "lead": "Reactive risk management.",
+        "text": "Risks get attention only after they have already hit dates or budgets; late escalation is just a symptom of missing proactive monitoring."
+      }
+    ]
+  }
+}

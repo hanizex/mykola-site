@@ -1,0 +1,74 @@
+{
+  "id": "STM",
+  "slug": "stakeholder-management",
+  "order": 15,
+  "archetype": "relationship-architect",
+  "uk": {
+    "name": "Робота із зацікавленими сторонами",
+    "title": "Робота зі стейкхолдерами: 49 компетенцій керівника",
+    "description": "Як будувати довіру, узгоджувати очікування й керувати конфліктом інтересів між відділами: 12 напрямів, 49 компетенцій та тест STM на 10 питань.",
+    "about": "Робота із зацікавленими сторонами гарантує, що ключові люди навколо проєкту розуміють план, вчасно залучаються і підтримують рішення. Домен охоплює 12 напрямів: картування інтересів, аналіз впливу, управління очікуваннями, регулярне інформування, роботу зі скептиками, узгодження пріоритетів і підтримку довіри клієнтів та партнерів.",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Знає основних учасників проєкту, вчасно надсилає оновлення статусу й фіксує запити від суміжних команд."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Добре орієнтується в інтересах різних груп, залучає потрібних людей до ухвалення рішень завчасно й реалістично керує очікуваннями щодо строків та результатів."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Вирівнює позиції топменеджменту, інвесторів і ключових клієнтів у складних суперечливих ситуаціях, зберігаючи довгострокову довіру."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Забутий критичний стейкхолдер.",
+        "text": "Проєкт готовий до запуску, але юридичний або безпековий відділ уперше чує про нього перед релізом і блокує запуск."
+      },
+      {
+        "lead": "Обіцянки без перевірки реальності.",
+        "text": "Команда погоджує нереалістичні очікування замовника, щоб уникнути неприємної розмови на старті."
+      },
+      {
+        "lead": "Однаковий формат для всіх.",
+        "text": "Керівник надсилає технічні подробиці бізнес-замовнику або приховує ризики за надто загальним статусом \"усе добре\"."
+      }
+    ]
+  },
+  "en": {
+    "name": "Stakeholder Management",
+    "title": "Stakeholder Management: 49 Manager Competencies (L1-L5)",
+    "description": "Map interests, manage expectations, and align busy departments before launch: 12 aspects, 49 competencies, and an instant 10-Q STM test.",
+    "about": "Stakeholder Management ensures the people affected by a project understand the plan, weigh in at the right time, and back key decisions. Across twelve areas, it covers stakeholder mapping, influence analysis, expectation setting, status updates, working with skeptics, priority alignment, and long-term client trust.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You know who matters on the project, send timely status updates, and log requests from neighboring teams cleanly."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You read competing interests accurately, pull the right reviewers in early, and keep expectations tied to real capacity and dates."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You align executives, investors, and key clients through high-stakes trade-offs while protecting long-term trust."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Late stakeholder surprises.",
+        "text": "Legal, security, or operations hears about a project right before launch and stops the release."
+      },
+      {
+        "lead": "Overpromising to avoid tension.",
+        "text": "Teams agree to unrealistic targets early just to keep a meeting pleasant, paying the price later."
+      },
+      {
+        "lead": "One-size-fits-all updates.",
+        "text": "Business sponsors wade through technical minutiae or hear a vague \"green\" status that hides active risk."
+      }
+    ]
+  }
+}

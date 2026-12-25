@@ -1,0 +1,74 @@
+{
+  "id": "FCM",
+  "slug": "financial-commercial",
+  "order": 2,
+  "archetype": "business-navigator",
+  "uk": {
+    "name": "Фінанси та комерція",
+    "title": "Фінанси та комерція в управлінні: 56 компетенцій керівника",
+    "description": "Як керівнику керувати бюджетом, маржею, юніт-економікою та контрактами: 12 напрямів, 56 компетенцій і швидкий тест на 10 питань.",
+    "about": "Фінанси та комерція відповідають за те, щоб проєкти і продукти приносили реальний прибуток і залишалися фінансово стійкими. Домен охоплює 12 напрямів: фінансову грамотність, бюджетування, прогнозування, контроль витрат, оцінку інвестицій, юніт-економіку, ціноутворення, контракти, закупівлі та пресейл.",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Орієнтується в структурі бюджету проєкту, контролює списання годин і вчасно помічає відхилення від плану витрат."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Рахує орієнтовну економіку ініціатив на старті, керує рентабельністю команди, бере участь в оцінці контрактів і перемовинах щодо умов оплати."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Керує P&L напряму або компанії, балансує кешфлоу, маржинальність і інвестиції в ріст, формує комерційні моделі та умови складних угод."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Приховані збитки в контрактах.",
+        "text": "Проєкт виглядає активним і завантаженим, але через перевитрати ресурсу працює в нульову або мінусову маржу."
+      },
+      {
+        "lead": "Рішення без оцінки окупності.",
+        "text": "Бюджет витрачається на інструменти, найм або фічі без розуміння, коли і за рахунок чого вони окупляться."
+      },
+      {
+        "lead": "Запізніла реакція на перевитрату.",
+        "text": "Відхилення по бюджету виявляють у кінці кварталу, коли гроші вже витрачені."
+      }
+    ]
+  },
+  "en": {
+    "name": "Financial & Commercial Management",
+    "title": "Financial & Commercial Management: 56 Manager Competencies",
+    "description": "How managers run budgets, protect margins, evaluate investments, and review contracts: 12 aspects, 56 competencies, and a focused FCM assessment.",
+    "about": "Financial & Commercial Management keeps projects and products solvent and worth the investment. It spans twelve areas: financial literacy, budgeting, forecasting, cost control, investment appraisal, unit economics, funding, pricing, contracts, procurement, presales, and financial accountability.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You read a project budget, track hours and spend accurately, and raise a flag when actual costs drift from the plan."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You estimate rough economics before an initiative starts, watch team margin, and help review commercial terms and payment schedules."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You own unit or company P&L, balance cash flow against growth bets, and structure commercial models for complex multi-year deals."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Busy projects with thin or negative margin.",
+        "text": "Work looks healthy on the board while hidden effort quietly erases the profit."
+      },
+      {
+        "lead": "Spending without a payback question.",
+        "text": "Budget goes to tools, hires, or features with no shared view of when or how they pay back."
+      },
+      {
+        "lead": "Late surprises.",
+        "text": "Overruns surface at quarter end, long after the money is already gone."
+      }
+    ]
+  }
+}

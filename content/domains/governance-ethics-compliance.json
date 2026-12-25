@@ -1,0 +1,74 @@
+{
+  "id": "GEC",
+  "slug": "governance-ethics-compliance",
+  "order": 12,
+  "archetype": "governance-architect",
+  "uk": {
+    "name": "Керівні практики, етика й дотримання вимог",
+    "title": "Корпоративне врядування, етика й комплаєнс: 48 компетенцій",
+    "description": "Як розподіляти повноваження, тримати прозорість і дотримуватися етики та вимог безпеки: 12 напрямів, 48 компетенцій та тест GEC.",
+    "about": "Керівні практики, етика й комплаєнс створюють зрозумілі правила роботи в організації, де видно, хто за що відповідає і які обмеження не можна порушувати. Домен охоплює 12 напрямів: розподіл повноважень, аудит рішень, прозорість, конфлікт інтересів, захист даних, регуляторні вимоги, конфіденційність і етичну відповідальність керівника.",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Дотримується правил безпеки й конфіденційності, чесно фіксує рішення та вчасно звертається за погодженням у спірних випадках."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Чітко розмежовує виконавця, відповідального за результат і особу з правом погодження; прозоро управляє конфліктом інтересів і вбудовує комплаєнс у робочий процес."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Вибудовує систему підзвітності компанії, балансує швидкість бізнесу з регуляторними та репутаційними ризиками та задає етичний стандарт для інших керівників."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Колективна безвідповідальність.",
+        "text": "У важливого рішення немає одного власника, тому при збої кожен показує на сусідній відділ."
+      },
+      {
+        "lead": "Обхід правил заради строків.",
+        "text": "Команда ігнорує вимоги конфіденційності чи доступу до даних, щоб швидше закрити спринт, створюючи великий юридичний ризик."
+      },
+      {
+        "lead": "Прихований конфлікт інтересів.",
+        "text": "Рішення про підрядників або премії ухвалюються без прозорих критеріїв, що підриває довіру всередині компанії."
+      }
+    ]
+  },
+  "en": {
+    "name": "Governance, Ethics & Compliance",
+    "title": "Governance, Ethics & Compliance: 48 Manager Competencies",
+    "description": "Clarify decision ownership, maintain transparency, and enforce ethical and compliance standards: 12 aspects, 48 competencies, and an instant 10-Q GEC test.",
+    "about": "Governance, Ethics & Compliance establishes clear rules for who decides what, how accountability works, and which boundaries cannot be crossed. Across twelve areas, it spans decision rights, auditability, transparency, conflicts of interest, data protection, regulatory compliance, confidentiality, and ethical judgment.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You follow security and confidentiality policies, record key decisions cleanly, and ask for review on grey areas."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You separate doing the work, owning the outcome, and approving the call; you handle conflicts of interest transparently and build compliance into normal workflows."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You design accountability across teams, balance delivery speed with legal and reputational risk, and set the ethical bar for other leaders."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Shared blame, no owner.",
+        "text": "When a key decision goes sideways, nobody holds clear accountability and departments point at each other."
+      },
+      {
+        "lead": "Cutting compliance corners for deadlines.",
+        "text": "Teams skip access controls or privacy reviews to hit sprint targets, creating serious legal exposure."
+      },
+      {
+        "lead": "Opaque trade-offs.",
+        "text": "Vendor picks or rewards happen behind closed doors without clear criteria, eroding trust across the team."
+      }
+    ]
+  }
+}

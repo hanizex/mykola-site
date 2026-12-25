@@ -1,0 +1,74 @@
+{
+  "id": "POM",
+  "slug": "process-operations",
+  "order": 6,
+  "archetype": "efficiency-architect",
+  "uk": {
+    "name": "Процеси та операції",
+    "title": "Процеси та операції в управлінні: 44 компетенції керівника",
+    "description": "Як вибудовувати і оптимізувати робочі процеси без зайвої бюрократії: 11 напрямів, 44 компетенції та швидкий тест на 10 питань.",
+    "about": "Процеси та операції допомагають команді працювати швидко, повторювано і без зайвих втрат часу. Домен включає 11 напрямів: опис і картування процесів, дизайн операційної моделі, стандартизацію, аналіз ефективності, усунення втрат (Lean), управління потоком і вузькими місцями, сервісні операції, безперервне покращення, автоматизацію та операційну масштабованість.",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Дотримується робочих стандартів, бачить повторювані незручності в щоденній роботі і пропонує прості покращення."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Заміряє реальний час проходження задач і повернення на доробку, прибирає необов'язкові погодження, створює шаблони та автоматизує рутину."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Проєктує операційну модель масштабування компанії, балансує попит і пропускну здатність кількох підрозділів та забезпечує стійкість операцій під час швидкого росту або криз."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Застарілі процеси гальмують ріст.",
+        "text": "Правила, які працювали для малої команди, перетворюються на черги погоджень і заважають більше, ніж допомагають."
+      },
+      {
+        "lead": "Ручна рутина з'їдає ресурс спеціалістів.",
+        "text": "Високооплачувані люди щотижня витрачають години на повторювані звіти, перенесення даних і ручні перевірки."
+      },
+      {
+        "lead": "Процеси живуть лише на папері.",
+        "text": "Формальні інструкції не відповідають реальній роботі, тому кожен учасник працює по-своєму."
+      }
+    ]
+  },
+  "en": {
+    "name": "Process & Operations Management",
+    "title": "Process & Operations Management: 44 Manager Competencies",
+    "description": "Design and improve workflows without bureaucracy: 11 aspects and 44 competencies covering Lean waste removal, flow, automation, and scale.",
+    "about": "Process & Operations Management helps teams work fast and consistently without burning hours on avoidable friction. It includes eleven areas: process mapping, operating model design, standardization, performance analysis, Lean waste removal, flow and bottlenecks, operational capacity, service operations, continuous improvement, automation, and scalability.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You follow established working agreements, notice recurring friction in daily tasks, and suggest straightforward fixes."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You measure actual cycle time and rework, strip out unnecessary approvals, create practical templates, and automate repetitive work."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You shape operating models that scale across departments, balance demand against throughput, and keep operations steady through growth or disruption."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Old rules slowing a bigger team.",
+        "text": "Habits that worked for five people turn into approval queues for fifty."
+      },
+      {
+        "lead": "Senior time lost to manual busywork.",
+        "text": "Skilled people spend hours every week copying data, updating status sheets, and running repeatable checks."
+      },
+      {
+        "lead": "Processes that exist only on paper.",
+        "text": "Written playbooks no longer match reality, so everyone improvises their own workflow."
+      }
+    ]
+  }
+}

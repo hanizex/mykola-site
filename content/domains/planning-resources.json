@@ -1,0 +1,74 @@
+{
+  "id": "PRM",
+  "slug": "planning-resources",
+  "order": 4,
+  "archetype": "master-planner",
+  "uk": {
+    "name": "Планування і ресурси",
+    "title": "Планування проєктів і ресурсів: 51 компетенція керівника",
+    "description": "Як будувати реалістичні плани, оцінювати строки, керувати залежностями і ємністю команди: 12 напрямів і 51 компетенція.",
+    "about": "Планування і ресурси перетворює великі цілі на реалістичний графік і збалансоване навантаження команди. Домен включає 12 напрямів: визначення скоупу, декомпозицію робіт, оцінку, календарне планування, управління залежностями, ресурсне планування, управління ємністю, операційну пріоритизацію, сценарне та адаптивне планування.",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Розбиває задачі на зрозумілі кроки, збирає оцінки від команди і відстежує базовий план спринту чи етапу."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Рахує реальну ємність команди з урахуванням підтримки, відпусток і залежностей, вчасно бачить перевантаження ключових спеціалістів і закладає необхідні буфери."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Планує роботу кількох паралельних команд і спільних пулів ресурсів, готує альтернативні сценарії під зміни ринку та узгоджує комплексні портфельні графіки на рівні компанії."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Оптимістичні дати без урахування реальної ємності.",
+        "text": "План складають на 100% завантаження без підтримки, багфіксів і відпусток, тому строки зриваються вже в перший місяць."
+      },
+      {
+        "lead": "Непомічені міжкомандні залежності.",
+        "text": "Команда закінчує свою частину, але реліз стоїть через неготовність інтеграції або юристів."
+      },
+      {
+        "lead": "Перевантаження ключових спеціалістів.",
+        "text": "На одного-двох провідних людей сходяться всі критичні задачі, і будь-яка хвороба чи відпустка зупиняє кілька проєктів."
+      }
+    ]
+  },
+  "en": {
+    "name": "Planning & Resource Management",
+    "title": "Planning & Resource Management: 51 Manager Competencies",
+    "description": "Build realistic schedules, estimate effort honestly, manage dependencies, and balance team capacity: 12 aspects, 51 competencies, and a focused PRM test.",
+    "about": "Planning & Resource Management turns big goals into schedules a team can actually hit. It covers twelve areas: scope definition, decomposition, estimation, scheduling, dependencies, resource planning, capacity management, operational prioritization, contingency planning, adaptive planning, baselines, and planning readiness.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You break large tasks into manageable steps, collect team estimates, and track progress against the sprint or milestone plan."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You plan around real capacity including support, bugs, and time off; you catch overloaded specialists early and add sensible buffers."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You coordinate shared resource pools across parallel teams, maintain fallback scenarios for shifting demand, and align company-level schedules."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Plans built for 100% ideal availability.",
+        "text": "Support load, fixes, and vacations are ignored, so dates slip inside the first month."
+      },
+      {
+        "lead": "Invisible cross-team dependencies.",
+        "text": "One team finishes on time, then waits weeks for an integration, security check, or legal sign-off."
+      },
+      {
+        "lead": "Key-person bottlenecks.",
+        "text": "Critical tasks funnel through one or two seniors, so a single sick day stalls multiple initiatives."
+      }
+    ]
+  }
+}

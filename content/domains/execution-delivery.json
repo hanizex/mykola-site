@@ -1,0 +1,74 @@
+{
+  "id": "EDM",
+  "slug": "execution-delivery",
+  "order": 5,
+  "archetype": "delivery-orchestrator",
+  "uk": {
+    "name": "Виконання і поставка",
+    "title": "Управління поставкою (Delivery): 49 компетенцій керівника",
+    "description": "Як стабільно доводити проєкти до релізу: 12 напрямів, 49 компетенцій Delivery Management від ініціації до стабілізації та передачі.",
+    "about": "Виконання і поставка відповідає за те, щоб затверджені плани доходили до працюючого результату в продакшні в узгоджені строки. Домен охоплює 12 напрямів: запуск проєктів, координацію виконання, моніторинг прогресу, передбачуваність поставки, контроль відхилень і змін скоупу, мультикомандну доставку, релізний менеджмент, передачу результату, стабілізацію проблемних проєктів та підбиття підсумків.",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Контролює статуси задач, фіксує домовленості після зустрічей і вчасно повідомляє про блокери."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Керує критичним шляхом проєкту, контролює зміни скоупу, знімає блокери між учасниками і забезпечує стабільний ритм релізів."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Координує складні мультикомандні програми, витягує проблемні проєкти в стабільний режим і відповідає за комерційні зобов'язання поставки на рівні портфеля."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Неконтрольоване розростання скоупу.",
+        "text": "У поточний реліз постійно додають дрібні побажання без перегляду строків чи ресурсу."
+      },
+      {
+        "lead": "Ілюзія прогресу.",
+        "text": "Задачі тижнями висять у статусі \"майже готово\", а реальні блокери випливають за кілька днів до дедлайну."
+      },
+      {
+        "lead": "Хаотичні релізи без чіткої передачі.",
+        "text": "Продукт виходить без готової документації, плану підтримки та погоджених критеріїв приймання."
+      }
+    ]
+  },
+  "en": {
+    "name": "Execution & Delivery Management",
+    "title": "Execution & Delivery Management: 49 Manager Competencies",
+    "description": "Deliver complex work predictably: 12 aspects and 49 competencies covering coordination, scope control, releases, handover, and recovery.",
+    "about": "Execution & Delivery Management turns agreed plans into reliable releases in production. Its twelve areas span initiation, coordination, progress tracking, predictability, variance control, scope change control, multi-team delivery, release management, handover, stabilization, closure, and commercial delivery commitments.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You keep task statuses honest, write down decisions after meetings, and flag blockers as soon as they appear."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You track the critical path, hold a firm line on scope changes, clear blockers across roles, and keep releases moving on a steady rhythm."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You run multi-team programs, stabilize troubled projects before they miss commitments, and own delivery reliability at portfolio scale."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Quiet scope creep.",
+        "text": "Small requests slip into the current release without adjusting dates, budget, or other scope."
+      },
+      {
+        "lead": "The \"almost done\" illusion.",
+        "text": "Work sits at 90% for weeks until real blockers surface right before the deadline."
+      },
+      {
+        "lead": "Rough handovers.",
+        "text": "Releases go live without working documentation, a support plan, or agreed acceptance criteria."
+      }
+    ]
+  }
+}

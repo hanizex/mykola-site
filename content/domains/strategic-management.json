@@ -1,0 +1,74 @@
+{
+  "id": "SM",
+  "slug": "strategic-management",
+  "order": 1,
+  "archetype": "strategic-architect",
+  "uk": {
+    "name": "Стратегічне мислення",
+    "title": "Стратегічне мислення керівника: 37 компетенцій (L1-L5)",
+    "description": "Що входить у домен Стратегічне мислення: 9 напрямів, 37 компетенцій, різниця рівнів L1-L5 та швидкий тест на складних кейсах.",
+    "about": "Стратегічне мислення в управлінні - це вміння пов'язувати щоденні рішення команди з довгостроковими цілями бізнесу. Воно охоплює 9 ключових напрямів: від бачення й стратегічного аналізу до пріоритизації портфеля проєктів, контролю реалізації та вимірювання реального ефекту після запуску.",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Розуміє цілі своєї команди, розрізняє мету й інструмент її досягнення, узгоджує поточні задачі з планом керівництва."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Самостійно розставляє пріоритети на квартал, бачить конфлікти між ініціативами і перекладає бізнес-цілі на зрозумілий план дій для команди."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Керує портфелем проєктів в умовах обмежених ресурсів, свідомо відмовляється від другорядних напрямів, передбачає зміни на ринку і відповідає за довгострокову вигоду компанії."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Перевантажений портфель без відмов.",
+        "text": "Команда бере в роботу 6 пріоритетів одночасно і не доводить до результату жоден."
+      },
+      {
+        "lead": "Розрив між стратегією і беклогом.",
+        "text": "На рівні керівництва є цілі на рік, але щоденні задачі команди ніяк на них не впливають."
+      },
+      {
+        "lead": "Запуск без перевірки бізнес-ефекту.",
+        "text": "Проєкт закривають за фактом релізу, не перевіряючи, чи досягнуто запланованої вигоди."
+      }
+    ]
+  },
+  "en": {
+    "name": "Strategic Management",
+    "title": "Strategic Management: 37 Leadership Competencies (L1-L5)",
+    "description": "Explore Strategic Management across 9 aspects and 37 competencies: what changes from L1 to L5, common failure modes, and a focused SM assessment.",
+    "about": "Strategic Management connects the work a team does today to what the business needs next year. It covers nine areas: purpose and direction, strategic analysis, goal setting, alignment, portfolio prioritization, business models, execution, benefits realization, and adapting when conditions change.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You know what your team is supposed to achieve, separate the goal from the method, and keep day-to-day tasks aligned with the broader plan."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You set quarterly priorities on your own, spot conflicts between competing initiatives, and turn business targets into a clear working plan for the team."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You decide what the organization stops doing when resources run tight, adjust direction as the market shifts, and stay accountable for long-term commercial impact."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Everything is a priority.",
+        "text": "The team carries six active initiatives at once and finishes none of them cleanly."
+      },
+      {
+        "lead": "Strategy sits in a slide deck.",
+        "text": "Leadership sets annual targets, yet the weekly backlog barely moves them."
+      },
+      {
+        "lead": "Shipping ends the conversation.",
+        "text": "Projects close at release, and nobody checks whether the expected business benefit ever showed up."
+      }
+    ]
+  }
+}

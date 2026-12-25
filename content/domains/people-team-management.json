@@ -1,0 +1,74 @@
+{
+  "id": "PTM",
+  "slug": "people-team-management",
+  "order": 13,
+  "archetype": "team-builder",
+  "uk": {
+    "name": "Управління людьми й командами",
+    "title": "Управління людьми й командами: 51 компетенція керівника",
+    "description": "Найм, онбординг, розвиток, зворотний зв'язок і утримання людей: 12 напрямів, 51 компетенція та швидкий тест PTM на 10 питань.",
+    "about": "Управління людьми й командами допомагає збирати сильних спеціалістів у злагоджену команду, яка стабільно дає результат. Домен охоплює 12 напрямів: найм і відбір, онбординг, розподіл ролей, делегування, регулярний зворотний зв'язок, оцінювання ефективності, розвиток, мотивацію, роботу з перевтомою і складні кадрові рішення.",
+    "levels": [
+      {
+        "label": "Базовий рівень (L1-L2)",
+        "text": "Чітко ставить задачі, підтримує новачків на старті, тримає регулярний персональний контакт і вчасно дає конкретний зворотний зв'язок."
+      },
+      {
+        "label": "Впевнений рівень (L3)",
+        "text": "Наймає під реальні потреби команди, делегує з чіткими межами відповідальності, справедливо вирішує питання слабкого результату й формує план росту для кожного."
+      },
+      {
+        "label": "Експертний рівень (L4-L5)",
+        "text": "Будує організаційну структуру й кадровий резерв, утримує ключових лідерів, створює здорову робочу культуру на рівні кількох команд."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Запізнілий зворотний зв'язок.",
+        "text": "Проблему в роботі людини замовчують місяцями, а потім рішення про звільнення стає несподіванкою для всієї команди."
+      },
+      {
+        "lead": "Мікроменеджмент замість делегування.",
+        "text": "Керівник забирає всі важливі рішення на себе, тому команда втрачає ініціативу й чекає вказівок на кожен крок."
+      },
+      {
+        "lead": "Несправедливе навантаження.",
+        "text": "Найсильніші спеціалісти тягнуть на собі складні задачі інших, втрачають мотивацію й починають шукати іншу роботу."
+      }
+    ]
+  },
+  "en": {
+    "name": "People & Team Management",
+    "title": "People & Team Management: 51 Manager Competencies",
+    "description": "Hiring, onboarding, delegation, feedback, and retention: 12 aspects, 51 competencies, and an instant 10-Q PTM assessment.",
+    "about": "People & Team Management turns individual specialists into a reliable team that delivers together. Across twelve areas, it covers hiring, onboarding, role clarity, delegation, regular feedback, performance reviews, growth planning, motivation, sustainable pace, and tough people decisions.",
+    "levels": [
+      {
+        "label": "Foundation (L1-L2)",
+        "text": "You set clear tasks, support newcomers through ramp-up, keep steady personal check-ins, and give specific feedback on time."
+      },
+      {
+        "label": "Independent (L3)",
+        "text": "You hire for real team needs, delegate with clear boundaries, address underperformance fairly, and build practical growth plans."
+      },
+      {
+        "label": "Senior / Portfolio (L4-L5)",
+        "text": "You design team structure and succession, retain strong leaders, and shape a healthy working culture across multiple groups."
+      }
+    ],
+    "signs": [
+      {
+        "lead": "Delayed feedback.",
+        "text": "Performance issues go unspoken for months until a sudden exit surprises the entire team."
+      },
+      {
+        "lead": "Micromanagement disguised as standards.",
+        "text": "Every real decision routes through the manager, leaving the team passive and waiting for orders."
+      },
+      {
+        "lead": "Unfair workload distribution.",
+        "text": "Top performers quietly carry weaker teammates until they lose motivation and start interviewing elsewhere."
+      }
+    ]
+  }
+}

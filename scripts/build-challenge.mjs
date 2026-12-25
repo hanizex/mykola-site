@@ -103,6 +103,7 @@ function page(k) {
       <p><a class="btn" href="${u.pre}/challenge/express/">${esc(u.dnaCta)}</a></p>
       <p class="note anon-only">${esc(u.dnaNote)}</p>
       <p class="note"><a href="${u.pre}/archetypes/" data-ev="archetype_hub">${k === 'uk' ? '17 управлінських архетипів: як кожен працює в нормальному стані та під час кризи' : '17 management archetypes: how each one works in normal work and during a crisis'} →</a></p>
+      <p class="note"><a href="${u.pre}/domains/">${k === 'uk' ? '18 доменів управління: карта 900 компетенцій' : '18 management domains: a map of 900 competencies'} →</a></p>
     </section>
   </main>
   <footer class="site"><div class="wrap">© <span id="y">2026</span> ${esc(u.name)} · <a href="${u.cvPath}">${u.cv}</a> · <a href="${u.blogPath}">${u.blog}</a> · <a href="${u.other}" hreflang="${u.otherHl}" lang="${u.otherHl}">${u.footOther}</a> · <a href="${u.privacyPath}">${u.privacy}</a> · <a href="${u.termsPath}">${u.terms}</a></div></footer>
