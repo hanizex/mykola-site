@@ -924,7 +924,7 @@
     };
     const out = h('button', { class: 'linkbtn', type: 'button', onclick: () => (me.owner || LINKED.length ? signOut() : confirmBox(outP, T.signOutVisitor, T.confirmSignOut, signOut)) }, T.signOut);
     const outP = h('p', { class: 'mx-out' }, out);
-    show(privacyLink(), ...(list ? [h('h2', {}, T.attemptsH), list] : []), ...(me.owner ? [campaignLinks()] : []), outP);
+    show(privacyLink(), ...(list ? [h('h2', {}, T.attemptsH), list] : []), ...(me.owner ? [campaignLinks()] : []), ...(me.owner || LINKED.length || me.attempts.length ? [outP] : []));   // a visitor without attempts has nothing to sign out of
   }
 
   // Private Custom preview (Che's Custom handoff, Anty's brief, 5 Dec 2026): presets, a domain grid with plain-language names
