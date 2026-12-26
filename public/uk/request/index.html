@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#05080F">
   <meta name="text-scale" content="scale">
-  <script>try{var t=localStorage.getItem('mk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <script>(function(){var t;try{t=localStorage.getItem('mk-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t='light';try{if(matchMedia('(prefers-color-scheme: dark)').matches)t='dark'}catch(e){}}document.documentElement.setAttribute('data-theme',t)})()</script>
   <meta http-equiv="origin-trial" content="AtDa/s1kRA3qx0sKVzR9WQLx4cvzbSiKoKCLUqJoWZR1sL7PqcVyD3YZOFTeYx+vSuCAaHzq+TP6GqDVTL9ZHgwAAABQeyJvcmlnaW4iOiJodHRwczovL215a29sYS5wYWdlcy5kZXY6NDQzIiwiZmVhdHVyZSI6IldlYk1DUCIsImV4cGlyeSI6MTgwNjM2NDgwMH0=">
   <title>Запит на консультацію – Микола Калакуцький</title>
   <meta name="description" content="Одна година, онлайн, €50. Коротко опишіть свою ситуацію. Я відповім особисто протягом 1-2 робочих днів з посиланням на оплату та вільними слотами. Наперед нічого платити не потрібно.">
@@ -60,7 +60,7 @@
     <div id="ok" class="panel" hidden><h2>Дякую</h2><p>Я отримав ваш запит і напишу вам особисто протягом 1-2 робочих днів. Якщо відповіді не буде, напишіть на hanizex@gmail.com.</p></div>
   </main>
   <footer class="site"><div class="wrap"><a href="/uk/privacy/">Конфіденційність</a> · <a href="/uk/terms/">Умови</a></div></footer>
-  <script src="/assets/site.js?v=9908cc57eb" defer></script>
+  <script src="/assets/site.js?v=4828b2d243" defer></script>
   <script>
     const CFG = {"lang":"uk","errName":"Будь ласка, вкажіть ім'я.","errContact":"Вкажіть email або Telegram @username, або посилання на профіль у LinkedIn.","errLi":"Будь ласка, вставте посилання на ваш профіль у LinkedIn.","errMsg":"Опишіть проблему кількома словами (щонайменше 10 символів).","errSend":"Не вдалося надіслати запит. Спробуйте ще раз або напишіть на hanizex@gmail.com.","send":"Надіслати запит","sending":"Надсилаю...","pkg":{"debrief":{"name":"Розбір звіту ДНК","price":"2 500 грн"},"deep":{"name":"Глибокий розбір і план на 90 днів","price":"4 000 грн"},"mentoring":{"name":"Менторство на місяць","price":"12 000-16 000 грн (на місяць)"},"team":{"name":"ДНК команди","price":"25 000-45 000 грн"}},"pkgLead":"Пакет: {name}, {price}. Коротко опишіть свою ситуацію. Я відповім особисто протягом 1-2 робочих днів, і ми узгодимо час та оплату. Нічого не платите наперед.","pkgMsg":"Пакет: {name} ({price}).\nМоя ситуація: "};
     // The page the person came from on this site (path and query only, e.g. /uk/?src=mdna_report&v=a): tells the owner which

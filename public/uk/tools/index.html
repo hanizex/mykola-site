@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#05080F">
   <meta name="text-scale" content="scale">
-  <script>try{var t=localStorage.getItem('mk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <script>(function(){var t;try{t=localStorage.getItem('mk-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t='light';try{if(matchMedia('(prefers-color-scheme: dark)').matches)t='dark'}catch(e){}}document.documentElement.setAttribute('data-theme',t)})()</script>
   <title>Інструменти, які я зробив для власної роботи і тепер ділюся</title>
   <meta name="description" content="Невеликі безкоштовні інструменти від IT проєктного менеджера: Job Search Engine (конвеєр пошуку роботи з трекером і живим демо) та Менеджерська ДНК (життєві сценарії рішень у 18 доменах менеджменту).">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -43,6 +43,6 @@
     <div class="vault"><a class="vcard open" href="/uk/tools/job-search-engine/hosted/" data-ev="cta_click"><span class="vtag">Безкоштовний тест</span><strong>Job Search Engine (JSE)</strong><span class="vtxt">Пошук роботи, організований як проєкт доставки. Онлайн трекер щоранку знаходить вакансії під ваші цілі й працює разом із вашим AI-чатом. Також тут: відкритий рушій, метод, схеми та демо.</span><span class="vgo">Відкрити онлайн трекер →</span></a><a class="vcard" href="/uk/challenge/" data-ev="cta_click"><span class="vtag">Безкоштовний тест</span><strong>Менеджерська ДНК</strong><span class="vtxt">Життєві сценарії рішень у 18 доменах менеджменту, що знаходять реальні докази ваших сильних сторін.</span><span class="vgo">Спробувати безкоштовно →</span></a></div>
   </main>
   <footer class="site"><div class="wrap">© 2026 Микола Калакуцький · <a href="/uk/cv/">Резюме</a> · <a href="/uk/blog/">Блог</a> · <a href="https://t.me/outstanding_pm" rel="noopener">Telegram</a> · <a href="/uk/privacy/">Конфіденційність</a> · <a href="/uk/terms/">Умови</a> · <a href="/tools/" hreflang="en" lang="en">English</a></div></footer>
-  <script src="/assets/site.js?v=9908cc57eb" defer></script>
+  <script src="/assets/site.js?v=4828b2d243" defer></script>
 </body>
 </html>
