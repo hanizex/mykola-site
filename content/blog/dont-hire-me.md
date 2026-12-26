@@ -7,6 +7,7 @@ key: dont-hire-me
 cta: consult
 summary: Not every company needs a manager: some need a secretary, a dispatcher or a human pinger asking "Any updates?". A manager without goals and authority is an expensive calendar with a reminder function. Hire a manager if your company gives real authority, talks openly about problems, makes decisions and knows how to count money.
 tags: hiring a manager, project manager role, responsibility and authority, project management, employer red flags
+topics: work, business
 source: t.me/outstanding_pm/2070 (13 Aug 2026)
 cover: stamp
 cover_alt: A document crossed out with a stamp: don't hire a manager to be a secretary

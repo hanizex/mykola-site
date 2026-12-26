@@ -7,6 +7,7 @@ key: why-hire-a-project-manager-if-you-have-ai
 cta: consult
 summary: AI already writes meeting notes, reports and draft plans. Nobody hires a project manager for that. You hire one for the decisions and conversations someone has to own - the business problem, priorities, authority, why work stalls, uncomfortable conversations, decisions on change and bringing AI itself into the workflow.
 tags: project management, AI in project management, hiring, project manager role, AI agents
+topics: ai, management
 source: t.me/outstanding_pm/2310 (9 Nov 2026)
 cover: ai-vs-human
 cover_alt: A robot and a person facing each other: what AI does and what a project manager does

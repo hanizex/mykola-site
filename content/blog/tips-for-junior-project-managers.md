@@ -8,6 +8,7 @@ cta: consult
 lane: prep
 summary: Five lifehacks for junior PMs: keep a document of questions and get them answered regularly, learn English in simple phrases, write everything down and live by your calendar, always have one main goal. And collect statistics, converting the dry numbers into money.
 tags: junior project manager, project management tips, English for PMs, time management, metrics
+topics: work, management
 source: t.me/outstanding_pm/1934 (25 Jun 2026), t.me/outstanding_pm/1936 (26 Jun 2026), t.me/outstanding_pm/1939 (27 Jun 2026), t.me/outstanding_pm/1942 (28 Jun 2026), t.me/outstanding_pm/1946 (29 Jun 2026)
 cover: bulb
 cover_alt: A line-drawn light bulb with rays of light around it

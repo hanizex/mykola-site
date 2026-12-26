@@ -8,6 +8,7 @@ cta: consult
 lane: prep
 summary: Я веду пошук роботи як проєкт доставки. Job Search Engine щоранку збирає вакансії, фільтрує їх, перевіряє оголошення на блокери й прибирає дублікати, а рішення, куди подаватися, лишається за людиною. AI-чат адаптує резюме лише на реальних фактах і зупиняється, якщо їх не вистачає для ATS.
 tags: пошук роботи, автоматизація пошуку роботи, трекер вакансій, резюме під ATS, AI-чат, IT-кар'єра
+topics: work, ai, cases
 source: t.me/outstanding_pm/901 (14 Apr 2025), t.me/outstanding_pm/1023 (13 May 2025), t.me/outstanding_pm/2121 (3 Sep 2026), t.me/outstanding_pm/2218 (2 Oct 2026), сторінки JSE на сайті (/uk/tools/job-search-engine/, /hosted/, /setup/)
 cover: search
 cover_alt: Аркуш зі списком вакансій і лупа над ним

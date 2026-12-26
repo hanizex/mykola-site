@@ -7,6 +7,7 @@ key: what-do-we-pay-a-project-manager-for
 cta: consult
 summary: Хорошу роботу менеджера зовні не видно: немає пожеж і криків, а після неї система тримається сама. Тому спершу треба виміряти, як усе працює, поставити цілі й метрики, а потім рахувати результат у грошах – заощаджених, не втрачених і зароблених.
 tags: проєктний менеджмент, цінність проєктного менеджера, метрики, OKR, очікування стейкхолдерів, бюджет
+topics: business, management
 source: t.me/outstanding_pm/1927 (23 Jun 2026) + t.me/outstanding_pm/1928 (23 Jun 2026), original Ukrainian text, cleaned
 cover: money
 cover_alt: Стоси монет і монета зі знаком долара

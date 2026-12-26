@@ -1,7 +1,50 @@
 /* Blog visuals: covers, post cards, author box, ```diagram and ```visual figures.
    Loads after style.css on pages that use these classes (scripts/finalize-html.mjs adds the link). */
 .pcard:hover { transform: translateY(-2px); border-color: var(--accent); }
-.pcard img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; background: #0b1020; }
+.pcard img, .pcard svg.cov { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; background: #0b1020; }
+.post .cover svg.cov { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; border-radius: var(--radius); border: 1px solid var(--line); background: #0b1020; }
+.cov .cg { transform-box: fill-box; transform-origin: center; }
+/* counters, search, topics */
+.pcard[hidden] { display: none; }
+.pstat a { color: inherit; text-decoration: none; }
+.pst { white-space: nowrap; }
+.pst::before { content: " · "; white-space: pre; }
+.pst svg { width: 1.1em; height: 1.1em; margin-right: 4px; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pcard .ptags { color: var(--accent); }
+.pcard.sm .ptags { display: none; }
+.psn mark { background: none; color: var(--accent); font-weight: 700; }
+.bfind { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 14px 0 4px; }
+.bfind[hidden] { display: none; }
+.bfind input { flex: 1 1 220px; max-width: 320px; min-width: 0; padding: 9px 12px; font: inherit; font-size: 1rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.bfind input:focus-visible, .cm-f :is(input, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btags { display: flex; flex-wrap: wrap; gap: 6px; }
+.btags button { padding: 7px 12px; font: inherit; font-size: .9rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+.btags button:hover { border-color: var(--accent); }
+.btags button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.linkish { padding: 0; font: inherit; color: var(--accent); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* comments */
+.comments { margin-top: 32px; padding-bottom: 8px; }
+.comments h2 { font-size: 1.3rem; margin-top: 0; }
+.cm { padding: 12px 0; border-top: 1px solid var(--line); }
+.cm:target { border-top-color: var(--accent); }
+.cm p { margin: 0; }
+.cm-h { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.cm-h .linkish { margin-left: auto; font-size: .85rem; color: var(--muted); }
+.cm-a { font-size: .8rem; color: var(--accent); border: 1px solid var(--accent); padding: 0 6px; }
+.cm .cm-b { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 44em; }
+.cm-foot { padding-top: 14px; border-top: 1px solid var(--line); }
+.cm-list:empty + .cm-foot { padding-top: 0; border-top: 0; }
+.cm-f { display: grid; gap: 6px; max-width: 44em; }
+.cm-f label { font-size: .9rem; color: var(--muted); }
+.cm-f :is(input, textarea) { width: 100%; box-sizing: border-box; padding: 10px 12px; font: inherit; font-size: 1rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); resize: vertical; }
+.cm-f input { max-width: 320px; }
+.cm-s { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 6px; }
+.cm-e:empty { display: none; }
+@media (max-width: 560px) {
+  .bfind { flex-direction: column; align-items: stretch; }
+  .bfind input { flex: none; max-width: none; }
+}
 .pcard .pc-b { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; min-width: 0; }
 .pcard .pc-b > span:not(.note) { color: var(--muted); font-size: .95rem; }
 .pcard.sm .pc-b > span:not(.note) { display: none; }

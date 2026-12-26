@@ -8,6 +8,7 @@ cta: consult
 lane: prep
 summary: You don't have to accept a recruiter's rejection in silence. Ask for the detailed reason or a 15-minute call, ask about other roles, offer a paid pilot, ask for a referral, send something useful, agree on concrete actions, or make a joke when there is nothing left to lose.
 tags: recruiter rejection, job search, job interview, job offer, IT career
+topics: work
 source: t.me/outstanding_pm/2256 (17 Oct 2026)
 cover: chat
 cover_alt: Two speech bubbles: a message and a reply to it

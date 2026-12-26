@@ -7,6 +7,7 @@ key: one-question-to-test-a-project-manager
 cta: consult
 summary: Ask the candidate to describe their responsibilities and actual work in each phase, from project initiation through the software development phases (SDLC) to closure and support, in 5 to 10 minutes. The number of areas they cover and how concrete they are tells you their level.
 tags: project management, hiring, interview questions, SDLC, project life cycle
+topics: work, management
 source: t.me/outstanding_pm/288 (17 May 2024)
 cover: question
 cover_alt: Large question mark inside a dotted circle with nine points

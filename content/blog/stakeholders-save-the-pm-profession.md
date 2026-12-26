@@ -7,6 +7,7 @@ key: stakeholders-save-the-pm-profession
 cta: consult
 summary: AI already does a project manager's routine work - reports, analysis, drafts, checklists - almost flawlessly. What saves the PM profession is working with people, where AI is helpless, because no amount of context replaces live, empathetic communication. The safe ones are those who build their soft skills.
 tags: AI in project management, stakeholders, project manager role, automation, soft skills, communication
+topics: ai, management
 source: t.me/outstanding_pm/2308 (8 Nov 2026)
 cover: ai-vs-human
 cover_alt: A robot and a person facing each other: routine for AI, people for the manager

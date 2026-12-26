@@ -8,6 +8,7 @@ cta: consult
 lane: prep
 summary: I have been turned down for job offers for 36 different reasons, and seven pairs of them directly contradict each other, from "not competent enough" to "overqualified". For every rejection reason there is an opposite one, so you cannot fit everyone's expectations.
 tags: job rejection, job offer, job search, job interview, IT career
+topics: work, cases
 source: t.me/outstanding_pm/2025 (30 Jul 2026)
 cover: stamp
 cover_alt: A document crossed out with a rejection stamp

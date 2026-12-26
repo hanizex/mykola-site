@@ -63,11 +63,27 @@ const r1 = (n) => Math.round(n * 10) / 10;
 
 export const motifFor = (key, motif) => (motif && MOTIFS[motif] ? motif : Object.keys(MOTIFS)[hash(key) % Object.keys(MOTIFS).length]);
 
+// Groups of a cover that fly apart and come back when the pointer is over it (public/assets/blog.js, owner 26 Dec 2026):
+// .cg = one group; background shapes by the quarter of the picture they are in, the motif (.cm) by colour.
+function clusters(shapes, at, cx, cy) {
+  const q = ['', '', '', ''];
+  shapes.forEach((s, i) => { q[(at[i][0] > cx ? 1 : 0) + (at[i][1] > cy ? 2 : 0)] += s; });
+  return q.filter(Boolean).map((g) => `<g class="cg">${g}</g>`).join('\n');
+}
+export function motifGroups(src) {
+  const parts = src.match(/<[^>]+\/>/g) || [];
+  if (parts.join('') !== src) return [src];   // nested markup: keep it in one piece
+  const by = new Map();
+  let last = 'M';
+  for (const el of parts) { last = (el.match(/\{([MAB])\}/) || [, last])[1]; by.set(last, (by.get(last) || '') + el); }
+  return [...by.values()];
+}
+
 export function coverSvg(key, motifName) {
   const R = rng(hash(key));
   const [A, B] = PALETTES[hash(key + '#p') % PALETTES.length];
   const W = 1200, H = 630, cx = 600, cy = 315;
-  const shapes = [];
+  const shapes = [], at = [];
   const pick = (a, b) => a + R() * (b - a);
   const spot = () => { // keep big shapes out of the very centre, where the motif sits
     let x, y; do { x = pick(40, W - 40); y = pick(30, H - 30); } while (Math.abs(x - cx) < 250 && Math.abs(y - cy) < 210);
@@ -77,6 +93,7 @@ export function coverSvg(key, motifName) {
   const n = 9 + Math.floor(R() * 4);
   for (let i = 0; i < n; i++) {
     const kind = Math.floor(R() * 7), [x, y] = spot(), c = col();
+    at.push([x, y]);
     if (kind === 0) shapes.push(`<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(pick(60, 230))}" fill="none" stroke="${c}" stroke-opacity="${r1(pick(0.3, 0.6))}" stroke-width="${r1(pick(3, 8))}"/>`);
     else if (kind === 1) shapes.push(`<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(pick(30, 150))}" fill="${c}" fill-opacity="${r1(pick(0.14, 0.3))}"/>`);
     else if (kind === 2) { const r = pick(70, 200), a0 = pick(0, 6.28), a1 = a0 + pick(1, 2.6); shapes.push(`<path d="M${r1(x + r * Math.cos(a0))} ${r1(y + r * Math.sin(a0))} A${r1(r)} ${r1(r)} 0 0 1 ${r1(x + r * Math.cos(a1))} ${r1(y + r * Math.sin(a1))}" fill="none" stroke="${c}" stroke-opacity="${r1(pick(0.55, 0.9))}" stroke-width="${r1(pick(10, 26))}" stroke-linecap="round"/>`); }
@@ -88,7 +105,7 @@ export function coverSvg(key, motifName) {
   const name = motifFor(key, motifName);
   let ring = '';
   if (name === 'question') for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i * 2 * Math.PI) / 9; ring += `<circle cx="${r1(50 + 42 * Math.cos(a))}" cy="${r1(50 + 42 * Math.sin(a))}" r="3.6" fill="{B}" stroke="none"/>`; }
-  const motif = MOTIFS[name].replace('{RING}', ring).replace(/\{M\}/g, '#eef3ff').replace(/\{A\}/g, A).replace(/\{B\}/g, B);
+  const paint = (g) => g.replace(/\{M\}/g, '#eef3ff').replace(/\{A\}/g, A).replace(/\{B\}/g, B);
   const id = 'c' + (hash(key) % 100000);
   const D = TOKENS.dark;
   const rx0 = cx - 205, ry0 = cy - 205, rw = 410, rh = 410, b = 18;
@@ -100,11 +117,11 @@ export function coverSvg(key, motifName) {
 </defs>
 <rect width="${W}" height="${H}" fill="url(#${id}g)"/>
 <rect width="${W}" height="${H}" fill="url(#${id}d)"/>
-${shapes.join('\n')}
+${clusters(shapes, at, cx, cy)}
 <circle cx="${cx}" cy="${cy}" r="330" fill="url(#${id}r)"/>
 <rect x="${rx0}" y="${ry0}" width="${rw}" height="${rh}" fill="${D.bgSurface1}" fill-opacity=".9" stroke="${D.borderHairline}" stroke-width="2"/>
 <path d="M${rx0} ${ry0 + b} V${ry0} H${rx0 + b} M${rx0 + rw - b} ${ry0} H${rx0 + rw} V${ry0 + b} M${rx0} ${ry0 + rh - b} V${ry0 + rh} H${rx0 + b} M${rx0 + rw - b} ${ry0 + rh} H${rx0 + rw} V${ry0 + rh - b}" fill="none" stroke="${A}" stroke-width="3"/>
-<g transform="translate(${cx - 160} ${cy - 160}) scale(3.2)" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${motif}</g>
+<g transform="translate(${cx - 160} ${cy - 160}) scale(3.2)" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${motifGroups(MOTIFS[name].replace('{RING}', ring)).map((g) => `<g class="cg cm">${paint(g)}</g>`).join('')}</g>
 </svg>
 `;
 }

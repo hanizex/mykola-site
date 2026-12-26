@@ -7,6 +7,7 @@ key: what-do-we-pay-a-project-manager-for
 cta: consult
 summary: Good management work is invisible from the outside: no fires, no shouting, and afterwards the system runs on its own. So first measure how things work, set goals and metrics, and then count the result in money: saved, not lost and earned.
 tags: project management, project manager value, metrics, OKR, stakeholder expectations, budget
+topics: business, management
 source: t.me/outstanding_pm/1927 (23 Jun 2026) + t.me/outstanding_pm/1928 (23 Jun 2026)
 cover: money
 cover_alt: Stacks of coins and a coin with a dollar sign

@@ -7,6 +7,7 @@ key: developer-who-does-not-want-to-work
 cta: consult
 summary: First find out which problem you are actually solving: deadlines, quality, blocking the team or not being available at the agreed times. If the project is on track and agreements are kept, there is no reason to demand more hours. If there really is a problem, in a one-on-one conversation name the broken agreement, find the cause and agree on a solution.
 tags: team management, developer productivity, remote team, underperformance, management
+topics: team, it
 source: t.me/outstanding_pm/2293 (2 Nov 2026)
 cover: clock
 cover_alt: A stopwatch with its hands

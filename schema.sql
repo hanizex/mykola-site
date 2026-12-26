@@ -139,3 +139,21 @@ CREATE TABLE IF NOT EXISTS private_pages (
 
 -- utm_content of the visit's first touch (Anty 93, 20 Dec 2026): landing button position, partner placement.
 ALTER TABLE events ADD COLUMN utm_content TEXT NOT NULL DEFAULT '';
+
+-- Blog (owner, 26 Dec 2026), see functions/_lib/blog.js. blog_views: page views per page, real visitors only, +1 in
+-- /api/event; both language versions are added up on the page. First filled from events (scripts/blog-views-backfill.sql).
+-- blog_comments: one list per post (post = front-matter key). status: ok | test (previews and testers, never public) | gone.
+CREATE TABLE IF NOT EXISTS blog_views (path TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS blog_comments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  post TEXT NOT NULL,
+  path TEXT NOT NULL,
+  aid TEXT NOT NULL,
+  name TEXT NOT NULL,
+  body TEXT NOT NULL,
+  ts INTEGER NOT NULL,
+  owner INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'ok'
+);
+CREATE INDEX IF NOT EXISTS idx_blog_comments_post ON blog_comments (post, ts);
+CREATE INDEX IF NOT EXISTS idx_blog_comments_aid ON blog_comments (aid, ts);

@@ -8,6 +8,7 @@ cta: consult
 lane: prep
 summary: П'ять лайфхаків для молодих РМів: ведіть документ із питаннями й регулярно отримуйте на них відповіді, вчіть англійську простими фразами, записуйте все й живіть за календарем, завжди майте одну головну ціль. І збирайте статистику, перераховуючи сухі цифри в гроші.
 tags: поради проєктному менеджеру, junior PM, проєктний менеджмент, англійська для PM, тайм-менеджмент, статистика
+topics: work, management
 source: t.me/outstanding_pm/1934 (25 Jun 2026), t.me/outstanding_pm/1936 (26 Jun 2026), t.me/outstanding_pm/1939 (27 Jun 2026), t.me/outstanding_pm/1942 (28 Jun 2026), t.me/outstanding_pm/1946 (29 Jun 2026), original Ukrainian text, cleaned
 cover: bulb
 cover_alt: Лінійна лампочка з променями світла навколо

@@ -8,6 +8,7 @@ cta: consult
 lane: prep
 summary: I run my job search like a delivery project. Job Search Engine collects jobs every morning, filters them, screens each ad for blockers and removes duplicates, while a human decides where to apply. The AI chat tailors the CV from real facts only and stops when those facts are not enough to pass the ATS check.
 tags: job search, job search automation, job tracker, ATS-friendly CV, AI chat, IT careers
+topics: work, ai, cases
 source: t.me/outstanding_pm/901 (14 Apr 2025), t.me/outstanding_pm/1023 (13 May 2025), t.me/outstanding_pm/2121 (3 Sep 2026), t.me/outstanding_pm/2218 (2 Oct 2026), JSE pages on the site (/tools/job-search-engine/, /hosted/, /setup/)
 cover: search
 cover_alt: A page listing job openings with a magnifying glass over it

@@ -8,6 +8,7 @@ cta: consult
 lane: prep
 summary: A manager's grade is first of all not the number of years in the job but the level of personal responsibility. First we own only the tasks handed down to us, then we take on more for the sake of the project, and eventually we realise that everything on the project is our responsibility.
 tags: seniority, grade, project manager, project manager career, responsibility
+topics: work, management
 source: t.me/outstanding_pm/2314 (11 Nov 2026)
 cover: ladder
 cover_alt: Steps rising towards a dot at the top
