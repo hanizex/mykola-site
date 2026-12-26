@@ -19,7 +19,7 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 if (!existsSync(CHROME)) throw new Error('Google Chrome not found at ' + CHROME);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const TOKENS = JSON.parse(readFileSync(join(PUB, 'assets', 'tokens.json'), 'utf8'));
-const D = TOKENS.dark;
+const D = TOKENS.light;   // a link has one preview for everyone and the network does not tell the reader's theme: light (owner, 26 Dec 2026)
 
 const unesc = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -109,7 +109,7 @@ async function pages() {
 const cardHtml = (c) => `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/assets/fonts/fonts.css"><style>
 *{box-sizing:border-box;margin:0;border-radius:0}
 body{width:1200px;height:630px;background:${D.bgCanvas};background-image:linear-gradient(to right,${D.borderHairline} 1px,transparent 1px),linear-gradient(to bottom,${D.borderHairline} 1px,transparent 1px);background-size:64px 64px;font-family:${TOKENS.meta.fonts.sans};color:${D.textPrimary};position:relative;overflow:hidden}
-.frame{position:absolute;inset:24px;border:1px solid ${D.borderHairline};background:linear-gradient(135deg,rgba(11,17,30,.92) 0%,rgba(5,8,15,.94) 100%)}
+.frame{position:absolute;inset:24px;border:1px solid ${D.borderHairline};background:linear-gradient(135deg,rgba(255,255,255,.95) 0%,rgba(241,245,249,.95) 100%)}
 .frame::before,.frame::after,.fc::before,.fc::after{content:"";position:absolute;width:18px;height:18px;border-color:${D.accentPrimary}}
 .frame::before{top:-1px;left:-1px;border-top:3px solid ${D.accentPrimary};border-left:3px solid ${D.accentPrimary}}
 .frame::after{top:-1px;right:-1px;border-top:3px solid ${D.accentPrimary};border-right:3px solid ${D.accentPrimary}}
@@ -121,7 +121,7 @@ body{width:1200px;height:630px;background:${D.bgCanvas};background-image:linear-
 .k{font-family:${TOKENS.meta.fonts.mono};font-size:21px;letter-spacing:.08em;text-transform:uppercase;color:${D.accentPrimary};font-weight:700}
 h1{font-family:${TOKENS.meta.fonts.display};font-size:${c.title.length > 48 ? 50 : 60}px;line-height:1.1;margin-top:20px;letter-spacing:-.02em;font-weight:700;color:${D.textPrimary}}
 p{font-size:26px;line-height:1.38;color:${D.textSecondary};margin-top:22px}
-.ph{position:absolute;right:72px;top:148px;width:316px;height:316px;border:2px solid ${D.accentPrimary};box-shadow:0 0 36px ${D.accentGlow};background:url(/assets/mykola-hero-dark-512.jpg) center 25%/cover}
+.ph{position:absolute;right:72px;top:148px;width:316px;height:316px;border:2px solid ${D.accentPrimary};box-shadow:0 0 36px ${D.accentGlow};background:url(/assets/mykola-hero-light-512.jpg) center 25%/cover}
 .u{position:absolute;left:72px;bottom:52px;font-family:${TOKENS.meta.fonts.mono};font-size:20px;letter-spacing:.08em;color:${D.textMuted};text-transform:uppercase}
 .u b{color:${D.accentPrimary}}
 </style></head><body><div class="frame"><span class="fc"></span></div><div class="glow"></div><div class="bar"></div>
