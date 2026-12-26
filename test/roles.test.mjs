@@ -1,4 +1,4 @@
-// Role pages (Anty handoffs 158-160): the start links must be understood by the test page and survive the sign-in.
+// Role pages (Anty handoffs 158-164): the start links must be understood by the test page and survive the sign-in.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -9,7 +9,7 @@ const START = new RegExp(text('public/assets/express.js').match(/const START_HAS
 const roles = readdirSync(new URL('content/roles/', root)).map((f) => JSON.parse(text(`content/roles/${f}`)));
 
 test('every start button of a role page opens a test, also after signing in with Google', () => {
-  assert.equal(roles.length, 5);
+  assert.equal(roles.length, 10);
   for (const r of roles) for (const pre of ['', 'uk/']) {
     const links = [...text(`public/${pre}roles/${r.slug}/index.html`).matchAll(/href="(\/[^"]*\/challenge\/express\/[^"]*|\/challenge\/express\/[^"]*)"/g)].map((m) => m[1].replace(/&amp;/g, '&'));
     assert.equal(links.length, 3, r.slug);
@@ -26,5 +26,5 @@ test('role pages link only to pages that exist, with the current names', () => {
     const html = text(`public/${l === 'uk' ? 'uk/' : ''}roles/${r.slug}/index.html`);
     for (const [, h] of html.matchAll(/href="(\/(?:uk\/)?(?:domains|archetypes|roles)\/[^"#?]*)"/g)) assert.ok(text(`public${h}index.html`), h);
   }
-  if (existsSync(new URL('public/sitemap.xml', root))) assert.equal((text('public/sitemap.xml').match(/<loc>[^<]*\/roles\//g) || []).length, 12);
+  if (existsSync(new URL('public/sitemap.xml', root))) assert.equal((text('public/sitemap.xml').match(/<loc>[^<]*\/roles\//g) || []).length, 2 * (roles.length + 1));
 });

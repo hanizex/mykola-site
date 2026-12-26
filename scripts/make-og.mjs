@@ -89,7 +89,7 @@ async function pages() {
     out.push({ path: '/uk/roles/', card: { kicker: 'Менеджерська ДНК · ролі', title: 'Управлінські ролі', sub: '6 ключових доменів кожної ролі, різниця між рівнями й тест на реальних кейсах.' } });
     for (const f of (await readdir(ROL)).filter((x) => x.endsWith('.json'))) {
       const r = JSON.parse(readFileSync(join(ROL, f), 'utf8'));
-      for (const l of ['en', 'uk']) out.push({ path: `${l === 'uk' ? '/uk' : ''}/roles/${r.slug}/`, card: { poster: true, soft: true, img: `/assets/roles/${r.slug}-dark.webp`, accent: '#00D4FF', quote: r[l].name, name: l === 'uk' ? 'Компетенції за рівнями' : 'Competencies by level',
+      for (const l of ['en', 'uk']) out.push({ path: `${l === 'uk' ? '/uk' : ''}/roles/${r.slug}/`, card: { poster: true, soft: true, shift: r.ogShift, img: `/assets/roles/${r.slug}-dark.webp`, accent: '#00D4FF', quote: r[l].name, name: l === 'uk' ? 'Компетенції за рівнями' : 'Competencies by level',
         pill: l === 'uk' ? 'МЕНЕДЖЕРСЬКА ДНК · РОЛЬ' : 'MANAGERIAL DNA · ROLE', author: l === 'uk' ? 'Микола Калакуцький' : 'Mykola Kalakutskyi' } });
     }
   }
@@ -131,7 +131,7 @@ p{font-size:26px;line-height:1.38;color:${D.textSecondary};margin-top:22px}
 // Approved poster layout (Anty entry 71): portrait on the right, left 55% scrim, pill, quote, 64px accent bar + name, footer.
 const posterHtml = (c) => `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/assets/fonts/fonts.css"><style>
 *{box-sizing:border-box;margin:0}
-body{width:1200px;height:630px;position:relative;overflow:hidden;background:#0a0d12 url(${c.img}) right center/cover no-repeat;font-family:${TOKENS.meta.fonts.sans};color:#f1f5f9}
+body{width:1200px;height:630px;position:relative;overflow:hidden;background:#0a0d12 url(${c.img}) right ${-(c.shift || 0)}px center/cover no-repeat;font-family:${TOKENS.meta.fonts.sans};color:#f1f5f9}
 .s{position:absolute;inset:0;background:linear-gradient(90deg,${c.soft ? 'rgba(10,13,18,.9) 0%,rgba(10,13,18,.55) 32%,rgba(10,13,18,0) 44%' : 'rgba(10,13,18,.97) 0%,rgba(10,13,18,.92) 40%,rgba(10,13,18,.4) 56%,rgba(10,13,18,0) 68%'})}
 .t{position:absolute;left:64px;top:56px;bottom:52px;width:600px;display:flex;flex-direction:column;justify-content:center;gap:22px}
 .p{align-self:flex-start;font-family:${TOKENS.meta.fonts.mono};font-size:17px;letter-spacing:.12em;font-weight:700;color:${c.accent};border:2px solid ${c.accent};padding:7px 14px}
