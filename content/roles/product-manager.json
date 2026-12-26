@@ -1,0 +1,79 @@
+{
+  "slug": "product-manager",
+  "order": 3,
+  "short": "PdM",
+  "domains": [
+    "PVM",
+    "SM",
+    "MEL",
+    "IE",
+    "FCM",
+    "STM"
+  ],
+  "archetypes": [
+    "value-creator",
+    "evidence-navigator"
+  ],
+  "uk": {
+    "name": "Product Manager",
+    "title": "Компетенції Product Manager: матриця навичок і доменів",
+    "description": "Ключові навички Product Manager: discovery, пріоритизація, метрики, стратегія й експерименти. 6 доменів та швидкий тест PVM на 10 питань.",
+    "aboutH": "За що відповідає Product Manager у реальній роботі",
+    "about": "Product Manager відповідає за те, щоб команда будувала те, що реально вирішує проблему користувача і приносить вимірюваний результат бізнесу. Роль стоїть на перетині дослідження клієнтів, стратегії, аналітики, економіки продукту й швидких перевірок гіпотез.",
+    "domainsH": "6 ключових доменів для Product Manager",
+    "focus": [
+      "discovery, ціннісна пропозиція, пріоритизація й контроль результату після релізу.",
+      "продуктове бачення, вибір пріоритетів і свідома відмова від зайвих ініціатив.",
+      "вибір правильних метрик, перевірка даних і відмінність причини від збігу.",
+      "дешеві прототипи, гіпотези й чіткі критерії зупинки тесту.",
+      "юніт-економіка, ціноутворення й окупність продуктових рішень.",
+      "прозоре узгодження роудмапу між бізнесом, розробкою і продажами."
+    ],
+    "gradesH": "Чим відрізняються рівні Junior, Middle і Senior Product Manager",
+    "grades": [
+      {
+        "label": "Junior PdM",
+        "text": "збирає фідбек користувачів, чітко описує вимоги й перевіряє базові метрики після запуску функцій."
+      },
+      {
+        "label": "Middle PdM",
+        "text": "проводить discovery до початку розробки, тестує гіпотези прототипами, тримає обґрунтований роудмап і відповідає за метрики свого напряму."
+      },
+      {
+        "label": "Senior / Lead PdM",
+        "text": "формує продуктову стратегію й економіку продукту, знаходить нові точки росту та приймає рішення про масштабування або закриття функцій на основі доказів."
+      }
+    ]
+  },
+  "en": {
+    "name": "Product Manager",
+    "title": "Product Manager Competencies: Skills & Domain Matrix",
+    "description": "Core Product Manager skills across 6 domains: discovery, strategy, metrics, experiments, unit economics, and alignment. Instant 10-Q PVM test.",
+    "aboutH": "What a Product Manager owns in real work",
+    "about": "A Product Manager makes sure the team builds solutions that solve a real user problem and produce measurable business results. The role sits between user research, strategy, analytics, product economics, and fast hypothesis testing.",
+    "domainsH": "6 core domains for Product Managers",
+    "focus": [
+      "discovery, value proposition, prioritization, and post-release impact.",
+      "product vision, focus, and deciding what not to build.",
+      "meaningful metrics, data quality, and separating cause from noise.",
+      "cheap prototypes, clear hypotheses, and agreed stop conditions.",
+      "unit economics, pricing, and payback logic.",
+      "transparent roadmap alignment across business, engineering, and sales."
+    ],
+    "gradesH": "How Junior, Middle, and Senior Product Managers differ",
+    "grades": [
+      {
+        "label": "Junior PdM",
+        "text": "gathers user feedback, writes clear requirements, and checks basic metrics after a feature ships."
+      },
+      {
+        "label": "Middle PdM",
+        "text": "runs discovery before engineering commits, validates ideas on prototypes, owns a reasoned roadmap, and tracks area metrics."
+      },
+      {
+        "label": "Senior / Lead PdM",
+        "text": "sets product strategy and economics, finds new growth levers, and decides which bets to scale or retire from real evidence."
+      }
+    ]
+  }
+}

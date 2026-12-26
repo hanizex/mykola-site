@@ -1,0 +1,79 @@
+{
+  "slug": "operations-manager",
+  "order": 5,
+  "short": "Ops",
+  "domains": [
+    "POM",
+    "PRM",
+    "FCM",
+    "GEC",
+    "CTM",
+    "AIM"
+  ],
+  "archetypes": [
+    "efficiency-architect",
+    "governance-architect"
+  ],
+  "uk": {
+    "name": "Operations Manager",
+    "title": "Компетенції Operations Manager: матриця навичок і доменів",
+    "description": "Ключові навички Operations Manager: процеси, ресурси, фінанси, комплаєнс та автоматизація. 6 доменів і швидкий тест POM на 10 питань.",
+    "aboutH": "За що відповідає Operations Manager у реальній роботі",
+    "about": "Operations Manager відповідає за те, щоб компанія або підрозділ працювали швидко, повторювано й без зайвих втрат часу та грошей. Роль поєднує проєктування процесів, планування ємності, контроль витрат, правила роботи й автоматизацію рутини.",
+    "domainsH": "6 ключових доменів для Operations Manager",
+    "focus": [
+      "картування процесів, прибирання зайвих погоджень, управління потоком і масштабування.",
+      "баланс попиту і пропускної здатності, розподіл пулів ресурсів і резервів.",
+      "операційні бюджети, закупівлі, контроль витрат і рентабельність процесів.",
+      "прозорі правила роботи, розподіл повноважень, безпека даних і комплаєнс.",
+      "впровадження нових процесів без конфліктів із чинною роботою.",
+      "автоматизація рутинних операцій після того, як процес виміряно і стабілізовано."
+    ],
+    "gradesH": "Чим відрізняються рівні Middle Ops, Senior Ops і Head of Operations (COO)",
+    "grades": [
+      {
+        "label": "Middle Ops",
+        "text": "підтримує щоденні процеси, прибирає повторювану рутину, готує шаблони й допомагає командам дотримуватися робочих стандартів."
+      },
+      {
+        "label": "Senior Ops",
+        "text": "перепроєктовує процеси між відділами, керує операційним бюджетом і підрядниками, планує потужності під ріст компанії."
+      },
+      {
+        "label": "Head of Operations / COO",
+        "text": "будує операційну модель усієї компанії, відповідає за прибутковість операцій, масштабування без втрати якості та готовність до криз."
+      }
+    ]
+  },
+  "en": {
+    "name": "Operations Manager",
+    "title": "Operations Manager Competencies: Skills & Domain Matrix",
+    "description": "Core Operations Manager skills across 6 domains: workflows, capacity, budgets, governance, change, and automation. Instant 10-Q POM test.",
+    "aboutH": "What an Operations Manager owns in real work",
+    "about": "An Operations Manager makes sure a company or department runs fast, consistently, and without avoidable waste of time or money. The role connects process design, capacity planning, cost control, clear governance, and practical automation.",
+    "domainsH": "6 core domains for Operations Managers",
+    "focus": [
+      "process mapping, removing unneeded approvals, flow, and scale.",
+      "balancing demand against capacity, shared pools, and buffers.",
+      "operating budgets, procurement, cost control, and unit efficiency.",
+      "clear decision rights, data protection, and compliance rules.",
+      "rolling out workflow updates without breaking daily operations.",
+      "automating routine work only after a workflow is measured and stable."
+    ],
+    "gradesH": "How Middle Ops, Senior Ops, and Head of Operations (COO) differ",
+    "grades": [
+      {
+        "label": "Middle Ops",
+        "text": "maintains daily workflows, cuts repetitive busywork, builds practical templates, and helps teams stick to working agreements."
+      },
+      {
+        "label": "Senior Ops",
+        "text": "redesigns cross-department workflows, manages operating budgets and vendors, and plans capacity ahead of growth."
+      },
+      {
+        "label": "Head of Operations / COO",
+        "text": "builds the company operating model, protects operating margin, scales quality cleanly, and prepares for disruption."
+      }
+    ]
+  }
+}

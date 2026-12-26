@@ -1,0 +1,79 @@
+{
+  "slug": "delivery-manager",
+  "order": 2,
+  "short": "DM",
+  "domains": [
+    "EDM",
+    "FCM",
+    "QM",
+    "STM",
+    "RIM",
+    "POM"
+  ],
+  "archetypes": [
+    "delivery-orchestrator",
+    "business-navigator"
+  ],
+  "uk": {
+    "name": "Delivery Manager",
+    "title": "Компетенції Delivery Manager: матриця навичок і доменів",
+    "description": "Як оцінити Delivery Manager в ІТ: 6 ключових доменів від поставки й фінансів до якості та стейкхолдерів. Швидкий тест EDM на 10 питань.",
+    "aboutH": "За що відповідає Delivery Manager у реальній роботі",
+    "about": "Delivery Manager відповідає за передбачувану поставку на рівні кількох проєктів, команд або клієнтського портфеля. Там, де Project Manager фокусується на одному проєкті, Delivery Manager вирівнює процеси, маржинальність, якість релізів і довіру клієнтів на рівні всього напряму.",
+    "domainsH": "6 ключових доменів для Delivery Manager",
+    "focus": [
+      "мультикомандна координація, стабілізація проблемних проєктів і релізна дисципліна.",
+      "P&L напряму, рентабельність контрактів, пресейл і контроль перевитрат.",
+      "стандарти релізів, раннє тестування і зменшення кількості повторюваних збоїв.",
+      "довгострокова довіра ключових клієнтів і узгодження пріоритетів із керівництвом.",
+      "проактивний контроль залежностей на рівні всього портфеля.",
+      "масштабування робочих процесів без зайвої бюрократії."
+    ],
+    "gradesH": "Чим відрізняються рівні Middle, Senior і Head of Delivery",
+    "grades": [
+      {
+        "label": "Middle DM",
+        "text": "веде 2-3 пов'язані команди, тримає темп релізів, помічає ризики по строках і підтримує стабільну комунікацію з замовником."
+      },
+      {
+        "label": "Senior DM",
+        "text": "відповідає за великий клієнтський акаунт або портфель, керує маржею, витягує проблемні ініціативи й узгоджує роботу суміжних функцій."
+      },
+      {
+        "label": "Head of Delivery",
+        "text": "будує операційну модель постачання всієї компанії, розвиває менеджерів, бере участь у складних переговорах і відповідає за комерційні зобов'язання."
+      }
+    ]
+  },
+  "en": {
+    "name": "Delivery Manager",
+    "title": "Delivery Manager Competencies: Skills & Domain Matrix",
+    "description": "How to evaluate IT Delivery Managers across 6 core domains: execution, margins, quality, stakeholders, risks, and operations. Instant 10-Q EDM test.",
+    "aboutH": "What a Delivery Manager owns in real work",
+    "about": "A Delivery Manager owns predictable outcomes across several projects, teams, or a client portfolio. Where a Project Manager focuses on one project, a Delivery Manager aligns processes, margins, release quality, and long-term client trust across the whole unit.",
+    "domainsH": "6 core domains for Delivery Managers",
+    "focus": [
+      "multi-team coordination, recovery of struggling initiatives, and release rhythm.",
+      "unit P&L, contract margins, presales support, and cost variance control.",
+      "release standards, shift-left testing, and cutting repeat production bugs.",
+      "executive client trust and alignment across leadership priorities.",
+      "proactive dependency and exposure tracking across the portfolio.",
+      "scaling working agreements without bureaucracy."
+    ],
+    "gradesH": "How Middle, Senior, and Head of Delivery differ",
+    "grades": [
+      {
+        "label": "Middle DM",
+        "text": "oversees 2-3 related teams, keeps release cadence steady, flags schedule risks early, and keeps client communication clear."
+      },
+      {
+        "label": "Senior DM",
+        "text": "owns a major account or portfolio, manages margin, stabilizes troubled projects, and aligns neighboring functions."
+      },
+      {
+        "label": "Head of Delivery",
+        "text": "designs the company delivery model, develops managers, joins high-stakes negotiations, and carries commercial commitments."
+      }
+    ]
+  }
+}

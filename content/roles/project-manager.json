@@ -1,0 +1,79 @@
+{
+  "slug": "project-manager",
+  "order": 1,
+  "short": "PM",
+  "domains": [
+    "PRM",
+    "EDM",
+    "RIM",
+    "CN",
+    "STM",
+    "FCM"
+  ],
+  "archetypes": [
+    "master-planner",
+    "delivery-orchestrator"
+  ],
+  "uk": {
+    "name": "Project Manager",
+    "title": "Компетенції Project Manager: матриця навичок Junior - Senior",
+    "description": "Які компетенції потрібні Project Manager в ІТ: 6 ключових доменів, різниця між Junior, Middle і Senior та швидкий тест на 10 питань.",
+    "aboutH": "За що відповідає Project Manager у реальній роботі",
+    "about": "Project Manager відповідає за те, щоб конкретна ініціатива або проєкт дійшли до погодженого результату в межах строків, бюджету й скоупу. Роль об'єднує планування, координацію людей, контроль змін, прозору комунікацію і завчасну роботу з ризиками.",
+    "domainsH": "6 ключових доменів для PM",
+    "focus": [
+      "реальна ємність команди, залежності, буфери й реалістичні дати.",
+      "контроль прогресу, змін скоупу й доведення до релізу.",
+      "проактивний моніторинг загроз і запасні плани.",
+      "короткі статуси, домовленості після зустрічей і обґрунтовані компроміси.",
+      "очікування клієнта та раннє залучення суміжних відділів.",
+      "бюджет проєкту, контроль годин, маржинальність і умови контрактів."
+    ],
+    "gradesH": "Чим відрізняються рівні Junior, Middle і Senior PM",
+    "grades": [
+      {
+        "label": "Junior PM",
+        "text": "тримає в порядку дошку задач, фіксує домовленості після зустрічей, стежить за дедлайнами й вчасно передає інформацію про блокери."
+      },
+      {
+        "label": "Middle PM",
+        "text": "самостійно веде проєкт від запуску до релізу, рахує реальну ємність команди, контролює зміни скоупу та тримає очікування замовника в межах плану."
+      },
+      {
+        "label": "Senior PM",
+        "text": "керує складними проєктами з кількома командами або фікс-прайс контрактами, помічає системні ризики завчасно, захищає маржу й допомагає бізнесу приймати зважені рішення."
+      }
+    ]
+  },
+  "en": {
+    "name": "Project Manager",
+    "title": "Project Manager Competencies: Junior to Senior Matrix",
+    "description": "Explore the 6 core domains every IT Project Manager needs, how Junior, Middle, and Senior PMs differ, and take an instant 10-Q PRM test.",
+    "aboutH": "What a Project Manager owns in real work",
+    "about": "A Project Manager gets a defined initiative across the finish line on time, within budget, and within scope. The role blends realistic planning, day-to-day coordination, scope control, clear communication, and proactive risk tracking.",
+    "domainsH": "6 core domains for Project Managers",
+    "focus": [
+      "real capacity, dependencies, buffers, and honest dates.",
+      "progress tracking, scope change control, and reliable releases.",
+      "proactive threat monitoring and practical fallback plans.",
+      "crisp updates, written agreements, and trade-off discussions.",
+      "expectation setting and early involvement of neighboring teams.",
+      "project budgets, time tracking, margins, and contract terms."
+    ],
+    "gradesH": "How Junior, Middle, and Senior PMs differ",
+    "grades": [
+      {
+        "label": "Junior PM",
+        "text": "keeps the board accurate, writes down meeting decisions, tracks deadlines, and flags blockers early."
+      },
+      {
+        "label": "Middle PM",
+        "text": "runs a project end to end, plans around real capacity, holds the line on scope changes, and keeps stakeholder expectations grounded."
+      },
+      {
+        "label": "Senior PM",
+        "text": "leads complex multi-team or fixed-price engagements, catches systemic risks early, protects margin, and guides commercial trade-offs."
+      }
+    ]
+  }
+}
