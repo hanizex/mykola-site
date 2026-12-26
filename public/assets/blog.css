@@ -93,6 +93,7 @@
 .dg-g { padding: 12px; border-radius: 12px; background: var(--surface-2, var(--accent-soft)); min-width: 0; }
 .dg-gh { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 8px; }
 .dg-gh b { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 14px; background: var(--accent); color: #0a0d12; font-size: .85rem; font-weight: 800; }
+.post .dg-quote { padding-left: 54px; }   /* room for the big quote mark: .post blockquote is more specific than .dg-quote */
 .dg-quote::before { content: "\201C"; position: absolute; left: 0; top: -14px; font-size: 5rem; line-height: 1; color: var(--accent); font-family: Georgia, serif; }
 .dg-quote cite { color: var(--muted); font-style: normal; font-size: .9rem; }
 /* stats */
