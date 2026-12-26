@@ -1283,3 +1283,12 @@ main .chip[aria-pressed="true"] { background: var(--accent-primary, var(--accent
 main.wrap p.mx-side, main.wrap .mx-confirm p { max-width: none; }
 .mx-cu .note + .mx-cu-row { margin-top: 14px; }
 .mx-atts .mx-confirm { align-content: center; margin: 0; }
+.mx-done { margin: 28px 0 18px; }
+.mx-done > summary { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px; cursor: pointer; list-style: none; border: 1px solid var(--line, rgba(148, 163, 184, .3)); background: var(--surface); }
+.mx-done > summary::-webkit-details-marker { display: none; }
+.mx-done > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 auto; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.mx-done[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
+.mx-done > summary:hover { border-color: var(--accent); }
+.mx-done > summary h2 { margin: 0; font-size: 1.15rem; }
+.mx-done-n { color: var(--muted); }
+.mx-done > .mx-list { margin-top: 12px; }
