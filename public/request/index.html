@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#05080F">
   <meta name="text-scale" content="scale">
-  <script>try{var t=localStorage.getItem('mk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <script>(function(){var t;try{t=localStorage.getItem('mk-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t='light';try{if(matchMedia('(prefers-color-scheme: dark)').matches)t='dark'}catch(e){}}document.documentElement.setAttribute('data-theme',t)})()</script>
   <meta http-equiv="origin-trial" content="AtDa/s1kRA3qx0sKVzR9WQLx4cvzbSiKoKCLUqJoWZR1sL7PqcVyD3YZOFTeYx+vSuCAaHzq+TP6GqDVTL9ZHgwAAABQeyJvcmlnaW4iOiJodHRwczovL215a29sYS5wYWdlcy5kZXY6NDQzIiwiZmVhdHVyZSI6IldlYk1DUCIsImV4cGlyeSI6MTgwNjM2NDgwMH0=">
   <title>Request a consultation – Mykola Kalakutskyi</title>
   <meta name="description" content="One hour, online, €50. Tell me briefly about your situation. I will reply personally within 1 to 2 working days with a payment link and available time slots. Nothing is paid in advance.">
@@ -60,7 +60,7 @@
     <div id="ok" class="panel" hidden><h2>Thank you</h2><p>I got your request and will write to you personally within 1 to 2 working days. If you do not hear from me, write to hanizex@gmail.com.</p></div>
   </main>
   <footer class="site"><div class="wrap"><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></div></footer>
-  <script src="/assets/site.js?v=9908cc57eb" defer></script>
+  <script src="/assets/site.js?v=4828b2d243" defer></script>
   <script>
     const CFG = {"lang":"en","errName":"Please enter your name.","errContact":"Please enter an email or a Telegram @username, or a LinkedIn profile link.","errLi":"Please paste a link to your LinkedIn profile.","errMsg":"Please describe the problem in a few words (at least 10 characters).","errSend":"Could not send the request. Please try again, or write to hanizex@gmail.com.","send":"Send request","sending":"Sending...","pkg":{"debrief":{"name":"DNA report debrief","price":"2,500 UAH (about €55)"},"deep":{"name":"Deep review and 90-day plan","price":"4,000 UAH (about €90)"},"mentoring":{"name":"Monthly mentoring","price":"12,000-16,000 UAH (a month, about €270-360)"},"team":{"name":"Team DNA check","price":"25,000-45,000 UAH (about €550-1,000)"}},"pkgLead":"Package: {name}, {price}. Tell me briefly about your situation. I will reply personally within 1 to 2 working days to agree the time and payment. Nothing is paid in advance.","pkgMsg":"Package: {name} ({price}).\nMy situation: "};
     // The page the person came from on this site (path and query only, e.g. /uk/?src=mdna_report&v=a): tells the owner which

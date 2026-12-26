@@ -5,6 +5,8 @@
 // The cookie is an HMAC of the password hash, so changing the password signs everybody out.
 // Responses are never cached, never indexed and never framed.
 
+import { OLD_THEME_BOOT, THEME_BOOT } from './theme-boot.js';
+
 const enc = new TextEncoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 const sha256 = async (s) => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)));
@@ -19,9 +21,8 @@ const same = (a, b) => {
   return d === 0;
 };
 
-// the theme boot script is identical to the static pages (its hash is the one allowed there)
-const THEME_BOOT = "<script>try{var t=localStorage.getItem('mk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>";
-const CSP = "default-src 'self'; script-src 'self' 'sha256-I1TFRq9V9Q/EIr6+hOwR5XO8FC6u1BU7juT1LgDNBjw=' 'sha256-I2MI2mbDq8KTGd1uPeMv7u1ge5G3IoZ9MpCOW61mPnU=' 'sha256-MOIp5A63LZNU5XjZKuPfGgnU5/ka+/JHmS3QWpXsJEs=' 'sha256-XXSk40r3KpeknACHxtDqdGsYS7sUNYBxt1FXWqMbu2w=' 'sha256-kQy3eOLVl6QcSs0cQJM5u4io2LHsSHA1SzH7r6X7a9Q=' 'sha256-o/EtPt28fX1YBc3RTKplBWi9GtnEAu29AR2EOFjCkeE=' 'sha256-yTCJi7byhxG4rjUFAEccmRHoTch4jxuepy2uZNcXQc8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
+// the theme script is the one of the static pages; its hash is in the policy below (test/theme.test.mjs)
+const CSP = "default-src 'self'; script-src 'self' 'sha256-eK0U88jFudLgqOJP8yW//SszGtpS3BLKtoovz+eOU7Y=' 'sha256-I1TFRq9V9Q/EIr6+hOwR5XO8FC6u1BU7juT1LgDNBjw=' 'sha256-I2MI2mbDq8KTGd1uPeMv7u1ge5G3IoZ9MpCOW61mPnU=' 'sha256-MOIp5A63LZNU5XjZKuPfGgnU5/ka+/JHmS3QWpXsJEs=' 'sha256-XXSk40r3KpeknACHxtDqdGsYS7sUNYBxt1FXWqMbu2w=' 'sha256-kQy3eOLVl6QcSs0cQJM5u4io2LHsSHA1SzH7r6X7a9Q=' 'sha256-o/EtPt28fX1YBc3RTKplBWi9GtnEAu29AR2EOFjCkeE=' 'sha256-yTCJi7byhxG4rjUFAEccmRHoTch4jxuepy2uZNcXQc8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
 
 function respond(body, status = 200, extra = {}) {
   return new Response(body, {
@@ -102,5 +103,5 @@ export async function servePrivate(context, path) {
   }
   if (request.method !== 'GET' && request.method !== 'HEAD') return respond('', 405, { allow: 'GET, HEAD, POST' });
   if (!cookies[cookieName] || !same(cookies[cookieName], token)) return respond(loginPage(path, false), 401);
-  return respond(request.method === 'HEAD' ? null : row.html);
+  return respond(request.method === 'HEAD' ? null : row.html.replace(OLD_THEME_BOOT, () => THEME_BOOT));
 }

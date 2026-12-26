@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#05080F">
   <meta name="text-scale" content="scale">
-  <script>try{var t=localStorage.getItem('mk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <script>(function(){var t;try{t=localStorage.getItem('mk-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t='light';try{if(matchMedia('(prefers-color-scheme: dark)').matches)t='dark'}catch(e){}}document.documentElement.setAttribute('data-theme',t)})()</script>
   <title>Managerial DNA: turn your result into a plan</title>
   <meta name="description" content="You have your Managerial DNA result. Book a free 20-minute intro call with Mykola Kalakutskyi and turn one finding into a practical next step.">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -54,6 +54,6 @@
     <p class="note"><a href="/challenge/express/">Back to Managerial DNA</a></p>
   </main>
   <footer class="site"><div class="wrap">© <span id="y">2026</span> Mykola Kalakutskyi · <a href="/challenge/">Managerial DNA</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></div></footer>
-  <script src="/assets/site.js?v=9908cc57eb" defer></script>
+  <script src="/assets/site.js?v=4828b2d243" defer></script>
 </body>
 </html>

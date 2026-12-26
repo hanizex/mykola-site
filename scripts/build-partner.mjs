@@ -8,6 +8,7 @@
 // partner_view and challenge_click with "ab=<a|b> camp=<campaign>".
 // noindex, follow; not in the sitemap or llms.txt. The sample cards are SVG snapshots of the Express sample award
 // (public/assets/partner/sample-<lang>-<theme>.svg, exported from the Express page), inlined so the site fonts apply.
+import { THEME_BOOT } from '../functions/_lib/theme-boot.js';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
@@ -73,7 +74,7 @@ function sampleSvg(k, theme) {
 
 // Runs before the first paint: picks and remembers the variant (?ab= forces one without storing it).
 const HEAD_AB = `<script>try{var q=new URLSearchParams(location.search).get('ab'),v=localStorage.getItem('mdna_p_ab');if(v!=='a'&&v!=='b'){v=Math.random()<.5?'a':'b';localStorage.setItem('mdna_p_ab',v);}document.documentElement.setAttribute('data-ab',q==='a'||q==='b'?q:v);}catch(e){document.documentElement.setAttribute('data-ab','a');}</script>`;
-const THEME = `<script>try{var t=localStorage.getItem('mk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>`;
+const THEME = THEME_BOOT;
 
 function page(k) {
   const c = C[k], path = `${c.pre}/p/`, start = `${c.pre}/challenge/express/?utm_source=partner&amp;utm_medium=landing&amp;utm_campaign=direct#start`;

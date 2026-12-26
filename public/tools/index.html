@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#05080F">
   <meta name="text-scale" content="scale">
-  <script>try{var t=localStorage.getItem('mk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <script>(function(){var t;try{t=localStorage.getItem('mk-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t='light';try{if(matchMedia('(prefers-color-scheme: dark)').matches)t='dark'}catch(e){}}document.documentElement.setAttribute('data-theme',t)})()</script>
   <title>Tools I built for my own work and now share</title>
   <meta name="description" content="Small free tools from an IT project manager: the Job Search Engine (a job-search pipeline with a tracker and a live demo) and Managerial DNA (real-life decision scenarios across 18 management domains).">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -43,6 +43,6 @@
     <div class="vault"><a class="vcard open" href="/tools/job-search-engine/hosted/" data-ev="cta_click"><span class="vtag">Free test</span><strong>Job Search Engine (JSE)</strong><span class="vtxt">A job search run like a delivery project. The online tracker finds jobs that fit your goals every morning and works together with your AI chat. Also here: the open engine, the method, diagrams and a demo.</span><span class="vgo">Open the online tracker →</span></a><a class="vcard" href="/challenge/" data-ev="cta_click"><span class="vtag">Free test</span><strong>Managerial DNA</strong><span class="vtxt">Real-life decision scenarios across 18 management domains that find real evidence of your strengths.</span><span class="vgo">Try it free →</span></a></div>
   </main>
   <footer class="site"><div class="wrap">© 2026 Mykola Kalakutskyi · <a href="/cv/">CV</a> · <a href="/blog/">Blog</a> · <a href="https://t.me/outstanding_pm" rel="noopener">Telegram</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/uk/tools/" hreflang="uk" lang="uk">Українською</a></div></footer>
-  <script src="/assets/site.js?v=9908cc57eb" defer></script>
+  <script src="/assets/site.js?v=4828b2d243" defer></script>
 </body>
 </html>

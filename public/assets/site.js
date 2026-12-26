@@ -56,7 +56,7 @@
     }
   } catch (e) { /* the header link is a convenience */ }
 
-  // --- Oblivion HUD v5.0 theme toggle (Dark default <-> Oblivion Light Table, persisted in localStorage) ---
+  // --- Oblivion HUD v5.0 theme toggle: the page follows the device (functions/_lib/theme-boot.js) until the button is used; that choice stays in localStorage ---
   try {
     const nav = document.querySelector('header.site nav');
     if (nav && !nav.querySelector('.theme-btn')) {
@@ -81,6 +81,12 @@
         sync();
       });
       sync();
+      // the device switched its theme while the page is open: follow it, unless the visitor chose one here
+      window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', (e) => {
+        try { if (/^(light|dark)$/.test(localStorage.getItem('mk-theme') || '')) return; } catch (err) { /* ignore */ }
+        root.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+        sync();
+      });
       const lang = nav.querySelector('a[hreflang]');
       nav.insertBefore(btn, lang || null);
     }

@@ -244,3 +244,20 @@
 .hp-shot { margin: 10px 0 4px; max-width: 260px; }
 .hp-block[open] > summary::before, .jg-m[open] > summary::before { transform: rotate(90deg); }
 .hp-block summary em { margin-left: auto; }
+
+/* Light theme (26 Dec 2026, since the page follows the device): the colours above were picked for a dark page.
+   Pale green and yellow text becomes dark green and brown; the guide's progress bar and drawn screens become light. */
+html[data-theme="light"] .jse-box.pass, html[data-theme="light"] .jse-chip.ok, html[data-theme="light"] .jse-st.s0 .vtag, html[data-theme="light"] .jse-st2.now .vtag, html[data-theme="light"] .jg-cn.now .vtag,
+html[data-theme="light"] .jg-own b, html[data-theme="light"] .m-btn.ok, html[data-theme="light"] .m-gate.pass b, html[data-theme="light"] .m-side li.ok::before, html[data-theme="light"] .m-checks li.ok::before { color: #047857; }
+html[data-theme="light"] .jse-box.stop, html[data-theme="light"] .jse-box.gate, html[data-theme="light"] .jse-handoff, html[data-theme="light"] .jse-chip.warn, html[data-theme="light"] .jse-chip.hot, html[data-theme="light"] .jse-count.over,
+html[data-theme="light"] .jse-st.s1 .vtag, html[data-theme="light"] .jse-st2.plan .vtag, html[data-theme="light"] .jg-cn.plan .vtag, html[data-theme="light"] .m-gate.stop b { color: #92400e; }
+html[data-theme="light"] .jg-prog { background: rgba(255,255,255,.95); }
+html[data-theme="light"] .m-win { background: var(--surface); border-color: var(--line); box-shadow: 0 18px 40px -26px rgba(15,23,42,.45); }
+html[data-theme="light"] .m-bar { background: var(--surface-2); }
+html[data-theme="light"] .m-tile:not(.on), html[data-theme="light"] .m-btn.ghost, html[data-theme="light"] .m-sel, html[data-theme="light"] .jse-box:not(.gate):not(.pass):not(.stop), html[data-theme="light"] .jg-sb:not(.on) { border-color: #94a3b8; }
+html[data-theme="light"] .m-fake { background: #cbd5e1; }
+html[data-theme="light"] .seq-actor text { fill: var(--head); }
+html[data-theme="light"] .seq-actor rect { stroke: #64748b; }
+html[data-theme="light"] .seq-life { stroke: #94a3b8; }
+html[data-theme="light"] .seq-frame text { fill: #1d4ed8; }
+html[data-theme="light"] .seq-msg.now text { fill: #92400e; }
