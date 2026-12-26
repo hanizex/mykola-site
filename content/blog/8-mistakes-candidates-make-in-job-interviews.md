@@ -9,6 +9,7 @@ lane: prep
 summary: "Eight job interview mistakes to avoid: arriving late without communicating, skipping technical checks, ignoring company research, answering the wrong question, bluffing, badmouthing, over-apologising and letting nerves derail your answers. Each section explains what to do instead."
 author: Mykola Kalakutskyi
 tags: job interview, interview preparation, IT careers, project manager interview, hiring, soft skills
+topics: work
 source: t.me/outstanding_pm/336 (10 June 2024)
 cover: interview
 cover_alt: Line drawing of two people facing each other across a table at a job interview

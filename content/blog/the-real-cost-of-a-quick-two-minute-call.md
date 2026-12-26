@@ -7,6 +7,7 @@ key: the-real-cost-of-a-quick-two-minute-call
 cta: comment
 summary: A "two-minute" call pulls a person out of deep focus, runs over and drags more interruptions behind it. Prepare the goal and the options, invite only the people responsible, give context in writing, and close whatever you can in the work chat.
 tags: productivity, meetings, team communication, management, time management
+topics: team, business
 source: t.me/outstanding_pm/1855 (24 May 2026)
 cover: phone
 cover_alt: A ringing smartphone with a clock next to it

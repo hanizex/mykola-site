@@ -7,6 +7,7 @@ key: cost-of-misunderstanding
 cta: consult
 summary: Every extra explanation, unclear priority and missed dependency steals time your team is paid for. If a team of 8 people on $4000 each spends 30-50% of its time on misunderstandings, that is $9600 to $16,000 a month. A PM's strong communication skills are how you stop burning that money.
 tags: team communication, misunderstandings, wasted time, project management, communication skills
+topics: team, business
 source: t.me/outstanding_pm/2413 (18 Dec 2026)
 cover: money
 cover_alt: A stack of coins and a dollar coin: the price of a misunderstanding

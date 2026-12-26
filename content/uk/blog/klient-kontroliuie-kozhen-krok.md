@@ -7,6 +7,7 @@ key: when-the-client-wants-to-control-every-step
 cta: consult
 summary: Надмірна комунікація клієнта з командою б'є по продуктивності, відповідальності й маржинальності. Спершу з'ясуйте, звідки береться бажання все контролювати, потім погодьте ролі, участь у зустрічах і формат комунікації.
 tags: мікроменеджмент, комунікація з клієнтом, управління стейкхолдерами, менеджмент, лідерство
+topics: management, business
 source: t.me/outstanding_pm/2296 (5 Nov 2026), original Ukrainian text, cleaned
 cover: control
 cover_alt: Маріонетка на нитках, якими керують згори

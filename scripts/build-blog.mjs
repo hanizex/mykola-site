@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { introLink, ogPath, PREP, siteHeader } from './config.mjs';
+import { createHash } from 'node:crypto';
 import { marked } from 'marked';
 import { coverSvg, diagram } from './blog-visuals.mjs';
 import { visual } from './blog-infographics.mjs';
@@ -30,7 +31,15 @@ const checkOnly = process.argv.includes('--check'); // render everything, write 
 const TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Sofia', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const gate = (p, s) => (p.draft ? s : `<!--pub:${p.date}-->${s}<!--/pub-->`);
 const live = (p) => !p.draft && p.date <= TODAY;
-const coverUrl = (p) => `/assets/blog/covers/${p.key}.svg`;
+const coverUrl = (p) => `/assets/blog/covers/${p.key}.svg?v=${createHash('sha256').update(coverSvg(p.key, p.cover)).digest('hex').slice(0, 10)}`;
+
+// Topics for the filter (owner, 26 Dec 2026): front matter `topics: work, team`, a short fixed list. `tags` stay as they are:
+// search phrases for JSON-LD and the site search. A post without topics goes to "other". A topic with no posts is not shown.
+export const TOPICS = {
+  work: ['Робота', 'Work'], business: ['Бізнес', 'Business'], management: ['Менеджмент', 'Management'], team: ['Команда', 'Team'], ai: ['ШІ', 'AI'],
+  it: ['ІТ', 'IT'], research: ['Дослідження', 'Research'], cases: ['Кейси', 'Cases'], other: ['Інше', 'Other'],
+};
+const topicName = (id, lang) => TOPICS[id][lang === 'uk' ? 0 : 1];
 
 const T = {
   en: {
@@ -38,6 +47,7 @@ const T = {
     blog: 'Blog', consult: 'Consultation', min: 'min read', short: 'In short:', topics: 'Topics', privacyLabel: 'Privacy', draft: 'DRAFT: not published.',
     cta: { consult: 'Discuss your case in a free intro call', comment: 'Argue with me in the Telegram channel' },
     follow: 'Not ready for a call? I share short management notes in my Telegram channel:', followLink: 'Outstanding PM', lane: 'Preparing for a PM interview?', laneLink: 'Mock interview and CV review, one hour',
+    search: 'Search the blog', all: 'All', none: 'Nothing found.', reset: 'Show all posts', comments: 'Comments',
     related: 'Read next', author: 'Mykola Kalakutskyi: IT project and delivery manager, 12+ years in IT, 400+ consultation and mentorship sessions.', aCv: 'My CV', aTools: 'Job Search Engine: a free job-search tracker', aDna: 'Managerial DNA: a free test of your management strengths', aPrep: 'PM interview prep', aEx: 'Real feedback examples',
     idxTitle: `Blog – ${NAME}`, idxH1: 'Blog',
     idxDesc: 'Practical, sharp notes on project, product, delivery and operational management, for managers, founders and people starting out.',
@@ -49,6 +59,7 @@ const T = {
     blog: 'Блог', consult: 'Консультація', min: 'хв читання', short: 'Коротко:', topics: 'Теми', privacyLabel: 'Конфіденційність', draft: 'ЧЕРНЕТКА: не опубліковано.',
     cta: { consult: 'Обговорити мій кейс на безкоштовному знайомстві', comment: 'Посперечатися в Telegram-каналі' },
     follow: 'Ще не час для розмови? Короткі нотатки про менеджмент я публікую в Telegram-каналі:', followLink: 'Outstanding PM', lane: 'Готуєтесь до співбесіди на PM?', laneLink: 'Пробна співбесіда й розбір резюме, одна година',
+    search: 'Пошук у блозі', all: 'Усі', none: 'Нічого не знайдено.', reset: 'Показати всі публікації', comments: 'Коментарі',
     related: 'Читайте також', author: 'Микола Калакуцький: IT project і delivery менеджер, 12+ років в IT, 400+ консультацій і менторських сесій.', aCv: 'Моє резюме', aTools: 'Job Search Engine: безкоштовний трекер пошуку роботи', aDna: 'Менеджерська ДНК: безкоштовний тест ваших сильних сторін', aPrep: 'Підготовка до співбесіди на PM', aEx: 'Приклади реальних відгуків',
     idxTitle: `Блог – ${NAME_UK}`, idxH1: 'Блог',
     idxDesc: 'Практичні й різкі нотатки про проєктний, продуктовий, delivery та операційний менеджмент: для менеджерів, засновників і тих, хто тільки починає.',
@@ -88,7 +99,7 @@ function parse(file, lang, draft) {
   for (const line of m[1].split('\n')) {
     const i = line.indexOf(':');
     if (i < 1) continue;
-    meta[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^["']|["']$/g, '');
+    meta[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^(["'])(.*)\1$/, '$2');
   }
   for (const k of ['title', 'description', 'date', 'slug', 'key']) if (!meta[k]) throw new Error(`${file}: front matter needs "${k}"`);
   if (!/^[a-z0-9-]+$/.test(meta.slug)) throw new Error(`${file}: slug must be lowercase letters, digits, hyphens`);
@@ -98,9 +109,13 @@ function parse(file, lang, draft) {
   if (!['consult', 'comment', 'none'].includes(cta)) throw new Error(`${file}: cta must be consult, comment or none`);
   const words = m[2].replace(/```(?:diagram|visual)[\s\S]*?```/g, ' ').trim().split(/\s+/).length;
   curLang = lang; curKey = meta.key;
+  const topics = (meta.topics || 'other').split(',').map((t) => t.trim()).filter(Boolean);
+  for (const t of topics) if (!TOPICS[t]) throw new Error(`${file}: unknown topic "${t}" (use: ${Object.keys(TOPICS).join(', ')})`);
+  if (!meta.topics) console.warn(`warning: ${file} has no topics, shown under "other"`);
   return {
     ...meta, lang, draft, cta, lane,
     tags: (meta.tags || '').split(',').map((t) => t.trim()).filter(Boolean),
+    topics,
     updated: meta.updated || meta.date,
     minutes: Math.max(1, Math.round(words / T[lang].wpm)),
     html: marked.parse(m[2]),
@@ -199,9 +214,12 @@ function gateLinks(p) {
   });
 }
 
+// Views and comments belong to the post, not to one language version: the counters of both pages are added up (blog.js).
+const statAttrs = (p) => ` data-k="${p.key}" data-p="${[p, twin(p)].filter(Boolean).map((x) => x.path).join(' ')}"`;
+
 function postCard(p, cls = '') {
   const t = T[p.lang];
-  return gate(p, `<a class="pcard${cls}" href="${p.path}"><img src="${coverUrl(p)}" alt="" width="1200" height="630" loading="lazy"><span class="pc-b"><strong>${esc(p.title)}${p.draft ? ' (draft)' : ''}</strong><span>${esc(p.description)}</span><span class="note">${fmt(p.date, p.lang)} · ${p.minutes} ${t.min}</span></span></a>`);
+  return gate(p, `<a class="pcard${cls}" href="${p.path}" data-t="${p.topics.join(' ')}"${statAttrs(p)}><img src="${coverUrl(p)}" alt="" width="1200" height="630" loading="lazy"><span class="pc-b"><strong>${esc(p.title)}${p.draft ? ' (draft)' : ''}</strong><span>${esc(p.description)}</span><span class="note">${fmt(p.date, p.lang)} · ${p.minutes} ${t.min}<span class="pstat"></span></span><span class="note ptags">${p.topics.map((x) => topicName(x, p.lang)).join(' · ')}</span></span></a>`);
 }
 
 // Read next: same language, most shared topics first, then the same lane, then the newest. Future posts are hidden by the gate.
@@ -245,18 +263,20 @@ function postPage(p) {
   <main class="wrap">
     ${p.draft ? `<p class="note" style="background:#fff3cd;padding:8px 12px;border-radius:8px"><strong>${t.draft}</strong></p>` : ''}
     <article class="post">
-      <p class="note" style="margin-bottom:6px"><a href="${t.base}">${t.blog}</a> · <time datetime="${p.date}">${fmt(p.date, p.lang)}</time> · ${p.minutes} ${t.min}${other ? ` · <a href="${other.path}" hreflang="${other.lang}" lang="${other.lang}">${t.other.title} →</a>` : ''}</p>
+      <p class="note" style="margin-bottom:6px"${statAttrs(p)}><a href="${t.base}">${t.blog}</a> · <time datetime="${p.date}">${fmt(p.date, p.lang)}</time> · ${p.minutes} ${t.min}<span class="pstat"></span>${other ? ` · <a href="${other.path}" hreflang="${other.lang}" lang="${other.lang}">${t.other.title} →</a>` : ''}</p>
       <h1>${esc(p.title)}</h1>
       <figure class="cover"><img src="${coverUrl(p)}" alt="${esc(p.cover_alt || p.title)}" width="1200" height="630" fetchpriority="high"></figure>
       ${body(p)}
-      ${p.tags.length ? `<p class="note">${t.topics}: ${p.tags.map(esc).join(' · ')}</p>` : ''}
+      <p class="note">${t.topics}: ${p.topics.map((x) => `<a href="${t.base}?tag=${x}">${topicName(x, p.lang)}</a>`).join(' · ')}</p>
     </article>
     ${ctaBlock(p)}
     ${authorBox(p)}
     ${followBlock(p)}
+    ${p.draft ? '' : `<section class="comments" id="comments" data-k="${p.key}" data-path="${p.path}" hidden><h2>${t.comments}</h2></section>`}
     ${relatedBlock(p)}
   </main>
   ${footer(p.lang)}
+  <script src="/assets/blog.js" defer></script>
 </body>
 </html>
 `;
@@ -277,15 +297,26 @@ function indexPage(lang) {
     <h1 style="font-size:2rem">${t.idxH1}</h1>
     <p class="lead">${t.idxLead}</p>
     ${sw ? `<p class="note"><a href="${sw}" hreflang="${otherLang}" lang="${otherLang}">${t.other.title} →</a></p>` : ''}
+    <div class="bfind" role="search" data-src="${t.base}search.txt" hidden>
+      <input type="search" id="bq" placeholder="${t.search}" aria-label="${t.search}" autocomplete="off" enterkeyhint="search" maxlength="80">
+      <div class="btags" role="group" aria-label="${t.topics}"><button type="button" data-t="" aria-pressed="true">${t.all}</button>${Object.keys(TOPICS).filter((x) => list.some((p) => p.topics.includes(x) && (withDrafts || live(p)))).map((x) => `<button type="button" data-t="${x}" aria-pressed="false">${topicName(x, lang)}</button>`).join('')}</div>
+    </div>
+    <p class="note bnone" role="status" hidden>${t.none} <button type="button" class="linkish">${t.reset}</button></p>
     <div class="pgrid">
         ${cards}
     </div>
   </main>
   ${footer(lang)}
+  <script src="/assets/blog.js" defer></script>
 </body>
 </html>
 `;
 }
+
+// Search index: one line of JSON per post, loaded only when someone starts a search. Plain text with the same day markers as
+// the lists, so the gate hides a future post here too.
+const plain = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const searchIndex = (lang) => byLang(lang).map((p) => gate(p, JSON.stringify({ p: p.path, t: p.title, m: [p.description, p.summary, p.tags.join(', '), p.topics.map((x) => TOPICS[x].join(' ')).join(' ')].filter(Boolean).join(' \n '), b: plain(p.html) }).replace(/<!--/g, '') + '\n')).join('') + '\n';
 
 const rss = (lang) => `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
@@ -367,6 +398,7 @@ for (const lang of ['en', 'uk']) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), indexPage(lang));
   writeFileSync(join(dir, 'rss.xml'), rss(lang));
+  writeFileSync(join(dir, 'search.txt'), searchIndex(lang));
   for (const p of byLang(lang)) { mkdirSync(join(PUBLIC, p.path), { recursive: true }); writeFileSync(join(PUBLIC, p.path, 'index.html'), postPage(p)); }
 }
 writeFileSync(join(PUBLIC, 'sitemap.xml'), sitemap());

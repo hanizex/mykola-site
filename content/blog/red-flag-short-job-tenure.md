@@ -8,6 +8,7 @@ cta: consult
 lane: prep
 summary: Some recruiters treat short stints at your last two companies as a red flag, and you can't please everyone. But a job is only one part of your life. Discipline, persistence and focus show in what you keep doing for years outside the office, and that is worth showing without fear.
 tags: short job tenure, red flag, job search, CV, recruiters, probation period
+topics: work, cases
 source: t.me/outstanding_pm/854 (26 Mar 2025)
 cover: warning
 cover_alt: A warning triangle with an exclamation mark

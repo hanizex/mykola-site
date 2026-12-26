@@ -7,6 +7,7 @@ key: group-video-calls-remote-teams
 cta: consult
 summary: Group video calls in remote teams easily become a show of filters, cats and background noise that some find funny and others find annoying. Ask politely for respect and boundaries: over time the team adapts and everyone can be themselves without tension. Calls with clients follow different rules.
 tags: video calls, remote work, team communication, team culture, management
+topics: team
 source: t.me/outstanding_pm/1910 (15 Jun 2026)
 cover: team
 cover_alt: Three people side by side, like participants on a shared call

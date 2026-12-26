@@ -8,6 +8,7 @@ cta: consult
 lane: prep
 summary: "A practical checklist of 10 IT project manager skills: eight areas drawn from job postings, plus English and hands-on implementation of AI tools, AI agents and workflows."
 tags: project management, project manager skills, IT careers, job requirements, AI in project management, AI agents
+topics: work, it, research
 source: t.me/outstanding_pm/1045 (20 May 2025)
 cover: checklist
 cover_alt: Checklist with two ticked items and one still open

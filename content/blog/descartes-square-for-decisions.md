@@ -7,6 +7,7 @@ key: descartes-square-for-decisions
 cta: consult
 summary: The Descartes square is four questions about the consequences of acting and of doing nothing. It only works when the answers are tied to money, time, risk and responsibility, and it has to end with a decision.
 tags: Descartes square, decision making, management decisions, risk, management
+topics: management
 source: t.me/outstanding_pm/1846 (21 May 2026)
 cover: balance
 cover_alt: A pair of scales with two pans in balance

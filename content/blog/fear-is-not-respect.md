@@ -7,6 +7,7 @@ key: fear-is-not-respect
 cta: comment
 summary: Fear in a team gives you only a short burst of discipline or paralyses the work, and you pay for lost initiative, creativity and decision speed for a long time. People stop bringing you uncomfortable truths. A strong leader sets clear rules, takes responsibility and builds authority on example, trust and openness.
 tags: fear in the workplace, leadership, team culture, team management, management
+topics: management, team
 source: t.me/outstanding_pm/1853 (23 May 2026)
 cover: warning
 cover_alt: A triangular warning sign with an exclamation mark

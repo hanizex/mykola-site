@@ -7,6 +7,7 @@ key: what-a-team-can-do-before-work-starts
 cta: consult
 summary: Після пресейлу робота на Discovery є не лише для тих, хто спілкується з клієнтом. Поки з клієнтом з'ясовуємо результат, бюджет, строки й обмеження, команда перевіряє реалізацію, залежності, ресурси та гіпотези, а знахідки повертає в обговорення.
 tags: Discovery, пресейл, старт проєкту, управління проєктами, команда
+topics: team, it
 source: t.me/outstanding_pm/2325 (15 Nov 2026), original Ukrainian text, cleaned
 cover: team
 cover_alt: Три фігури людей поруч, одна команда

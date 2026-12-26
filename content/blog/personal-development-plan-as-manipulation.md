@@ -7,6 +7,7 @@ key: personal-development-plan-as-manipulation
 cta: consult
 summary: A Personal Development Plan is based on an assessment of the current level and the desired result, and it defines actions, timelines, resources and progress criteria. Build it together with the employee, agree on the goals and write down the company's support. But not everyone needs one, and on its own it guarantees neither a promotion nor a raise.
 tags: personal development plan, PDP, team development, salary review, management
+topics: team, work
 source: t.me/outstanding_pm/2295 (4 Nov 2026)
 cover: ladder
 cover_alt: Steps going up with a dot above the top step

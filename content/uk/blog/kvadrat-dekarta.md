@@ -7,6 +7,7 @@ key: descartes-square-for-decisions
 cta: consult
 summary: Квадрат Декарта – це чотири питання про наслідки дії та бездіяльності. Він працює лише тоді, коли відповіді прив'язані до грошей, часу, ризику й відповідальності, і має закінчуватися рішенням.
 tags: квадрат Декарта, прийняття рішень, управлінські рішення, ризики, менеджмент
+topics: management
 source: t.me/outstanding_pm/1846 (21 May 2026), original Ukrainian text, cleaned
 cover: balance
 cover_alt: Терези з двома чашами в рівновазі

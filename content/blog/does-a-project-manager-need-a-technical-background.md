@@ -8,6 +8,7 @@ cta: consult
 lane: prep
 summary: No, an IT project manager doesn't have to code. You need to understand the basics and principles of software development to talk properly with the team and stakeholders, listen carefully and ask clarifying questions. Instead of programming languages, invest in English and generative AI.
 tags: project management, IT careers, technical background, project manager skills, career change
+topics: work, it
 source: t.me/outstanding_pm/2036 (2 Aug 2026) + refusal reasons from t.me/outstanding_pm/2025 (30 Jul 2026)
 cover: code
 cover_alt: Code angle brackets: the technical background of a project manager

@@ -7,6 +7,7 @@ key: when-the-client-wants-to-control-every-step
 cta: consult
 summary: Too much direct contact between the client and the team hurts productivity, accountability and margins. First find out where the urge to control everything comes from, then agree on roles, meeting attendance and the communication format.
 tags: micromanagement, client communication, stakeholder management, management, leadership
+topics: management, business
 source: t.me/outstanding_pm/2296 (5 Nov 2026)
 cover: control
 cover_alt: A puppet on strings controlled from above

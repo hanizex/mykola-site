@@ -7,6 +7,7 @@ key: why-one-way-reporting-kills-projects
 cta: comment
 summary: One-way reporting turns status updates into a theatre of green statuses. A manager who shares priorities, reasons, constraints, test results and their own commitments keeps everyone looking at the same picture.
 tags: management, leadership, team communication, reporting
+topics: management, team
 source: t.me/outstanding_pm/1841 (19 May 2026)
 cover: chat
 cover_alt: Two speech bubbles answering each other, a two-way conversation

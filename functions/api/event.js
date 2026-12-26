@@ -2,11 +2,12 @@
 // vid: daily-rotating hash (always). did / aid / sid / role: who this is (see _lib/identity.js): the browser's own visitor
 // cookie (only with consent where the law asks), the signed-in account, the tab session, owner/tester marks.
 // env: 'prod' for mykola.pp.ua, 'preview' for pages.dev hosts (testers' runs are kept, never counted as visitors).
+import { countView } from '../_lib/blog.js';
 import { deviceAllowed, deviceId, whoAmI, linkDevice, netOf, deviceOf } from '../_lib/identity.js';
 
 const ALLOWED = new Set(['auth_signin_start', 'auth_signin_complete', 'auth_signin_failed', 'auth_signin_abandoned', 'consult_click', 'page_view', 'scroll_50', 'cta_click', 'repo_click', 'book_open', 'channel_click', 'project_click', 'cv_download', 'cv_contact', 'intro_click', 'request_sent', 'challenge_click', 'challenge_start_click', 'challenge_start', 'challenge_done', 'js_error', 'archetype_toggle', 'archetype_dilemma', 'archetype_pair', 'archetype_hub', 'partner_view',
   'challenge_open', 'challenge_icebreaker', 'challenge_question', 'challenge_answer', 'challenge_skip', 'challenge_pause', 'challenge_unfinished', 'challenge_resume', 'challenge_planned_end', 'challenge_report', 'challenge_fail', 'challenge_gate',
-  'share_download_png', 'share_copy_link', 'share_publish', 'share_social', 'share_open_page', 'share_certificate']);
+  'share_download_png', 'share_copy_link', 'share_publish', 'share_social', 'share_open_page', 'share_certificate', 'blog_search', 'blog_tag', 'blog_comment']);
 const AI = ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com', 'claude.ai', 'you.com', 'phind.com'];
 const SEARCH = ['google.', 'bing.com', 'duckduckgo.com', 'yahoo.', 'ecosia.org', 'search.brave.com', 'yandex.'];
 const SOCIAL = ['t.me', 'telegram.org', 'linkedin.com', 'lnkd.in', 'facebook.com', 'x.com', 'twitter.com', 'instagram.com', 'youtube.com'];
@@ -70,7 +71,7 @@ export async function onRequestPost({ request, env }) {
       clip(t.s, 60), clip(t.m, 60), clip(t.c, 60), clip(b.l, 8),
       cc, clip(b.o, 40), did, who ? who.aid : '', sid, role, host === 'mykola.pp.ua' ? 'prod' : 'preview',
       ...netOf(request), ...deviceOf(request, b.dv),
-      (b.n === 'js_error' || b.n === 'consult_click' || b.n.startsWith('auth_') || b.n.startsWith('challenge_') || b.n.startsWith('share_') || b.n.startsWith('archetype_') || b.n === 'partner_view') ? clip(b.e, 300) : '',
+      (b.n === 'js_error' || b.n === 'consult_click' || b.n.startsWith('auth_') || b.n.startsWith('challenge_') || b.n.startsWith('share_') || b.n.startsWith('archetype_') || b.n.startsWith('blog_') || b.n === 'partner_view') ? clip(b.e, 300) : '',
       clip(t.u, 60)
     ];
   } catch (e) {
@@ -87,6 +88,7 @@ export async function onRequestPost({ request, env }) {
     console.error('event write failed:', String(e && e.message || e).slice(0, 200));
     return new Response(JSON.stringify({ error: 'store_failed' }), { status: 503, headers: { 'content-type': 'application/json', 'retry-after': '3600' } });
   }
+  if (row[2] === 'page_view' && !row[16] && row[17] === 'prod') await countView(env, row[3]);   // real visitors only: not the owner, not testers
   await linkDevice(env, did, who, tms);
   return done();
 }

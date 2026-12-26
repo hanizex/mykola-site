@@ -7,6 +7,7 @@ key: company-freezes-without-ceo
 cta: consult
 summary: A company that freezes without its CEO runs on a personality cult, not on leadership. While every decision goes through one person, speed burns and the CEO becomes the bottleneck of the whole system. The management style has to change first, not the team.
 tags: CEO, delegation, micromanagement, company management, scaling a business, escalation
+topics: business, management
 source: t.me/outstanding_pm/1809 (8 May 2026)
 cover: control
 cover_alt: A puppeteer holding a figure on strings: all control in one pair of hands

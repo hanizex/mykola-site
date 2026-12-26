@@ -7,6 +7,7 @@ key: storytelling-in-management
 cta: consult
 summary: The value of storytelling in management is not a beautiful story but a model of reality: what should happen, who owns it, what the risk is, what counts as failure and what comes first. If a story doesn't change how people behave within 48 hours, it's entertainment, not leadership.
 tags: storytelling, storytelling in management, leadership narrative, leadership, management
+topics: management
 source: t.me/outstanding_pm/1820 (13 May 2026)
 cover: megaphone
 cover_alt: A megaphone with sound waves spreading out from it

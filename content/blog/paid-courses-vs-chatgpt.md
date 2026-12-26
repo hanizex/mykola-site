@@ -7,6 +7,7 @@ key: paid-courses-vs-chatgpt
 cta: consult
 summary: Explanations, examples and templates are easy to find now, so knowledge on its own is no longer worth much. A course with a teacher gives you something else: feedback on your decisions, support at the right moment and a look at your blind spot, which AI won't tell you about because you never ask.
 tags: learning, courses, ChatGPT, AI, project manager development
+topics: ai, work
 source: t.me/outstanding_pm/2303 (6 Nov 2026)
 cover: ai-vs-human
 cover_alt: A robot and a person facing each other: what AI gives you and what a teacher does

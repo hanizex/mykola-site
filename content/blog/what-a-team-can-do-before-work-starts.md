@@ -7,6 +7,7 @@ key: what-a-team-can-do-before-work-starts
 cta: consult
 summary: After presale, Discovery has work for more than just the people who talk to the client. While we find out the expected result, budget, deadlines and constraints from the client, the team checks implementation, dependencies, resources and hypotheses, and brings its findings back into the discussion.
 tags: Discovery, presale, project kickoff, project management, team
+topics: team, it
 source: t.me/outstanding_pm/2325 (15 Nov 2026)
 cover: team
 cover_alt: Three people standing side by side as one team
