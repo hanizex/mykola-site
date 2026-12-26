@@ -126,7 +126,7 @@ p{font-size:26px;line-height:1.38;color:${D.textSecondary};margin-top:22px}
 .u b{color:${D.accentPrimary}}
 </style></head><body><div class="frame"><span class="fc"></span></div><div class="glow"></div><div class="bar"></div>
 <div class="txt"><div class="k">${esc(c.kicker)}</div><h1>${esc(c.title)}</h1><p>${esc(c.sub)}</p></div>
-<div class="ph"></div><div class="u"><b>MYKOLA.PP.UA</b> // OBLIVION HUD</div></body></html>`;
+<div class="ph"></div><div class="u"><b>MYKOLA.PP.UA</b></div></body></html>`;
 
 // Approved poster layout (Anty entry 71): portrait on the right, left 55% scrim, pill, quote, 64px accent bar + name, footer.
 const posterHtml = (c) => `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/assets/fonts/fonts.css"><style>
@@ -154,10 +154,13 @@ const server = http.createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
 await mkdir(join(PUB, 'assets', 'og'), { recursive: true });
-const profile = mkdtempSync(join(tmpdir(), 'og-'));
-for (const { path, card } of cards) {
+// four at a time, each with its own Chrome profile
+await Promise.all(Array.from({ length: 4 }, async () => { const profile = mkdtempSync(join(tmpdir(), 'og-'));
+for (let next; (next = cards.shift());) {
+  const { path, card } = next;
   const file = join(PUB, ogPath(path));
   await run(CHROME, ['--headless=new', '--disable-gpu', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', '--window-size=1200,630', '--force-device-scale-factor=1', '--virtual-time-budget=3000', `--screenshot=${file}`, `http://127.0.0.1:${port}/__card?c=${encodeURIComponent(JSON.stringify(card))}`], { timeout: 60000 });
   console.log('og:', ogPath(path));
 }
+}));
 server.close();
