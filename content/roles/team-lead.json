@@ -1,0 +1,79 @@
+{
+  "slug": "team-lead",
+  "order": 7,
+  "short": "TL",
+  "domains": [
+    "PTM",
+    "LI",
+    "EDM",
+    "PRM",
+    "CN",
+    "QM"
+  ],
+  "archetypes": [
+    "team-builder",
+    "bridge-builder"
+  ],
+  "uk": {
+    "name": "Team Lead",
+    "title": "Компетенції Team Lead: матриця навичок Junior - Senior",
+    "description": "Як рости від спеціаліста до Team Lead: люди, лідерство, планування, поставка, комунікація і якість. Миттєвий тест на 10 або 30 питань.",
+    "aboutH": "За що відповідає Team Lead у реальній роботі",
+    "about": "Team Lead відповідає за щоденний результат і здоров'я однієї команди. Він поєднує постановку задач, делегування, зворотний зв'язок, баланс навантаження й координацію з суміжними ролями, часто залишаючись близько до практичної роботи.",
+    "domainsH": "6 ключових доменів для Team Lead",
+    "focus": [
+      "онбординг, 1:1, зворотний зв'язок і справедливий розподіл задач.",
+      "довіра, послідовність у рішеннях і спокійне вирішення конфліктів.",
+      "ритм спринтів, зняття блокерів і чесний статус прогресу.",
+      "реалістична оцінка ємності команди з урахуванням підтримки та відпусток.",
+      "короткі зрозумілі оновлення й захист фокусу команди.",
+      "стандарти перевірки задач перед релізом і робота з кореневими причинами збоїв."
+    ],
+    "gradesH": "Чим відрізняються рівні Новий Team Lead, Досвідчений Team Lead і Lead of Leads",
+    "grades": [
+      {
+        "label": "Новий Team Lead",
+        "text": "вчиться делегувати, тримати регулярні 1:1 і давати своєчасний зворотний зв'язок."
+      },
+      {
+        "label": "Досвідчений Team Lead",
+        "text": "самостійно формує склад команди, планує реальне завантаження, утримує стабільну якість і захищає пріоритети."
+      },
+      {
+        "label": "Lead of Leads",
+        "text": "координує кілька команд, розвиває інших тімлідів і вирівнює робочі стандарти між напрямами."
+      }
+    ]
+  },
+  "en": {
+    "name": "Team Lead",
+    "title": "Team Lead Competencies: Skills & Domain Matrix",
+    "description": "How to grow from specialist to Team Lead across 6 domains: people, leadership, delivery, planning, communication, and quality. Instant 10-Q or 30-Q test.",
+    "aboutH": "What a Team Lead owns in real work",
+    "about": "A Team Lead owns the daily performance and health of one team. The role combines clear tasking, delegation, steady feedback, fair workload balance, and coordination with neighboring teams while staying close to hands-on work.",
+    "domainsH": "6 core domains for Team Leads",
+    "focus": [
+      "onboarding, 1:1s, timely feedback, and fair workload distribution.",
+      "credibility, consistent calls, and calm conflict resolution.",
+      "sprint rhythm, unblocking work, and honest progress updates.",
+      "realistic capacity planning including support and time off.",
+      "crisp status updates and protecting team focus.",
+      "release check standards and fixing recurring root causes."
+    ],
+    "gradesH": "How New Team Lead, Experienced Team Lead, and Lead of Leads differ",
+    "grades": [
+      {
+        "label": "New Team Lead",
+        "text": "practices delegation, keeps regular 1:1s, and delivers clear feedback early."
+      },
+      {
+        "label": "Experienced Team Lead",
+        "text": "hires for team needs, plans honest capacity, holds steady quality, and protects core priorities."
+      },
+      {
+        "label": "Lead of Leads",
+        "text": "coordinates multiple teams, coaches other leads, and aligns working standards across groups."
+      }
+    ]
+  }
+}

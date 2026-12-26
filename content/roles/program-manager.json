@@ -1,0 +1,79 @@
+{
+  "slug": "program-manager",
+  "order": 9,
+  "short": "PgM",
+  "domains": [
+    "SM",
+    "EDM",
+    "PRM",
+    "RIM",
+    "STM",
+    "FCM"
+  ],
+  "archetypes": [
+    "strategic-architect",
+    "delivery-orchestrator"
+  ],
+  "uk": {
+    "name": "Program Manager",
+    "title": "Компетенції Program Manager: портфель, ризики та стратегія",
+    "description": "Ключові навички Program Manager: стратегічне узгодження, мультикомандна поставка, планування залежностей, ризики, фінанси й стейкхолдери.",
+    "aboutH": "За що відповідає Program Manager у реальній роботі",
+    "about": "Program Manager координує групу пов'язаних проєктів, які разом створюють спільний бізнес-ефект. Роль фокусується на залежностях між командами, узгодженні зі стратегією, контролі портфельного бюджету, ризиках і роботі з топменеджментом.",
+    "domainsH": "6 ключових доменів для Program Manager",
+    "focus": [
+      "зв'язок програми з цілями компанії та перевірка реальної вигоди після запуску.",
+      "координація кількох команд, контроль критичного шляху й стабілізація проблемних ділянок.",
+      "інтегрований графік програми, спільні пули спеціалістів і резерви.",
+      "проактивний моніторинг системних загроз на перетині команд.",
+      "вирівнювання позицій керівництва, замовників і суміжних підрозділів.",
+      "бюджет програми, контроль інвестицій і комерційні зобов'язання."
+    ],
+    "gradesH": "Чим відрізняються рівні Program Manager, Senior PgM і Portfolio Director",
+    "grades": [
+      {
+        "label": "Program Manager",
+        "text": "синхронізує 3-5 пов'язаних проєктів, контролює спільні залежності та готує єдиний статус для спонсорів."
+      },
+      {
+        "label": "Senior PgM",
+        "text": "веде стратегічну мультикомандну програму з власним бюджетом, вирішує міжфункціональні конфлікти та відповідає за реалізацію вигод."
+      },
+      {
+        "label": "Portfolio Director / PMO Head",
+        "text": "керує всім портфелем ініціатив компанії, балансує ставки й ресурси та приймає рішення про запуск або закриття програм."
+      }
+    ]
+  },
+  "en": {
+    "name": "Program Manager",
+    "title": "Program Manager Competencies: Strategy, Risk & Portfolio",
+    "description": "Core Program Manager skills across 6 domains: strategy, multi-team execution, dependency planning, risk, stakeholders, and financials. Instant 10-Q or 30-Q test.",
+    "aboutH": "What a Program Manager owns in real work",
+    "about": "A Program Manager aligns a group of related projects that together deliver a single business outcome. The role centers on cross-team dependencies, strategic fit, program budgets, systemic risk, and executive alignment.",
+    "domainsH": "6 core domains for Program Managers",
+    "focus": [
+      "tying program scope to company goals and checking realized value after launch.",
+      "coordinating multiple teams, critical path control, and recovery.",
+      "integrated schedules, shared specialist pools, and realistic reserves.",
+      "proactive tracking of cross-team exposure and triggers.",
+      "aligning executives, sponsors, and neighboring departments.",
+      "program budgets, investment tracking, and commercial commitments."
+    ],
+    "gradesH": "How Program Manager, Senior PgM, and Portfolio Director differ",
+    "grades": [
+      {
+        "label": "Program Manager",
+        "text": "syncs 3-5 linked projects, manages shared dependencies, and keeps one clear sponsor view."
+      },
+      {
+        "label": "Senior PgM",
+        "text": "leads a strategic multi-team program with budget ownership, resolves cross-functional friction, and owns benefit realization."
+      },
+      {
+        "label": "Portfolio Director / PMO Head",
+        "text": "governs the company initiative portfolio, balances investments and capacity, and calls start/stop decisions."
+      }
+    ]
+  }
+}

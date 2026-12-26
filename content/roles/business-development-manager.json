@@ -1,0 +1,80 @@
+{
+  "slug": "business-development-manager",
+  "order": 10,
+  "short": "BDM",
+  "ogShift": 130,
+  "domains": [
+    "FCM",
+    "CN",
+    "STM",
+    "SM",
+    "PVM",
+    "RIM"
+  ],
+  "archetypes": [
+    "business-navigator",
+    "relationship-architect"
+  ],
+  "uk": {
+    "name": "Business Development Manager",
+    "title": "Компетенції Business Development Manager: матриця навичок",
+    "description": "Ключові навички Business Development Manager в ІТ: комерція, переговори, стейкхолдери, стратегія, продукт і ризики. Миттєвий тест на 10 або 30 питань.",
+    "aboutH": "За що відповідає Business Development Manager у реальній роботі",
+    "about": "Business Development Manager відповідає за нові партнерства, комерційні можливості й ріст виручки компанії. Роль поєднує оцінку економіки угод, переговори щодо умов, побудову довгострокової довіри з клієнтами й перевірку ринкової цінності пропозиції до підписання контракту.",
+    "domainsH": "6 ключових доменів для Business Development Manager",
+    "focus": [
+      "ціноутворення, маржинальність, пресейл, контракти й оцінка окупності угод.",
+      "з'ясування реальної потреби клієнта, торг щодо умов і фіксація домовленостей.",
+      "орієнтування в інтересах сторін, робота зі скептиками й довгострокова довіра.",
+      "відбір перспективних сегментів ринку й фокус на найцінніших партнерствах.",
+      "чітка ціннісна пропозиція та перевірка відповідності продукту запитам клієнта.",
+      "завчасна оцінка контрактних, репутаційних і фінансових ризиків угоди."
+    ],
+    "gradesH": "Чим відрізняються рівні Junior BDM, Senior BDM і Head of Business Development",
+    "grades": [
+      {
+        "label": "Junior BDM",
+        "text": "досліджує потенційних партнерів, готує перші пропозиції й акуратно фіксує контекст розмов."
+      },
+      {
+        "label": "Senior BDM",
+        "text": "самостійно веде цикл складних угод, захищає маржу на переговорах і вирівнює умови між клієнтом та командою постачання."
+      },
+      {
+        "label": "Head of Business Development",
+        "text": "формує стратегію виходу на нові ринки, вибудовує партнерську екосистему й відповідає за річний комерційний план."
+      }
+    ]
+  },
+  "en": {
+    "name": "Business Development Manager",
+    "title": "Business Development Manager Competencies: Skills Matrix",
+    "description": "Core Business Development Manager skills across 6 domains: commercial deals, negotiation, stakeholders, strategy, product value, and risk. Instant 10-Q or 30-Q test.",
+    "aboutH": "What a Business Development Manager owns in real work",
+    "about": "A Business Development Manager builds partnerships, opens commercial opportunities, and drives sustainable revenue growth. The role connects deal economics, term negotiation, long-term stakeholder trust, and clear value positioning before a contract is signed.",
+    "domainsH": "6 core domains for Business Development Managers",
+    "focus": [
+      "pricing, margins, presales, contracts, and deal payback logic.",
+      "uncovering real buyer needs, trading terms cleanly, and locking agreements.",
+      "reading competing interests, addressing skeptics, and building durable trust.",
+      "picking promising market segments and prioritizing high-value partnerships.",
+      "crisp value propositions and matching offerings to real client problems.",
+      "spotting contractual, reputational, and financial exposure before signing."
+    ],
+    "gradesH": "How Junior BDM, Senior BDM, and Head of BizDev differ",
+    "grades": [
+      {
+        "label": "Junior BDM",
+        "text": "researches target partners, drafts initial proposals, and keeps deal context clean."
+      },
+      {
+        "label": "Senior BDM",
+        "text": "leads complex deal cycles end to end, protects margin in negotiations, and aligns client expectations with delivery reality."
+      },
+      {
+        "label": "Head of Business Development",
+        "text": "shapes market-entry strategy, builds partner ecosystems, and owns annual revenue growth targets."
+      }
+    ]
+  }
+}

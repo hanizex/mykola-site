@@ -1,0 +1,80 @@
+{
+  "slug": "scrum-master",
+  "order": 6,
+  "short": "SM",
+  "ogShift": 110,
+  "domains": [
+    "CTM",
+    "POM",
+    "CN",
+    "LI",
+    "MEL",
+    "QM"
+  ],
+  "archetypes": [
+    "transformation-catalyst",
+    "bridge-builder"
+  ],
+  "uk": {
+    "name": "Scrum Master",
+    "title": "Компетенції Scrum Master: матриця навичок і доменів",
+    "description": "Які компетенції потрібні Scrum Master в ІТ: процеси, зміни, фасилітація, метрики потоку, лідерство і якість. Миттєвий тест на 10 або 30 питань.",
+    "aboutH": "За що відповідає Scrum Master у реальній роботі",
+    "about": "Scrum Master відповідає за те, щоб команда стабільно вчилася працювати швидше, прозоріше й без зайвого тертя. Роль поєднує фасилітацію складних обговорень, впровадження змін у звичках команди, роботу з блокерами, метрики потоку й захист якості процесу.",
+    "domainsH": "6 ключових доменів для Scrum Master",
+    "focus": [
+      "поступове впровадження нових практик без конфліктів із чинною роботою.",
+      "зняття зайвих погоджень, управління потоком і видимість вузьких місць.",
+      "продуктивна фасилітація зустрічей і перетворення дискусій на чіткі домовленості.",
+      "вплив без формальної влади, робота з конфліктами й розвиток самоорганізації.",
+      "ретроспективи з реальними діями та корисні метрики потоку.",
+      "чіткі критерії готовності й системне усунення повторюваних проблем."
+    ],
+    "gradesH": "Чим відрізняються рівні Junior, Middle і Senior Scrum Master",
+    "grades": [
+      {
+        "label": "Junior SM",
+        "text": "проводить базові командні зустрічі, стежить за прозорістю дошки й допомагає фіксувати домовленості та блокери."
+      },
+      {
+        "label": "Middle SM",
+        "text": "налаштовує робочі метрики й ретроспективи, допомагає команді вирішувати конфлікти та поступово зменшує залежність від зовнішнього контролю."
+      },
+      {
+        "label": "Senior SM / Agile Coach",
+        "text": "працює на рівні кількох команд або всього відділу, вирівнює взаємодію між ролями й підтримує масштабні організаційні зміни."
+      }
+    ]
+  },
+  "en": {
+    "name": "Scrum Master",
+    "title": "Scrum Master Competencies: Skills & Domain Matrix",
+    "description": "Explore the 6 core domains every Scrum Master needs: change, flow, facilitation, influence without authority, metrics, and quality. Instant 10-Q or 30-Q test.",
+    "aboutH": "What a Scrum Master owns in real work",
+    "about": "A Scrum Master helps a team work faster, more transparently, and with less friction. The role blends meeting facilitation, guiding sustainable habit changes, removing workflow blockers, tracking flow metrics, and protecting quality standards.",
+    "domainsH": "6 core domains for Scrum Masters",
+    "focus": [
+      "rolling out new team practices without breaking active workflows.",
+      "trimming unneeded approvals, managing flow, and exposing bottlenecks.",
+      "focused facilitation that turns debate into clear agreements.",
+      "influencing without rank, navigating conflict, and growing self-organization.",
+      "retrospectives with real follow-through and meaningful flow metrics.",
+      "clear definitions of done and fixing root causes of repeat misses."
+    ],
+    "gradesH": "How Junior, Middle, and Senior Scrum Masters differ",
+    "grades": [
+      {
+        "label": "Junior SM",
+        "text": "facilitates core ceremonies, keeps the board transparent, and logs agreements and blockers cleanly."
+      },
+      {
+        "label": "Middle SM",
+        "text": "uses flow metrics and retrospectives effectively, resolves team friction, and lowers dependence on top-down oversight."
+      },
+      {
+        "label": "Senior SM / Agile Coach",
+        "text": "supports multiple teams or departments, aligns cross-role collaboration, and guides broader organizational shifts."
+      }
+    ]
+  }
+}

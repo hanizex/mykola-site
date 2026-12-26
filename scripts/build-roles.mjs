@@ -1,4 +1,4 @@
-// Managerial DNA role pages (Anty handoffs 158-160, copy approved by the owner on 25 Dec 2026).
+// Managerial DNA role pages (Anty handoffs 158-164, copy approved by the owner on 25 and 26 Dec 2026).
 //   content/roles/<slug>.json   one role: 6 core domains, 3 grades, 2 archetypes, EN + UK copy
 //   -> /roles/ and /uk/roles/ (hub) + /roles/<slug>/ and /uk/roles/<slug>/
 // Domain and archetype names come from their own content, never from the role copy. Runs after build-domains.mjs (it appends
@@ -20,8 +20,8 @@ const T = {
     h1: (n) => `${n} competencies`, tabs: 'Level',
     ctaH: 'Check yourself on real scenarios', ctaP: 'The first question opens right away. For 10 and 30 questions, sign in with Google first if you have not yet.',
     custom: '30 questions on the 6 domains of the role', single: (d) => `10 questions: ${d}`, optimal: '24 questions on all 18 domains',
-    arch: 'Related archetypes', others: 'Other roles', domains: 'All 18 domains',
-    hubTitle: 'Management Roles in IT: Competencies by Level', hubDesc: 'Project, Delivery, Product, Engineering and Operations Manager: 6 core domains for each role, how the levels differ, and a test on real scenarios.',
+    arch: 'Related archetypes', others: 'Related roles', all: 'All roles', domains: 'All 18 domains',
+    hubTitle: 'Management Roles in IT: Competencies by Level', hubDesc: 'From Scrum Master and Team Lead to Program Manager and Business Development Manager: 6 core domains for each role, how the levels differ, and a test on real scenarios.',
     hubH1: 'Management roles', hubLead: 'Each page shows what the role owns in real work, its 6 core domains out of 18, how the levels differ, and tests that open right away.',
     other: 'Читати українською', privacy: 'Privacy', terms: 'Terms',
   },
@@ -30,8 +30,8 @@ const T = {
     h1: (n) => `Компетенції ${n}`, tabs: 'Рівень',
     ctaH: 'Перевірте себе на реальних кейсах', ctaP: 'Перше запитання відкриється одразу. Для 10 і 30 запитань спершу буде вхід через Google, якщо ви ще не увійшли.',
     custom: '30 запитань за 6 доменами ролі', single: (d) => `10 запитань: ${d}`, optimal: '24 запитання за всіма 18 доменами',
-    arch: 'Пов\'язані архетипи', others: 'Інші ролі', domains: 'Усі 18 доменів',
-    hubTitle: 'Управлінські ролі в ІТ: компетенції за рівнями', hubDesc: 'Project, Delivery, Product, Engineering та Operations Manager: 6 ключових доменів кожної ролі, різниця між рівнями й тест на реальних кейсах.',
+    arch: 'Пов\'язані архетипи', others: 'Близькі ролі', all: 'Усі ролі', domains: 'Усі 18 доменів',
+    hubTitle: 'Управлінські ролі в ІТ: компетенції за рівнями', hubDesc: 'Від Scrum Master і Team Lead до Program Manager і Business Development Manager: 6 ключових доменів кожної ролі, різниця між рівнями й тест на реальних кейсах.',
     hubH1: 'Управлінські ролі', hubLead: 'На сторінці кожної ролі: за що вона відповідає в реальній роботі, 6 ключових доменів із 18, чим відрізняються рівні, і тести, які відкриваються одразу.',
     other: 'Read in English', privacy: 'Конфіденційність', terms: 'Умови',
   },
@@ -57,6 +57,8 @@ for (const r of roles) {
   }
 }
 
+// The four roles that share the most domains, the first domains of a role weigh more
+const near = (r) => roles.filter((q) => q !== r).map((q) => [q, r.domains.reduce((s, d, i) => s + (q.domains.includes(d) ? 7 - i : 0), 0)]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([q]) => q);
 const hubPath = (l) => `${T[l].pre}/roles/`, pathOf = (r, l) => `${hubPath(l)}${r.slug}/`;
 const alts = (en, uk) => [{ l: 'en', h: SITE + en }, { l: 'uk', h: SITE + uk }, { l: 'x-default', h: SITE + en }];
 
@@ -120,7 +122,7 @@ function page(r, l) {
     <section class="at-sec at-cta rl-cta"><h2>${t.ctaH}</h2><p class="note">${t.ctaP}</p>
       <div class="rl-act">${btn('', `custom-30-${r.domains.join(',')}`, t.custom)}${btn(' ghost', `single-${r.domains[0]}-10`, t.single(dom[r.domains[0]][l].name))}${btn(' ghost', 'optimal', t.optimal)}</div></section>
     <p class="dm-arch">${t.arch}: ${r.archetypes.map((a) => `<a href="${t.pre}/archetypes/${a}/" data-ev="archetype_hub">${esc(arch[a].name[l])}</a>`).join(', ')}</p>
-    <section class="at-sec"><h2>${t.others}</h2><div class="at-grid rl-grid">${roles.filter((q) => q !== r).map((q) => card(q, l)).join('')}</div><p class="note"><a href="${t.pre}/domains/">${t.domains} →</a></p></section>
+    <section class="at-sec"><h2>${t.others}</h2><div class="at-grid rl-grid">${near(r).map((q) => card(q, l)).join('')}</div><p class="note"><a href="${hubPath(l)}">${t.all} →</a> · <a href="${t.pre}/domains/">${t.domains} →</a></p></section>
   </main>
   ${footer(l)}
   <script src="/assets/role.js" defer></script>

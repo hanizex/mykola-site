@@ -1,0 +1,79 @@
+{
+  "slug": "tech-lead",
+  "order": 8,
+  "short": "Tech Lead",
+  "domains": [
+    "TM",
+    "QM",
+    "AIM",
+    "RIM",
+    "PRM",
+    "LI"
+  ],
+  "archetypes": [
+    "technology-strategist",
+    "quality-guardian"
+  ],
+  "uk": {
+    "name": "Tech Lead",
+    "title": "Компетенції Tech Lead: технології, якість, ризики та ШІ",
+    "description": "Які управлінські навички потрібні Tech Lead: архітектура, якість, ризики, планування, вплив без посади та ШІ. Миттєвий тест на 10 або 30 питань.",
+    "aboutH": "За що відповідає Tech Lead у реальній роботі",
+    "about": "Tech Lead відповідає за технічний напрям і надійність системи команди. Він ухвалює архітектурні компроміси, тримає баланс між новими функціями та техборгом, допомагає реалістично оцінювати складні задачі й підтримує технічне зростання інженерів.",
+    "domainsH": "6 ключових доменів для Tech Lead",
+    "focus": [
+      "архітектурні рішення, техборг, безпека, інтеграції та залежність від постачальників.",
+      "раннє тестування, надійність релізів і кореневий аналіз збоїв.",
+      "вибір правильних інструментів автоматизації, контроль якості виходів і план відкату.",
+      "завчасне виявлення вузьких місць і технічних залежностей.",
+      "чесна декомпозиція робіт і реалістичні технічні оцінки.",
+      "аргументація технічних рішень перед бізнесом і менторство колег."
+    ],
+    "gradesH": "Чим відрізняються рівні Team Tech Lead, Staff / Principal і Tech Architect",
+    "grades": [
+      {
+        "label": "Team Tech Lead",
+        "text": "веде технічні рішення однієї команди, проводить рев'ю архітектури та допомагає з оцінкою задач."
+      },
+      {
+        "label": "Staff / Principal Engineer",
+        "text": "узгоджує технічні рішення між кількома командами, зменшує системний техборг і впливає на дорожню карту продукту."
+      },
+      {
+        "label": "Chief / Enterprise Architect",
+        "text": "визначає багаторічну технологічну платформу компанії, політики безпеки й масштабованості на рівні портфеля."
+      }
+    ]
+  },
+  "en": {
+    "name": "Tech Lead",
+    "title": "Tech Lead Competencies: Architecture, Quality, Risk & AI",
+    "description": "Core management competencies for Tech Leads: tech strategy, quality, AI automation, risk tracking, estimation, and influence. Instant 10-Q or 30-Q test.",
+    "aboutH": "What a Tech Lead owns in real work",
+    "about": "A Tech Lead owns technical direction and system reliability for a team. The role balances feature work against tech debt, makes architecture trade-offs explicit, supports realistic technical estimation, and mentors engineers.",
+    "domainsH": "6 core domains for Tech Leads",
+    "focus": [
+      "architecture trade-offs, tech debt, security, integrations, and vendor lock-in.",
+      "shift-left testing, release reliability, and root-cause analysis.",
+      "picking right automation tools, output checks, and rollback readiness.",
+      "spotting technical bottlenecks and integration exposure early.",
+      "honest decomposition and grounded engineering estimates.",
+      "explaining technical trade-offs to business partners and mentoring peers."
+    ],
+    "gradesH": "How Team Tech Lead, Staff / Principal, and Architect differ",
+    "grades": [
+      {
+        "label": "Team Tech Lead",
+        "text": "guides technical choices for one team, reviews architecture, and anchors estimation."
+      },
+      {
+        "label": "Staff / Principal Engineer",
+        "text": "aligns systems across multiple teams, trims systemic tech debt, and informs product roadmaps."
+      },
+      {
+        "label": "Chief / Enterprise Architect",
+        "text": "shapes multi-year platform strategy, security boundaries, and portfolio scalability."
+      }
+    ]
+  }
+}
