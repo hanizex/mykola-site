@@ -280,9 +280,10 @@
   let LIVE = [], PLANS = [];
   const modeOf = (a) => (PLANS.find((p) => p.version === a.plan) || {}).mode || (/^(standard|deep|custom|single|express10)/.exec(a.plan || '') || [])[1] || 'express';   // 'express': the 24/30-question rounds, now called Optimal
   const modeName = (a) => (modeOf(a) === 'single' ? SD.h : (T.modeNames || {})[modeOf(a)] || '');
+  // one number of questions per card (owner's screenshot, 26 Dec 2026: "запитань: 30 · запитань: 30"): the shown ones, or the length before the first
   const attMeta = (a) => {
     const size = PLANS.find((p) => p.version === a.plan && !p.default);
-    return `${new Date(a.created_at).toLocaleString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}${a.shown ? ' · ' + fmt(T.shownN, { n: a.shown }) : ''}${size ? ' · ' + fmt(T.planTag || '{n}', { n: size.items }) : ''}`;
+    return `${new Date(a.created_at).toLocaleString(L === 'uk' ? 'uk-UA' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}${a.shown ? ' · ' + fmt(T.shownN, { n: a.shown }) : size ? ' · ' + fmt(T.planTag || '{n}', { n: size.items }) : ''}`;
   };
   // resolves to an attempt id (continue it), 'new' or 'close'
   const askUnfinished = () => new Promise((done) => {
@@ -1007,7 +1008,7 @@
     const live = a.status !== 'finished';
     const del = h('button', { class: 'linkbtn', type: 'button', onclick: () => confirmBox(row, T.confirmDelete, T.confirmYes, async () => { await api('DELETE', `/attempts/${a.id}`); route(); }) }, T.delete);
     const row = h('li', { class: live ? 'mx-att is-live' : 'mx-att' },
-      h('p', { class: 'mx-att-head' }, h('strong', {}, modeName(a)), h('span', { class: 'mx-att-status' }, { active: T.statusActive, paused: T.statusPaused, finished: T.statusFinished }[a.status] || a.status)),
+      h('p', { class: 'mx-att-head' }, h('strong', {}, modeName(a)), live ? h('span', { class: 'mx-att-status' }, { active: T.statusActive, paused: T.statusPaused }[a.status] || a.status) : ''),   // the finished list says it in its heading
       h('p', { class: 'mx-att-meta' }, attMeta(a)),
       h('p', { class: 'mx-actions' }, live ? h('a', { class: 'btn', href: '#a=' + a.id }, T.resume) : h('a', { class: 'btn ghost', href: '#r=' + a.id }, T.viewReport), del));
     return row;
@@ -1021,9 +1022,12 @@
     const all = rest.length ? h('p', {}, h('button', { class: 'btn ghost', type: 'button', onclick: () => { ul.append(...rest.map(attCard)); all.remove(); } }, fmt(T.openMore, { n: rest.length }))) : '';
     box.before(h('section', { class: 'mx-intro', id: 'mx-open', 'aria-labelledby': 'mx-open-h' }, h('h2', { id: 'mx-open-h' }, T.openH), ul, all));
   }
+  let doneOpen = false;   // the finished list is folded (owner, 26 Dec 2026); once opened it stays so after a delete or a visit to a report
   function dashboard(me) {
     const done = me.attempts.filter((a) => a.status === 'finished');   // the open ones are above the format cards
-    const list = done.length ? h('ul', { class: 'mx-list mx-atts' }, done.map(attCard)) : LIVE.length ? '' : say(T.noAttempts);
+    const list = done.length ? h('details', { class: 'mx-done', ...(doneOpen ? { open: '' } : {}), ontoggle: (e) => { doneOpen = e.currentTarget.open; } },
+      h('summary', {}, h('h2', {}, T.attemptsH), h('span', { class: 'mx-done-n' }, String(done.length))),
+      h('ul', { class: 'mx-list mx-atts' }, done.map(attCard))) : LIVE.length ? '' : say(T.noAttempts);
     // A visitor's account lives only in this browser's cookie, so signing out is confirmed first.
     // Signed in to the site account: sign out of it too (the attempts stay in the account). Anonymous: this browser forgets them.
     const signOut = async () => {
@@ -1032,7 +1036,7 @@
     };
     const out = h('button', { class: 'linkbtn', type: 'button', onclick: () => (me.owner || LINKED.length ? signOut() : confirmBox(outP, T.signOutVisitor, T.confirmSignOut, signOut)) }, T.signOut);
     const outP = h('p', { class: 'mx-out' }, out);
-    show(privacyLink(), ...(list ? [h('h2', {}, T.attemptsH), list] : []), ...(me.owner ? [campaignLinks()] : []), ...(me.owner || LINKED.length || me.attempts.length ? [outP] : []));   // a visitor without attempts has nothing to sign out of
+    show(privacyLink(), ...(list ? [list] : []), ...(me.owner ? [campaignLinks()] : []), ...(me.owner || LINKED.length || me.attempts.length ? [outP] : []));   // a visitor without attempts has nothing to sign out of
   }
 
   // Private Custom preview (Che's Custom handoff, Anty's brief, 5 Dec 2026): presets, a domain grid with plain-language names
