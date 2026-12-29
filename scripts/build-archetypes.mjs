@@ -135,7 +135,7 @@ const footer = (l) => `<footer class="site"><div class="wrap">© ${new Date().ge
 // Poster hero: the text-free portrait (dark and light theme versions) with the quote set in HTML over the left side.
 function poster(p, l, { h1 = true, eager = true } = {}) {
   const t = T[l], light = hasLight(p);
-  const pic = (theme) => `<img class="at-img${light ? ` theme-img-${theme}` : ''}" src="${img(p, theme)}" srcset="${img(p, theme, '768')} 768w, ${img(p, theme)} 1344w" sizes="(max-width: 1120px) 100vw, 1120px" alt="" width="1344" height="756"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
+  const pic = (theme) => `<img class="at-img${light ? ` theme-img-${theme}` : ''}" src="${img(p, theme)}" srcset="${img(p, theme, '768')} 768w, ${img(p, theme)} 1344w" sizes="(max-width: 1120px) 100vw, 1120px" alt="${esc(p.name[l])}" width="1344" height="756"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
   const tag = h1 ? 'h1' : 'h2';
   return `<figure class="at-poster${light ? '' : ' at-dark'}">
       ${pic('dark')}${light ? pic('light') : ''}
@@ -231,7 +231,7 @@ function pairs(p, l) {
     </section>`;
 }
 
-const card = (q, l) => pub(q.date, `<a class="at-card" href="${pathOf(q.slug, l)}" style="--at-a:${q.accent.dark};--at-al:${q.accent.light}"><img class="${hasLight(q) ? 'theme-img-dark' : ''}" src="${img(q, 'dark', '768')}" alt="" width="768" height="432" loading="lazy" decoding="async">${hasLight(q) ? `<img class="theme-img-light" src="${img(q, 'light', '768')}" alt="" width="768" height="432" loading="lazy" decoding="async">` : ''}<span class="at-card-b"><strong>${esc(q.name[l])}</strong><span>${esc(q.quote[l])}</span></span></a>`);
+const card = (q, l) => pub(q.date, `<a class="at-card" href="${pathOf(q.slug, l)}" style="--at-a:${q.accent.dark};--at-al:${q.accent.light}"><img class="${hasLight(q) ? 'theme-img-dark' : ''}" src="${img(q, 'dark', '768')}" alt="${esc(q.name[l])}" width="768" height="432" loading="lazy" decoding="async">${hasLight(q) ? `<img class="theme-img-light" src="${img(q, 'light', '768')}" alt="${esc(q.name[l])}" width="768" height="432" loading="lazy" decoding="async">` : ''}<span class="at-card-b"><strong>${esc(q.name[l])}</strong><span>${esc(q.quote[l])}</span></span></a>`);
 
 function page(p, l) {
   const t = T[l], c = p[l], o = l === 'en' ? 'uk' : 'en', path = pathOf(p.slug, l);

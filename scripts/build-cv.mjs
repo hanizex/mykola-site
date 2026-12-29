@@ -348,7 +348,7 @@ function page(c) {
           <ul>${r.b[lang].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
         </details>`).join('\n        ');
   const stats = c.stats.map((s) => `<div class="stat"><strong>${s[3] || ''}<span class="num" data-to="${s[0].replace(',', '.')}" data-dec="${/[.,]/.test(s[0]) ? 1 : 0}">${s[0]}</span>${s[1]}</strong><span>${esc(s[2])}</span></div>`).join('\n        ');
-  const ventures = c.ventures.map((v) => `<a class="card ic" href="${v.href}" data-ev="project_click" rel="noopener"><img class="logo" src="/assets/logos/${v.logo}" alt="" width="52" height="52" loading="lazy"><div class="ct"><strong>${esc(v.t)}</strong><span class="role">${esc(v.r)}</span><span>${esc(v.d)}</span></div></a>`).join('\n        ');
+  const ventures = c.ventures.map((v) => `<a class="card ic" href="${v.href}" data-ev="project_click" rel="noopener"><img class="logo" src="/assets/logos/${v.logo}" alt="${esc(v.t)}" width="52" height="52" loading="lazy"><div class="ct"><strong>${esc(v.t)}</strong><span class="role">${esc(v.r)}</span><span>${esc(v.d)}</span></div></a>`).join('\n        ');
   const community = c.community.map((x) => `<li>${x[2] ? `<a href="${x[2]}" rel="noopener">${esc(x[0])}</a>` : `<strong>${esc(x[0])}</strong>`}: ${esc(x[1])}</li>`).join('');
   return `<!doctype html>
 <html lang="${lang}">

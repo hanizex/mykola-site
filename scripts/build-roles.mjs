@@ -91,8 +91,8 @@ const head = ({ l, title, description, path, type, extra, altList }) => `<!docty
 </head>`;
 const footer = (l) => `<footer class="site"><div class="wrap">© ${new Date().getFullYear()} ${T[l].name} · <a href="${hubPath(l)}">${T[l].hub}</a> · <a href="${T[l].pre}/challenge/">${T[l].dna}</a> · <a href="${CHANNEL}" rel="noopener">Telegram</a> · <a href="${T[l].pre}/privacy/">${T[l].privacy}</a> · <a href="${T[l].pre}/terms/">${T[l].terms}</a></div></footer>
   <script src="/assets/site.js" defer></script>`;
-const pic = (r, th, eager) => `<img class="theme-img-${th}" src="${img(r, th, eager ? '' : '-640')}"${eager ? ` srcset="${img(r, th, '-640')} 640w, ${img(r, th)} 1024w" sizes="(max-width: 720px) 100vw, 1024px"` : ''} alt="" width="${eager ? 1024 : 640}" height="${eager ? 576 : 360}"${eager ? '' : ' loading="lazy"'} decoding="async">`;
-const card = (r, l) => `<a class="at-card" href="${pathOf(r, l)}">${pic(r, 'dark')}${pic(r, 'light')}<span class="at-card-b"><strong>${esc(r[l].name)}</strong><span>${r.domains.slice(0, 3).map((d) => esc(dom[d][l].name)).join(', ')}</span></span></a>`;
+const pic = (r, th, eager, alt = '') => `<img class="theme-img-${th}" src="${img(r, th, eager ? '' : '-640')}"${eager ? ` srcset="${img(r, th, '-640')} 640w, ${img(r, th)} 1024w" sizes="(max-width: 720px) 100vw, 1024px"` : ''} alt="${esc(alt)}" width="${eager ? 1024 : 640}" height="${eager ? 576 : 360}"${eager ? '' : ' loading="lazy"'} decoding="async">`;
+const card = (r, l) => `<a class="at-card" href="${pathOf(r, l)}">${pic(r, 'dark', false, r[l].name)}${pic(r, 'light', false, r[l].name)}<span class="at-card-b"><strong>${esc(r[l].name)}</strong><span>${r.domains.slice(0, 3).map((d) => esc(dom[d][l].name)).join(', ')}</span></span></a>`;
 const crumbs = (l, rows) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [[T[l].name, `${T[l].pre}/`], [T[l].dna, `${T[l].pre}/challenge/`], ...rows].map(([name, h], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + h })) });
 
 function page(r, l) {
@@ -110,7 +110,7 @@ function page(r, l) {
   <main class="wrap at-page dm-page rl-page">
     <p class="note at-crumbs"><a href="${t.pre}/challenge/">${t.dna}</a> · <a href="${hubPath(l)}">${t.hub}</a> · <a href="${pathOf(r, o)}" hreflang="${o}" lang="${o}">${t.other} →</a></p>
     <div class="dm-hero">
-      ${pic(r, 'dark', true)}${pic(r, 'light', true)}
+      ${pic(r, 'dark', true, r[l].name)}${pic(r, 'light', true, r[l].name)}
       <div class="dm-over"><span class="at-pill">${t.pill}</span><h1>${esc(t.h1(c.name))}</h1></div>
     </div>
     <section class="at-sec"><h2>${esc(c.aboutH)}</h2><p class="at-lead">${esc(c.about)}</p></section>
