@@ -90,7 +90,7 @@ function archetype(p) {
   const a = JSON.parse(readFileSync(join(ARC, p.archetype + '.json'), 'utf8'));
   const img = (t, w) => `/assets/archetypes/${a.slug}-${t}${w ? '-' + w : ''}.jpg`;
   const light = existsSync(join(PUBLIC, img('light')));
-  const pic = (t) => `<img${light ? ` class="theme-img-${t}"` : ''} src="${img(t, '768')}" alt="" width="768" height="432" loading="lazy" decoding="async">`;
+  const pic = (t) => `<img${light ? ` class="theme-img-${t}"` : ''} src="${img(t, '768')}" alt="${esc(a.name.uk)}" width="768" height="432" loading="lazy" decoding="async">`;
   return `<section class="at-sec cm-arch" aria-labelledby="cm-arch-h" style="--at-a:${a.accent.dark};--at-al:${a.accent.light}">
       <h2 id="cm-arch-h">Приклад архетипу</h2>
       <a class="at-card cm-arch-card" href="/uk/archetypes/${a.slug}/">${pic('dark')}${light ? pic('light') : ''}<span class="at-card-b"><strong>${esc(a.name.uk)}</strong><span>${esc(a.quote.uk)}</span></span></a>

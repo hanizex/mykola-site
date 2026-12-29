@@ -298,7 +298,7 @@ const LOGOS = {
   'PM Coffee Time': 'pm-coffee-time.jpg', 'Outstanding PM': 'outstanding-pm.jpg', 'SkillsUp': 'skillsup.png', 'Team Challenge': 'team-challenge.png',
   'LinkedIn': 'linkedin.svg', 'English Speaking Club': 'english-speaking-club.jpg', 'Mimeon': 'mimeon.png', 'MyManager': 'mymanager.png', 'CyberField Net': 'cyberfield.png',
 };
-const mark = (t) => (LOGOS[t] ? `<img class="logo" src="/assets/logos/${LOGOS[t]}" alt="" width="52" height="52" loading="lazy">` : icon(t));
+const mark = (t) => (LOGOS[t] ? `<img class="logo" src="/assets/logos/${LOGOS[t]}" alt="${esc(t)}" width="52" height="52" loading="lazy">` : icon(t));
 const ev = (c) => (c.ev ? c.ev : 'project_click');
 const cardHtml = (c, repo = false) => {
   const inner = `${mark(c.t)}<div class="ct"><strong>${esc(c.t)}</strong>${c.role ? `<span class="role">${esc(c.role)}</span>` : ''}<span>${esc(c.d)}</span>${c.go ? `<span class="gh">${esc(c.go)}</span>` : ''}</div>`;

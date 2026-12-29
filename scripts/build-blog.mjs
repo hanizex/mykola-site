@@ -219,7 +219,7 @@ const statAttrs = (p) => ` data-k="${p.key}" data-p="${[p, twin(p)].filter(Boole
 
 function postCard(p, cls = '') {
   const t = T[p.lang];
-  return gate(p, `<a class="pcard${cls}" href="${p.path}" data-t="${p.topics.join(' ')}"${statAttrs(p)}><img src="${coverUrl(p)}" alt="" width="1200" height="630" loading="lazy"><span class="pc-b"><strong>${esc(p.title)}${p.draft ? ' (draft)' : ''}</strong><span>${esc(p.description)}</span><span class="note">${fmt(p.date, p.lang)} · ${p.minutes} ${t.min}<span class="pstat"></span></span><span class="note ptags">${p.topics.map((x) => topicName(x, p.lang)).join(' · ')}</span></span></a>`);
+  return gate(p, `<a class="pcard${cls}" href="${p.path}" data-t="${p.topics.join(' ')}"${statAttrs(p)}><img src="${coverUrl(p)}" alt="${esc(p.cover_alt || p.title)}" width="1200" height="630" loading="lazy"><span class="pc-b"><strong>${esc(p.title)}${p.draft ? ' (draft)' : ''}</strong><span>${esc(p.description)}</span><span class="note">${fmt(p.date, p.lang)} · ${p.minutes} ${t.min}<span class="pstat"></span></span><span class="note ptags">${p.topics.map((x) => topicName(x, p.lang)).join(' · ')}</span></span></a>`);
 }
 
 // Read next: same language, most shared topics first, then the same lane, then the newest. Future posts are hidden by the gate.

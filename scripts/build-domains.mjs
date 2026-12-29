@@ -100,8 +100,8 @@ const head = ({ l, title, description, path, type, extra, altList }) => `<!docty
 const footer = (l) => `<footer class="site"><div class="wrap">© ${new Date().getFullYear()} ${T[l].name} · <a href="${hubPath(l)}">${T[l].hub}</a> · <a href="${T[l].pre}/challenge/">${T[l].dna}</a> · <a href="${CHANNEL}" rel="noopener">Telegram</a> · <a href="${T[l].pre}/privacy/">${T[l].privacy}</a> · <a href="${T[l].pre}/terms/">${T[l].terms}</a></div></footer>
   <script src="/assets/site.js" defer></script>`;
 
-const pic = (p, th, eager) => `<img class="theme-img-${th}" src="${img(p, th, eager ? '' : '-640')}"${eager ? ` srcset="${img(p, th, '-640')} 640w, ${img(p, th)} 1024w" sizes="(max-width: 720px) 100vw, 1024px"` : ''} alt="" width="${eager ? 1024 : 640}" height="${eager ? 576 : 360}"${eager ? '' : ' loading="lazy"'} decoding="async">`;
-const card = (p, l) => { const s = size(p); return `<a class="at-card" href="${pathOf(p, l)}">${pic(p, 'dark')}${pic(p, 'light')}<span class="at-card-b"><strong>${esc(p[l].name)}</strong><span>${T[l].stats(s.a, s.c)}</span></span></a>`; };
+const pic = (p, th, eager, alt = '') => `<img class="theme-img-${th}" src="${img(p, th, eager ? '' : '-640')}"${eager ? ` srcset="${img(p, th, '-640')} 640w, ${img(p, th)} 1024w" sizes="(max-width: 720px) 100vw, 1024px"` : ''} alt="${esc(alt)}" width="${eager ? 1024 : 640}" height="${eager ? 576 : 360}"${eager ? '' : ' loading="lazy"'} decoding="async">`;
+const card = (p, l) => { const s = size(p); return `<a class="at-card" href="${pathOf(p, l)}">${pic(p, 'dark', false, p[l].name)}${pic(p, 'light', false, p[l].name)}<span class="at-card-b"><strong>${esc(p[l].name)}</strong><span>${T[l].stats(s.a, s.c)}</span></span></a>`; };
 
 const isCore = (id) => /\.C\d+\./.test(id);
 function mapSection(p, l) {
@@ -139,7 +139,7 @@ function page(p, l) {
   <main class="wrap at-page dm-page">
     <p class="note at-crumbs"><a href="${t.pre}/challenge/">${t.dna}</a> · <a href="${hubPath(l)}">${t.hub}</a> · <a href="${pathOf(p, o)}" hreflang="${o}" lang="${o}">${t.other.title} →</a></p>
     <div class="dm-hero">
-      ${pic(p, 'dark', true)}${pic(p, 'light', true)}
+      ${pic(p, 'dark', true, p[l].name)}${pic(p, 'light', true, p[l].name)}
       <div class="dm-over"><span class="at-pill">${t.pill} ${p.id}</span><h1>${esc(c.name)}</h1><p>${t.stats(s.a, s.c)}</p></div>
     </div>
     <section class="at-sec"><h2>${t.about}</h2><p class="at-lead">${esc(c.about)}</p></section>
