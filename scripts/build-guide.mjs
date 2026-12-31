@@ -13,7 +13,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const G = {
   en: {
-    title: 'Set up your Job Search Engine: a step-by-step guide with examples', desc: 'How to prepare the Fact Bank, create a Master CV, set your job preferences and run your first scan. Interactive screens, animated diagrams and fixes for the common mistakes.',
+    title: 'Set up your Job Search Engine: a step-by-step guide with examples', desc: 'Prepare the Fact Bank, create a Master CV, set job preferences and run your first scan. Interactive screens, diagrams and fixes for common mistakes.',
     crumb: 'Setup guide', h1: 'Set up your Job Search Engine',
     lead: 'Four steps from zero to your first screened job. At every step the AI does the heavy work and you confirm the result.',
     status: 'The assistant pack and the tracker are ready. Every screen in this guide is an illustration with invented data ("Alex Example"). You can try the tracker in the demo; the online tracker has its own guide.',
@@ -40,7 +40,7 @@ const G = {
     ctaH: 'Want help with your setup?', ctaText: 'I run one-hour consultations. We can build your Fact Bank, check your Master CV and set your preferences together.', ctaBtn: 'Request a consultation', ctaIntro: 'Or book a free 20-minute intro call',
   },
   uk: {
-    title: 'Налаштування Job Search Engine: покроковий посібник з прикладами', desc: 'Як підготувати Fact Bank, створити базове резюме, налаштувати вподобання щодо вакансій і запустити перше сканування. Інтерактивні екрани, анімовані схеми та виправлення типових помилок.',
+    title: 'Налаштування Job Search Engine: покроковий посібник з прикладами', desc: 'Підготуйте Fact Bank, створіть базове резюме, налаштуйте вподобання й запустіть перше сканування. Інтерактивні екрани, схеми й типові помилки.',
     crumb: 'Посібник з налаштування', h1: 'Налаштуйте Job Search Engine',
     lead: 'Чотири кроки від нуля до першої перевіреної вакансії. На кожному кроці важку роботу робить ШІ, а ви підтверджуєте результат.',
     status: 'Пакет для асистента й трекер готові. Кожен екран у цьому посібнику це ілюстрація з вигаданими даними ("Alex Example"). Трекер можна спробувати в демо; в онлайн трекера є власний посібник.',

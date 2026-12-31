@@ -1,6 +1,6 @@
 ---
 title: The cost of a misunderstanding in a team, in dollars
-description: How much does "but that's not what I meant at all" cost? I count what misunderstandings take from a team and show what hides behind "strong communication skills".
+description: How much does "that's not what I meant" cost a team? I count what misunderstandings take and what hides behind "strong communication skills".
 date: 2026-12-20
 slug: cost-of-a-misunderstanding-in-a-team
 key: cost-of-misunderstanding

@@ -15,7 +15,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const C = {
   en: {
     hub: {
-      title: 'Tools I built for my own work and now share', desc: 'Small free tools from an IT project manager: the Job Search Engine (a job-search pipeline with a tracker and a live demo) and Managerial DNA (real-life decision scenarios across 18 management domains).',
+      title: 'Tools I built for my own work and now share', desc: 'Free tools from an IT project manager: Job Search Engine (job-search pipeline with a tracker and live demo) and Managerial DNA (decisions in 18 domains).',
       h1: 'Tools', lead: 'Small tools I built for my own work. I share the ones that can help other people.',
       cards: [
         { tag: 'Free test', title: 'Job Search Engine (JSE)', text: 'A job search run like a delivery project. The online tracker finds jobs that fit your goals every morning and works together with your AI chat. Also here: the open engine, the method, diagrams and a demo.', go: 'Open the online tracker', href: '/tools/job-search-engine/hosted/' },
@@ -23,7 +23,7 @@ const C = {
       ],
     },
     jse: {
-      title: 'Job Search Engine (JSE): an automated job-search pipeline with a tracker', desc: 'How I run my job search like a delivery project: daily collection from company career systems, filters, ad screening, deduplication, a CV method with an ATS gate and a tracker. Diagrams, code free for personal use and a live demo with invented data.',
+      title: 'Job Search Engine (JSE): an automated job-search pipeline with a tracker', desc: 'How I run my job search like a delivery project: daily collection, filters, deduplication, a CV method with an ATS gate, a tracker and a live demo.',
       crumb: 'Job Search Engine',
       h1: 'Job Search Engine (JSE)', lead: 'A job search run like a delivery project: automate the repetitive parts, keep a human for the decisions, and measure whether each source is worth keeping.',
       onlineBtn: 'Open the online tracker', onlineH: 'The online tracker (free test)', onlineLead: 'Every morning the tracker collects jobs that fit your goals and keeps them on your personal page with their statuses. You connect your AI chat (Claude or ChatGPT) once, and the chat works through the next job with you: it checks the ad against your own facts and prepares the CV, the cover message and the messages. It is free during the test; all you need is a personal link from me.', onlineList: ['Jobs for your own goals, every morning', 'Your AI chat reads and updates your cards', 'Your CV and personal history stay in your chat', 'Instructions, examples and the demo are inside the guide'], splitNote: 'With the online tracker: the tracker keeps your search goals, jobs, statuses and notes. Your Fact Bank, Master CV and personal history stay in your AI chat.', demoBtn: 'Try the demo', guideBtn: 'Setup guide', codeBtn: 'Code on GitHub',
@@ -107,7 +107,7 @@ const C = {
   },
   uk: {
     hub: {
-      title: 'Інструменти, які я зробив для власної роботи і тепер ділюся', desc: 'Невеликі безкоштовні інструменти від IT проєктного менеджера: Job Search Engine (конвеєр пошуку роботи з трекером і живим демо) та Менеджерська ДНК (життєві сценарії рішень у 18 доменах менеджменту).',
+      title: 'Інструменти, які я зробив для власної роботи і тепер ділюся', desc: 'Безкоштовні інструменти від IT проєктного менеджера: Job Search Engine (пошук роботи з трекером і демо) та Менеджерська ДНК (рішення у 18 доменах).',
       h1: 'Інструменти', lead: 'Невеликі інструменти, які я зробив для власної роботи. Ділюся тими, що можуть допомогти іншим.',
       cards: [
         { tag: 'Безкоштовний тест', title: 'Job Search Engine (JSE)', text: 'Пошук роботи, організований як проєкт доставки. Онлайн трекер щоранку знаходить вакансії під ваші цілі й працює разом із вашим AI-чатом. Також тут: відкритий рушій, метод, схеми та демо.', go: 'Відкрити онлайн трекер', href: '/uk/tools/job-search-engine/hosted/' },
@@ -115,7 +115,7 @@ const C = {
       ],
     },
     jse: {
-      title: 'Job Search Engine (JSE): автоматизований конвеєр пошуку роботи з трекером', desc: 'Як я веду пошук роботи як проєкт доставки: щоденний збір з кар\'єрних систем компаній, фільтри, перевірка оголошень, дедуплікація, метод підготовки резюме з ATS-бар\'єром і трекер. Схеми, код для особистого використання і живе демо з вигаданими даними.',
+      title: 'Job Search Engine (JSE): автоматизований конвеєр пошуку роботи з трекером', desc: 'Як я веду пошук роботи як проєкт: щоденний збір вакансій, фільтри, дедуплікація, метод резюме з ATS-бар\'єром, трекер і живе демо.',
       crumb: 'Job Search Engine',
       h1: 'Job Search Engine (JSE)', lead: 'Пошук роботи, організований як проєкт доставки: автоматизуємо рутину, залишаємо людині рішення і міряємо, чи варте джерело того, щоб його лишати.',
       onlineBtn: 'Відкрити онлайн трекер', onlineH: 'Онлайн трекер (безкоштовний тест)', onlineLead: 'Щоранку трекер збирає вакансії під ваші цілі й тримає їх на вашій особистій сторінці зі статусами. Ви один раз підключаєте свій AI-чат (Claude або ChatGPT), і чат разом з вами опрацьовує наступну вакансію: звіряє оголошення з вашими власними фактами та готує резюме, супровідне й повідомлення. Під час тесту це безкоштовно; потрібне лише особисте посилання від мене.', onlineList: ['Вакансії під ваші власні цілі щоранку', 'Ваш AI-чат читає й оновлює ваші картки', 'Ваше резюме й особиста історія лишаються у вашому чаті', 'Інструкції, приклади та демо чекають усередині посібника'], splitNote: 'З онлайн трекером: трекер тримає ваші пошукові цілі, вакансії, статуси й нотатки. Ваш Банк Фактів, Базове Резюме та особиста історія лишаються у вашому AI-чаті.', demoBtn: 'Спробувати демо', guideBtn: 'Посібник з налаштування', codeBtn: 'Код на GitHub',

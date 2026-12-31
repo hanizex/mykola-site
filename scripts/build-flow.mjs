@@ -24,6 +24,7 @@ const PKG = Object.fromEntries(['en', 'uk'].map((k) => {
 const REQ = {
   en: {
     title: 'Request a consultation', h1: 'Request a consultation',
+    metaDesc: 'One hour online, €50. Describe your situation briefly. I reply personally within 1-2 working days with a payment link and time slots. No prepayment.',
     lead: 'One hour, online, €50. Tell me briefly about your situation. I will reply personally within 1 to 2 working days with a payment link and available time slots. Nothing is paid in advance.',
     name: 'Your name', contact: 'Email or Telegram', contactPh: 'you@example.com or @username', li: 'LinkedIn profile', liOpt: '(optional if you gave an email or Telegram)', liPh: 'https://www.linkedin.com/in/your-name', msg: 'A few words about the problem', msgPh: 'What is happening, what you have already tried, what result you need.',
     next: 'What happens next', nextList: ['I read your request and reply personally within 1 to 2 working days.', 'I send a payment link and a few time slots, or ask a clarifying question, or suggest a free intro call if we are not a fit yet.', 'You pay, pick a time and send any context. Then we meet online.'],
@@ -36,6 +37,7 @@ const REQ = {
   },
   uk: {
     title: 'Запит на консультацію', h1: 'Запит на консультацію',
+    metaDesc: 'Одна година онлайн, €50. Коротко опишіть ситуацію. Відповім особисто за 1-2 робочі дні з посиланням на оплату та слотами. Без передоплати.',
     lead: 'Одна година, онлайн, €50. Коротко опишіть свою ситуацію. Я відповім особисто протягом 1-2 робочих днів з посиланням на оплату та вільними слотами. Наперед нічого платити не потрібно.',
     name: 'Ваше ім\'я', contact: 'Email або Telegram', contactPh: 'you@example.com або @username', li: 'Профіль у LinkedIn', liOpt: '(необов\'язково, якщо вказали email або Telegram)', liPh: 'https://www.linkedin.com/in/your-name', msg: 'Кілька слів про проблему', msgPh: 'Що відбувається, що ви вже пробували, який результат потрібен.',
     next: 'Що буде далі', nextList: ['Я читаю ваш запит і відповідаю особисто протягом 1-2 робочих днів.', 'Надсилаю посилання на оплату та кілька слотів, або уточнююче запитання, або пропоную безкоштовне знайомство, якщо ми ще не підходимо одне одному.', 'Ви сплачуєте, обираєте час і надсилаєте контекст. Потім зустрічаємося онлайн.'],
@@ -330,7 +332,7 @@ const WEBMCP = {
     li: 'Посилання на профіль LinkedIn; обовʼязково лише без email чи Telegram', msg: 'Ситуація до 1000 символів: що відбувається, що вже пробували, який результат потрібен' },
 };
 const requestPage = (c) => { const r = REQ[c.lang], w = WEBMCP[c.lang]; return shell(c, {
-  title: r.title, desc: r.lead, canonical: `${c.pre}/request/`, originTrials: [WEBMCP_OT],
+  title: r.title, desc: r.metaDesc || r.lead, canonical: `${c.pre}/request/`, originTrials: [WEBMCP_OT],
   otherPath: c.lang === 'uk' ? '/request/' : '/uk/request/',
   alts: [{ l: 'en', h: '/request/' }, { l: 'uk', h: '/uk/request/' }, { l: 'x-default', h: '/request/' }],
   body: `    <h1 style="font-size:2rem">${esc(r.h1)}</h1>

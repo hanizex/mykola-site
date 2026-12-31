@@ -1,6 +1,6 @@
 ---
 title: One question to test how well a candidate really knows project management
-description: If you have time for only one interview question for a project manager, ask about their real role in every phase, from initiation to support. Here is how to read the answer.
+description: Only one interview question for a project manager? Ask about their real role in each phase, from initiation to support. Here is how to read the answer.
 date: 2026-11-09
 slug: one-question-to-test-a-project-manager
 key: one-question-to-test-a-project-manager

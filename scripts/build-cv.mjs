@@ -254,7 +254,7 @@ const L = {
     home: '/', blog: '/blog/', pay: '/pay/', privacy: '/privacy/', privacyLabel: 'Privacy', terms: '/terms/', termsLabel: 'Terms', name: 'Mykola Kalakutskyi', alt: 'Микола Калакуцький',
     nav: { cv: 'CV', projects: 'Projects', blog: 'Blog', consult: 'Consultation' }, pdf: '/assets/cv/Mykola_Kalakutskyi_CV_EN.pdf',
     title: 'Mykola Kalakutskyi – CV: Project, Delivery & Program Manager',
-    description: 'CV of Mykola Kalakutskyi, project, delivery and program manager: 12+ years in IT delivery, 18 teams built from scratch, a department of up to 45, 400+ mentoring sessions. iGaming, EdTech, outsourcing, AI-assisted delivery.',
+    description: 'CV of Mykola Kalakutskyi, project, delivery and program manager: 12+ years in IT, 18 teams built from scratch, a department of 45, 400+ mentoring sessions.',
     eyebrow: 'CV · open to EU-remote roles and relocation', role: 'Project, Delivery & Program Manager', loc: 'Sofia, Bulgaria (EU)',
     btnPdf: 'Download CV (PDF)', mail: 'Email', stats: [
       ['12', '+', 'years in IT delivery'], ['18', '', 'teams built from scratch'], ['400', '+', 'mentoring sessions and consultations'],
@@ -292,7 +292,7 @@ const L = {
     home: '/uk/', blog: '/uk/blog/', pay: '/uk/pay/', privacy: '/uk/privacy/', privacyLabel: 'Конфіденційність', terms: '/uk/terms/', termsLabel: 'Умови', name: 'Микола Калакуцький', alt: 'Mykola Kalakutskyi',
     nav: { cv: 'Резюме', projects: 'Проєкти', blog: 'Блог', consult: 'Консультація' }, pdf: '/assets/cv/Mykola_Kalakutskyi_CV_UA.pdf',
     title: 'Микола Калакуцький – резюме: проєктний, delivery- і програмний менеджер',
-    description: 'Резюме Миколи Калакуцького, проєктного, delivery- і програмного менеджера: 12+ років в IT-delivery, 18 команд створено з нуля, підрозділ до 45 людей, 400+ менторських сесій. iGaming, EdTech, аутсорсинг, delivery з ШІ.',
+    description: 'Резюме Миколи Калакуцького, проєктного, delivery- і програмного менеджера: 12+ років в IT, 18 команд з нуля, підрозділ до 45 людей, 400+ менторських сесій.',
     eyebrow: 'Резюме · відкритий до EU-remote ролей і релокації', role: 'Проєктний, delivery- і програмний менеджер', loc: 'Софія, Болгарія (ЄС)',
     btnPdf: 'Завантажити резюме (PDF)', mail: 'Email', stats: [
       ['12', '+', 'років в IT-delivery'], ['18', '', 'команд створено з нуля'], ['400', '+', 'менторських сесій і консультацій'],
