@@ -21,7 +21,7 @@ const T = {
     ctaH: 'Check yourself on real scenarios', ctaP: 'The first question opens right away. For 10 and 30 questions, sign in with Google first if you have not yet.',
     custom: '30 questions on the 6 domains of the role', single: (d) => `10 questions: ${d}`, optimal: '24 questions on all 18 domains',
     arch: 'Related archetypes', others: 'Related roles', all: 'All roles', domains: 'All 18 domains',
-    hubTitle: 'Management Roles in IT: Competencies by Level', hubDesc: 'From Scrum Master and Team Lead to Program Manager and Business Development Manager: 6 core domains for each role, how the levels differ, and a test on real scenarios.',
+    hubTitle: 'Management Roles in IT: Competencies by Level', hubDesc: 'From Scrum Master and Team Lead to Program Manager: 6 core domains for each role, how the levels differ, and a test on real scenarios.',
     hubH1: 'Management roles', hubLead: 'Each page shows what the role owns in real work, its 6 core domains out of 18, how the levels differ, and tests that open right away.',
     other: 'Читати українською', privacy: 'Privacy', terms: 'Terms',
   },

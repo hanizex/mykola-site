@@ -13,9 +13,9 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 const P = {
   en: { pre: '', home: '/', other: '/uk/examples/', otherLabel: 'UA', otherHl: 'uk', otherTitle: 'Читати українською', name: 'Mykola Kalakutskyi', cv: 'CV', cvPath: '/cv/', blog: 'Blog', blogPath: '/blog/', privacy: 'Privacy', privacyPath: '/privacy/', terms: 'Terms', termsPath: '/terms/', footOther: 'Українською', reqPath: '/request/',
-    title: 'Real examples of written feedback and advice from an IT project manager', desc: 'Full anonymised texts from real work: feedback after mock interviews and consultations, plus advice messages on project problems, resume and post reviews, and job search. See how deep the work goes.' },
+    title: 'Real examples of written feedback and advice from an IT project manager', desc: 'Anonymised texts from real work: feedback after mock interviews and consultations, advice on projects, resume reviews and job search.' },
   uk: { pre: '/uk', home: '/uk/', other: '/examples/', otherLabel: 'EN', otherHl: 'en', otherTitle: 'Read in English', name: 'Микола Калакуцький', cv: 'Резюме', cvPath: '/uk/cv/', blog: 'Блог', blogPath: '/uk/blog/', privacy: 'Конфіденційність', privacyPath: '/uk/privacy/', terms: 'Умови', termsPath: '/uk/terms/', footOther: 'English', reqPath: '/uk/request/',
-    title: 'Реальні приклади письмових відгуків і порад IT project менеджера', desc: 'Повні знеособлені тексти з реальної роботи: відгуки після пробних співбесід і консультацій, а також поради щодо проєктних ситуацій, розбору резюме й текстів та пошуку роботи. Подивіться, наскільки глибока робота.' },
+    title: 'Реальні приклади письмових відгуків і порад IT project менеджера', desc: 'Знеособлені тексти з реальної роботи: відгуки після пробних співбесід і консультацій, поради щодо проєктів, розбору резюме та пошуку роботи.' },
 };
 
 const examples = loadExamples();
